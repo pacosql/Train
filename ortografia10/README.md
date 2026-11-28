@@ -11,7 +11,7 @@ PWA en blanco y negro con el logotipo elegido en [`ortologo/`](../ortologo)
 - **Jugar**: rondas de 10 ejercicios de tipos variados. Los tipos con 👍
   salen el triple y los 👎 no salen. Cada respuesta enseña la regla
   (competencia de Orto, con su truco) y deja votar ese tipo ahí mismo.
-- **Ejercicios** (antes «Valorar»; el id interno sigue siendo `valorar`): los 60 tipos con descripción, ejemplo, de dónde sale la
+- **Ejercicios** (antes «Valorar»; el id interno sigue siendo `valorar`): los 72 tipos con descripción, ejemplo, de dónde sale la
   idea, ▶ Probar (3 seguidos de ese tipo) y 👍/👎 con el total de todos los
   dispositivos. Tras un 👍 se eligen de 1 a 5 ★ (un 👍 empieza en 3 ★);
   al jugar, cuantas más estrellas, más sale (1★ ×1,5 … 5★ ×6). En
@@ -108,6 +108,18 @@ XP (capa tipo Duolingo): 10 por acierto en Jugar, ×2 desde 3 seguidas y ×3 des
 | `repaso` | 🔁 Repaso de tus fallos (palabras falladas hace ≥2 días; `o10.fallos`) | Repetición espaciada |
 | `mismo` | 🟰 ¿Es lo mismo? (dos frases: ¿mismo sentido o no?; se comparte como post) | Ortografix |
 | `razon` | 💬 ¿Quién tiene razón? (discusión de grupo) | Nuevo (tanda 3) |
+| `triple` | 🥇 La oración correcta (3 frases con trampas, una perfecta) | Concurso Hispanoamericano (tanda 5) |
+| `serie` | 📑 La serie correcta (3 series de 3 palabras) | Olimpiada de Lengua (Alicante) |
+| `rejilla` | 🔲 Rodea las incorrectas (12 palabras, 3-5 faltas) | Concurso Hispanoamericano |
+| `defini` | 📖 Definición e inicial (E _ _ _, elige la grafía) | Concurso Hispanoamericano |
+| `familia` | 🌳 Familia de palabras (hueso → óseo, raíz → enraizar) | Concurso Hispanoamericano |
+| `paronimo` | 🎭 La palabra impostora (rebelar/revelar, túmulo/cúmulo) | Concurso Hispanoamericano |
+| `contexto` | 🧭 Úsala bien (una palabra, 3 frases) | Deletreo Contextualizado (Puerto Rico) |
+| `significa` | 🐝 ¿Qué significa? (cima/sima, grabar/gravar) | Spelling bees (ronda de vocabulario) |
+| `regla` | 📏 ¿Qué regla se ha saltado? | «Ortografiando mi ciudad» (Cuba) |
+| `olimpiada` | 🏅 Examen de olimpiada (10 preguntas, 3 min, +1/−0,5/paso; medallas `o10.medallas`) | Olimpiada de Lengua + concurso CyL/Walinwa |
+| `final` | 🎙️ La final en directo (20 rondas, eliminación directa; `o10.rec.final`) | Concurso Hispanoamericano (fase final) |
+| `texto` | 📝 Corrige el texto (párrafo con 3 faltas exactas) | Olimpiada de Lengua (corrección de textos) |
 
 En Jugar se cuenta la racha de aciertos seguidos (🔥 desde 3). Supervivencia y
 Lluvia guardan récord en el móvil (`o10.rec.*`).

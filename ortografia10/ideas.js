@@ -210,4 +210,19 @@ export const IDEAS = [
     mq: () => [
       m("Primer logro", `<div style="text-align:center;margin-top:40px"><div style="font-size:60px">🥇</div><div class="mv-h">¡Primera ronda!</div><p>Has desbloqueado tu primer logro. Quedan 2 para hoy:</p></div><div class="mv-row"><span>🔥 3 seguidas</span><b>✓</b></div><div class="mv-row"><span>💯 Un 10/10</span><b>○</b></div>`),
     ] },
+  { id: "olimpiada", cat: "lan", pt: 8, por: "Los concursos de ortografía ya existen en cada comunidad y en el Hispanoamericano, pero son en papel o en plataformas cerradas: una olimpiada abierta, online y a la misma hora para todos da prensa y trae colegios enteros.", e: "🏅", n: "Olimpiada de Ortografía 10 en directo", red: "Colegios / prensa", tipo: "Evento",
+    desc: "Una vez al año (o por trimestre), la misma prueba de 15 minutos para todos a la misma hora, como el concurso online de Castilla y León con Walinwa: diploma para todos, top 5 por curso y sin comparar colegios en público. Con fases (colegio → comunidad → final en directo con eliminación, como el Hispanoamericano).",
+    pasos: ["Los profes inscriben hasta 10 alumnos por clase.", "Día y hora únicos: 15 minutos de prueba en el móvil o el ordenador.", "Diploma para todos y final en directo con los mejores, retransmitida."],
+    mq: () => [
+      m("1 · Inscripción", `${logo}<div class="mv-h" style="font-size:17px">I Olimpiada de Ortografía 10</div><div class="mv-card"><b>📅 25 de marzo · 10:00</b><p>15 minutos · 6.º de primaria a 2.º de bachillerato</p></div><div class="mv-btn neg">Inscribir a mi clase</div>`),
+      m("2 · La prueba", `<div class="mv-row"><span>Pregunta 7/20</span><b>⏱ 08:12</b></div><div class="mv-card"><b>Solo una oración es correcta:</b><p>a) Cuando halla terminado…<br>b) Cuando haya terminado…<br>c) Cuando haya terminado, hecha…</p></div>`),
+      m("3 · Diploma", `<div style="text-align:center;margin-top:30px"><div style="font-size:56px">🏅</div><div class="mv-h">Diploma de participación</div><p>Lucía M. · 6.º B<br>I Olimpiada de Ortografía 10</p></div><div class="mv-btn">📤 Compartir</div>`),
+    ] },
+  { id: "grandictado", cat: "mkt", pt: 6, por: "Los grandes dictados públicos (la Dictée de Pivot en Francia, la Dictée des Amériques en Quebec) llenan teatros y salen en la tele; en España no hay uno anual y abierto.", e: "🎤", n: "El Gran Dictado anual", red: "Prensa / YouTube", tipo: "Evento",
+    desc: "Un dictado público una vez al año, leído por alguien conocido, lleno de trampas (haya/halla, exhausto, ¡hubo!). Se hace a la vez en la app y en un teatro, y luego se publica la corrección palabra a palabra con la regla de cada trampa.",
+    pasos: ["Se anuncia con semanas de antelación: «¿te atreves?».", "El día D, el dictado suena en la app y en directo.", "Corrección con cada trampa explicada y ranking por comunidades."],
+    mq: () => [
+      m("El anuncio", `${logo}<div class="mv-big" style="font-size:30px">El Gran Dictado</div><p>23 de abril · 19:00<br>En directo y en la app</p><div class="mv-btn neg">Me apunto</div>`),
+      m("La corrección", `<div class="mv-card"><b>Trampa 4: «hubo»</b><p>«Hubieron muchos problemas» ✗ → «Hubo muchos problemas» ✓. Haber impersonal no tiene plural.</p></div><div class="mv-row"><span>Acertaron</span><b>31 %</b></div>`),
+    ] },
 ];

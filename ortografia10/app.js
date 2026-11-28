@@ -524,6 +524,173 @@ document.addEventListener("click", (e) => {
 // ------------------------------------------------------------ tipos de ejercicio
 // orig: de dónde sale la idea. Cada run(el) devuelve una promesa con
 // {ok, titulo?, html} o null si no se puede hacer aquí (p. ej., sin voz).
+// ------------------------------------------------------------ tanda 5: olimpiadas y concursos de ortografía
+// Formatos sacados del Concurso Hispanoamericano de Ortografía (exámenes 2014 y
+// 2015), la Olimpiada de Lengua Española de la Universidad de Alicante, el
+// concurso online de Castilla y León con Walinwa, el Concurso Puertorriqueño de
+// Deletreo Contextualizado, los spelling bees y «Ortografiando mi ciudad» (Cuba).
+// Las frases son nuestras: se copia el formato, no las preguntas.
+
+// [ [frase correcta, frase con falta, frase con falta], explicación, competencia ]
+const TRIPLE = [
+  [["Cuando haya terminado, echa un vistazo a ver si falta algo.", "Cuando halla terminado, echa un vistazo a ver si falta algo.", "Cuando haya terminado, hecha un vistazo haber si falta algo."], "«Haya» es del verbo haber; «halla», de hallar. «Echar» no lleva h. «A ver» (= vamos a ver) va separado.", "JS.HABER"],
+  [["El herrero ha herrado al caballo y luego ha cavado una zanja.", "El herrero ha errado al caballo y luego ha cabado una zanja.", "El herrero a herrado al caballo y luego ha cavado una zanja."], "«Herrar» es poner herraduras; «errar», equivocarse. «Cavar» (hacer un hoyo) va con v. «Ha herrado» lleva «ha», del verbo haber.", "HOM.H"],
+  [["Recogió unas bayas del arbusto que hay junto a la valla.", "Recogió unas vallas del arbusto que hay junto a la baya.", "Recogió unas bayas del arbusto que hay junto a la vaya."], "«Baya» es un fruto pequeño; «valla», una cerca; «vaya», del verbo ir o una exclamación.", "HOM.VAYA"],
+  [["Estoy rallando zanahoria mientras él raya el papel con un lápiz.", "Estoy rayando zanahoria mientras él ralla el papel con un lápiz.", "Estoy rallando zanahoria mientras él ralla el papel con un lápiz."], "«Rallar» es desmenuzar con el rallador; «rayar», hacer rayas.", "HOM.LLY"],
+  [["Tiene un vasto conocimiento, aunque sus modales son algo bastos.", "Tiene un basto conocimiento, aunque sus modales son algo vastos.", "Tiene un vasto conocimiento, aunque sus modales son algo vastos."], "«Vasto» significa muy extenso; «basto», tosco o grosero.", "HOM.BV"],
+  [["Nunca entendí el porqué de su enfado; quizá fue porque llegué tarde.", "Nunca entendí el por qué de su enfado; quizá fue porque llegué tarde.", "Nunca entendí el porqué de su enfado; quizá fue por que llegué tarde."], "«El porqué» es un sustantivo (= el motivo): junto y con tilde. «Porque» explica la causa: junto y sin tilde.", "JS.PORQUE"],
+  [["Rehusó la invitación y prefirió reutilizar el vestido del año pasado.", "Reusó la invitación y prefirió rehutilizar el vestido del año pasado.", "Rehusó la invitación y prefirió rehutilizar el vestido del año pasado."], "«Rehusar» (rechazar) lleva h intercalada; «reutilizar» (re + utilizar), no.", "H.INTERMEDIA"],
+  [["Se quedó lívido al ver que había errado la respuesta.", "Se quedó líbido al ver que había errado la respuesta.", "Se quedó lívido al ver que había herrado la respuesta."], "«Lívido» (muy pálido) va con v. «Errar» (equivocarse) no lleva h: «herrar» es poner herraduras.", "HOM.PARONIMOS"],
+  [["El aya llevó a los niños a merendar a la sombra de un haya.", "El haya llevó a los niños a merendar a la sombra de un aya.", "El aya llevó a los niños a merendar a la sombra de un halla."], "«Aya» es la niñera; «haya», un árbol (y del verbo haber); «halla», del verbo hallar.", "HOM.H"],
+  [["Tiene que haber una explicación; a ver si la encontramos ya.", "Tiene que a ver una explicación; haber si la encontramos ya.", "Tiene que haber una explicación; haber si la encontramos ya."], "«Haber» es el verbo (tiene que haber). «A ver» equivale a «vamos a ver».", "JS.HABER"],
+  [["No quiero té, sino café; si no hay, tomaré agua.", "No quiero te, sino café; si no hay, tomaré agua.", "No quiero té, si no café; sino hay, tomaré agua."], "«Té» (la bebida) lleva tilde. «Sino» contrapone (no esto, sino aquello); «si no» es una condición.", "JS.SINO"],
+  [["Echó la carta al buzón y se alegró de haberlo hecho.", "Hechó la carta al buzón y se alegró de haberlo hecho.", "Echó la carta al buzón y se alegró de haberlo echo."], "«Echar» nunca lleva h. «Hecho», del verbo hacer, siempre.", "HOM.ECHO"],
+  [["Fue a votar y, a la salida, vio botar una pelota por la acera.", "Fue a botar y, a la salida, vio votar una pelota por la acera.", "Fue a votar y, a la salida, vio votar una pelota por la acera."], "«Votar» es dar tu voto; «botar», dar botes (o echar fuera).", "HOM.BV"],
+  [["Hay que revelar el secreto antes de que el pueblo se rebele.", "Hay que rebelar el secreto antes de que el pueblo se revele.", "Hay que revelar el secreto antes de que el pueblo se revele."], "«Revelar» es descubrir algo oculto; «rebelarse», sublevarse.", "HOM.BV"],
+  [["Ahí hay un hombre que dice «¡ay!» cada vez que se sienta.", "Ay ahí un hombre que dice «¡hay!» cada vez que se sienta.", "Ahí ay un hombre que dice «¡ay!» cada vez que se sienta."], "«Ahí» es un lugar; «hay», del verbo haber; «¡ay!», una queja.", "HOM.HAY"],
+  [["La cosecha se echó a perder: hubo que tirar la mitad.", "La cosecha se hechó a perder: hubieron que tirar la mitad.", "La cosecha se echó a perder: hubieron que tirar la mitad."], "«Echar a perder» va sin h. «Hubo que» es impersonal y no tiene plural: nunca «hubieron que».", "HOM.ECHO"],
+];
+
+// [ definición, palabra, [formas mal escritas] ]  (como el ejercicio de definiciones con inicial y número de letras)
+const DEFINI = [
+  ["Que puede ser herido o dañado", "vulnerable", ["bulnerable", "vulnerabe"]],
+  ["Muy cansado, sin fuerzas", "exhausto", ["exausto", "exhaústo"]],
+  ["Lugar donde se guardan huesos", "osario", ["hosario", "ossario"]],
+  ["Que no tiene armas para defenderse", "inerme", ["inherme", "hinerme"]],
+  ["Rapidez, prontitud", "celeridad", ["zeleridad", "celeridaz"]],
+  ["Opinión previa, casi siempre negativa, de algo que se conoce mal", "prejuicio", ["prejuizio", "perjuicio"]],
+  ["Persona que se dedica a ayudar a los demás", "filántropo", ["filantropo", "filántrofo"]],
+  ["Que vive o dura muchísimos años", "longevo", ["lonjevo", "longebo"]],
+  ["Breve, resumido, en pocas palabras", "sucinto", ["suscinto", "succinto"]],
+  ["Terreno desierto, sin cultivar", "yermo", ["hiermo", "llermo"]],
+  ["Que actúa sin vergüenza ni reparos", "desinhibido", ["desinibido", "deshinibido"]],
+  ["Gesto de enfado, mueca", "mohín", ["moín", "mohin"]],
+  ["Grosero, tosco en el trato", "zafio", ["safio", "záfio"]],
+  ["Sacar un cadáver de su sepultura", "exhumar", ["exumar", "exhúmar"]],
+  ["Poco acogedor, donde es difícil vivir", "inhóspito", ["inóspito", "inhospito"]],
+  ["Muy abundante, desbordante", "exuberante", ["exhuberante", "exuverante"]],
+  ["Persona que busca placeres refinados", "sibarita", ["civarita", "sivarita"]],
+  ["Que no hace daño", "inocuo", ["innocuo", "inócuo"]],
+  ["Artista que vive al margen de las normas sociales", "bohemio", ["boemio", "bohémio"]],
+  ["Sin sangre, sin fuerzas, casi sin vida", "exangüe", ["exangue", "exángüe"]],
+  ["Echar a alguien de la casa que ocupa", "desahuciar", ["deshauciar", "desauciar"]],
+  ["Posarse una nave en la Luna", "alunizar", ["alunisar", "halunizar"]],
+  ["Pasar el invierno dormido", "hibernar", ["ivernar", "hivernar"]],
+  ["Serie larga de cosas que van una detrás de otra", "retahíla", ["retahila", "retaíla"]],
+  ["Que sale de un peligro sin ningún daño", "incólume", ["incolume", "yncólume"]],
+  ["Juntar o acumular cosas", "acopiar", ["acoppiar", "hacopiar"]],
+  ["Desgana, falta de ánimo", "abulia", ["avulia", "habulia"]],
+  ["Recipiente de cristal o porcelana para flores", "jarrón", ["jarron", "garrón"]],
+];
+
+// [ palabra de partida, qué hay que formar, correcta, [mal escritas], explicación, competencia ]
+const FAMILIA = [
+  ["raíz", "verbo", "enraizar", ["enraízar", "enraisar"], "La z de «raíz» se mantiene delante de a. Y «enraizar» no lleva tilde (aunque «enraíza» sí).", "LET.Z_C"],
+  ["paz", "adjetivo", "pacífico", ["pazífico", "pasífico"], "La z se convierte en c delante de e, i: paz → pacífico, pacificar.", "LET.Z_C"],
+  ["feliz", "plural", "felices", ["felizes", "felises"], "Las palabras en -z hacen el plural en -ces: feliz → felices, luz → luces.", "LET.PLURAL_Z"],
+  ["excluir", "sustantivo", "exclusión", ["esclusión", "exclución"], "Como incluir → inclusión: excluir → exclusión, con x y terminado en -sión.", "LET.X"],
+  ["extinguir", "sustantivo", "extinción", ["extinsión", "extincción"], "extinguir → extinción: con una sola c, como «distinguir → distinción».", "LET.CCION"],
+  ["alunizar", "sustantivo", "alunizaje", ["alunisaje", "alunizage"], "Los sustantivos en -aje van con j: alunizaje, aterrizaje, garaje.", "GJ.AJE_JERO"],
+  ["bello", "verbo", "embellecer", ["enbellecer", "embelleser"], "Antes de b siempre m: embellecer. Y los verbos en -ecer van con c.", "BV.MB"],
+  ["bruto", "verbo", "embrutecer", ["enbrutecer", "embrutezer"], "Antes de b siempre m (embrutecer). La terminación -ecer va con c.", "BV.MB"],
+  ["traducir", "sustantivo", "traducción", ["tradución", "tradusción"], "Si en la familia hay «-ct-» (traductor), el sustantivo lleva -cción: traducción.", "LET.CCION"],
+  ["conducir", "pasado (yo)", "conduje", ["conducí", "condugé"], "Los verbos en -ducir hacen el pasado con j: conduje, traduje, produje.", "GJ.J_VERBOS"],
+  ["elegir", "presente (yo)", "elijo", ["eligo", "elixo"], "Delante de a, o, la g suena como j y se escribe j: elijo, elija.", "GJ.VERBOS_GER"],
+  ["proteger", "presente (yo)", "protejo", ["protego", "protexo"], "Delante de o se escribe j: protejo, proteja.", "GJ.VERBOS_GER"],
+  ["hervir", "presente (él)", "hierve", ["hierbe", "ierve"], "Los verbos en -vir conservan la v: hervir → hierve. Y hie- al empezar palabra lleva h.", "BV.VERBOS_V"],
+  ["hueso", "adjetivo", "óseo", ["hóseo", "oseo"], "La h de hue- solo va delante de ue: hueso → óseo, osario (sin h).", "H.HIE_HUE"],
+  ["huérfano", "sustantivo", "orfandad", ["horfandad", "orfandaz"], "Sin el diptongo ue desaparece la h: huérfano → orfandad, orfanato.", "H.HIE_HUE"],
+  ["hueco", "sustantivo", "oquedad", ["hoquedad", "ocquedad"], "Sin el diptongo ue desaparece la h: hueco → oquedad.", "H.HIE_HUE"],
+  ["huevo", "adjetivo (con forma de huevo)", "ovoide", ["hovoide", "oboide"], "Sin ue no hay h: huevo → ovoide, óvulo, ovario.", "H.HIE_HUE"],
+  ["prever", "pasado (él)", "previó", ["preveyó", "prevío"], "«Prever» se conjuga como «ver»: vio → previó (no «preveyó», que es de «proveer»).", "ADU.FRECUENTES"],
+  ["caber", "presente (yo)", "quepo", ["cabo", "quebo"], "Irregular: yo quepo, que yo quepa.", "ADU.FRECUENTES"],
+  ["satisfacer", "pasado (yo)", "satisfice", ["satisfací", "satisfize"], "«Satisfacer» se conjuga como «hacer»: hice → satisfice.", "ADU.FRECUENTES"],
+  ["absolver", "participio", "absuelto", ["asuelto", "absolvido"], "absolver → absuelto (como volver → vuelto).", "ADU.FRECUENTES"],
+  ["haber", "subjuntivo (él)", "haya", ["halla", "aya"], "Del verbo haber: que haya. «Halla» es de hallar y «aya» es la niñera.", "HOM.H"],
+  ["tener", "pasado (él)", "tuvo", ["tubo", "tuvó"], "Los pasados en -uve, -uvo van con v: tuve, tuvo, estuvo, anduvo.", "BV.VERBOS_V"],
+  ["andar", "pasado (yo)", "anduve", ["andé", "andube"], "Pasado irregular con v: anduve, como tuve y estuve.", "BV.VERBOS_V"],
+  ["leer", "gerundio", "leyendo", ["leiendo", "lellendo"], "Entre vocales, la i se convierte en y: leyendo, cayendo, oyendo.", "LLY.Y_VERBOS"],
+  ["lápiz", "plural", "lápices", ["lápizes", "lapices"], "-z → -ces en plural; y sigue siendo esdrújula, con tilde: lápices.", "LET.PLURAL_Z"],
+  ["joven", "plural", "jóvenes", ["jovenes", "jóvens"], "«Joven» es llana sin tilde; «jóvenes» es esdrújula: siempre tilde.", "ACE.PLURALES"],
+  ["examen", "plural", "exámenes", ["examenes", "exámens"], "«Examen» no lleva tilde, pero «exámenes» es esdrújula y sí.", "ACE.PLURALES"],
+];
+
+// [ frase, palabra mal usada (o null si está bien), corrección, explicación ]
+const PARONIMOS = [
+  ["El fotógrafo tenía que rebelar las fotos de la boda.", "rebelar", "revelar", "«Revelar» es descubrir o pasar a papel una foto; «rebelarse», sublevarse."],
+  ["Pronostican fenómenos metereológicos adversos para el sábado.", "metereológicos", "meteorológicos", "Viene de «meteoro»: meteorología, meteorológico. «Metereológico» no existe."],
+  ["El equipo empieza hoy su onceava jornada de entrenamiento.", "onceava", "undécima", "«Onceavo» es una fracción (1/11). Para el orden se usa «undécimo» (o «decimoprimero»)."],
+  ["Sus excusas fueron un túmulo de despropósitos.", "túmulo", "cúmulo", "«Cúmulo» es un montón; «túmulo», una tumba levantada del suelo."],
+  ["Les inflingieron una dura derrota en casa.", "inflingieron", "infligieron", "«Infligir» (causar un daño) no lleva n antes de la g. «Infringir» es incumplir una norma."],
+  ["Hizo de chivo espiatorio para salvar a sus amigos.", "espiatorio", "expiatorio", "Viene de «expiar» (pagar una culpa), con x."],
+  ["Nadie podía preveer lo que iba a pasar.", "preveer", "prever", "«Prever» es «pre + ver»: prever, previó, previsto."],
+  ["Hubieron muchos problemas en la reunión.", "Hubieron", "Hubo", "«Haber» con sentido de existir no tiene plural: hubo problemas, había quejas."],
+  ["Le gusta todo, sobretodo el chocolate.", "sobretodo", "sobre todo", "«Sobre todo» (= especialmente) va separado. «Sobretodo» es un abrigo."],
+  ["Ha aumentado la delicuencia en el barrio.", "delicuencia", "delincuencia", "Viene de «delinquir»: delincuente, delincuencia, con n."],
+  ["Se pasa el día contando indiscrecciones de los vecinos.", "indiscrecciones", "indiscreciones", "«Discreto» no tiene «ct»: discreción, indiscreción, con una sola c."],
+  ["Es una persona muy expontánea y alegre.", "expontánea", "espontánea", "«Espontáneo» se escribe con s."],
+  ["Necesito unos días de vacaciones para destresarme.", "destresarme", "desestresarme", "Es des + estresar: desestresarse, con dos es."],
+  ["Han habido muchas quejas de los vecinos.", "Han", "Ha", "«Haber» impersonal va siempre en singular: ha habido quejas."],
+  ["Le recetaron un jarabe inocuo para la tos.", null, "", "Correcta: «inocuo» (que no hace daño) está bien usado."],
+  ["Quien infringe la norma tiene que pagar una multa.", null, "", "Correcta: «infringir» es incumplir una norma."],
+  ["Fue exonerado del delito que se le imputaba.", null, "", "Correcta: «exonerar» es liberar de una culpa o carga."],
+  ["El abogado adujo pruebas nuevas en el juicio.", null, "", "Correcta: «aducir» se conjuga como «conducir»: adujo."],
+  ["Se quedó absorto mirando el mar.", null, "", "Correcta: «absorto» (concentrado) va con b y s."],
+  ["El ministro hizo una advertencia muy escueta.", null, "", "Correcta: «escueto» (breve) va con s."],
+];
+
+// [ palabra, [frase bien usada, frase mal usada, frase mal usada], explicación, competencia ]  (deletreo contextualizado)
+const CONTEXTO = [
+  ["halla", ["Busca y halla la llave debajo del felpudo.", "Espero que no halla tráfico.", "Merendaron a la sombra de un halla."], "«Halla» es del verbo hallar (encontrar). «Que haya» es de haber y el árbol es el «haya».", "HOM.H"],
+  ["haya", ["Ojalá haya entradas para el concierto.", "El perro haya un hueso en el jardín.", "No sé dónde se haya la estación."], "«Haya» es del verbo haber (o el árbol). Encontrar es «hallar»: halla.", "HOM.H"],
+  ["porqué", ["No me explicó el porqué de su decisión.", "¿Porqué no vienes al cine?", "Lo hice porqué quise."], "«El porqué» es un sustantivo (= el motivo). Para preguntar: «por qué»; para responder: «porque».", "JS.PORQUE"],
+  ["sino", ["No es azul, sino verde.", "Sino vienes, me enfado.", "No sé que haría sino te tuviera."], "«Sino» contrapone ideas (no esto, sino aquello). Si hay condición, «si no».", "JS.SINO"],
+  ["a ver", ["A ver qué nos cuentas hoy.", "Tiene que a ver otra solución.", "Mañana va a a ver tormenta."], "«A ver» equivale a «vamos a ver». El verbo es «haber».", "JS.HABER"],
+  ["echo", ["Te echo mucho de menos.", "Ya lo he echo todo.", "Es un echo comprobado."], "«Echo» es del verbo echar. De hacer es «hecho», con h.", "HOM.ECHO"],
+  ["hecho", ["Lo has hecho muy bien.", "Hecho la basura cada noche.", "Me hecho la siesta después de comer."], "«Hecho» es del verbo hacer. De echar es «echo», sin h.", "HOM.ECHO"],
+  ["vaya", ["¡Vaya susto me has dado!", "Han puesto una vaya alrededor del campo.", "El arándano es una vaya."], "«Vaya» es exclamación o del verbo ir. La cerca es «valla» y el fruto, «baya».", "HOM.VAYA"],
+  ["ahí", ["Deja las llaves ahí, encima de la mesa.", "Ahí muchas personas en la cola.", "¡Ahí, qué daño me he hecho!"], "«Ahí» es un lugar. Existir es «hay» y quejarse, «¡ay!».", "HOM.HAY"],
+  ["tú", ["Tú siempre llegas puntual.", "Me encanta tú camiseta.", "Dame tú número de teléfono."], "«Tú» con tilde es el pronombre. Delante de un nombre es «tu», sin tilde: tu camiseta.", "ACE.DIAC_PRON"],
+  ["aún", ["Aún no ha llegado el autobús.", "Aún así, lo intentaré otra vez.", "Ni aún llorando lo conseguirás."], "«Aún» con tilde = todavía. Si significa «incluso» o «ni siquiera» va sin tilde: aun así, ni aun llorando.", "ACE.AUN"],
+  ["revelar", ["Prometió no revelar el secreto.", "El pueblo decidió revelarse contra el tirano.", "Los alumnos se revelaron contra la norma."], "«Revelar» es descubrir algo oculto. Sublevarse es «rebelarse».", "HOM.BV"],
+  ["basto", ["Tiene unos modales muy bastos.", "Un basto océano los separaba.", "Recorrieron un basto territorio."], "«Basto» = tosco. Muy extenso es «vasto».", "HOM.BV"],
+  ["cayó", ["El jarrón se cayó al suelo.", "Nadie habló: todos se cayaron.", "Se cayó la boca para no discutir."], "«Cayó» es del verbo caer. De callar es «calló».", "HOM.LLY"],
+  ["hierba", ["Los niños jugaban sobre la hierba.", "El agua ya hierba en la olla.", "Cuando el agua hierba, echa la pasta."], "«Hierba» es la planta. Del verbo hervir es «hierve».", "HOM.BV"],
+  ["tuvo", ["Tuvo suerte y aprobó a la primera.", "Se rompió el tuvo de la ducha.", "Mete el papel en un tuvo de cartón."], "«Tuvo» es del verbo tener. La pieza hueca es «tubo».", "HOM.BV"],
+];
+
+// [ palabra, significado correcto, [significados de su pareja u otros] ]  (ronda de vocabulario de los spelling bees)
+const SIGNIFICA = [
+  ["basto", "Tosco, poco refinado", ["Muy extenso", "Que va con prisa"], "«Vasto» (con v) es el que significa muy extenso."],
+  ["vasto", "Muy extenso", ["Tosco, poco refinado", "Que ha comido mucho"], "«Basto» (con b) es tosco o grosero."],
+  ["hojear", "Pasar las hojas de un libro", ["Mirar algo por encima", "Arrancar hojas"], "«Ojear» (sin h) es mirar algo deprisa."],
+  ["ojear", "Mirar algo deprisa, por encima", ["Pasar las hojas de un libro", "Cerrar los ojos"], "«Hojear» (con h, de hoja) es pasar las páginas."],
+  ["errar", "Equivocarse", ["Poner herraduras", "Trabajar el hierro"], "«Herrar» (con h, de hierro) es poner herraduras."],
+  ["herrar", "Poner herraduras", ["Equivocarse", "Vagar sin rumbo"], "«Errar» (sin h) es equivocarse o vagar."],
+  ["rallar", "Desmenuzar con el rallador", ["Hacer rayas", "Estar a punto de llegar"], "«Rayar» (con y) es hacer rayas o estar al límite."],
+  ["rayar", "Hacer rayas", ["Desmenuzar con el rallador", "Freír un poco"], "«Rallar» (con ll) es desmenuzar con el rallador."],
+  ["bello", "Hermoso", ["Pelo fino del cuerpo", "Muy viejo"], "«Vello» (con v) es el pelo fino del cuerpo."],
+  ["vello", "Pelo fino del cuerpo", ["Hermoso", "Tela suave"], "«Bello» (con b) es hermoso."],
+  ["baca", "Portaequipajes del techo del coche", ["Hembra del toro", "Fruto pequeño"], "«Vaca» (con v) es el animal."],
+  ["tubo", "Pieza hueca y alargada", ["Del verbo tener", "Instrumento de viento"], "«Tuvo» (con v) es del verbo tener."],
+  ["savia", "Líquido que circula por las plantas", ["Mujer que sabe mucho", "Hierba aromática"], "«Sabia» (con b) es la que sabe mucho."],
+  ["sabia", "Mujer que sabe mucho", ["Líquido de las plantas", "Fruta jugosa"], "«Savia» (con v) es el líquido de las plantas."],
+  ["cima", "Parte más alta de una montaña", ["Grieta muy profunda en la tierra", "Planta trepadora"], "«Sima» (con s) es una grieta profunda."],
+  ["sima", "Grieta muy profunda en la tierra", ["Parte más alta de una montaña", "Pez pequeño"], "«Cima» (con c) es la parte más alta."],
+  ["grabar", "Registrar sonido o imagen", ["Poner un impuesto", "Ponerse más serio"], "«Gravar» (con v) es poner un impuesto o una carga."],
+  ["gravar", "Poner un impuesto o una carga", ["Registrar sonido o imagen", "Esculpir en piedra"], "«Grabar» (con b) es registrar o esculpir."],
+  ["abría", "Del verbo abrir", ["Del verbo haber", "Del verbo hablar"], "«Habría», con h, es del verbo haber."],
+  ["habría", "Del verbo haber", ["Del verbo abrir", "Del verbo hablar"], "«Abría», sin h, es del verbo abrir."],
+  ["desecho", "Residuo, lo que se tira", ["Destruido, roto", "Hecho otra vez"], "«Deshecho» (con h, de deshacer) es roto o destruido."],
+  ["deshecho", "Roto, destruido (de deshacer)", ["Residuo, lo que se tira", "Tirado a la basura"], "«Desecho» (sin h) es un residuo."],
+  ["asta", "Cuerno, o palo de una bandera", ["Preposición que marca un límite", "Hilo grueso"], "«Hasta» (con h) es la preposición: hasta mañana."],
+  ["bacilo", "Bacteria con forma de bastón", ["Del verbo vacilar", "Bastoncillo de algodón"], "«Vacilo» (con v) es del verbo vacilar."],
+  ["acervo", "Conjunto de bienes o conocimientos", ["Áspero, cruel", "Montón de hierba"], "«Acerbo» (con b) es áspero o cruel."],
+  ["cocer", "Cocinar en agua hirviendo", ["Unir con hilo y aguja", "Mover algo en círculos"], "«Coser» (con s) es unir con hilo y aguja."],
+  ["ingerir", "Tragar, meter en el estómago", ["Meterse en asuntos ajenos", "Hacer un injerto"], "«Injerir» (con j) es meterse en algo ajeno: injerencia."],
+  ["ablando", "Del verbo ablandar", ["Del verbo hablar", "Del verbo abrir"], "«Hablando», con h, es del verbo hablar."],
+];
+
 const TIPOS = [
   {
     id: "caza", e: "🎯", n: "Caza la falta", orig: "Projet Voltaire",
@@ -1857,6 +2024,224 @@ const TIPOS = [
         <button class="btn" style="width:100%;margin-top:6px" data-par="${esc(JSON.stringify([a, b, mismo]))}">📤 Compartir como post</button>` };
     },
   },
+  // ---------------------------------------------------------------- tanda 5 (olimpiadas y concursos de ortografía)
+  {
+    id: "triple", e: "🥇", n: "La oración correcta", orig: "Concurso Hispanoamericano de Ortografía (1.er ejercicio)",
+    desc: "Tres frases casi iguales llenas de trampas (haya/halla, vasto/basto, echo/hecho). Solo una está perfecta: encuéntrala. Es el primer ejercicio del examen del Concurso Hispanoamericano.",
+    ej: "«Cuando haya terminado, echa un vistazo a ver…» ✓ / «Cuando halla terminado…» ✗.",
+    async run(el) {
+      const [fr, x, c] = pick(TRIPLE); compUsada = c;
+      const o = shuffle(fr.map((f, i) => [f, i === 0]));
+      el.innerHTML = `<p class="enun">Solo una oración está bien escrita. ¿Cuál?</p><div id="z"></div>`;
+      const ok = await opciones(el.querySelector("#z"), o.map((q) => q[0]), o.findIndex((q) => q[1]), { fr: true });
+      return { ok, html: `<p>La buena: «<b>${esc(fr[0])}</b>»</p><div class="regla"><b>Por qué</b>${esc(x)}</div>` };
+    },
+  },
+  {
+    id: "serie", e: "📑", n: "La serie correcta", orig: "Olimpiada de Lengua Española (Universidad de Alicante)",
+    desc: "Tres series de tres palabras. Solo en una están las tres bien escritas; en las otras se cuela una falta. ¿Cuál es la serie limpia?",
+    ej: "inhibición, retahíla, hibernación ✓ · omóplato, desechar, transumante ✗.",
+    async run(el) {
+      const usadas = new Set(); const coger = () => { const p = palAzar((p) => p.w.length > 4 && !usadas.has(p.w) && p.alts.length); usadas.add(p.w); return p; };
+      const series = [0, 1, 2].map(() => [coger(), coger(), coger()]);
+      const malas = [1, 2].map((k) => { const j = rnd(3); const p = series[k][j]; return { k, j, p, mal: pick(p.alts) }; });
+      const txt = series.map((s, k) => s.map((p, j) => { const m = malas.find((m) => m.k === k && m.j === j); return m ? m.mal : p.w; }).join(", "));
+      const orden = shuffle([0, 1, 2]);
+      el.innerHTML = `<p class="enun">¿En qué serie están las tres bien escritas?</p><div id="z"></div>`;
+      const ok = await opciones(el.querySelector("#z"), orden.map((k) => txt[k]), orden.indexOf(0), { fr: true });
+      compUsada = malas[0].p.c;
+      return { ok, html: `<p>La limpia: <b>${esc(txt[0])}</b>.</p>${malas.map((m) => `<p>«<s>${esc(m.mal)}</s>» → <b>${esc(m.p.w)}</b></p>`).join("")}${reglaDe(malas[0].p.c)}` };
+    },
+  },
+  {
+    id: "rejilla", e: "🔲", n: "Rodea las incorrectas", orig: "Concurso Hispanoamericano de Ortografía (2.º ejercicio)",
+    desc: "Una rejilla de 12 palabras con varias faltas escondidas (no sabes cuántas). Toca todas las mal escritas y pulsa «Corregir». Si marcas una buena, cuenta como fallo.",
+    ej: "exhausto · zaerir · umedal · bohemio… → «zaerir» y «umedal».",
+    async run(el) {
+      const usadas = new Set(); const n = 3 + rnd(3);
+      const items = Array.from({ length: 12 }, (_, i) => { const p = palAzar((p) => p.w.length > 4 && p.w.length <= 10 && !usadas.has(p.w) && p.alts.length); usadas.add(p.w); const mal = i < n; return { p, mal, w: mal ? pick(p.alts) : p.w }; });
+      const lista = shuffle(items);
+      el.innerHTML = `<p class="enun">Toca las palabras mal escritas</p><div class="rej">${lista.map((it, i) => `<button data-i="${i}">${esc(it.w)}</button>`).join("")}</div>
+        <button class="btn neg" style="width:100%;margin-top:12px" id="corr">Corregir</button>`;
+      el.querySelectorAll(".rej button").forEach((b) => b.onclick = () => b.classList.toggle("sel"));
+      await new Promise((r) => (el.querySelector("#corr").onclick = r));
+      let aciertos = 0, errores = 0;
+      el.querySelectorAll(".rej button").forEach((b) => {
+        const it = lista[+b.dataset.i], s = b.classList.contains("sel"); b.disabled = true; b.classList.remove("sel");
+        if (s && it.mal) { b.classList.add("ok"); aciertos++; } else if (s) { b.classList.add("mal"); errores++; } else if (it.mal) { b.classList.add("era"); errores++; }
+      });
+      el.querySelector("#corr").remove();
+      const malos = lista.filter((it) => it.mal); compUsada = malos[0].p.c;
+      return { ok: errores === 0, html: `<p><b>${aciertos} de ${malos.length}</b> faltas encontradas${errores ? ` · ${errores} fallo${errores > 1 ? "s" : ""}` : " · ¡limpio!"}.</p>${malos.map((it) => `<p>«<s>${esc(it.w)}</s>» → <b>${esc(it.p.w)}</b></p>`).join("")}` };
+    },
+  },
+  {
+    id: "defini", e: "📖", n: "Definición e inicial", orig: "Concurso Hispanoamericano de Ortografía (3.er ejercicio)",
+    desc: "Una definición del diccionario, la primera letra y el número de letras. Ya sabes qué palabra es… pero ¿cómo se escribe? Elige la forma correcta.",
+    ej: "«Muy cansado, sin fuerzas» · E _ _ _ _ _ _ _ → exhausto (no «exausto»).",
+    async run(el) {
+      const [def, w, alts] = pick(DEFINI);
+      const p = byWord.has(w) ? P(byWord.get(w)) : null; compUsada = p ? p.c : "ADU.FRECUENTES";
+      const huecos = w.toUpperCase().split("").map((ch, i) => (i === 0 ? ch : "_")).join(" ");
+      const o = shuffle([w, ...alts]);
+      el.innerHTML = `<p class="enun">«${esc(def)}»</p><div class="palabra" style="font-size:26px;letter-spacing:.06em">${esc(huecos)}</div><p class="sub" style="text-align:center">${w.length} letras</p><div id="z"></div>`;
+      const ok = await opciones(el.querySelector("#z"), o, o.indexOf(w));
+      return { ok, html: `<p>Es <b>${esc(w)}</b>.</p>${p ? reglaDe(p.c) : ""}` };
+    },
+  },
+  {
+    id: "familia", e: "🌳", n: "Familia de palabras", orig: "Concurso Hispanoamericano de Ortografía (cuadro sustantivo-adjetivo-verbo)",
+    desc: "De una palabra sacas otra de su familia: raíz → enraizar, hueso → óseo, conducir → conduje. Al cambiar de forma, cambian las letras. ¿Cuál es la buena?",
+    ej: "hueso → adjetivo: óseo (sin h).",
+    async run(el) {
+      const [base, que, bien, alts, x, c] = pick(FAMILIA); compUsada = c;
+      const o = shuffle([bien, ...alts]);
+      el.innerHTML = `<p class="enun">Forma la palabra de la familia</p><div class="palabra" style="font-size:30px">${esc(base)} <span style="color:var(--mute)">→</span> ?</div><p class="sub" style="text-align:center">${esc(que)}</p><div id="z"></div>`;
+      const ok = await opciones(el.querySelector("#z"), o, o.indexOf(bien));
+      return { ok, html: `<p>${esc(base)} → <b>${esc(bien)}</b></p><div class="regla"><b>Por qué</b>${esc(x)}</div>` };
+    },
+  },
+  {
+    id: "paronimo", e: "🎭", n: "La palabra impostora", orig: "Concurso Hispanoamericano de Ortografía (5.º ejercicio: corrige las expresiones)",
+    desc: "Frases con una palabra que suena casi igual que la buena pero no lo es: rebelar por revelar, túmulo por cúmulo, preveer… Tócala, o di que la frase está bien.",
+    ej: "«Sus excusas fueron un túmulo de despropósitos» → cúmulo.",
+    async run(el) {
+      const [f, mal, bien, x] = pick(PARONIMOS); compUsada = "HOM.PARONIMOS";
+      const toks = tokens(f); const err = mal ? toks.indexOf(mal) : -1;
+      el.innerHTML = `<p class="enun">¿Hay una palabra impostora? Tócala.</p><div id="z"></div>`;
+      const z = el.querySelector("#z"); const t = await tocable(z, toks, { noHay: true }); marcarToks(z, t, err);
+      const ok = t === err;
+      return { ok, html: mal ? `<p>«<s>${esc(mal)}</s>» → <b>${esc(bien)}</b></p><div class="regla"><b>Por qué</b>${esc(x)}</div>` : `<p>${esc(x)}</p>` };
+    },
+  },
+  {
+    id: "contexto", e: "🧭", n: "Úsala bien", orig: "Concurso Puertorriqueño de Deletreo Contextualizado",
+    desc: "En el deletreo contextualizado no basta con escribir la palabra: hay que usarla bien en una frase. Te doy una palabra y tres frases; elige la única donde está bien usada.",
+    ej: "«halla» → «Busca y halla la llave» ✓ · «Espero que no halla tráfico» ✗.",
+    async run(el) {
+      const [w, fr, x, c] = pick(CONTEXTO); compUsada = c;
+      const o = shuffle(fr.map((f, i) => [f, i === 0]));
+      el.innerHTML = `<p class="enun">¿En qué frase está bien usada?</p><div class="palabra">${esc(w)}</div><div id="z"></div>`;
+      const ok = await opciones(el.querySelector("#z"), o.map((q) => q[0]), o.findIndex((q) => q[1]), { fr: true });
+      return { ok, html: `<p>Bien usada: «<b>${esc(fr[0])}</b>»</p><div class="regla"><b>Por qué</b>${esc(x)}</div>` };
+    },
+  },
+  {
+    id: "significa", e: "🐝", n: "¿Qué significa?", orig: "Spelling bees (ronda de vocabulario)",
+    desc: "Como la ronda de vocabulario de los spelling bees: te doy una palabra con pareja que suena igual (basto/vasto, cima/sima, grabar/gravar) y eliges qué significa. La letra cambia el significado.",
+    ej: "«sima» → Grieta muy profunda en la tierra (la «cima» es lo alto).",
+    async run(el) {
+      const [w, bien, malos, x] = pick(SIGNIFICA); compUsada = "HOM.BV";
+      const p = byWord.has(w) ? P(byWord.get(w)) : null; if (p) compUsada = p.c;
+      const o = shuffle([bien, ...malos]);
+      el.innerHTML = `<p class="enun">¿Qué significa?</p><div class="palabra">${esc(w)}</div><div id="z"></div>`;
+      const ok = await opciones(el.querySelector("#z"), o, o.indexOf(bien), { fr: true });
+      return { ok, html: `<p><b>${esc(w)}</b>: ${esc(bien.toLowerCase())}.</p><div class="regla"><b>Ojo</b>${esc(x)}</div>` };
+    },
+  },
+  {
+    id: "regla", e: "📏", n: "¿Qué regla se ha saltado?", orig: "Concurso «Ortografiando mi ciudad» (Cuba: explicar la regla incumplida)",
+    desc: "Una palabra mal escrita y su corrección. No basta con saber que está mal: ¿qué regla se ha saltado? Elige entre tres reglas.",
+    ej: "«ombre» → «hombre»: H inicial (palabras que empiezan por h).",
+    async run(el) {
+      const p = palAzar((p) => p.alts.length && COMP(p.c)[1] && !p.c.startsWith("ACE.SILABAS"));
+      const mal = pick(p.alts); const blq = p.c.split(".")[0];
+      const otras = shuffle(Object.keys(D.C).filter((c) => c.split(".")[0] !== blq && COMP(c)[1] && !c.startsWith("PUN.") && !c.startsWith("MAY."))).slice(0, 2);
+      const o = shuffle([p.c, ...otras]);
+      el.innerHTML = `<p class="enun">¿Qué regla se ha saltado?</p><div class="palabra" style="font-size:30px"><s>${esc(mal)}</s> → ${esc(p.w)}</div><div id="z"></div>`;
+      const ok = await opciones(el.querySelector("#z"), o.map((c) => COMP(c)[0]), o.indexOf(p.c), { fr: true });
+      return { ok, html: reglaDe(p.c) };
+    },
+  },
+  {
+    id: "olimpiada", e: "🏅", n: "Examen de olimpiada", orig: "Olimpiada de Lengua (Alicante) + concurso online de Castilla y León con Walinwa",
+    desc: "10 preguntas tipo test en 3 minutos, con las reglas de una olimpiada: +1 por acierto, −0,5 por fallo y 0 si pasas. ¿Te la juegas o pasas? Al final, medalla de bronce, plata u oro y tu medallero.",
+    ej: "8 aciertos, 1 fallo, 1 pasada → 7,5 → 🥈 plata.",
+    async run(el) {
+      const pregs = [];
+      const pool = shuffle(MAN.elige.concat(MAN.hueco, MAN.junto)).slice(0, 6);
+      pool.forEach((m) => { const o = shuffle(m.o.map((t, i) => [t, i === m.a])); pregs.push({ q: m.q.includes("___") ? m.q : m.q, o: o.map((x) => x[0]), a: o.findIndex((x) => x[1]), sol: m.o[m.a], c: m.c }); });
+      while (pregs.length < 10) { const p = palAzar((p) => p.alts.length >= 2 && p.d >= 2); const o = shuffle([p.w, ...p.alts.slice(0, 2)]); pregs.push({ q: "¿Cuál está bien escrita?", o, a: o.indexOf(p.w), sol: p.w, c: p.c }); }
+      const lista = shuffle(pregs); const fin = Date.now() + 180000;
+      let bien = 0, mal = 0, pasa = 0; const fallos = []; let tic;
+      for (let n = 0; n < lista.length; n++) {
+        if (Date.now() >= fin) { pasa += lista.length - n; break; }
+        const it = lista[n];
+        el.innerHTML = `<div class="hud"><span>${n + 1}/10</span><span>${(bien - mal / 2).toLocaleString("es")} pts</span><span id="tt"></span></div>
+          <p class="enun" style="margin-top:10px">${esc(it.q).replace("___", '<span style="border-bottom:3px solid #000;padding:0 18px"></span>')}</p><div id="z"></div>
+          <button class="btn" style="width:100%;margin-top:8px" id="pasa">Paso (0 puntos)</button>`;
+        const pinta = () => { const s = Math.max(0, Math.ceil((fin - Date.now()) / 1000)); const t = el.querySelector("#tt"); if (t) t.textContent = `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+        pinta(); clearInterval(tic); tic = setInterval(pinta, 250);
+        const r = await Promise.race([
+          opciones(el.querySelector("#z"), it.o, it.a, { dos: it.o.length === 2 }),
+          new Promise((res) => (el.querySelector("#pasa").onclick = () => res("pasa"))),
+          new Promise((res) => setTimeout(() => res("tiempo"), Math.max(0, fin - Date.now()))),
+        ]);
+        if (r === true) bien++; else if (r === false) { mal++; fallos.push(it); } else { pasa++; if (r === "tiempo") { pasa += lista.length - n - 1; break; } }
+        el.querySelectorAll("button").forEach((b) => b.disabled = true);
+        await new Promise((res) => setTimeout(res, r === "pasa" ? 150 : 600));
+      }
+      clearInterval(tic);
+      const nota = Math.max(0, bien - mal / 2);
+      const med = nota >= 9 ? ["🥇", "oro"] : nota >= 7 ? ["🥈", "plata"] : nota >= 5 ? ["🥉", "bronce"] : null;
+      const mdl = ls.get("medallas", { oro: 0, plata: 0, bronce: 0 }); if (med) { mdl[med[1]]++; ls.set("medallas", mdl); }
+      const rec = ls.get("rec.olimpiada", 0); if (nota > rec) ls.set("rec.olimpiada", nota);
+      if (fallos[0]) compUsada = fallos[0].c;
+      return { ok: nota >= 7, html: `<div style="text-align:center;font-size:64px;line-height:1">${med ? med[0] : "📝"}</div>
+        <p style="text-align:center"><b>${nota.toLocaleString("es")} / 10</b>${med ? ` · medalla de ${med[1]}` : " · sin medalla (5 para el bronce)"}</p>
+        <p class="sub" style="text-align:center">${bien} aciertos · ${mal} fallos (−${(mal / 2).toLocaleString("es")}) · ${pasa} sin contestar</p>
+        <p style="text-align:center">Medallero: 🥇 ${mdl.oro} · 🥈 ${mdl.plata} · 🥉 ${mdl.bronce}${nota > rec ? " · 🏆 ¡récord!" : ""}</p>
+        ${fallos.slice(0, 3).map((f) => `<p>Era <b>${esc(f.sol)}</b>.</p>`).join("")}${botonCompartir(`🏅 ${nota.toLocaleString("es")}/10 en el Examen de olimpiada de Ortografía 10${med ? ` (${med[1]})` : ""}.`, nota.toLocaleString("es"), "en el Examen de olimpiada")}` };
+    },
+  },
+  {
+    id: "final", e: "🎙️", n: "La final en directo", orig: "Concurso Hispanoamericano de Ortografía (fase final: eliminación directa)",
+    desc: "Como la final del Concurso Hispanoamericano: rondas de dificultad creciente y quien falla queda eliminado. Primero palabras (20 s), luego palabras difíciles y al final frases (30 s). ¿Hasta qué ronda llegas?",
+    ej: "Ronda 13 de 20: eliminado en «onceava → undécima».",
+    async run(el) {
+      const rec = ls.get("rec.final", 0); const usadas = new Set(); let ronda = 0, caida = null;
+      const frases = shuffle(MAN.hueco.concat(MAN.junto).filter((m) => m.d >= 2));
+      while (ronda < 20) {
+        let q, o, a, sol, c, seg;
+        if (ronda < 12) { const p = palAzar((p) => p.alts.length >= 1 && !usadas.has(p.w) && p.d === (ronda < 6 ? 1 : 2) && p.w.length > (ronda < 6 ? 3 : 6)); usadas.add(p.w); o = shuffle([p.w, ...p.alts.slice(0, 2)]); a = o.indexOf(p.w); sol = p.w; c = p.c; q = "¿Cómo se escribe?"; seg = 20; }
+        else { const m = frases[ronda - 12] || pick(MAN.hueco); const oo = shuffle(m.o.map((t, i) => [t, i === m.a])); o = oo.map((x) => x[0]); a = oo.findIndex((x) => x[1]); sol = m.o[m.a]; c = m.c; q = m.q; seg = 30; }
+        const fase = ronda < 6 ? "Palabras" : ronda < 12 ? "Palabras difíciles" : "Frases";
+        el.innerHTML = `<div class="hud"><span>Ronda ${ronda + 1}/20</span><span>${fase}</span><span>Récord ${rec}</span></div><div class="barra-t"><i id="bt"></i></div>
+          <p class="enun" style="margin-top:12px">${esc(q).replace("___", '<span style="border-bottom:3px solid #000;padding:0 18px"></span>')}</p><div id="z"></div>`;
+        const bt = el.querySelector("#bt"); bt.style.transition = "none"; bt.style.width = "100%"; void bt.offsetWidth; bt.style.transition = `width ${seg * 1000}ms linear`; bt.style.width = "0%";
+        let tim; const ok = await Promise.race([opciones(el.querySelector("#z"), o, a, { dos: o.length === 2 }), new Promise((r) => (tim = setTimeout(() => r(null), seg * 1000)))]);
+        clearTimeout(tim);
+        if (!ok) { el.querySelectorAll(".op").forEach((b) => { b.disabled = true; if (+b.dataset.i === a) b.classList.add("ok"); }); caida = { sol, c, tiempo: ok === null }; await new Promise((r) => setTimeout(r, 900)); break; }
+        ronda++; await new Promise((r) => setTimeout(r, 450));
+      }
+      const nuevo = ronda > rec; if (nuevo) ls.set("rec.final", ronda);
+      if (caida) compUsada = caida.c;
+      return { ok: ronda >= 10, html: `<p>${ronda === 20 ? "🏆 <b>¡Campeón! Has superado las 20 rondas.</b>" : `Eliminado en la ronda <b>${ronda + 1}</b>${caida.tiempo ? " (se acabó el tiempo)" : ""}.`} ${nuevo ? "🏆 ¡Nuevo récord!" : `Récord: ${rec}.`}</p>${caida ? `<p>Era <b>${esc(caida.sol)}</b>.</p>${reglaDe(caida.c)}` : ""}${botonCompartir(`🎙️ He llegado a la ronda ${Math.min(ronda + 1, 20)} de la Final en directo de Ortografía 10.`, ronda, "rondas superadas en la Final")}` };
+    },
+  },
+  {
+    id: "texto", e: "📝", n: "Corrige el texto", orig: "Olimpiada de Lengua (Alicante): prueba de corrección de textos",
+    desc: "Un párrafo con un número exacto de faltas. Te digo cuántas hay: tócalas todas y pulsa «Corregir». Como la prueba de corrección de textos de las olimpiadas, pero sin teclear.",
+    ej: "«Hay 3 faltas» → estubo, aver, echo.",
+    async run(el) {
+      let toks = [], cand = [];
+      for (let k = 0; k < 6 && cand.length < 3; k++) {
+        const fr = [pick(D.F)[0], pick(D.F)[0]].join(" "); toks = tokens(fr);
+        cand = shuffle(toks.map((t, i) => [t, i]).filter(([t]) => t.length > 3 && byWord.has(t) && P(byWord.get(t)).alts.length));
+      }
+      const n = Math.min(3, cand.length); const errs = new Map();
+      for (let k = 0; k < n; k++) { const [t, i] = cand[k]; const p = P(byWord.get(t)); const alt = pick(p.alts); toks[i] = alt; errs.set(i, { mal: alt, bien: t, c: p.c }); }
+      el.innerHTML = `<p class="enun">Hay <b>${n} faltas</b>. Tócalas todas.</p><div class="frase" style="font-size:18px;line-height:1.7">${toks.map((t, i) => esPal(t) ? `<button class="tok" data-i="${i}">${esc(t)}</button>` : esc(t)).join("")}</div>
+        <button class="btn neg" style="width:100%;margin-top:12px" id="corr">Corregir</button>`;
+      el.querySelectorAll(".tok").forEach((b) => b.onclick = () => b.classList.toggle("sel"));
+      await new Promise((r) => (el.querySelector("#corr").onclick = r));
+      let hall = 0, malas = 0;
+      el.querySelectorAll(".tok").forEach((b) => { const i = +b.dataset.i, s = b.classList.contains("sel"); b.disabled = true; b.classList.remove("sel"); if (errs.has(i)) { b.classList.add(s ? "ok" : "era"); if (s) hall++; } else if (s) { b.classList.add("mal"); malas++; } });
+      el.querySelector("#corr").remove();
+      const lista = [...errs.values()]; if (lista[0]) compUsada = lista[0].c;
+      return { ok: hall === n && !malas, html: `<p><b>${hall} de ${n}</b> encontradas${malas ? ` · ${malas} marcada${malas > 1 ? "s" : ""} sin ser falta` : ""}.</p>${lista.map((e) => `<p>«<s>${esc(e.mal)}</s>» → <b>${esc(e.bien)}</b></p>`).join("")}` };
+    },
+  },
 ];
 const TIPO = Object.fromEntries(TIPOS.map((t) => [t.id, t]));
 
@@ -1923,6 +2308,18 @@ const VA = {
   clasifica: [2, 3, "Deslizar a un lado u otro es el gesto más rápido del móvil: arcade de «una más»."],
   repaso: [1, 3, "Poco vistoso, pero la repetición a los pocos días es lo que fija la ortografía."],
   razon: [3, 2, "Las discusiones de grupo sobre cómo se escribe algo son de lo más viral."],
+  triple: [2, 2, "El clásico del Concurso Hispanoamericano: tres frases, una perfecta. Muy de «¿cuál elegirías?» en historias."],
+  serie: [2, 2, "Rápido y limpio; las series de palabras raras dan para «solo el 10 % acierta»."],
+  rejilla: [2, 3, "No saber cuántas faltas hay obliga a mirar todas: engancha como un «busca las diferencias»."],
+  defini: [2, 2, "Adivinas la palabra al instante y la trampa está en escribirla bien."],
+  familia: [2, 2, "hueso → óseo sorprende siempre: buen post de «¿lo sabías?»."],
+  paronimo: [3, 2, "«Metereológico», «preveer», «onceava»: los errores de cultos dan mucho debate."],
+  contexto: [2, 2, "Una palabra y tres usos: obliga a entender, no a memorizar."],
+  significa: [2, 2, "La letra que cambia el significado (cima/sima) es muy de reel corto."],
+  regla: [1, 2, "Más de estudio, pero fija el porqué de cada falta."],
+  olimpiada: [3, 3, "Examen con medalla y medallero: ¿arriesgo o paso? Y la medalla se comparte sola."],
+  final: [3, 3, "Muerte súbita como en la final de la tele: «¿hasta qué ronda llegas?» es un reto perfecto."],
+  texto: [2, 2, "Saber cuántas faltas hay y no encontrar la última pica mucho."],
 };
 const puntos = (n) => "●".repeat(n) + "○".repeat(3 - n);
 
@@ -2151,7 +2548,7 @@ function valorar() {
   const n = (f) => TIPOS.filter(f).length;
   $main.innerHTML = `
     <h2>¿Qué ejercicios te gustan?</h2>
-    <p class="sub">${TIPOS.length} tipos, sacados de Projet Voltaire, de cuentas de ortografía de Instagram de lo que ya teníamos en Orto y de juegos de palabras. «Viral» y «adictivo» son mi estimación, no un dato medido. Con 👍 eliges de 1 a 5 ★: cuantas más estrellas, más te sale al jugar. Los 👎 dejan de salir.</p>
+    <p class="sub">${TIPOS.length} tipos, sacados de Projet Voltaire, de cuentas de ortografía de Instagram, de olimpiadas y concursos de ortografía (Concurso Hispanoamericano, Olimpiada de Lengua, spelling bees), de lo que ya teníamos en Orto y de juegos de palabras. «Viral» y «adictivo» son mi estimación, no un dato medido. Con 👍 eliges de 1 a 5 ★: cuantas más estrellas, más te sale al jugar. Los 👎 dejan de salir.</p>
     <div class="filtros">
       <button data-f="todos" class="${filtro === "todos" ? "on" : ""}">Todos ${TIPOS.length}</button>
       <button data-f="sin" class="${filtro === "sin" ? "on" : ""}">Sin valorar ${n((t) => !v[t.id])}</button>

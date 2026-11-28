@@ -159,6 +159,12 @@
     .fichas-l.tap span { cursor: pointer; user-select: none; }
     .fichas-l span.ok { background: #000; color: #fff; }
     .fichas-l span.sel { outline: 3px solid var(--mal); }
+    .rej { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .rej button { border: 2px solid var(--ink); background: var(--bg); color: var(--ink); border-radius: 12px; padding: 12px 4px; font-size: 15px; font-weight: 600; word-break: break-word; }
+    .rej button.sel, .rej button.ok { background: var(--ink); color: var(--bg); }
+    .rej button.mal { background: var(--mal); border-color: var(--mal); color: #fff; }
+    .rej button.era { outline: 3px dashed var(--mal); outline-offset: 1px; }
+    .tok.sel { background: var(--ink); color: var(--bg); }
     .hud { display: flex; justify-content: space-between; font-family: "P10", var(--sans); font-weight: 800; font-size: 16px; margin-bottom: 8px; }
     .barra-t { height: 8px; background: var(--soft); border-radius: 9px; overflow: hidden; }
     .barra-t i { display: block; height: 100%; background: #000; width: 100%; }
