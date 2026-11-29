@@ -60,10 +60,19 @@ def _empresas():
         cfg = open(os.path.join(HERE, "..", "config.js")).read()
         key = re.search(r'eyJ[^"]*', cfg).group(0)
         url = re.search(r"https://[a-z0-9]*\.supabase\.co", cfg).group(0)
-        req = urllib.request.Request(url + "/rest/v1/empleo_empresas?select=nombre,sector,data_ai,top,ats,ats_token,portal_url&activa=eq.true",
-                                     headers={"apikey": key, "Authorization": "Bearer " + key})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            rows = json.load(r)
+        # PostgREST devuelve como mucho 1000 filas por petición: hay que paginar
+        # (con más de 1000 compañías, el resto se quedaba sin consultar).
+        rows, off = [], 0
+        while True:
+            req = urllib.request.Request(url + "/rest/v1/empleo_empresas?select=nombre,sector,data_ai,top,ats,ats_token,portal_url"
+                                         f"&activa=eq.true&order=nombre&limit=1000&offset={off}",
+                                         headers={"apikey": key, "Authorization": "Bearer " + key})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                page = json.load(r)
+            rows += page
+            if len(page) < 1000:
+                break
+            off += 1000
         if rows:
             return rows
     except Exception as ex:
@@ -75,6 +84,10 @@ EMPRESAS = _empresas()
 if os.environ.get("SOLO_EMPRESAS"):  # p. ej. SOLO_EMPRESAS="Tinybird,EDB": solo esos portales
     _solo = {x.strip().lower() for x in os.environ["SOLO_EMPRESAS"].split(",")}
     EMPRESAS = [e for e in EMPRESAS if e["nombre"].lower() in _solo]
+
+if os.environ.get("PORTALES_LOTE"):  # "i/n": solo el lote i de n de las compañías (cada orden < 10 min)
+    _i, _n = map(int, os.environ["PORTALES_LOTE"].split("/"))
+    EMPRESAS = EMPRESAS[_i - 1::_n]
 
 PARTNER = re.compile(r"partner|alliance|channel|ecosystem|reseller|\bGSI\b|system integrator|\bISV\b", re.I)
 PARTNER_NO = re.compile(r"business partner|people partner|hr partner|talent|recruit|\bHR\b|finance partner|payroll|design partner|accountant|counsel|legal|engineer\b|developer|scientist|\bSDR\b|sales development rep|marketing channels?|growth marketing|channel sales representative|product manager|funding|membership|client partner|partner funding|delivery partner|partner site|partner operations analyst|people operations|customer success partner|client success partner|care partner|junior partner|m&a|language|resource partner|customer care|coordinator|influencer|creator|omnichannel|technical lead|health partnership|student|physicist|product success|sales partner –|staffing|sponsorship|care representative|partner success manager ii", re.I)
@@ -547,6 +560,17 @@ def linkedin(busquedas=None, max_pag=400):
     # dejan de pedir listados al 45 % del tiempo y fichas al 100 %, y se
     # devuelve lo leído hasta entonces (las ofertas sin ficha se descartan).
     limite = float(os.environ.get("LINKEDIN_LIMITE", 0))
+    # LINKEDIN_RECIENTES=<seg>: solo ofertas publicadas en los últimos <seg>
+    # segundos (filtro f_TPR de LinkedIn; 604800 = una semana). Los listados
+    # quedan mucho más cortos y en una rutina diaria caben todas las consultas
+    # del lote antes del tope de tiempo, en vez de solo la primera.
+    recientes = os.environ.get("LINKEDIN_RECIENTES")
+    if recientes:
+        busquedas = [(q, {**extra, "f_TPR": "r" + recientes, "sortBy": "DD"}) for q, extra in busquedas]
+    # LINKEDIN_MAX_PAG=<n>: tope de páginas (de 10) por consulta, para que una
+    # sola consulta muy larga no se coma el tiempo de las demás del lote.
+    if os.environ.get("LINKEDIN_MAX_PAG"):
+        max_pag = int(os.environ["LINKEDIN_MAX_PAG"]) * 10
     t0 = time.time()
     fuera = lambda frac=1.0: bool(limite) and time.time() - t0 > limite * frac
     for q, extra in busquedas:
