@@ -138,11 +138,23 @@
 
   <div id="modal"></div>
 
+  <div id="lock" style="position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px">
+    <form id="lockf" style="background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;width:100%;max-width:340px;text-align:center">
+      <div style="font-size:40px">🔒</div>
+      <h2 style="margin:6px 0 4px">SHS Ranking</h2>
+      <div class="muted" style="margin-bottom:14px">Introduce el PIN para entrar</div>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" autofocus placeholder="PIN"
+        style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:20px;text-align:center;letter-spacing:4px" />
+      <div id="lerr" style="color:var(--v-fracaso);font-size:13px;min-height:20px;margin:8px 0"></div>
+      <button class="btn" id="lbtn" style="width:100%;padding:12px;font-size:16px">Entrar</button>
+    </form>
+  </div>
+
   <script src="config.js"></script>
-  <script src="data.js"></script>
+  <script src="data.enc.js"></script>
   <script>
-  (function () {
-    const D = (window.SHS_DATA || []).slice();
+  window.SHS_START = function (DATA) {
+    const D = DATA.slice();
     const CFG = window.SHS_CONFIG;
     // ranking global estable
     D.sort((a, b) => (b.puntuacion - a.puntuacion) || confR(b) - confR(a) || (b.menciones || 1) - (a.menciones || 1) || a.nombre.localeCompare(b.nombre));
@@ -305,6 +317,41 @@
       navigator.serviceWorker.register("sw.js").catch(() => {});
       navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && e.data.type === "new-version") location.reload(); });
     }
+  };
+
+  // Puerta de entrada: los datos van cifrados; el PIN deriva la clave (PBKDF2 → AES-GCM).
+  (function () {
+    const b64 = (x) => Uint8Array.from(atob(x), (c) => c.charCodeAt(0));
+    const E = window.SHS_ENC, KEYSTORE = "shs-key";
+    async function decrypt(key) {
+      const buf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(E.iv) }, key, b64(E.ct));
+      return JSON.parse(new TextDecoder().decode(buf));
+    }
+    const importKey = (raw) => crypto.subtle.importKey("raw", raw, "AES-GCM", true, ["decrypt"]);
+    async function enter(key) {
+      const data = await decrypt(key);
+      document.getElementById("lock").remove();
+      window.SHS_START(data);
+    }
+    (async () => {
+      try { const k = localStorage.getItem(KEYSTORE); if (k) { await enter(await importKey(b64(k))); return; } } catch (e) { try { localStorage.removeItem(KEYSTORE); } catch (e2) {} }
+      document.getElementById("pin").focus();
+    })();
+    document.getElementById("lockf").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const btn = document.getElementById("lbtn"), err = document.getElementById("lerr"), pin = document.getElementById("pin");
+      btn.disabled = true; err.textContent = "Comprobando…";
+      try {
+        const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin.value), "PBKDF2", false, ["deriveKey"]);
+        const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(E.salt), iterations: E.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
+        await enter(key);
+        try { localStorage.setItem(KEYSTORE, btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey("raw", key))))); } catch (e) {}
+      } catch (e) {
+        err.textContent = "PIN incorrecto"; pin.value = ""; pin.focus();
+        await new Promise((r) => setTimeout(r, 1200));
+      }
+      btn.disabled = false;
+    });
   })();
   </script>
 </body>
