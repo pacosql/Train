@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>SHS Ranking</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1b2a4a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SHS" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg:#f4f5f8; --surface:#fff; --surface-2:#eceef4; --text:#16203a; --text-2:#5d6783; --line:#dde1ec;
+      --accent:#3b5bdb; --gold:#d99a16;
+      --v-exito:#16855a; --v-moderado:#5aa02c; --v-incierto:#d99a16; --v-sin:#e0793a; --v-fracaso:#cf4b3f; --v-datos:#7c869e;
+      --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#0e1424; --surface:#172036; --surface-2:#222d49; --text:#e8ecf7; --text-2:#97a3c2; --line:#2a3656;
+        --accent:#7f9bff; --gold:#f2b938; --v-exito:#3fc98b; --v-moderado:#8fcf55; --v-incierto:#f2b938; --v-sin:#f29a5c; --v-fracaso:#f0776b; --v-datos:#8b95b0; }
+    }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; padding-bottom:calc(20px + var(--safe-bottom)); }
+    .wrap { max-width:1000px; margin:0 auto; padding:calc(12px + var(--safe-top)) 16px 16px; }
+    h1 { font-size:21px; margin:4px 0 2px; }
+    .muted { color:var(--text-2); font-size:13px; }
+    .home { color:var(--text-2); text-decoration:none; font-size:13px; }
+    .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:12px 0; }
+    @media (min-width:640px){ .stats{ grid-template-columns:repeat(4,1fr);} }
+    .stat { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:10px 12px; }
+    .stat b { font-size:22px; display:block; } .stat span { font-size:12px; color:var(--text-2); }
+    .tabs { display:flex; gap:6px; margin:10px 0; overflow-x:auto; position:sticky; top:0; z-index:4; padding:6px 0; background:var(--bg); }
+    .tab { border:1px solid var(--line); background:var(--surface); color:var(--text); border-radius:999px; padding:8px 14px; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; }
+    .tab.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .filters { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+    @media (min-width:700px){ .filters{ grid-template-columns:2fr repeat(5,1fr);} }
+    .filters input,.filters select { width:100%; padding:9px 10px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--text); font-size:14px; }
+    .filters input { grid-column:1/-1; }
+    @media (min-width:700px){ .filters input{ grid-column:auto; } }
+    .count { font-size:13px; color:var(--text-2); margin:4px 2px 8px; }
+    .rank { font-variant-numeric:tabular-nums; font-weight:800; color:var(--text-2); }
+    .rank.top { color:var(--gold); }
+    .pill { display:inline-block; font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; color:#fff; white-space:nowrap; }
+    .pill.exito{background:var(--v-exito)} .pill.moderado{background:var(--v-moderado)} .pill.incierto{background:var(--v-incierto)}
+    .pill.sin{background:var(--v-sin)} .pill.fracaso{background:var(--v-fracaso)} .pill.datos{background:var(--v-datos)}
+    .chip { display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px; background:var(--surface-2); color:var(--text-2); margin:2px 4px 2px 0; }
+    .score { display:flex; align-items:center; gap:6px; }
+    .score .bar { flex:1; height:6px; background:var(--surface-2); border-radius:3px; overflow:hidden; min-width:40px; }
+    .score .bar i { display:block; height:100%; border-radius:3px; }
+    .score b { font-variant-numeric:tabular-nums; min-width:26px; text-align:right; }
+
+    /* tabla */
+    .tbl { width:100%; border-collapse:collapse; background:var(--surface); border:1px solid var(--line); border-radius:14px; overflow:hidden; font-size:14px; }
+    .tbl th { text-align:left; font-size:12px; color:var(--text-2); padding:9px 10px; background:var(--surface-2); cursor:pointer; white-space:nowrap; user-select:none; }
+    .tbl td { padding:9px 10px; border-top:1px solid var(--line); vertical-align:middle; }
+    .tbl tr.row { cursor:pointer; } .tbl tr.row:hover { background:var(--surface-2); }
+    .tbl .nm { font-weight:700; } .tbl .sm { font-size:12px; color:var(--text-2); }
+    @media (max-width:700px){ .tbl .hide-s{ display:none; } }
+    .tblwrap { overflow-x:auto; }
+    .only-s { display:none; margin-top:4px; } @media (max-width:700px){ .only-s{ display:block; } }
+
+    /* fichas */
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:12px; }
+    .fic { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px; cursor:pointer; display:flex; flex-direction:column; gap:8px; position:relative; }
+    .fic:hover { border-color:var(--accent); }
+    .fic .top { display:flex; align-items:flex-start; gap:10px; }
+    .fic .rk { font-size:22px; font-weight:800; min-width:42px; }
+    .fic h3 { margin:0; font-size:16px; line-height:1.25; }
+    .fic p { margin:0; font-size:13.5px; line-height:1.45; color:var(--text); }
+    .fic .star { position:absolute; right:12px; top:10px; font-size:16px; }
+
+    /* resumen */
+    .card { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:12px; }
+    .card h2 { font-size:15px; margin:0 0 10px; }
+    .hrow { display:flex; align-items:center; gap:8px; margin:6px 0; font-size:13px; }
+    .hrow .lb { width:150px; flex:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .hrow .hb { flex:1; height:14px; background:var(--surface-2); border-radius:7px; overflow:hidden; }
+    .hrow .hb i { display:block; height:100%; border-radius:7px; background:var(--accent); }
+    .hrow .vl { width:70px; text-align:right; font-variant-numeric:tabular-nums; color:var(--text-2); flex:none; }
+    .insights { display:grid; gap:8px; font-size:14px; line-height:1.45; }
+    .insights div { background:var(--surface-2); border-radius:12px; padding:10px 12px; }
+
+    /* detalle */
+    .sheet-bg { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:10; display:flex; align-items:flex-end; justify-content:center; }
+    .sheet { background:var(--surface); width:100%; max-width:640px; border-radius:22px 22px 0 0; padding:18px 18px calc(18px + var(--safe-bottom)); max-height:92vh; overflow:auto; }
+    @media (min-width:700px){ .sheet-bg{ align-items:center; } .sheet{ border-radius:22px; } }
+    .sheet h3 { margin:0 0 4px; font-size:20px; }
+    .kv { display:grid; grid-template-columns:110px 1fr; gap:6px 10px; font-size:14px; margin:12px 0; }
+    .kv dt { color:var(--text-2); } .kv dd { margin:0; }
+    .sheet a { color:var(--accent); word-break:break-all; }
+    .sheet textarea { width:100%; min-height:70px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--text); padding:8px; font:inherit; font-size:14px; }
+    .btn { border:0; border-radius:12px; padding:10px 14px; font-size:14px; font-weight:700; cursor:pointer; background:var(--accent); color:#fff; }
+    .btn.ghost { background:var(--surface-2); color:var(--text); }
+    .row-btns { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+    .empty { text-align:center; padding:40px 10px; color:var(--text-2); }
+    .build { text-align:center; font-size:11px; color:var(--text-2); margin-top:18px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="home" href="../">← Train</a>
+    <h1>🏆 Side Hustle Saturday · Ranking</h1>
+    <div class="muted" id="sub"></div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-v="lista">📋 Lista</button>
+      <button class="tab" data-v="fichas">🗂️ Fichas</button>
+      <button class="tab" data-v="resumen">📊 Resumen</button>
+      <button class="tab" data-v="fav">⭐ Favoritos</button>
+    </div>
+
+    <div class="filters" id="filters">
+      <input id="q" type="search" placeholder="Buscar nombre, autor, descripción…" />
+      <select id="fCat"></select>
+      <select id="fVer"></select>
+      <select id="fCap"></select>
+      <select id="fEst"></select>
+      <select id="fSort">
+        <option value="puntuacion">Orden: ranking</option>
+        <option value="reciente">Más recientes</option>
+        <option value="antiguo">Más antiguos</option>
+        <option value="menciones">Más mencionados</option>
+        <option value="nombre">Nombre A–Z</option>
+      </select>
+    </div>
+
+    <div id="view"></div>
+    <div class="muted" style="margin-top:16px">Ranking = puntuación 0–100 estimada navegando por internet en diciembre de 2026 (¿sigue vivo?, ¿hay tracción verificable?). Es una valoración orientativa, no un dato oficial; “sin datos” significa que no se encontró huella suficiente.</div>
+    <div class="build">build __BUILD_ID__</div>
+  </div>
+
+  <div id="modal"></div>
+
+  <script src="config.js"></script>
+  <script src="data.js"></script>
+  <script>
+  (function () {
+    const D = (window.SHS_DATA || []).slice();
+    const CFG = window.SHS_CONFIG;
+    // ranking global estable
+    D.sort((a, b) => (b.puntuacion - a.puntuacion) || confR(b) - confR(a) || (b.menciones || 1) - (a.menciones || 1) || a.nombre.localeCompare(b.nombre));
+    function confR(x) { return { alta: 2, media: 1, baja: 0 }[x.confianza] || 0; }
+    D.forEach((x, i) => { x._rank = i + 1; x._id = (x.nombre + "|" + (x.primera_mencion || "")).toLowerCase(); });
+
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const vcls = (v) => ({ "éxito": "exito", "éxito moderado": "moderado", "incierto": "incierto", "sin tracción": "sin", "fracaso": "fracaso", "sin datos": "datos" }[v] || "datos");
+    const vcol = (v) => `var(--v-${vcls(v)})`;
+    const CAPL = { "ninguno-bajo": "Capital bajo/ninguno", medio: "Capital medio", alto: "Capital alto", desconocido: "Capital desconocido" };
+    const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : "");
+
+    // marcas (favoritos + notas): Supabase con respaldo local
+    let marcas = {};
+    try { marcas = JSON.parse(localStorage.getItem("shs-marcas") || "{}"); } catch (e) {}
+    const sbH = { apikey: CFG.anonKey, Authorization: "Bearer " + CFG.anonKey, "Content-Type": "application/json" };
+    const T = CFG.url + "/rest/v1/" + CFG.tablePrefix + "marcas";
+    async function loadMarcas() {
+      try {
+        const r = await fetch(T + "?select=proyecto,favorito,nota", { headers: sbH });
+        if (!r.ok) return;
+        (await r.json()).forEach((m) => { marcas[m.proyecto] = { favorito: m.favorito, nota: m.nota }; });
+        localStorage.setItem("shs-marcas", JSON.stringify(marcas));
+        render();
+      } catch (e) {}
+    }
+    async function saveMarca(id, m) {
+      marcas[id] = m;
+      try { localStorage.setItem("shs-marcas", JSON.stringify(marcas)); } catch (e) {}
+      try {
+        await fetch(T, { method: "POST", headers: { ...sbH, Prefer: "resolution=merge-duplicates" },
+          body: JSON.stringify({ proyecto: id, favorito: !!m.favorito, nota: m.nota || "", updated_at: new Date().toISOString() }) });
+      } catch (e) {}
+    }
+    const isFav = (x) => !!(marcas[x._id] && marcas[x._id].favorito);
+
+    // stats
+    const n = D.length;
+    const ok = D.filter((x) => x.veredicto === "éxito" || x.veredicto === "éxito moderado").length;
+    const vivos = D.filter((x) => x.estado === "activo" || x.estado === "adquirido" || x.estado === "pivotado").length;
+    const media = n ? Math.round(D.reduce((s, x) => s + x.puntuacion, 0) / n) : 0;
+    $("#sub").textContent = `${n} proyectos extraídos del grupo Day 2 Investing (2021–2026) · comprobados en dic-2026`;
+    $("#stats").innerHTML = [[n, "proyectos"], [ok, "éxito / éxito moderado"], [vivos, "activos hoy"], [media, "puntuación media"]]
+      .map(([a, b]) => `<div class="stat"><b>${a}</b><span>${b}</span></div>`).join("");
+
+    // filtros
+    const uniq = (k) => [...new Set(D.map((x) => x[k]).filter(Boolean))].sort((a, b) => String(a).localeCompare(b));
+    const opt = (id, all, vals, lab) => { $(id).innerHTML = `<option value="">${all}</option>` + vals.map((v) => `<option value="${esc(v)}">${esc(lab ? lab(v) : v)}</option>`).join(""); };
+    opt("#fCat", "Todas las categorías", uniq("categoria"));
+    opt("#fVer", "Todos los veredictos", ["éxito", "éxito moderado", "incierto", "sin tracción", "fracaso", "sin datos"].filter((v) => D.some((x) => x.veredicto === v)));
+    opt("#fCap", "Cualquier capital", ["ninguno-bajo", "medio", "alto", "desconocido"], (v) => CAPL[v]);
+    opt("#fEst", "Cualquier estado", uniq("estado"));
+
+    let view = "lista", sortCol = null, sortDir = 1;
+    function filtered() {
+      const q = $("#q").value.trim().toLowerCase();
+      let L = D.filter((x) =>
+        (!q || (x.nombre + " " + x.autor + " " + x.descripcion + " " + x.categoria).toLowerCase().includes(q)) &&
+        (!$("#fCat").value || x.categoria === $("#fCat").value) &&
+        (!$("#fVer").value || x.veredicto === $("#fVer").value) &&
+        (!$("#fCap").value || x.capital === $("#fCap").value) &&
+        (!$("#fEst").value || x.estado === $("#fEst").value) &&
+        (view !== "fav" || isFav(x)));
+      const s = $("#fSort").value;
+      const cmp = { puntuacion: (a, b) => a._rank - b._rank, reciente: (a, b) => String(b.primera_mencion).localeCompare(a.primera_mencion) || a._rank - b._rank,
+        antiguo: (a, b) => String(a.primera_mencion).localeCompare(b.primera_mencion) || a._rank - b._rank,
+        menciones: (a, b) => (b.menciones || 1) - (a.menciones || 1) || a._rank - b._rank, nombre: (a, b) => a.nombre.localeCompare(b.nombre) }[s];
+      L.sort(cmp);
+      if (sortCol) L.sort((a, b) => { const x = a[sortCol], y = b[sortCol]; return (typeof x === "number" ? x - y : String(x).localeCompare(String(y))) * sortDir; });
+      return L;
+    }
+
+    const scoreBar = (x) => `<div class="score"><div class="bar"><i style="width:${x.puntuacion}%;background:${vcol(x.veredicto)}"></i></div><b>${x.puntuacion}</b></div>`;
+    const rk = (x) => `<span class="rank ${x._rank <= 3 ? "top" : ""}">${x._rank <= 3 ? ["🥇", "🥈", "🥉"][x._rank - 1] : "#" + x._rank}</span>`;
+
+    function renderLista(L) {
+      const th = (k, t, cls) => `<th class="${cls || ""}" data-c="${k}">${t}${sortCol === k ? (sortDir > 0 ? " ▲" : " ▼") : ""}</th>`;
+      return `<div class="tblwrap"><table class="tbl"><thead><tr>${th("_rank", "#")}${th("nombre", "Proyecto")}${th("categoria", "Categoría", "hide-s")}${th("capital", "Capital", "hide-s")}${th("estado", "Estado", "hide-s")}${th("veredicto", "Veredicto", "hide-s")}${th("puntuacion", "Punt.")}</tr></thead><tbody>` +
+        L.map((x) => `<tr class="row" data-i="${x._rank}"><td>${rk(x)}</td><td><div class="nm">${isFav(x) ? "⭐ " : ""}${esc(x.nombre)}</div><div class="sm">${esc(x.autor)} · ${esc(x.primera_mencion)}</div><div class="only-s"><span class="pill ${vcls(x.veredicto)}">${esc(x.veredicto)}</span></div></td>
+          <td class="hide-s">${esc(x.categoria)}</td><td class="hide-s">${esc((CAPL[x.capital] || "").replace("Capital ", ""))}</td><td class="hide-s">${esc(x.estado)}</td>
+          <td class="hide-s"><span class="pill ${vcls(x.veredicto)}">${esc(x.veredicto)}</span></td><td style="min-width:90px">${scoreBar(x)}</td></tr>`).join("") + `</tbody></table></div>`;
+    }
+    function renderFichas(L) {
+      return `<div class="grid">` + L.map((x) => `<div class="fic" data-i="${x._rank}">${isFav(x) ? '<span class="star">⭐</span>' : ""}
+        <div class="top"><div class="rk">${rk(x)}</div><div><h3>${esc(x.nombre)}</h3><div class="muted">${esc(x.autor)} · ${esc(x.primera_mencion)}</div></div></div>
+        <div><span class="pill ${vcls(x.veredicto)}">${esc(x.veredicto)}</span> <span class="chip">${esc(x.categoria)}</span><span class="chip">${esc(CAPL[x.capital] || "")}</span><span class="chip">${esc(x.estado)}</span></div>
+        <p>${esc(x.descripcion)}</p>${scoreBar(x)}</div>`).join("") + `</div>`;
+    }
+    function groupAvg(key) {
+      const g = {}; D.forEach((x) => { (g[x[key]] = g[x[key]] || []).push(x.puntuacion); });
+      return Object.entries(g).map(([k, v]) => ({ k, n: v.length, avg: Math.round(v.reduce((a, b) => a + b, 0) / v.length) })).sort((a, b) => b.avg - a.avg);
+    }
+    function renderResumen() {
+      const hr = (rows, lab, max) => rows.map((r) => `<div class="hrow"><div class="lb" title="${esc(lab(r))}">${esc(lab(r))}</div><div class="hb"><i style="width:${(r.v / max) * 100}%;${r.c ? "background:" + r.c : ""}"></i></div><div class="vl">${r.t}</div></div>`).join("");
+      const ver = ["éxito", "éxito moderado", "incierto", "sin tracción", "fracaso", "sin datos"].map((v) => ({ k: v, v: D.filter((x) => x.veredicto === v).length, c: vcol(v) })).map((r) => ({ ...r, t: r.v + " · " + Math.round((r.v / n) * 100) + "%" }));
+      const cat = groupAvg("categoria").map((r) => ({ k: r.k, v: r.avg, t: r.avg + " (" + r.n + ")" }));
+      const cap = ["ninguno-bajo", "medio", "alto", "desconocido"].map((c) => { const xs = D.filter((x) => x.capital === c); return { k: CAPL[c], v: xs.length ? Math.round(xs.reduce((s, x) => s + x.puntuacion, 0) / xs.length) : 0, t: xs.length ? Math.round(xs.reduce((s, x) => s + x.puntuacion, 0) / xs.length) + " (" + xs.length + ")" : "—" }; });
+      const yr = {}; D.forEach((x) => { const y = String(x.primera_mencion).slice(0, 4); (yr[y] = yr[y] || []).push(x.puntuacion); });
+      const anio = Object.keys(yr).sort().map((y) => ({ k: y, v: Math.round(yr[y].reduce((a, b) => a + b, 0) / yr[y].length), t: Math.round(yr[y].reduce((a, b) => a + b, 0) / yr[y].length) + " (" + yr[y].length + ")" }));
+      const top = D.slice(0, 5).map((x) => x.nombre).join(", ");
+      return `<div class="card"><h2>Veredictos</h2>${hr(ver, (r) => r.k, Math.max(1, ...ver.map((r) => r.v)))}</div>
+        <div class="card"><h2>Puntuación media por categoría (nº de proyectos)</h2>${hr(cat, (r) => r.k, 100)}</div>
+        <div class="card"><h2>Puntuación media según capital necesario</h2>${hr(cap, (r) => r.k, 100)}</div>
+        <div class="card"><h2>Puntuación media según año de publicación</h2>${hr(anio, (r) => r.k, 100)}</div>
+        <div class="card"><h2>Lecturas rápidas</h2><div class="insights">
+          <div>🏆 Top 5: ${esc(top)}.</div>
+          <div>💰 ${D.filter((x) => x.busca_inversion).length} de ${n} proyectos pedían inversores o socios en su post.</div>
+          <div>🔁 Más veces mencionados: ${esc(D.slice().sort((a, b) => (b.menciones || 1) - (a.menciones || 1)).slice(0, 3).map((x) => x.nombre + " (" + (x.menciones || 1) + ")").join(", "))}.</div></div></div>`;
+    }
+
+    function render() {
+      const el = $("#view");
+      $("#filters").style.display = view === "resumen" ? "none" : "";
+      if (view === "resumen") { el.innerHTML = renderResumen(); return; }
+      const L = filtered();
+      if (!L.length) { el.innerHTML = `<div class="empty">${view === "fav" ? "Aún no has marcado favoritos: abre una ficha y pulsa ⭐." : "Nada con esos filtros."}</div>`; return; }
+      el.innerHTML = `<div class="count">${L.length} de ${n} proyectos</div>` + (view === "fichas" ? renderFichas(L) : renderLista(L));
+      el.querySelectorAll("[data-i]").forEach((e) => e.addEventListener("click", () => open(+e.dataset.i)));
+      el.querySelectorAll("th[data-c]").forEach((e) => e.addEventListener("click", () => { const c = e.dataset.c; sortDir = sortCol === c ? -sortDir : 1; sortCol = c; render(); }));
+    }
+
+    function open(rank) {
+      const x = D[rank - 1]; const m = marcas[x._id] || { favorito: false, nota: "" };
+      const u = safeUrl(x.url);
+      $("#modal").innerHTML = `<div class="sheet-bg" id="bg"><div class="sheet">
+        <div class="muted">Puesto ${x._rank} de ${n} · ${esc(x.tipo)}</div>
+        <h3>${esc(x.nombre)}</h3>
+        <div><span class="pill ${vcls(x.veredicto)}">${esc(x.veredicto)}</span> <span class="chip">${esc(x.categoria)}</span><span class="chip">confianza ${esc(x.confianza)}</span></div>
+        <div style="margin-top:10px">${scoreBar(x)}</div>
+        <p style="font-size:14.5px;line-height:1.5">${esc(x.descripcion)}</p>
+        <dl class="kv">
+          <dt>Hoy</dt><dd>${esc(x.estado)} — ${esc(x.evidencia)}</dd>
+          <dt>Capital</dt><dd>${esc(CAPL[x.capital] || "")}. ${esc(x.capital_detalle)}${x.busca_inversion ? " <b>Buscaba inversores/socios.</b>" : ""}</dd>
+          <dt>Autor</dt><dd>${esc(x.autor)} · ${esc(x.hilo)} (${esc(x.menciones || 1)}×)</dd>
+          ${u ? `<dt>Web</dt><dd><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a></dd>` : ""}
+          ${(x.fuentes || []).filter(safeUrl).length ? `<dt>Fuentes</dt><dd>${x.fuentes.filter(safeUrl).map((f) => `<div><a href="${esc(f)}" target="_blank" rel="noopener noreferrer">${esc(f)}</a></div>`).join("")}</dd>` : ""}
+          <dt>Comprobado</dt><dd>${esc(x.comprobado)}</dd>
+        </dl>
+        <textarea id="nota" placeholder="Tu nota…">${esc(m.nota)}</textarea>
+        <div class="row-btns"><button class="btn" id="favb">${m.favorito ? "★ Quitar favorito" : "☆ Favorito"}</button>
+          <button class="btn ghost" id="savn">Guardar nota</button>${safeUrl(x.hilo_url) ? `<a class="btn ghost" style="text-decoration:none;color:var(--text)" href="${esc(x.hilo_url)}" target="_blank" rel="noopener noreferrer">Hilo original</a>` : ""}
+          <button class="btn ghost" id="cls">Cerrar</button></div></div></div>`;
+      const close = () => { $("#modal").innerHTML = ""; render(); };
+      $("#bg").addEventListener("click", (e) => { if (e.target.id === "bg") close(); });
+      $("#cls").onclick = close;
+      $("#favb").onclick = async () => { const cur = marcas[x._id] || { nota: "" }; await saveMarca(x._id, { favorito: !cur.favorito, nota: $("#nota").value }); open(rank); };
+      $("#savn").onclick = async () => { const cur = marcas[x._id] || { favorito: false }; await saveMarca(x._id, { favorito: cur.favorito, nota: $("#nota").value }); $("#savn").textContent = "Guardada ✓"; };
+    }
+
+    $("#tabs").addEventListener("click", (e) => {
+      const b = e.target.closest(".tab"); if (!b) return;
+      view = b.dataset.v; document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t === b)); render();
+    });
+    ["#q", "#fCat", "#fVer", "#fCap", "#fEst", "#fSort"].forEach((s) => $(s).addEventListener("input", () => { sortCol = null; render(); }));
+
+    render(); loadMarcas();
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+      navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && e.data.type === "new-version") location.reload(); });
+    }
+  })();
+  </script>
+</body>
+</html>
