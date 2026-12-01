@@ -120,6 +120,7 @@ Al crear una app nueva `<app>/`:
 | 🧠 GIA | `gia/` (rutina horaria: `gia/RUTINA.md`) | `gia_` |
 | 🏆 Logros | `logros/` | `logros_` |
 | 🔟 Ortografía 10 (la app de ortografía) | `ortografia10/` | `ortografia10_` |
+| 🏆 SHS Ranking | `shs/` | `shs_` |
 
 (Actualiza esta tabla al añadir una app nueva.)
 

@@ -60,6 +60,7 @@ reglas para no interferir con las demás:
 | 🧠 GIA | [`gia/`](./gia) | `/Train/gia/` | `gia_` |
 | 🏆 Logros | [`logros/`](./logros) | `/Train/logros/` | `logros_` |
 | 🔟 Ortografía 10 | [`ortografia10/`](./ortografia10) | `/Train/ortografia10/` | `ortografia10_` |
+| 🏆 SHS Ranking | [`shs/`](./shs) | `/Train/shs/` | `shs_` |
 
 ## Añadir una app nueva
 
