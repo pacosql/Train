@@ -6,6 +6,21 @@ PWA en blanco y negro con el logotipo elegido en [`ortologo/`](../ortologo)
 - **URL:** https://pacosql.github.io/Train/ortografia10/
 - **Prefijo Supabase:** `ortografia10_` · **caché:** `ortografia10-*`
 
+## App (`app/`)
+
+https://pacosql.github.io/Train/ortografia10/app/ — enlazada arriba del todo en la portada («📱 App»). Código en `app/juego.js` y `app/reels.js`; tablas en `tablas_app.sql`.
+
+- **Usuarios** por nombre (Paco, Juan…) con emoji: `ortografia10_usuarios`. Cada respuesta va a `ortografia10_app_respuestas` (usuario, área de `nota.js`, ficha = competencia de Orto, formato, acierto, modo `practica`/`reto`). Nota por área = 10 × aciertos de las últimas 40 de esa área; global = media de las áreas con ≥5. Nivel 🌱 Aprendiz … 👑 Matrícula.
+- **Reto del día**: 10 preguntas (una por área, misma semilla para todos ese día), 120 s; 100 por acierto + 3 por segundo sobrante. Solo cuenta el primer intento (`ortografia10_app_retos`), ranking del día entre usuarios, imagen 1080×1920 para Instagram con Web Share API (o guardar / copiar texto).
+- **Practicar**: libre, mezcla con más peso en áreas y fichas flojas, o un área / una ficha. Al fallar se abre solo un reel corto de esa ficha (desactivable). Enseña cómo cambia la nota del área.
+- **Fichas**: las 86 competencias agrupadas por área, con regla, ejemplos marcados, frases, excepciones, errores típicos, truco y tu acierto; botones para su reel, practicarla y (acentuación) clasificar aguda/llana/esdrújula.
+- **Reels**: «vídeos» 9:16 en HTML/CSS/JS con voz del navegador, generados para cada ficha (gancho ¿cuál está bien? → regla → la letra que cambia / sílaba a sílaba → ejemplos → ojo → truco → tu turno → practicar). Recomendados según fallos recientes, áreas flojas y curso cercano a tu nivel.
+- Formatos: solo los que tienen 👍 en «Ejercicios» (elige, bien o mal, intruso, hueco, caza, cartel, ¿por qué?, aguda/llana/esdrújula, sílaba fuerte, separa, diptongo, frases), con más peso cuantas más ★.
+
+## Votos (un solo votante)
+
+Solo vota Paco: de cada tipo cuenta el último voto en `ortografia10_votos`, venga del dispositivo que venga (menos `8qzg79on`, pruebas de Claude), y al abrir se aplica directamente. Ya no hay «Recuperar N votos» ni totales por dispositivo.
+
 ## Dos lados
 
 - **Jugar**: rondas de 10 ejercicios de tipos variados. Los tipos con 👍

@@ -84,22 +84,27 @@ async function vaciarCola() {
     }
   } catch {} finally { vaciando = false; }
 }
-let TOT = null; // {tipo: {up, down}} de todos los dispositivos
-let ULT = null; // último voto de cada dispositivo|tipo (para recuperar los tuyos)
+// Un solo votante (Paco): de cada tipo cuenta su ÚLTIMO voto, venga del
+// móvil o navegador que venga. Al abrir, ese último voto de Supabase se
+// aplica directamente aquí (más los votos que aún estén en la cola).
+const PRUEBAS = new Set(["8qzg79on"]); // dispositivos de prueba de Claude: no cuentan
+let SRV = null; // {tipo: valor} = último voto de cada tipo
 async function cargarTotales() {
   try {
     const r = await fetch(`${CFG.url}/rest/v1/${T("votos")}?select=tipo,valor,dispositivo,created_at&order=created_at.asc&limit=20000`, { headers: H });
     if (!r.ok) return;
     const ult = {};
-    for (const v of await r.json()) ult[v.dispositivo + "|" + v.tipo] = v;
-    ULT = ult;
-    TOT = {};
-    for (const v of Object.values(ult)) {
-      if (!v.valor) continue;
-      const t = (TOT[v.tipo] = TOT[v.tipo] || { up: 0, down: 0, est: 0 });
-      if (v.valor > 0) { t.up++; t.est += v.valor; } else t.down++;
-    }
+    for (const v of await r.json()) if (!PRUEBAS.has(v.dispositivo)) ult[v.tipo] = v.valor;
+    SRV = ult;
   } catch {}
+}
+function aplicarServidor() {
+  if (!SRV) return 0;
+  const antes = JSON.stringify(votos()), v = {};
+  for (const k in SRV) if (SRV[k]) v[k] = SRV[k];
+  for (const { tabla, fila } of ls.get("cola", [])) if (tabla === "votos") { if (fila.valor) v[fila.tipo] = fila.valor; else delete v[fila.tipo]; }
+  ls.set("votos", v);
+  return antes !== JSON.stringify(v);
 }
 
 // ------------------------------------------------------------ votos y estadísticas locales
@@ -116,47 +121,7 @@ function votar(tipo, accion) {
   if (nuevo) v[tipo] = nuevo; else delete v[tipo];
   ls.set("votos", v);
   encolar("votos", { tipo, valor: nuevo, dispositivo: DISP });
-  if (TOT) {
-    const t = (TOT[tipo] = TOT[tipo] || { up: 0, down: 0, est: 0 });
-    if (antes > 0) { t.up--; t.est -= antes; } if (antes === -1) t.down--;
-    if (nuevo > 0) { t.up++; t.est += nuevo; } if (nuevo === -1) t.down++;
-  }
   return nuevo;
-}
-// Recuperar votos desde Supabase: si este navegador perdió su localStorage
-// (o es otro móvil/navegador), los votos siguen en ortografia10_votos con el
-// código del dispositivo. Se copian los que falten aquí (los locales mandan).
-function votosDe(disp) {
-  const r = {};
-  for (const v of Object.values(ULT || {})) if (v.dispositivo === disp && v.valor) r[v.tipo] = v.valor;
-  return r;
-}
-function restaurarVotos(disp) {
-  const srv = votosDe(disp), v = votos(); let n = 0;
-  for (const k in srv) if (!(k in v)) { v[k] = srv[k]; n++; }
-  if (n) ls.set("votos", v);
-  return n;
-}
-// Adoptar el código de otro dispositivo: desde ahora votas con ese código, se
-// recuperan sus votos y los que hubieras dado aquí se suben también con él.
-function adoptar(disp) {
-  disp = String(disp || "").trim().toLowerCase();
-  if (!/^[a-z0-9]{4,16}$/.test(disp)) return -1;
-  const srv = votosDe(disp), v = votos();
-  if (disp !== DISP) {
-    for (const k in v) if (srv[k] !== v[k] && !k.startsWith("idea:")) encolar("votos", { tipo: k, valor: v[k], dispositivo: disp });
-    DISP = disp; ls.set("dev", DISP);
-  }
-  return restaurarVotos(disp);
-}
-function dispositivosConVotos() {
-  const m = {};
-  for (const v of Object.values(ULT || {})) {
-    if (!v.valor || v.tipo.startsWith("idea:")) continue;
-    const d = (m[v.dispositivo] = m[v.dispositivo] || { id: v.dispositivo, n: 0, ult: "" });
-    d.n++; if (v.created_at > d.ult) d.ult = v.created_at;
-  }
-  return Object.values(m).filter((d) => d.id !== DISP).sort((a, b) => b.n - a.n);
 }
 { const v = votos(); if (!ls.get("v2", false)) { for (const k in v) if (v[k] === 1) v[k] = 3; ls.set("votos", v); ls.set("v2", true); } }
 function apuntar(tipo, ok) {
@@ -2363,6 +2328,7 @@ function inicio() {
   const hoy = s.hoyFecha === new Date().toISOString().slice(0, 10) ? s.hoy || 0 : 0;
   const nUp = Object.values(v).filter((x) => x > 0).length, nDown = Object.values(v).filter((x) => x === -1).length;
   $main.innerHTML = `
+    <a class="btn neg big" href="app/" style="text-decoration:none;margin-bottom:18px">📱 App</a>
     <h2>Aprende ortografía jugando</h2>
     <p class="sub">Rondas de ${RONDA} ejercicios de ${TIPOS.length} tipos distintos. Si fallas, te explico la regla.</p>
     ${retoHTML()}
@@ -2518,11 +2484,9 @@ function resumen() {
 }
 
 function botonesVoto(id, v, siempreEstrellas = false) {
-  const t = TOT && TOT[id];
-  const media = t && t.up ? `★${(t.est / t.up).toFixed(1).replace(".", ",")} · ` : "";
   return `<span class="votos" data-vt="${id}">
-    <button class="voto ${v > 0 ? "on" : ""}" data-voto="up" aria-label="Me gusta">👍${t ? `<small>${t.up}</small>` : ""}</button><button class="voto ${v === -1 ? "on" : ""}" data-voto="down" aria-label="No me gusta">👎${t ? `<small>${t.down}</small>` : ""}</button>
-    ${v > 0 || siempreEstrellas ? `<span class="estrellas" title="¿Cuánto te gusta?">${[1, 2, 3, 4, 5].map((n) => `<button data-voto="${n}" class="${n <= v ? "on" : ""}" aria-label="${n} estrellas">★</button>`).join("")}${t && t.up ? `<small>${media}${t.up}</small>` : ""}</span>` : ""}
+    <button class="voto ${v > 0 ? "on" : ""}" data-voto="up" aria-label="Me gusta">👍</button><button class="voto ${v === -1 ? "on" : ""}" data-voto="down" aria-label="No me gusta">👎</button>
+    ${v > 0 || siempreEstrellas ? `<span class="estrellas" title="¿Cuánto te gusta?">${[1, 2, 3, 4, 5].map((n) => `<button data-voto="${n}" class="${n <= v ? "on" : ""}" aria-label="${n} estrellas">★</button>`).join("")}</span>` : ""}
   </span>`;
 }
 const TXT = { 1: "Te gusta un poco", 2: "Te gusta algo", 3: "Te gusta", 4: "Te gusta mucho", 5: "¡Te encanta! Te saldrá muchísimo" };
@@ -2562,21 +2526,13 @@ function valorar() {
       <div class="pie"><button class="probar" data-probar="${t.id}">▶ Probar${st ? ` · ${st[1]}/${st[0]}` : ""}</button>${botonesVoto(t.id, v[t.id] || 0, uno)}</div>
       ${uno ? `<div class="fila" style="margin-top:12px"><button class="btn" id="saltar">Saltar</button></div>` : ""}
     </article>`; }).join("") || (uno ? `<div class="tarjeta like"><h3>¡Ya los has valorado todos! 🎉</h3><p>Puedes cambiar cualquier voto en «Todos».</p><button class="btn neg" id="vertodos">Ver todos</button></div>` : `<p class="sub">Nada por aquí.</p>`)}
-    <p class="nota">Los votos se guardan en este móvil y en Supabase (tabla <code>ortografia10_votos</code>), junto con los de otros dispositivos; el número junto a 👍/👎 es el total de todos.</p>
-    <div class="recuperar">
-      <p class="nota">Tu código de dispositivo: <b>${esc(DISP)}</b>. Si votaste en otro móvil o navegador (o se borraron los datos de este), recupera esos votos aquí:</p>
-      ${ULT ? dispositivosConVotos().filter((d) => d.n >= 3).slice(0, 6).map((d) => `<button class="btn neg" data-adopta="${esc(d.id)}">Recuperar ${d.n} votos de ${esc(d.id)} · ${new Date(d.ult).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</button>`).join("") : `<p class="nota">Cargando votos guardados…</p>`}
-      <div class="fila"><input id="codigo" placeholder="o escribe un código" autocomplete="off" autocapitalize="off"><button class="btn neg" id="adoptar">Recuperar</button></div>
-    </div>`;
+    <p class="nota">Solo votas tú: de cada tipo cuenta tu último 👍/👎/★, lo des en el móvil o navegador que sea. Se guarda en Supabase (<code>ortografia10_votos</code>) y se aplica solo al abrir la app en cualquier sitio.</p>`;
   $main.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => { filtro = b.dataset.f; valorar(); });
   $main.querySelectorAll("[data-probar]").forEach((b) => b.onclick = () => empezar(b.dataset.probar));
   const otra = (ms) => setTimeout(() => { if (tab === "valorar" && !ronda) { valorar(); scrollTo(0, 0); } }, ms);
   const salt = $main.querySelector("#saltar"), vt = $main.querySelector("#vertodos");
   if (salt) salt.onclick = () => { const id = lista[0].id; const i = saltados.indexOf(id); if (i >= 0) saltados.splice(i, 1); saltados.push(id); valorar(); };
   if (vt) vt.onclick = () => { filtro = "todos"; valorar(); };
-  const recup = (cod) => { const n = adoptar(cod); if (n < 0) return toast("Código no válido"); toast(n ? `Recuperados ${n} votos` : "No había votos nuevos que recuperar"); filtro = null; valorar(); scrollTo(0, 0); };
-  $main.querySelectorAll("[data-adopta]").forEach((b) => b.onclick = () => recup(b.dataset.adopta));
-  const ad = $main.querySelector("#adoptar"); if (ad) ad.onclick = () => recup($main.querySelector("#codigo").value);
   enganchaVotos($main, (accion, nuevo) => {
     if (!uno) return otra(350);
     otra(accion === "down" ? 450 : 600);
@@ -2651,13 +2607,10 @@ cargar().then(() => {
   inicio();
   vaciarCola();
   cargarTotales().then(() => {
-    // ?yo=<código>: enlace para recuperar los votos de otro dispositivo.
-    const q = new URLSearchParams(location.search), yo = q.get("yo");
-    let n = 0;
-    if (yo) { n = Math.max(0, adoptar(yo)); q.delete("yo"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); }
-    else n = restaurarVotos(DISP);
-    if (n) toast(`Recuperados ${n} votos guardados`);
-    if (tab === "valorar" && !ronda) { filtro = null; valorar(); }
+    // ?yo=<código> (enlaces viejos): ya no hace falta, los votos son de un solo usuario.
+    const q = new URLSearchParams(location.search);
+    if (q.has("yo")) { q.delete("yo"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); }
+    if (aplicarServidor() && !ronda) { tab === "valorar" ? (filtro = null, valorar()) : tab === "jugar" ? inicio() : null; }
   });
 }).catch((e) => { $main.innerHTML = `<p>No se han podido cargar los ejercicios. ${esc(e.message)}</p>`; });
 window.__o10 = { TIPOS, empezar, irA, compartir, compartirPar };
