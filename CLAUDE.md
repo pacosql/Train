@@ -111,6 +111,7 @@ Al crear una app nueva `<app>/`:
 | 🔊 Read Aloud | `readaloud/` | `readaloud_` |
 | 🔭 Observa | `observa/` | `observa_` |
 | 🐷 Hucha | `hucha/` | `hucha_` |
+| 💬 Interview Coach | `interview/` (feedback pendiente: procésalo con [`interview/RUTINA.md`](./interview/RUTINA.md)) | `interview_` |
 
 (Actualiza esta tabla al añadir una app nueva.)
 
