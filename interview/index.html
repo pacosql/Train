@@ -93,6 +93,10 @@
     .ver-item:first-child { border-top: 0; }
     .ver-item .prev { white-space: pre-wrap; margin-top: 6px; color: var(--text-2); font-size: .9rem; max-height: 4.5em; overflow: hidden; }
     .ver-item.expanded .prev { max-height: none; color: var(--text); }
+    .ver-item .prev ins { background: rgba(67,211,145,.22); color: var(--text); text-decoration: none; border-radius: 3px; }
+    .ver-item .prev del { background: rgba(255,84,112,.2); color: var(--text-2); border-radius: 3px; }
+    .hist-q { display: block; color: var(--text); text-decoration: none; font-weight: 650; margin-bottom: 4px; }
+    .hist-q:hover { color: var(--accent); }
     .fb-item, .rec-item { border-top: 1px solid var(--line); padding: 10px 0; }
     .fb-item:first-child, .rec-item:first-child { border-top: 0; }
     .fb-item .reply { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--accent); color: var(--text-2); font-size: .9rem; white-space: pre-wrap; }
@@ -185,6 +189,7 @@
       $("#tab-builder").classList.toggle("on", parts[0] === "builder");
       stopRecording(true);
       if (parts[0] === "builder" && parts[1] === "q" && parts[2]) renderDetail(parts[2]);
+      else if (parts[0] === "builder" && parts[1] === "history") renderHistory(parts[2] || "");
       else if (parts[0] === "builder") renderBuilder();
       else renderInterview();
     }
@@ -281,7 +286,8 @@
         </div>
         ${pendingTotal ? `<p class="small muted" style="margin:14px 2px 0">⏳ ${pendingTotal} feedback item${pendingTotal > 1 ? "s" : ""} pending — ask Claude to <em>“process the interview feedback”</em> and new versions will appear here.</p>` : ""}
         <div class="section">
-          <h2>Questions (${qs.length})</h2>
+          <div class="row" style="margin-bottom:10px"><h2 class="grow" style="margin:0">Questions (${qs.length})</h2>
+            <a class="btn small" href="#/builder/history">🕘 Version history</a></div>
           <div class="qlist blist">
             ${qs.length ? qs.map((q, i) => {
               const v = latest(q.id), n = versionsOf(q.id).length, recs = recsOf(q.id).length;
@@ -352,7 +358,7 @@
         </div>
 
         <div class="section">
-          <h2>Answer ${cur ? `— current v${cur.version}` : ""}</h2>
+          <div class="row" style="margin-bottom:10px"><h2 class="grow" style="margin:0">Answer ${cur ? `— current v${cur.version}` : ""}</h2>${vs.length > 1 ? `<a class="btn small" href="#/builder/history/${qid}">🕘 History (${vs.length})</a>` : ""}</div>
           <textarea id="ans" rows="10" placeholder="Write the answer you want to say out loud…">${esc(cur?.body || "")}</textarea>
           <div class="row" style="margin-top:8px">
             <input type="text" id="ans-note" class="grow" placeholder="Note for this version (optional)" />
@@ -400,21 +406,10 @@
         </div>
 
         <div class="section">
-          <h2>Versions (${vs.length})</h2>
+          <div class="row" style="margin-bottom:10px"><h2 class="grow" style="margin:0">Versions (${vs.length})</h2>
+            <a class="btn small" href="#/builder/history/${qid}">🕘 Version history</a></div>
           <div class="card">
-            ${vs.length ? vs.map((v, i) => `<div class="ver-item" data-ver="${v.id}">
-              <div class="row small">
-                <strong>v${v.version}</strong>
-                <span class="badge ${v.source}">${v.source === "claude" ? "✨ Claude" : v.source === "restore" ? "↺ restored" : "✍️ you"}</span>
-                <span class="muted">${fmtDate(v.created_at)}</span>
-                ${i === 0 ? `<span class="badge done">current</span>` : ""}
-                <span class="grow"></span>
-                <button class="btn small" data-toggle="${v.id}">Show</button>
-                ${i > 0 ? `<button class="btn small" data-restore="${v.id}">Restore</button>` : ""}
-              </div>
-              ${v.note ? `<div class="small muted" style="margin-top:4px">${esc(v.note)}</div>` : ""}
-              <div class="prev">${esc(v.body)}</div>
-            </div>`).join("") : `<div class="muted small">No versions yet.</div>`}
+            ${vs.length ? vs.map((v) => verItemHtml(v)).join("") : `<div class="muted small">No versions yet.</div>`}
           </div>
         </div>`;
 
@@ -453,15 +448,7 @@
         toast("Saved as a new version"); renderDetail(qid);
       });
 
-      // versions
-      main.querySelectorAll("[data-toggle]").forEach((b) => b.addEventListener("click", () => {
-        const item = b.closest(".ver-item"); item.classList.toggle("expanded"); b.textContent = item.classList.contains("expanded") ? "Hide" : "Show";
-      }));
-      main.querySelectorAll("[data-restore]").forEach((b) => b.addEventListener("click", async () => {
-        const v = state.versions.find((x) => x.id === b.dataset.restore);
-        await addVersion(qid, v.body, "restore", `Restored from v${v.version}`);
-        toast(`v${v.version} is current again`); renderDetail(qid);
-      }));
+      bindVersionItems(() => renderDetail(qid));
 
       // recordings
       $("#rec-btn").addEventListener("click", () => (recorder ? stopRecording() : startRecording(qid, cur)));
@@ -485,6 +472,85 @@
         check(await sb.from(T("feedback")).delete().eq("id", b.dataset.delfb));
         state.feedback = state.feedback.filter((f) => f.id !== b.dataset.delfb); renderDetail(qid);
       }));
+    }
+
+    // ---------- versions: shared item, diff, history page ----------
+    const sourceBadge = (v) => `<span class="badge ${v.source}">${v.source === "claude" ? "✨ Claude" : v.source === "restore" ? "↺ restored" : "✍️ you"}</span>`;
+    const prevVersion = (v) => versionsOf(v.question_id).find((x) => x.version < v.version);
+
+    // Word-level diff (LCS): returns HTML with <ins>/<del>.
+    function diffHtml(a, b) {
+      const A = a.split(/(\s+)/), B = b.split(/(\s+)/), n = A.length, m = B.length;
+      const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+      for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+        L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+      let i = 0, j = 0, out = "";
+      while (i < n && j < m) {
+        if (A[i] === B[j]) { out += esc(A[i]); i++; j++; }
+        else if (L[i + 1][j] >= L[i][j + 1]) out += `<del>${esc(A[i++])}</del>`;
+        else out += `<ins>${esc(B[j++])}</ins>`;
+      }
+      while (i < n) out += `<del>${esc(A[i++])}</del>`;
+      while (j < m) out += `<ins>${esc(B[j++])}</ins>`;
+      return out.replace(/<\/del><del>/g, "").replace(/<\/ins><ins>/g, "");
+    }
+
+    function verItemHtml(v, { showQuestion = false } = {}) {
+      const isCur = latest(v.question_id)?.id === v.id;
+      const prev = prevVersion(v);
+      const q = state.questions.find((x) => x.id === v.question_id);
+      return `<div class="ver-item" data-ver="${v.id}">
+        ${showQuestion && q ? `<a class="hist-q" href="#/builder/q/${q.id}">${esc(q.text)}</a>` : ""}
+        <div class="row small">
+          <strong>v${v.version}</strong>${sourceBadge(v)}
+          <span class="muted">${fmtDate(v.created_at)}</span>
+          ${isCur ? `<span class="badge done">current</span>` : ""}
+          <span class="grow"></span>
+          <button class="btn small" data-toggle="${v.id}">Show</button>
+          ${prev ? `<button class="btn small" data-diff="${v.id}">Changes vs v${prev.version}</button>` : ""}
+          ${isCur ? "" : `<button class="btn small" data-restore="${v.id}">Restore</button>`}
+        </div>
+        ${v.note ? `<div class="small muted" style="margin-top:4px">${esc(v.note)}</div>` : ""}
+        <div class="prev">${esc(v.body)}</div>
+      </div>`;
+    }
+
+    function bindVersionItems(rerender) {
+      main.querySelectorAll("[data-toggle]").forEach((b) => b.addEventListener("click", () => {
+        const item = b.closest(".ver-item"), v = state.versions.find((x) => x.id === b.dataset.toggle);
+        const open = item.classList.contains("expanded") && !item.classList.contains("diff");
+        item.classList.remove("diff"); item.querySelector(".prev").textContent = v.body;
+        item.classList.toggle("expanded", !open);
+      }));
+      main.querySelectorAll("[data-diff]").forEach((b) => b.addEventListener("click", () => {
+        const item = b.closest(".ver-item"), v = state.versions.find((x) => x.id === b.dataset.diff);
+        if (item.classList.contains("diff")) { item.classList.remove("diff", "expanded"); item.querySelector(".prev").textContent = v.body; return; }
+        item.querySelector(".prev").innerHTML = diffHtml(prevVersion(v).body, v.body);
+        item.classList.add("diff", "expanded");
+      }));
+      main.querySelectorAll("[data-restore]").forEach((b) => b.addEventListener("click", async () => {
+        const v = state.versions.find((x) => x.id === b.dataset.restore);
+        await addVersion(v.question_id, v.body, "restore", `Restored from v${v.version}`);
+        toast(`v${v.version} is current again`); rerender();
+      }));
+    }
+
+    function renderHistory(qid) {
+      const qs = state.questions.filter((q) => versionsOf(q.id).length).sort((a, b) => a.position - b.position);
+      const all = state.versions.filter((v) => !qid || v.question_id === qid)
+        .sort((a, b) => b.created_at.localeCompare(a.created_at) || b.version - a.version);
+      main.innerHTML = `
+        <a class="back" href="${qid ? `#/builder/q/${qid}` : "#/builder"}">← ${qid ? "Back to question" : "All questions"}</a>
+        <div class="qtitle">🕘 Version history</div>
+        <select id="h-q" style="margin:8px 0 14px">
+          <option value="">All questions (${state.versions.length} versions)</option>
+          ${qs.map((q) => `<option value="${q.id}" ${q.id === qid ? "selected" : ""}>${esc(q.text)} (${versionsOf(q.id).length})</option>`).join("")}
+        </select>
+        <div class="card">
+          ${all.length ? all.map((v) => verItemHtml(v, { showQuestion: !qid })).join("") : `<div class="muted small">No versions yet.</div>`}
+        </div>`;
+      $("#h-q").addEventListener("change", (e) => { location.hash = e.target.value ? `#/builder/history/${e.target.value}` : "#/builder/history"; });
+      bindVersionItems(() => renderHistory(qid));
     }
 
     async function addVersion(qid, body, source, note) {

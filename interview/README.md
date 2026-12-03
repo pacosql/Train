@@ -9,7 +9,8 @@ interview questions.
   big text (A−/A+ to resize, Esc to go back).
 - **Builder** (`#/builder`): add/edit/reorder/archive questions, write
   answers (every save is a new version; any old version can be
-  restored), record yourself reading the current version, and leave
+  restored), open **🕘 Version history** (all questions or one, with
+  “Changes vs vN” highlighting what changed), record yourself reading the current version, and leave
   feedback. Feedback stays *pending* until Claude processes it in a
   Claude Code session and writes a new version — see
   [`RUTINA.md`](./RUTINA.md).
