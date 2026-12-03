@@ -9,7 +9,9 @@ interview questions.
   big text (A−/A+ to resize, Esc to go back).
 - **Builder** (`#/builder`): add/edit/reorder/archive questions, write
   answers (every save is a new version; any old version can be
-  restored), open **🕘 Version history** (all questions or one, with
+  restored), download a **🔊 Google voice MP3** of the current
+  answer (Google Cloud Text-to-Speech through the shared `readaloud-tts`
+  Edge Function; file named after the question), open **🕘 Version history** (all questions or one, with
   “Changes vs vN” highlighting what changed), record yourself reading the current version, and leave
   feedback. Feedback stays *pending* until Claude processes it in a
   Claude Code session and writes a new version — see

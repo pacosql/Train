@@ -367,6 +367,23 @@
         </div>
 
         <div class="section">
+          <h2>🔊 Google voice MP3</h2>
+          <div class="card">
+            <div class="row">
+              <select id="tts-voice" style="width:auto;flex:1;min-width:200px">
+                ${TTS_VOICES.map(([g, list]) => `<optgroup label="${g}">${list.map(([v, l]) => `<option value="${v}" ${v === ttsPrefs().voice ? "selected" : ""}>${l}</option>`).join("")}</optgroup>`).join("")}
+              </select>
+              <select id="tts-rate" style="width:auto">
+                ${[0.8, 0.9, 1, 1.1, 1.2].map((r) => `<option value="${r}" ${r === ttsPrefs().rate ? "selected" : ""}>${r}×</option>`).join("")}
+              </select>
+              <button class="btn primary" id="tts-btn" ${cur ? "" : "disabled"}>⬇ Download MP3 of v${cur?.version || "–"}</button>
+            </div>
+            <div class="small muted" style="margin-top:6px">${cur ? `Saved as <strong>${esc(mp3Name(q.text))}</strong>` : "Save an answer first."}</div>
+            <div id="tts-out" style="margin-top:8px"></div>
+          </div>
+        </div>
+
+        <div class="section">
           <h2>Recordings</h2>
           <div class="card">
             <div class="row">
@@ -449,6 +466,26 @@
       });
 
       bindVersionItems(() => renderDetail(qid));
+
+      // Google TTS mp3
+      $("#tts-btn").addEventListener("click", async () => {
+        const btn = $("#tts-btn"), voice = $("#tts-voice").value, rate = +$("#tts-rate").value;
+        localStorage.setItem("interview_tts", JSON.stringify({ voice, rate }));
+        btn.disabled = true; const label = btn.textContent; btn.textContent = "Generating…";
+        try {
+          const res = await fetch(`${CFG.url}/functions/v1/${CFG.ttsFunction}`, {
+            method: "POST",
+            headers: { apikey: CFG.anonKey, Authorization: `Bearer ${CFG.anonKey}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ text: cur.body, voice, rate }),
+          });
+          if (!res.ok) { let m = res.status; try { m = (await res.json()).error || m; } catch {} throw new Error(m); }
+          const url = URL.createObjectURL(await res.blob()), name = mp3Name(q.text);
+          const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+          $("#tts-out").innerHTML = `<audio controls src="${url}"></audio> <a class="btn small" href="${url}" download="${esc(name)}">⬇ Download again</a>`;
+          toast("MP3 downloaded");
+        } catch (e) { toast("MP3 failed: " + e.message); }
+        btn.disabled = false; btn.textContent = label;
+      });
 
       // recordings
       $("#rec-btn").addEventListener("click", () => (recorder ? stopRecording() : startRecording(qid, cur)));
@@ -552,6 +589,20 @@
       $("#h-q").addEventListener("change", (e) => { location.hash = e.target.value ? `#/builder/history/${e.target.value}` : "#/builder/history"; });
       bindVersionItems(() => renderHistory(qid));
     }
+
+    // Google Text-to-Speech voices (same list as the shared TTS function).
+    const TTS_VOICES = [
+      ["Chirp 3 HD — most natural", [["en-US-Chirp3-HD-Charon", "Charon · male, deep"], ["en-US-Chirp3-HD-Orus", "Orus · male, firm"], ["en-US-Chirp3-HD-Puck", "Puck · male, upbeat"], ["en-US-Chirp3-HD-Fenrir", "Fenrir · male, energetic"],
+        ["en-US-Chirp3-HD-Aoede", "Aoede · female, warm"], ["en-US-Chirp3-HD-Kore", "Kore · female, clear"], ["en-US-Chirp3-HD-Leda", "Leda · female, young"], ["en-US-Chirp3-HD-Zephyr", "Zephyr · female, bright"]]],
+      ["Studio — narrator quality", [["en-US-Studio-Q", "Studio Q · male"], ["en-US-Studio-O", "Studio O · female"]]],
+      ["Neural2", [["en-US-Neural2-D", "Neural2-D · male"], ["en-US-Neural2-J", "Neural2-J · male"], ["en-US-Neural2-F", "Neural2-F · female"], ["en-US-Neural2-H", "Neural2-H · female"]]],
+    ];
+    function ttsPrefs() {
+      try { return { voice: "en-US-Chirp3-HD-Charon", rate: 1, ...JSON.parse(localStorage.getItem("interview_tts") || "{}") }; }
+      catch { return { voice: "en-US-Chirp3-HD-Charon", rate: 1 }; }
+    }
+    // File name = question title, minus characters not allowed in file names.
+    const mp3Name = (title) => (title.replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, " ").trim().replace(/[. ]+$/, "") || "answer") + ".mp3";
 
     async function addVersion(qid, body, source, note) {
       const next = (latest(qid)?.version || 0) + 1;
