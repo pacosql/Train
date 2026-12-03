@@ -61,6 +61,7 @@ reglas para no interferir con las demás:
 | 🏆 Logros | [`logros/`](./logros) | `/Train/logros/` | `logros_` |
 | 🔟 Ortografía 10 | [`ortografia10/`](./ortografia10) | `/Train/ortografia10/` | `ortografia10_` |
 | 🏆 SHS Ranking | [`shs/`](./shs) | `/Train/shs/` | `shs_` |
+| 💬 Interview Coach | [`interview/`](./interview) | `/Train/interview/` | `interview_` |
 
 ## Añadir una app nueva
 

@@ -121,6 +121,7 @@ Al crear una app nueva `<app>/`:
 | 🏆 Logros | `logros/` | `logros_` |
 | 🔟 Ortografía 10 (la app de ortografía) | `ortografia10/` | `ortografia10_` |
 | 🏆 SHS Ranking | `shs/` | `shs_` |
+| 💬 Interview Coach | `interview/` (feedback pendiente: procésalo con [`interview/RUTINA.md`](./interview/RUTINA.md)) | `interview_` |
 
 (Actualiza esta tabla al añadir una app nueva.)
 

@@ -1,0 +1,25 @@
+# Interview Coach 💬
+
+PWA (no build), all in English, to prepare and deliver spoken answers to
+interview questions.
+
+- **Interview mode** (`#/interview`, default): open it in the browser
+  during an online interview. Type to filter, ↑/↓ + Enter or click a
+  question, and the latest version of its answer opens full screen in
+  big text (A−/A+ to resize, Esc to go back).
+- **Builder** (`#/builder`): add/edit/reorder/archive questions, write
+  answers (every save is a new version; any old version can be
+  restored), record yourself reading the current version, and leave
+  feedback. Feedback stays *pending* until Claude processes it in a
+  Claude Code session and writes a new version — see
+  [`RUTINA.md`](./RUTINA.md).
+
+URL: `https://<user>.github.io/Train/interview/`
+
+## Data
+
+See [`tools/schema.sql`](./tools/schema.sql). Tables `interview_questions`,
+`interview_versions`, `interview_recordings`, `interview_feedback`
+(RLS on, anon read/write on these tables only) and Storage bucket
+`interview` for the audio (`<question_id>/<timestamp>.webm|m4a`).
+`tools/db.py` runs SQL through the Management API.
