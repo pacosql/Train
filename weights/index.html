@@ -966,20 +966,20 @@
         `<circle cx="120" cy="92" r="6" fill="${C.deep}" stroke="${C.frame}" stroke-width="2"/>` +
         moving("M120 92L134 96", 6) + `<rect x="128" y="84" width="12" height="22" rx="5" fill="currentColor" transform="rotate(-10 134 95)"/>`,
 
-      // Extensora de hombros (vista lateral): sentado con la espalda apoyada,
-      // brazos delante a la altura del hombro que se llevan hacia atrás. La
-      // posición de salida va en tenue y la final en color, con la flecha.
-      shoulderExt: () =>
-        floor(14, 226) + stack(186, 30, 30, 120) +
-        tube("M201 30V18H112") + tube("M60 146H186") + tube("M96 146V112") + tube("M112 18V34", 6) +
-        pad(70, 104, 54, 13, 6) + pad(64, 30, 14, 74, 6, -4, 71, 104) +
-        figure([["M90 102L82 56", 13], ["M90 104L126 102"], ["M126 102L130 140"]], [80, 42]) +
-        `<circle cx="112" cy="34" r="5" fill="${C.deep}" stroke="${C.frame}" stroke-width="2"/>` +
-        `<g opacity=".35">${moving("M112 34L140 62", 5)}${grip(141, 63, 5)}${tube("M84 62L140 62", 8, "#fff")}</g>` +
-        `<g opacity=".34">${tube("M84 62L96 82", 8, "#fff")}</g>` +
-        moving("M112 34L100 80", 6) + grip(99, 82, 5.5) +
-        `<path d="M150 74Q140 96 112 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>` +
-        `<path d="M118 90l-8 6 8 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+      // Extensora de hombros = press de hombros (vista lateral): sentado con
+      // la espalda apoyada, asas a la altura de los hombros que se empujan
+      // hacia arriba. La salida va en tenue y la llegada en color, con la flecha.
+      shoulderPress: () =>
+        floor(10, 230) + stack(14, 30, 30, 120) +
+        tube("M44 146H150") + tube("M100 146V112") + tube("M29 30V20H52V92", 6) +
+        pad(76, 104, 54, 13, 6) + pad(70, 24, 14, 80, 6, -3, 77, 104) +
+        figure([["M98 102L92 56", 13], ["M98 104L134 102"], ["M134 102L138 140"]], [90, 42]) +
+        `<g opacity=".3">${moving("M52 92Q62 62 104 56", 5)}${grip(106, 56, 5)}${tube("M92 60L108 72L106 58", 8, "#fff")}</g>` +
+        `<g opacity=".34">${tube("M92 58L106 20", 8, "#fff")}</g>` +
+        `<circle cx="52" cy="92" r="5" fill="${C.deep}" stroke="${C.frame}" stroke-width="2"/>` +
+        moving("M52 92Q58 40 104 18", 6) + grip(106, 17, 5.5) +
+        `<path d="M128 62V26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>` +
+        `<path d="M121 33l7-8 7 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
 
       // Escaladora: escalera giratoria inclinada, barras laterales y consola.
       stairs: () =>
@@ -1028,7 +1028,7 @@
     }
     const MACHINE_ART_FOR = {
       dominadas_asistidas: "assisted", fondos_asistidos: "assisted",
-      remo: "cableRow", reverse_fly: "pecMachine", pectoral: "pecMachine", extensora_hombros: "shoulderExt",
+      remo: "cableRow", reverse_fly: "pecMachine", pectoral: "pecMachine", extensora_hombros: "shoulderPress",
       press_pecho: "chestPress", press_pierna_sentado: "legPress", extension_pierna: "legExtension",
       press_banca: "bench", contraccion_pierna: "lunge", estirar_abajo: "pulldown",
       eliptica: "elliptical", bicicleta: "bike", andar: "treadmill", escaladora: "stairs",
@@ -1218,7 +1218,7 @@
       remo: { pos: "armchair", motion: "arrow-left-right" },
       reverse_fly: { pos: "armchair", motion: "arrow-left-right" },
       pectoral: { pos: "armchair", motion: "arrow-left-right" },
-      extensora_hombros: { pos: "armchair", motion: "arrow-left-right" },
+      extensora_hombros: { pos: "armchair", motion: "arrow-up-down" },
       press_pecho: { pos: "armchair", motion: "arrow-left-right" },
       press_pierna_sentado: { pos: "armchair", motion: "arrow-left-right" },
       extension_pierna: { pos: "armchair", motion: "arrow-up-down" },
