@@ -146,6 +146,28 @@ def _personio(sub):
     return f
 
 
+# ---------- Recruitee API (Makersite, Luzmo) ----------
+
+def _recruitee(sub):
+    def f(e):
+        out = []
+        for o in _get(f"https://{sub}.recruitee.com/api/offers").get("offers", []):
+            title = (o.get("title") or "").strip()
+            if not _cat(title):
+                continue
+            locs = " / ".join(dict.fromkeys(filter(None, [l.get("name") or ", ".join(filter(None, [l.get("city"), l.get("country")]))
+                                                          for l in o.get("locations") or []]))) or (o.get("location") or "")
+            remote = bool(o.get("remote"))
+            loc = (locs + (" (Remote)" if remote else "")).strip()
+            if not _elig(loc, remote=remote):
+                continue
+            out.append(dict(puesto=title, ubicacion=loc, url=o.get("careers_url"),
+                            workplace="remote" if remote else ("hybrid" if o.get("hybrid") else "onsite"),
+                            fecha=(o.get("published_at") or "")[:10], descripcion=_txt(o.get("description"))))
+        return out
+    return f
+
+
 # ---------- Oracle HCM (Oracle, Dell) ----------
 
 def _oracle_hcm(host, site, job_url):
@@ -559,6 +581,31 @@ ADAPTADORES = {
     "OpenNebula": _teamtailor("https://careers.opennebula.io/jobs.rss"),
     "Freepik": _teamtailor("https://jobs.magnific.com/jobs.rss"),
     "QUIBIM": _personio("quibim"),
+    "Crystal Intelligence": _teamtailor("https://crystalintelligence.teamtailor.com/jobs.rss"),
+    "RavenPack": _teamtailor("https://ravenpack.teamtailor.com/jobs.rss"),
+    "Intent HQ": _teamtailor("https://intenthq.teamtailor.com/jobs.rss"),
+    "Luzia": _teamtailor("https://luzia.teamtailor.com/jobs.rss"),
+    "Appsilon": _teamtailor("https://appsilon-1739358905.teamtailor.com/jobs.rss"),
+    "Civitatis": _teamtailor("https://civitatis.teamtailor.com/jobs.rss"),
+    "Stratio": _teamtailor("https://stratio.teamtailor.com/jobs.rss"),
+    "ML6": _teamtailor("https://ml6.teamtailor.com/jobs.rss"),
+    "Hadrian": _teamtailor("https://hadrian.teamtailor.com/jobs.rss"),
+    "TRG (Tech Research Group)": _teamtailor("https://trg.teamtailor.com/jobs.rss"),
+    "Paradigma Digital": _personio("paradigmadigital"),
+    "KNIME": _personio("knime"),
+    "Plenit": _personio("plenit"),
+    "Synvert": _personio("synvert"),
+    "Eraneos": _personio("eraneos"),
+    "LiveEO": _personio("liveeo-gmbh"),
+    "Apheris": _personio("apheris"),
+    "Wandelbots": _personio("wandelbots"),
+    "Astrafy": _personio("astrafy"),
+    "EUCLYD": _personio("euclyd"),
+    "Aily Labs": _personio("ailylabs"),
+    "Making Science": _personio("makingscience"),
+    "Makersite": _recruitee("makersitegmbh"),
+    "Merlin Digital Partner": _teamtailor("https://merlindigitalpartner-1613753675.teamtailor.com/jobs.rss"),
+    "Luzmo": _recruitee("luzmo"),
     "Oracle": _oracle_hcm("eeho.fa.us2.oraclecloud.com", "CX_45001", "https://careers.oracle.com/en/sites/jobsearch/job/{id}"),
     "Dell Technologies": _oracle_hcm("enterpriseplatform.dell.com", "CX_1001",
                                      "https://enterpriseplatform.dell.com/hcmUI/CandidateExperience/en/sites/careers/job/{id}"),
@@ -582,7 +629,6 @@ ADAPTADORES = {
 }
 
 SIN_COBERTURA = {
-    "Stratio": "sin portal público localizable (stratio.com/careers redirige a stratio.ai sin ofertas; solo LinkedIn/Indeed)",
     "Sovrano AI": "solo publica en LinkedIn (requiere login para listar)",
     "Informatica": "adquirida por Salesforce: sus ofertas están en el Workday de Salesforce (ya cubierto, ats=workday)",
 }
