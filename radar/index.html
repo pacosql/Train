@@ -91,6 +91,9 @@
     .rank .pos { width: 1.8rem; text-align: center; font-size: 1.2rem; color: var(--muted); flex: 0 0 auto; }
     .rank .why { white-space: normal !important; font-size: .74rem; margin-top: 2px; }
     nav.tabs button { font-size: 0.64rem; }
+    .btn.mic.on { background: #4a1d26; border-color: var(--bad); animation: pulse 1.2s infinite; }
+    @keyframes pulse { 50% { opacity: .6; } }
+    .kind { background: var(--card2); border-radius: 10px; padding: 8px 10px; font-size: .85rem; }
     .build-id { text-align: center; font-size: 0.7rem; color: var(--muted); margin-top: 20px; font-family: ui-monospace, monospace; }
     .progress { font-size: 0.8rem; color: var(--muted); }
   </style>
@@ -184,13 +187,13 @@
     const s = score(it);
     const crits = S.crit.map((c) => {
       const v = it.puntos?.[c.id] ?? 0; const n = it.notas?.[c.id];
-      return `<div class="crit"><span title="${esc(c.nombre)}">${c.emoji}</span><div><div class="row between"><span>${esc(c.nombre)}</span></div><div class="bar"><i style="width:${v * 10}%;background:${color(v * 10)}"></i></div></div><b>${v}</b>${n ? `<div class="note">${esc(n)}</div>` : ""}</div>`;
+      return `<div class="crit"><span title="${esc(c.nombre)}">${c.emoji}</span><div><div class="row between"><span>${esc(c.nombre)}</span></div><div class="bar"><i style="width:${v * 10}%;background:${color(v * 10)}"></i></div></div><b>${v}</b><div class="note">${n ? esc(n) : `<i>${esc(c.pregunta)}</i>`}</div></div>`;
     }).join("");
     const v = valor("item", it.id);
     return `
       <div class="row" style="align-items:flex-start">
         <div style="flex:1">
-          <span class="pill ${it.tipo === "propuesta" ? "prop" : ""}">${it.tipo === "propuesta" ? "💡 Propuesta" : "🏢 Existente"}</span>
+          <span class="pill ${it.tipo === "propuesta" ? "prop" : ""}">${it.tipo === "propuesta" ? "💡 Idea propuesta para ti" : "🏢 Negocio existente"}</span>
           ${it.tendencia ? `<span class="pill ${it.tendencia}">${{ crece: "📈 Crece", estable: "➖ Estable", cae: "📉 Cae" }[it.tendencia]}</span>` : ""}
           ${it.origen === "rutina" ? `<span class="pill">🆕 de la rutina</span>` : ""}
           <h2>${esc(it.nombre)}</h2>
@@ -198,16 +201,19 @@
         </div>
         <div style="text-align:center">${ring(s)}<div class="muted" style="font-size:.7rem;margin-top:3px">${veredicto(s)}</div></div>
       </div>
-      <p>${esc(it.resumen)}</p>
-      ${it.descripcion ? `<p class="muted">${esc(it.descripcion)}</p>` : ""}
+      <p class="kind">${it.tipo === "propuesta" ? "💡 Esto es una <b>idea nueva</b> que te propongo: aún no existe así." : it.categoria === "🏆 Grandes referentes" ? "🏆 Es una <b>empresa real</b> que ya funciona. Está como <b>referente para aprender</b>, no para que la montes tú." : "🏢 Es un <b>negocio real</b> que ya funciona. Mira si tiene sentido copiarlo o adaptarlo."}</p>
+      <p><b>${esc(it.resumen)}</b></p>
+      <h3>¿En qué consiste?</h3>
+      <p>${esc(it.descripcion || it.resumen)}</p>
+      ${it.modelo_ingresos ? `<p class="muted">💰 Cómo gana dinero: ${esc(it.modelo_ingresos)}</p>` : ""}
       ${it.traccion ? `<p class="muted">📊 ${esc(it.traccion)}</p>` : ""}
-      ${it.modelo_ingresos ? `<p class="muted">💰 ${esc(it.modelo_ingresos)}</p>` : ""}
+      ${it.caso ? `<h3>Ejemplo / caso de uso</h3><p>${esc(it.caso)}</p>` : ""}
       <h3>${it.tipo === "propuesta" ? "Por qué (según tus criterios)" : "Predicción"}</h3>
       <p>${esc(it.prediccion || "")}</p>
       ${it.traslado ? `<h3>🇪🇸 Cómo traerlo a España / Murcia</h3><p>${esc(it.traslado)}</p>` : ""}
       ${it.como_para_mi ? `<h3>Cómo lo harías tú</h3><p>${esc(it.como_para_mi)}</p>` : ""}
       ${it.primer_paso ? `<h3>Primer paso barato</h3><p>${esc(it.primer_paso)}</p>` : ""}
-      <h3>Criterios</h3>${crits}
+      <h3>Cómo lo he evaluado</h3><p class="muted" style="font-size:.78rem">Cada criterio de 0 a 10 (10 = mejor para ti) y por qué.</p>${crits}
       ${it.url ? `<p><a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.url.replace(/^https?:\/\//, ""))} ↗</a></p>` : ""}
       ${it.fuente ? `<p class="muted" style="font-size:.75rem">Fuente: ${esc(it.fuente)}</p>` : ""}
       <div class="actions">
@@ -297,7 +303,7 @@
 
   function vFb() {
     const name = (f) => f.item_id ? "🏢 " + (S.items.find((i) => i.id === f.item_id)?.nombre || "negocio") : f.criterio_id ? "📏 " + (S.crit.find((c) => c.id === f.criterio_id)?.nombre || f.criterio_id) : "🌐 General";
-    return `<div class="card"><h2>💬 Feedback general</h2><p class="muted">Lo que quieras: tipos de negocio que te interesan, criterios nuevos, fuentes que mirar, cosas de la app. La rutina lo lee en cada pasada y responde aquí.</p><textarea id="fbText" placeholder="Escribe aquí…"></textarea><div class="actions"><button class="btn primary" id="fbSend">Enviar</button></div></div>
+    return `<div class="card"><h2>💬 Feedback general</h2><p class="muted">Lo que quieras: tipos de negocio que te interesan, criterios nuevos, fuentes que mirar, cosas de la app. La rutina lo lee en cada pasada y responde aquí.</p><textarea id="fbText" placeholder="Escribe o dicta…"></textarea><div class="actions"><button class="btn mic" data-mic="fbText">🎤 Dictar</button><button class="btn primary" id="fbSend">Enviar</button></div></div>
       <h3>Historial</h3>
       ${S.fb.map((f) => `<div class="card"><div class="muted" style="font-size:.75rem">${name(f)} · ${new Date(f.created_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })} · ${f.procesado ? "✅ procesado" : "⏳ pendiente"}</div><p>${esc(f.texto)}</p>${f.respuesta ? `<div class="fb"><div class="r">↳ ${esc(f.respuesta)}</div></div>` : ""}</div>`).join("") || '<div class="empty">Sin feedback todavía.</div>'}`;
   }
@@ -322,7 +328,23 @@
     if (!d.open) { d.showModal(); history.pushState({ dlg: 1, v: S.view }, ""); }
     d.scrollTop = 0;
   }
-  function closeDlg() { const d = document.getElementById("dlg"); if (!d.open) return; if (history.state && history.state.dlg) history.back(); else d.close(); }
+  // ---- Dictado por voz (Web Speech API; Chrome/Android y Safari/iOS)
+  let REC = null;
+  function stopMic() { if (REC) { REC.onend = null; try { REC.stop(); } catch (_) {} REC = null; document.querySelectorAll(".mic.on").forEach((b) => { b.classList.remove("on"); b.textContent = "🎤 Dictar"; }); } }
+  function toggleMic(btn) {
+    if (REC) { stopMic(); return; }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const ta = document.getElementById(btn.dataset.mic);
+    if (!SR) { toast("Este navegador no dicta: usa el 🎤 del teclado del móvil"); ta.focus(); return; }
+    const r = new SR(); r.lang = "es-ES"; r.continuous = true; r.interimResults = true;
+    const base = ta.value ? ta.value.replace(/\s*$/, " ") : ""; let fin = "";
+    r.onresult = (e) => { let inter = ""; for (let i = e.resultIndex; i < e.results.length; i++) { const x = e.results[i][0].transcript; if (e.results[i].isFinal) fin += x + " "; else inter += x; } ta.value = base + fin + inter; };
+    r.onerror = (e) => { toast(e.error === "not-allowed" ? "Permite el micrófono para dictar" : "Dictado: " + e.error); stopMic(); };
+    r.onend = () => stopMic();
+    try { r.start(); } catch (_) { toast("No se pudo iniciar el micrófono"); return; }
+    REC = r; btn.classList.add("on"); btn.textContent = "⏹️ Parar";
+  }
+  function closeDlg() { stopMic(); const d = document.getElementById("dlg"); if (!d.open) return; if (history.state && history.state.dlg) history.back(); else d.close(); }
   window.addEventListener("popstate", (e) => {
     const d = document.getElementById("dlg");
     if (d.open) { d.close(); return; }
@@ -330,9 +352,9 @@
   });
 
   function askFeedback({ item_id = null, criterio_id = null, titulo }) {
-    document.getElementById("dlgIn").innerHTML = `<button class="x" data-close>✕</button><h2>💬 ${esc(titulo)}</h2><p class="muted">¿Qué te gusta, qué no, qué cambiarías? La rutina lo tendrá en cuenta.</p><textarea id="fbOne" autofocus></textarea><div class="actions"><button class="btn primary" id="fbOneSend">Enviar</button></div>`;
+    document.getElementById("dlgIn").innerHTML = `<button class="x" data-close>✕</button><h2>💬 ${esc(titulo)}</h2><p class="muted">¿Qué te gusta, qué no, qué cambiarías? La rutina lo tendrá en cuenta.</p><textarea id="fbOne" placeholder="Escribe o dicta…"></textarea><div class="actions"><button class="btn mic" data-mic="fbOne">🎤 Dictar</button><button class="btn primary" id="fbOneSend">Enviar</button></div>`;
     showDlg();
-    document.getElementById("fbOneSend").onclick = () => {
+    document.getElementById("fbOneSend").onclick = () => { stopMic();
       const texto = document.getElementById("fbOne").value.trim(); if (!texto) return;
       sendFb({ item_id, criterio_id, texto }); closeDlg();
     };
@@ -346,19 +368,20 @@
   }
 
   document.addEventListener("click", async (e) => {
-    const t = e.target.closest("[data-v],[data-act],[data-cact],[data-open],[data-go],[data-lt],[data-close],[data-cat],[data-more],[data-rk],#fbTop,#fbSend,#resetPesos");
+    const t = e.target.closest("[data-v],[data-act],[data-cact],[data-open],[data-go],[data-lt],[data-close],[data-cat],[data-more],[data-rk],[data-mic],#fbTop,#fbSend,#resetPesos");
     if (!t) return;
     if (t.matches("a")) e.preventDefault();
     if (t.dataset.v) { go(t.dataset.v); return; }
     if (t.dataset.go) { go(t.dataset.go); return; }
     if (t.dataset.cat !== undefined) { S.nav.cat = t.dataset.cat; S.navLimit = 40; render(); return; }
+    if (t.dataset.mic) { toggleMic(t); return; }
     if (t.dataset.rk) { const k = t.dataset.rk; if (k === "solo") S.rank.solo = !S.rank.solo; else if (k === "more") S.rank.n += 25; else { S.rank.tipo = k.split(":")[1]; S.rank.n = 25; } render(); return; }
     if (t.hasAttribute("data-more")) { S.navLimit += 60; render(); return; }
     if (t.dataset.lt) { S.likeTab = t.dataset.lt; render(); return; }
     if (t.hasAttribute("data-close")) { closeDlg(); return; }
     if (t.dataset.open) { openItem(t.dataset.open); return; }
     if (t.id === "fbTop") { askFeedback({ titulo: "Feedback general" }); return; }
-    if (t.id === "fbSend") { const x = document.getElementById("fbText").value.trim(); if (x) sendFb({ texto: x }); return; }
+    if (t.id === "fbSend") { stopMic(); const x = document.getElementById("fbText").value.trim(); if (x) sendFb({ texto: x }); return; }
     if (t.id === "resetPesos") { localStorage.removeItem(PKEY); recompute(); render(); toast("Pesos restaurados"); return; }
     const a = t.dataset.act, id = Number(t.dataset.id);
     if (a === "like" || a === "dis") {
@@ -382,7 +405,7 @@
   });
   document.addEventListener("change", (e) => { if (e.target.dataset.peso) { recompute(); render(); } });
   // Al cerrar la ficha solo se repinta si algo cambió dentro (antes se repintaba siempre).
-  document.getElementById("dlg").addEventListener("close", () => { if (S.dirty) { S.dirty = false; render(); } });
+  document.getElementById("dlg").addEventListener("close", () => { stopMic(); if (S.dirty) { S.dirty = false; render(); } });
   document.getElementById("dlg").addEventListener("click", (e) => { if (e.target.id === "dlg") closeDlg(); });
   document.getElementById("dlg").addEventListener("cancel", (e) => { e.preventDefault(); closeDlg(); });
   function go(v) { if (v === S.view) { scrollTo(0, 0); return; } S.view = v; history.pushState({ v }, ""); render(); scrollTo(0, 0); }

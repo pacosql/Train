@@ -360,22 +360,27 @@ def arr(xs):
 def js(d):
     return lit(json.dumps(d, ensure_ascii=False)) + "::jsonb"
 
-out = []
-for i, (cid, emo, nom, peso, preg, desc, orig) in enumerate(CRITERIOS):
-    out.append(f"insert into radar_criterios (id,orden,emoji,nombre,pregunta,descripcion,origen,peso) values ({lit(cid)},{i},{lit(emo)},{lit(nom)},{lit(preg)},{lit(desc)},{lit(orig)},{peso}) on conflict (id) do update set orden=excluded.orden,emoji=excluded.emoji,nombre=excluded.nombre,pregunta=excluded.pregunta,descripcion=excluded.descripcion,origen=excluded.origen,peso=excluded.peso;")
+def main():
+  out = []
+  for i, (cid, emo, nom, peso, preg, desc, orig) in enumerate(CRITERIOS):
+      out.append(f"insert into radar_criterios (id,orden,emoji,nombre,pregunta,descripcion,origen,peso) values ({lit(cid)},{i},{lit(emo)},{lit(nom)},{lit(preg)},{lit(desc)},{lit(orig)},{peso}) on conflict (id) do update set orden=excluded.orden,emoji=excluded.emoji,nombre=excluded.nombre,pregunta=excluded.pregunta,descripcion=excluded.descripcion,origen=excluded.origen,peso=excluded.peso;")
 
-cols = "tipo,nombre,url,resumen,descripcion,sector,pais,inversion_eur,traccion,modelo_ingresos,tendencia,prediccion,como_para_mi,primer_paso,puntos,notas,etiquetas,fuente,origen"
-upd = ",".join(f"{c}=excluded.{c}" for c in cols.split(",") if c not in ("nombre",))
-def row(vals):
-    out.append(f"insert into radar_items ({cols}) values ({','.join(vals)}) on conflict (nombre) do update set {upd};")
+  cols = "tipo,nombre,url,resumen,descripcion,sector,pais,inversion_eur,traccion,modelo_ingresos,tendencia,prediccion,como_para_mi,primer_paso,puntos,notas,etiquetas,fuente,origen"
+  upd = ",".join(f"{c}=excluded.{c}" for c in cols.split(",") if c not in ("nombre",))
+  def row(vals):
+      out.append(f"insert into radar_items ({cols}) values ({','.join(vals)}) on conflict (nombre) do update set {upd};")
 
-for (nom, url, sector, pais, inv, tend, res, trac, modelo, pred, p, notas, tags) in EXISTENTES:
-    assert len(p) == 8, nom
-    row(["'existente'", lit(nom), lit(url or None), lit(res), "null", lit(sector), lit(pais), lit(inv), lit(trac), lit(modelo), lit(tend), lit(pred), "null", "null", js(dict(zip(K, p))), js(notas), arr(tags), "'Análisis inicial de Claude (dic 2026)'", "'inicial'"])
+  for (nom, url, sector, pais, inv, tend, res, trac, modelo, pred, p, notas, tags) in EXISTENTES:
+      assert len(p) == 8, nom
+      row(["'existente'", lit(nom), lit(url or None), lit(res), "null", lit(sector), lit(pais), lit(inv), lit(trac), lit(modelo), lit(tend), lit(pred), "null", "null", js(dict(zip(K, p))), js(notas), arr(tags), "'Análisis inicial de Claude (dic 2026)'", "'inicial'"])
 
-for (nom, sector, inv, res, como, paso, pred, p, notas) in PROPUESTAS:
-    assert len(p) == 8, nom
-    row(["'propuesta'", lit(nom), "null", lit(res), "null", lit(sector), "'España'", lit(inv), "null", "null", "null", lit(pred), lit(como), lit(paso), js(dict(zip(K, p))), js(notas), arr(["propuesta"]), "'Propuesta de Claude (dic 2026)'", "'inicial'"])
+  for (nom, sector, inv, res, como, paso, pred, p, notas) in PROPUESTAS:
+      assert len(p) == 8, nom
+      row(["'propuesta'", lit(nom), "null", lit(res), "null", lit(sector), "'España'", lit(inv), "null", "null", "null", lit(pred), lit(como), lit(paso), js(dict(zip(K, p))), js(notas), arr(["propuesta"]), "'Propuesta de Claude (dic 2026)'", "'inicial'"])
 
-out.append("insert into radar_rutinas (resumen,nuevos,fuentes) values ('Carga inicial: 8 criterios, %d negocios existentes y %d propuestas.',%d,array['análisis inicial']);" % (len(EXISTENTES), len(PROPUESTAS), len(EXISTENTES)+len(PROPUESTAS)))
-print("\n".join(out))
+  out.append("insert into radar_rutinas (resumen,nuevos,fuentes) values ('Carga inicial: 8 criterios, %d negocios existentes y %d propuestas.',%d,array['análisis inicial']);" % (len(EXISTENTES), len(PROPUESTAS), len(EXISTENTES)+len(PROPUESTAS)))
+  print("\n".join(out))
+
+
+if __name__ == "__main__":
+    main()
