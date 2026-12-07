@@ -130,7 +130,7 @@
   const api = (path, opts = {}) => fetch(`${C.url}/rest/v1/${path}`, { ...opts, headers: { ...H, ...(opts.headers || {}) } })
     .then(async (r) => { if (!r.ok) throw new Error(await r.text()); return r.status === 204 ? null : r.text().then((t) => (t ? JSON.parse(t) : null)); });
 
-  const S = { crit: [], items: [], val: {}, fb: [], rut: [], view: "jugar", skip: new Set(), nav: { tipo: "", tend: "", sort: "score", q: "", cat: "", reg: "" }, navLimit: 40, rank: { solo: true, tipo: "", n: 25 }, likeTab: "item", dirty: false };
+  const S = { crit: [], items: [], val: {}, fb: [], rut: [], view: "jugar", skip: new Set(), nav: { tipo: "", tend: "", sort: "score", q: "", cat: "", reg: "" }, navLimit: 40, rank: { solo: true, tipo: "", n: 25 }, likeTab: "item", dirty: false, hist: [], forced: null };
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const eur = (n) => (n == null ? "—" : n >= 1e6 ? (n / 1e6).toLocaleString("es-ES", { maximumFractionDigits: 1 }) + " M€" : n >= 1000 ? Math.round(n / 1000) + " k€" : n + " €");
   const toast = (m) => { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 1800); };
@@ -229,8 +229,10 @@
     const pend = S.items.filter((i) => !valor("item", i.id) && !S.skip.has(i.id));
     pend.sort((a, b) => (b.origen === "rutina") - (a.origen === "rutina") || score(b) - score(a));
     const total = S.items.length, hechos = S.items.filter((i) => valor("item", i.id)).length;
-    if (!pend.length) return `<div class="card empty">🎉 Has valorado todo (${hechos}/${total}).<br><br>La rutina añadirá negocios nuevos. Mientras, repasa tus <a href="#" data-go="likes">Me gusta</a> o ajusta los <a href="#" data-go="crit">criterios</a>.${S.skip.size ? `<br><br><button class="btn small" data-act="unskip">Ver los ${S.skip.size} saltados</button>` : ""}</div>`;
-    return `<p class="progress">Valorados ${hechos}/${total} · ❤️ me gusta · 👎 descartar · ⏭️ luego · 💬 comentar</p><div class="card">${ficha(pend[0])}</div>`;
+    const back = S.hist.length ? `<button class="btn small" data-act="prev">↩️ Anterior</button>` : "";
+    if (S.forced != null) { const it = S.items.find((i) => i.id === S.forced); if (it) return `<div class="row between"><p class="progress">Volviste a una ficha: cambia tu voto si quieres</p>${back}</div><div class="card">${ficha(it)}</div>`; S.forced = null; }
+    if (!pend.length) return `${back}<div class="card empty">🎉 Has valorado todo (${hechos}/${total}).<br><br>La rutina añadirá negocios nuevos. Mientras, repasa tus <a href="#" data-go="likes">Me gusta</a> o ajusta los <a href="#" data-go="crit">criterios</a>.${S.skip.size ? `<br><br><button class="btn small" data-act="unskip">Ver los ${S.skip.size} saltados</button>` : ""}</div>`;
+    return `<div class="row between"><p class="progress">Valorados ${hechos}/${total} · ❤️ me gusta · 👎 descartar · ⏭️ luego</p>${back}</div><div class="card">${ficha(pend[0])}</div>`;
   }
 
   // Ranking: los que más sentido tienen para ti según los pesos actuales.
@@ -296,6 +298,7 @@
     const crits = S.crit.filter((c) => valor("criterio", c.id) === 1);
     const fbOf = (id) => S.fb.filter((f) => f.item_id === id);
     return `<div class="seg"><button data-lt="item" class="${t === "item" ? "on" : ""}">❤️ Negocios (${S.items.filter((i) => valor("item", i.id) === 1).length})</button><button data-lt="crit" class="${t === "crit" ? "on" : ""}">📏 Criterios (${crits.length})</button><button data-lt="dis" class="${t === "dis" ? "on" : ""}">👎 Descartados (${S.items.filter((i) => valor("item", i.id) === -1).length})</button></div>
+      <p class="muted" style="font-size:.8rem">Toca cualquiera para abrir la ficha y cambiar tu voto (❤️ / 👎; tocar el mismo otra vez lo quita).</p>
       ${t === "crit"
         ? crits.map((c) => `<div class="card"><h2>${c.emoji} ${esc(c.nombre)}</h2><p>${esc(c.pregunta)}</p><p class="muted">${esc(c.descripcion)}</p></div>`).join("") || '<div class="empty">Aún no has dado ❤️ a ningún criterio.</div>'
         : items.map((i) => `<div class="card"><div class="li" data-open="${i.id}">${ring(score(i))}<div class="t"><b>${esc(i.nombre)}</b><small>${esc(i.resumen)}</small></div></div>${fbOf(i.id).map((f) => `<div class="fb"><div>💬 ${esc(f.texto)}</div>${f.respuesta ? `<div class="r">↳ ${esc(f.respuesta)}</div>` : ""}</div>`).join("")}</div>`).join("") || `<div class="empty">${t === "dis" ? "Nada descartado." : "Aún no hay me gusta. Ve a 🎴 Jugar."}</div>`}`;
@@ -387,10 +390,11 @@
     if (a === "like" || a === "dis") {
       setVal("item", id, a === "like" ? 1 : -1);
       const d = document.getElementById("dlg");
-      if (d.open) { openItem(id); S.dirty = true; } else { render(); if (S.view === "jugar") scrollTo(0, 0); }
+      if (d.open) { openItem(id); S.dirty = true; } else { if (S.view === "jugar") { if (S.forced !== id) S.hist.push(id); S.forced = null; } render(); if (S.view === "jugar") scrollTo(0, 0); }
       return;
     }
-    if (a === "skip") { S.skip.add(id); render(); scrollTo(0, 0); return; }
+    if (a === "skip") { S.skip.add(id); S.hist.push(id); S.forced = null; render(); scrollTo(0, 0); return; }
+    if (a === "prev") { const pid = S.hist.pop(); S.skip.delete(pid); S.forced = pid; render(); scrollTo(0, 0); return; }
     if (a === "unskip") { S.skip.clear(); render(); return; }
     if (a === "fb") { askFeedback({ item_id: id, titulo: S.items.find((i) => i.id === id)?.nombre }); return; }
     const ca = t.dataset.cact, cid = t.dataset.id;
