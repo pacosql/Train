@@ -82,6 +82,12 @@
     .seg { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
     .seg button { background: var(--card2); border: 1px solid var(--line); color: var(--muted); border-radius: 99px; padding: 6px 12px; cursor: pointer; }
     .seg button.on { color: var(--text); border-color: var(--accent); }
+    .chips { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .chips button { white-space: nowrap; flex: 0 0 auto; }
+    .chips button b { color: var(--accent); font-weight: 600; margin-left: 2px; }
+    .card.li { content-visibility: auto; contain-intrinsic-size: 80px; }
+    dialog { overscroll-behavior: contain; }
+    button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     .build-id { text-align: center; font-size: 0.7rem; color: var(--muted); margin-top: 20px; font-family: ui-monospace, monospace; }
     .progress { font-size: 0.8rem; color: var(--muted); }
   </style>
@@ -117,7 +123,7 @@
   const api = (path, opts = {}) => fetch(`${C.url}/rest/v1/${path}`, { ...opts, headers: { ...H, ...(opts.headers || {}) } })
     .then(async (r) => { if (!r.ok) throw new Error(await r.text()); return r.status === 204 ? null : r.text().then((t) => (t ? JSON.parse(t) : null)); });
 
-  const S = { crit: [], items: [], val: {}, fb: [], rut: [], view: "jugar", skip: new Set(), nav: { tipo: "", tend: "", sort: "score", q: "" }, likeTab: "item" };
+  const S = { crit: [], items: [], val: {}, fb: [], rut: [], view: "jugar", skip: new Set(), nav: { tipo: "", tend: "", sort: "score", q: "", cat: "", reg: "" }, navLimit: 40, likeTab: "item", dirty: false };
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const eur = (n) => (n == null ? "—" : n >= 1e6 ? (n / 1e6).toLocaleString("es-ES", { maximumFractionDigits: 1 }) + " M€" : n >= 1000 ? Math.round(n / 1000) + " k€" : n + " €");
   const toast = (m) => { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 1800); };
@@ -125,11 +131,14 @@
   // ---- Pesos de los criterios: por defecto los de la tabla; el usuario los ajusta (se guardan en este navegador)
   const PKEY = "radar_pesos";
   const pesos = () => { const saved = JSON.parse(localStorage.getItem(PKEY) || "{}"); const o = {}; S.crit.forEach((c) => (o[c.id] = saved[c.id] ?? Number(c.peso))); return o; };
-  function score(it) {
-    const w = pesos(); let num = 0, den = 0;
-    S.crit.forEach((c) => { const v = it.puntos?.[c.id]; if (v == null) return; num += v * w[c.id]; den += w[c.id]; });
-    return den ? Math.round((num / den) * 10) : 0;
+  let SC = new Map();
+  function recompute() {
+    const w = pesos(); SC = new Map();
+    S.items.forEach((it) => { let num = 0, den = 0;
+      S.crit.forEach((c) => { const v = it.puntos?.[c.id]; if (v == null) return; num += v * w[c.id]; den += w[c.id]; });
+      SC.set(it.id, den ? Math.round((num / den) * 10) : 0); });
   }
+  const score = (it) => SC.get(it.id) ?? 0;
   const color = (s) => (s >= 75 ? "var(--good)" : s >= 60 ? "#9bd15a" : s >= 45 ? "var(--warn)" : "var(--bad)");
   const ring = (s) => `<div class="ring" style="background:conic-gradient(${color(s)} ${s * 3.6}deg, var(--card2) 0)"><span>${s}</span></div>`;
   const veredicto = (s) => (s >= 75 ? "Encaja muy bien" : s >= 60 ? "Buena, con reservas" : s >= 45 ? "Floja" : "Descartable");
@@ -145,6 +154,7 @@
       api("radar_rutinas?select=*&order=created_at.desc&limit=5"),
     ]);
     S.crit = crit; S.items = items; S.fb = fb; S.rut = rut;
+    recompute();
     S.val = {}; val.forEach((v) => (S.val[vkey(v.objeto_tipo, v.objeto_id)] = v.valor));
     const nuevos = items.filter((i) => i.origen === "rutina" && Date.now() - new Date(i.created_at) < 7 * 864e5).length;
     document.getElementById("sub").textContent = `${items.filter((i) => i.tipo === "existente").length} negocios · ${items.filter((i) => i.tipo === "propuesta").length} propuestas · ${crit.length} criterios` + (nuevos ? ` · ${nuevos} nuevos esta semana` : "");
@@ -154,12 +164,15 @@
     render();
   }
 
-  async function setVal(t, id, v) {
-    const cur = valor(t, id);
-    const nv = cur === v ? 0 : v;
-    if (nv === 0) { delete S.val[vkey(t, id)]; await api(`radar_valoraciones?objeto_tipo=eq.${t}&objeto_id=eq.${encodeURIComponent(id)}`, { method: "DELETE" }); }
-    else { S.val[vkey(t, id)] = nv; await api("radar_valoraciones", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ objeto_tipo: t, objeto_id: String(id), valor: nv, updated_at: new Date().toISOString() }) }); }
+  // Optimista: se pinta al instante y se guarda por detrás (si falla, se deshace).
+  function setVal(t, id, v) {
+    const k = vkey(t, id), cur = valor(t, id), nv = cur === v ? 0 : v;
+    if (nv === 0) delete S.val[k]; else S.val[k] = nv;
     toast(nv === 1 ? "❤️ Guardado en Me gusta" : nv === -1 ? "👎 Descartado" : "Valoración quitada");
+    const req = nv === 0
+      ? api(`radar_valoraciones?objeto_tipo=eq.${t}&objeto_id=eq.${encodeURIComponent(id)}`, { method: "DELETE" })
+      : api("radar_valoraciones", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ objeto_tipo: t, objeto_id: String(id), valor: nv, updated_at: new Date().toISOString() }) });
+    req.catch(() => { if (cur) S.val[k] = cur; else delete S.val[k]; toast("⚠️ Sin conexión: no se guardó"); render(); });
   }
 
   // ---- Ficha de un negocio
@@ -177,7 +190,7 @@
           ${it.tendencia ? `<span class="pill ${it.tendencia}">${{ crece: "📈 Crece", estable: "➖ Estable", cae: "📉 Cae" }[it.tendencia]}</span>` : ""}
           ${it.origen === "rutina" ? `<span class="pill">🆕 de la rutina</span>` : ""}
           <h2>${esc(it.nombre)}</h2>
-          <div class="muted">${esc(it.sector || "")}${it.pais ? " · " + esc(it.pais) : ""} · inversión ≈ ${eur(it.inversion_eur)}</div>
+          <div class="muted">${esc(it.categoria || it.sector || "")} · 📍 ${esc(it.region || it.pais || "")} · inversión ≈ ${eur(it.inversion_eur)}</div>
         </div>
         <div style="text-align:center">${ring(s)}<div class="muted" style="font-size:.7rem;margin-top:3px">${veredicto(s)}</div></div>
       </div>
@@ -187,6 +200,7 @@
       ${it.modelo_ingresos ? `<p class="muted">💰 ${esc(it.modelo_ingresos)}</p>` : ""}
       <h3>${it.tipo === "propuesta" ? "Por qué (según tus criterios)" : "Predicción"}</h3>
       <p>${esc(it.prediccion || "")}</p>
+      ${it.traslado ? `<h3>🇪🇸 Cómo traerlo a España / Murcia</h3><p>${esc(it.traslado)}</p>` : ""}
       ${it.como_para_mi ? `<h3>Cómo lo harías tú</h3><p>${esc(it.como_para_mi)}</p>` : ""}
       ${it.primer_paso ? `<h3>Primer paso barato</h3><p>${esc(it.primer_paso)}</p>` : ""}
       <h3>Criterios</h3>${crits}
@@ -211,20 +225,26 @@
 
   function vNav() {
     const f = S.nav;
-    let xs = S.items.filter((i) => (!f.tipo || i.tipo === f.tipo) && (!f.tend || i.tendencia === f.tend || (f.tend === "like" && valor("item", i.id) === 1) || (f.tend === "nuevo" && !valor("item", i.id))));
-    if (f.q) { const q = f.q.toLowerCase(); xs = xs.filter((i) => [i.nombre, i.resumen, i.sector, i.prediccion, ...(i.etiquetas || [])].join(" ").toLowerCase().includes(q)); }
+    const base = S.items.filter((i) => (!f.reg || (f.reg === "tras" ? i.traslado : i.region === f.reg)));
+    const cats = {}; base.forEach((i) => { const c = i.categoria || "Otros"; (cats[c] = cats[c] || []).push(score(i)); });
+    const chips = Object.entries(cats).sort((a, b) => b[1].length - a[1].length).map(([c, xs]) => `<button data-cat="${esc(c)}" class="${f.cat === c ? "on" : ""}">${esc(c)} <b>${xs.length}</b></button>`).join("");
+    let xs = base.filter((i) => (!f.cat || (i.categoria || "Otros") === f.cat) && (!f.tipo || i.tipo === f.tipo) && (!f.tend || i.tendencia === f.tend || (f.tend === "like" && valor("item", i.id) === 1) || (f.tend === "nuevo" && !valor("item", i.id))));
+    if (f.q) { const q = f.q.toLowerCase(); xs = xs.filter((i) => [i.nombre, i.resumen, i.sector, i.categoria, i.region, i.prediccion, i.traslado, ...(i.etiquetas || [])].join(" ").toLowerCase().includes(q)); }
     const sorters = { score: (a, b) => score(b) - score(a), inv: (a, b) => (a.inversion_eur ?? 1e12) - (b.inversion_eur ?? 1e12), nombre: (a, b) => a.nombre.localeCompare(b.nombre), reciente: (a, b) => new Date(b.created_at) - new Date(a.created_at) };
     if (sorters[f.sort]) xs.sort(sorters[f.sort]); else xs.sort((a, b) => (b.puntos?.[f.sort] ?? 0) - (a.puntos?.[f.sort] ?? 0) || score(b) - score(a));
     const opt = (v, l, cur) => `<option value="${v}" ${cur === v ? "selected" : ""}>${l}</option>`;
     return `
       <div class="filters">
         <input type="search" id="q" placeholder="Buscar (nombre, sector, etiqueta…)" value="${esc(f.q)}" />
+        <select id="freg" style="grid-column:1/4">${opt("", "📍 Todas las regiones", f.reg)}${opt("Murcia", "📍 Región de Murcia", f.reg)}${opt("España", "📍 España", f.reg)}${opt("Tennessee", "📍 Tennessee", f.reg)}${opt("EE. UU.", "📍 EE. UU.", f.reg)}${opt("Europa", "📍 Europa", f.reg)}${opt("Global", "📍 Global", f.reg)}${opt("tras", "🇪🇸 Trasladables a España", f.reg)}</select>
         <select id="ftipo">${opt("", "Todo", f.tipo)}${opt("existente", "🏢 Existentes", f.tipo)}${opt("propuesta", "💡 Propuestas", f.tipo)}</select>
         <select id="ftend">${opt("", "Cualquiera", f.tend)}${opt("crece", "📈 Crece", f.tend)}${opt("estable", "➖ Estable", f.tend)}${opt("cae", "📉 Cae", f.tend)}${opt("like", "❤️ Me gusta", f.tend)}${opt("nuevo", "Sin valorar", f.tend)}</select>
         <select id="fsort">${opt("score", "Orden: puntuación", f.sort)}${opt("inv", "Menor inversión", f.sort)}${opt("reciente", "Más recientes", f.sort)}${opt("nombre", "Nombre", f.sort)}${S.crit.map((c) => opt(c.id, c.emoji + " " + c.nombre, f.sort)).join("")}</select>
       </div>
+      <div class="seg chips"><button data-cat="" class="${!f.cat ? "on" : ""}">Todas <b>${base.length}</b></button>${chips}</div>
       <p class="progress">${xs.length} resultados</p>
-      ${xs.map((i) => { const v = valor("item", i.id); const s = score(i); return `<div class="card li" data-open="${i.id}">${ring(s)}<div class="t"><b>${esc(i.nombre)}</b><small>${i.tipo === "propuesta" ? "💡 " : ""}${i.tendencia ? { crece: "📈 ", estable: "➖ ", cae: "📉 " }[i.tendencia] : ""}${esc(i.sector || "")} · ${eur(i.inversion_eur)}</small><small>${esc(i.resumen)}</small></div><span class="mark">${v === 1 ? "❤️" : v === -1 ? "👎" : ""}</span></div>`; }).join("") || '<div class="empty">Nada con esos filtros.</div>'}`;
+      ${xs.slice(0, S.navLimit).map((i) => { const v = valor("item", i.id); const s = score(i); return `<div class="card li" data-open="${i.id}">${ring(s)}<div class="t"><b>${esc(i.nombre)}</b><small>${i.tipo === "propuesta" ? "💡 " : ""}${i.tendencia ? { crece: "📈 ", estable: "➖ ", cae: "📉 " }[i.tendencia] : ""}${esc(i.categoria || i.sector || "")} · 📍 ${esc(i.region || "")} · ${eur(i.inversion_eur)}</small><small>${esc(i.resumen)}</small></div><span class="mark">${v === 1 ? "❤️" : v === -1 ? "👎" : ""}</span></div>`; }).join("") || '<div class="empty">Nada con esos filtros.</div>'}
+      ${xs.length > S.navLimit ? `<button class="btn" data-more>Ver más (${xs.length - S.navLimit})</button>` : ""}`;
   }
 
   function vCrit() {
@@ -265,52 +285,71 @@
     const V = { jugar: vJugar, nav: vNav, crit: vCrit, likes: vLikes, fb: vFb }[S.view];
     document.getElementById("view").innerHTML = V();
     document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === S.view));
-    const bind = (id, k) => { const el = document.getElementById(id); if (el) el.addEventListener(id === "q" ? "input" : "change", (e) => { S.nav[k] = e.target.value; const pos = e.target.selectionStart; render(); if (id === "q") { const q = document.getElementById("q"); q.focus(); q.setSelectionRange(pos, pos); } }); };
-    bind("q", "q"); bind("ftipo", "tipo"); bind("ftend", "tend"); bind("fsort", "sort");
+    const bind = (id, k) => { const el = document.getElementById(id); if (!el) return;
+      if (id === "q") el.addEventListener("input", (e) => { clearTimeout(bind.t); bind.t = setTimeout(() => { S.nav.q = e.target.value; S.navLimit = 40; const pos = e.target.selectionStart; render(); const q = document.getElementById("q"); q.focus(); q.setSelectionRange(pos, pos); }, 200); });
+      else el.addEventListener("change", (e) => { S.nav[k] = e.target.value; S.navLimit = 40; render(); }); };
+    bind("q", "q"); bind("ftipo", "tipo"); bind("ftend", "tend"); bind("fsort", "sort"); bind("freg", "reg");
   }
 
   function openItem(id) {
     const it = S.items.find((i) => i.id == id); if (!it) return;
     document.getElementById("dlgIn").innerHTML = `<button class="x" data-close>✕</button>` + ficha(it, { compact: true });
-    const d = document.getElementById("dlg"); if (!d.open) d.showModal();
+    showDlg();
   }
+  function showDlg() {
+    const d = document.getElementById("dlg");
+    if (!d.open) { d.showModal(); history.pushState({ dlg: 1, v: S.view }, ""); }
+    d.scrollTop = 0;
+  }
+  function closeDlg() { const d = document.getElementById("dlg"); if (!d.open) return; if (history.state && history.state.dlg) history.back(); else d.close(); }
+  window.addEventListener("popstate", (e) => {
+    const d = document.getElementById("dlg");
+    if (d.open) { d.close(); return; }
+    const v = (e.state && e.state.v) || "jugar"; if (v !== S.view) { S.view = v; render(); }
+  });
 
   function askFeedback({ item_id = null, criterio_id = null, titulo }) {
     document.getElementById("dlgIn").innerHTML = `<button class="x" data-close>✕</button><h2>💬 ${esc(titulo)}</h2><p class="muted">¿Qué te gusta, qué no, qué cambiarías? La rutina lo tendrá en cuenta.</p><textarea id="fbOne" autofocus></textarea><div class="actions"><button class="btn primary" id="fbOneSend">Enviar</button></div>`;
-    const d = document.getElementById("dlg"); if (!d.open) d.showModal();
-    document.getElementById("fbOneSend").onclick = async () => {
+    showDlg();
+    document.getElementById("fbOneSend").onclick = () => {
       const texto = document.getElementById("fbOne").value.trim(); if (!texto) return;
-      await sendFb({ item_id, criterio_id, texto }); d.close();
+      sendFb({ item_id, criterio_id, texto }); closeDlg();
     };
   }
-  async function sendFb(row) {
-    await api("radar_feedback", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(row) }).then((r) => S.fb.unshift(r[0]));
-    toast("💬 Feedback guardado"); render();
+  function sendFb(row) {
+    const tmp = { ...row, id: -Date.now(), created_at: new Date().toISOString(), procesado: false };
+    S.fb.unshift(tmp); toast("💬 Feedback guardado"); S.dirty = true; if (S.view === "fb") render();
+    api("radar_feedback", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(row) })
+      .then((r) => { const i = S.fb.indexOf(tmp); if (i >= 0) S.fb[i] = r[0]; })
+      .catch(() => { S.fb.splice(S.fb.indexOf(tmp), 1); toast("⚠️ Sin conexión: feedback no enviado"); render(); });
   }
 
   document.addEventListener("click", async (e) => {
-    const t = e.target.closest("[data-v],[data-act],[data-cact],[data-open],[data-go],[data-lt],[data-close],#fbTop,#fbSend,#resetPesos");
+    const t = e.target.closest("[data-v],[data-act],[data-cact],[data-open],[data-go],[data-lt],[data-close],[data-cat],[data-more],#fbTop,#fbSend,#resetPesos");
     if (!t) return;
     if (t.matches("a")) e.preventDefault();
-    if (t.dataset.v) { S.view = t.dataset.v; render(); scrollTo(0, 0); return; }
-    if (t.dataset.go) { S.view = t.dataset.go; render(); return; }
+    if (t.dataset.v) { go(t.dataset.v); return; }
+    if (t.dataset.go) { go(t.dataset.go); return; }
+    if (t.dataset.cat !== undefined) { S.nav.cat = t.dataset.cat; S.navLimit = 40; render(); return; }
+    if (t.hasAttribute("data-more")) { S.navLimit += 60; render(); return; }
     if (t.dataset.lt) { S.likeTab = t.dataset.lt; render(); return; }
-    if (t.hasAttribute("data-close")) { document.getElementById("dlg").close(); return; }
+    if (t.hasAttribute("data-close")) { closeDlg(); return; }
     if (t.dataset.open) { openItem(t.dataset.open); return; }
     if (t.id === "fbTop") { askFeedback({ titulo: "Feedback general" }); return; }
-    if (t.id === "fbSend") { const x = document.getElementById("fbText").value.trim(); if (x) await sendFb({ texto: x }); return; }
-    if (t.id === "resetPesos") { localStorage.removeItem(PKEY); render(); toast("Pesos restaurados"); return; }
+    if (t.id === "fbSend") { const x = document.getElementById("fbText").value.trim(); if (x) sendFb({ texto: x }); return; }
+    if (t.id === "resetPesos") { localStorage.removeItem(PKEY); recompute(); render(); toast("Pesos restaurados"); return; }
     const a = t.dataset.act, id = Number(t.dataset.id);
     if (a === "like" || a === "dis") {
-      await setVal("item", id, a === "like" ? 1 : -1);
-      const d = document.getElementById("dlg"); if (d.open) openItem(id);
-      render(); return;
+      setVal("item", id, a === "like" ? 1 : -1);
+      const d = document.getElementById("dlg");
+      if (d.open) { openItem(id); S.dirty = true; } else { render(); if (S.view === "jugar") scrollTo(0, 0); }
+      return;
     }
     if (a === "skip") { S.skip.add(id); render(); scrollTo(0, 0); return; }
     if (a === "unskip") { S.skip.clear(); render(); return; }
     if (a === "fb") { askFeedback({ item_id: id, titulo: S.items.find((i) => i.id === id)?.nombre }); return; }
     const ca = t.dataset.cact, cid = t.dataset.id;
-    if (ca === "like" || ca === "dis") { await setVal("criterio", cid, ca === "like" ? 1 : -1); render(); return; }
+    if (ca === "like" || ca === "dis") { setVal("criterio", cid, ca === "like" ? 1 : -1); render(); return; }
     if (ca === "fb") { askFeedback({ criterio_id: cid, titulo: "Criterio: " + S.crit.find((c) => c.id === cid)?.nombre }); return; }
   });
   document.addEventListener("input", (e) => {
@@ -319,14 +358,24 @@
     localStorage.setItem(PKEY, JSON.stringify(saved));
     document.getElementById("pw-" + e.target.dataset.peso).textContent = e.target.value;
   });
-  document.addEventListener("change", (e) => { if (e.target.dataset.peso) render(); });
-  document.getElementById("dlg").addEventListener("close", () => render());
+  document.addEventListener("change", (e) => { if (e.target.dataset.peso) { recompute(); render(); } });
+  // Al cerrar la ficha solo se repinta si algo cambió dentro (antes se repintaba siempre).
+  document.getElementById("dlg").addEventListener("close", () => { if (S.dirty) { S.dirty = false; render(); } });
+  document.getElementById("dlg").addEventListener("click", (e) => { if (e.target.id === "dlg") closeDlg(); });
+  document.getElementById("dlg").addEventListener("cancel", (e) => { e.preventDefault(); closeDlg(); });
+  function go(v) { if (v === S.view) { scrollTo(0, 0); return; } S.view = v; history.pushState({ v }, ""); render(); scrollTo(0, 0); }
+  history.replaceState({ v: "jugar" }, "");
 
   load().catch((err) => { document.getElementById("view").innerHTML = `<div class="card empty">No se pudo cargar: ${esc(err.message)}</div>`; });
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
-    navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && e.data.type === "new-version") location.reload(); });
+    navigator.serviceWorker.addEventListener("message", (e) => {
+      if (!e.data || e.data.type !== "new-version" || document.getElementById("upd")) return;
+      const b = document.createElement("button"); b.id = "upd"; b.className = "btn primary"; b.textContent = "🔄 Nueva versión: tocar para actualizar";
+      b.style.cssText = "position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:40;flex:none;width:auto";
+      b.onclick = () => location.reload(); document.body.appendChild(b);
+    });
   }
   </script>
 </body>

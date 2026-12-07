@@ -75,12 +75,18 @@ los ids de `radar_criterios`), notas cortas en `notas` para los criterios
 clave, `prediccion` (2-4 frases: qué crees que pasará en 3-10 años según los
 criterios), `tendencia` (`crece`/`estable`/`cae`), `traccion` con cifra y
 fecha y la palabra «aprox.» si no está verificada, `fuente` con la URL y
-`origen = 'rutina'`. Escapa comillas simples duplicándolas.
+`origen = 'rutina'`. Rellena también `categoria` (usa una de las existentes:
+`select distinct categoria from radar_items`), `region` (`Murcia`, `España`,
+`Tennessee`, `EE. UU.`, `Europa` o `Global`) y, si es de fuera de España,
+`traslado` (cómo traerlo a España/Murcia en una o dos frases). Francisco
+pidió explícitamente: grandes empresas que han funcionado, negocios activos
+en la Región de Murcia y negocios de EE. UU. (sobre todo Tennessee) que se
+puedan traer a España, como hizo Ortografía 10 con el Projet Voltaire. Escapa comillas simples duplicándolas.
 
 ```sql
-insert into radar_items (tipo,nombre,url,resumen,sector,pais,inversion_eur,traccion,
+insert into radar_items (tipo,nombre,url,resumen,categoria,region,traslado,sector,pais,inversion_eur,traccion,
   modelo_ingresos,tendencia,prediccion,como_para_mi,primer_paso,puntos,notas,etiquetas,fuente,origen)
-values ('existente','...','https://...','...','...','...',20000,'...','...','crece','...',null,null,
+values ('existente','...','https://...','...','🎓 Educación y exámenes','Tennessee','...','...','...',20000,'...','...','crece','...',null,null,
   '{"foso_ia":6,"oceano":5,"bezos10":7,"sombra":8,"capital":7,"ventaja":3,"autoservicio":9,"dolor":7}',
   '{"foso_ia":"..."}', array['...'],'https://fuente','rutina')
 on conflict (nombre) do nothing;
