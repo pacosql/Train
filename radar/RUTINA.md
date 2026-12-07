@@ -58,6 +58,12 @@ Story, Tiny Startups (tinystartups.com/revenue), Product Hunt, Show HN,
 Acquire.com y Flippa (negocios en venta con cifras), Y Combinator Launches,
 El Referente y Expansión emprendedores (España), Crunchbase News,
 Exploding Topics, franquicias y negocios locales en crecimiento en España.
+Rankings de franquicias: Entrepreneur Franchise 500 y «Top New & Emerging
+Franchises» (EE. UU.), Asociación Española de Franquiciadores, Tormo
+Franquicias, IFEMA/Expofranquicia (España) — categoría `🏷️ Franquicias`.
+Rankings de negocios tradicionales en YouTube: Eric Ponce. Francisco
+mencionó a un tal «Juan Miguel García de la Bayona» que hace rankings de
+negocios; si das con él, úsalo como fuente.
 
 Prioriza: negocios con tracción verificable, que una persona con empleo a
 tiempo completo pueda llevar (sin dar la cara), con algo difícil de copiar con
