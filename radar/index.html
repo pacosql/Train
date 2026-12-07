@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Radar de negocios</title>
+  <meta name="theme-color" content="#0b1020" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --bg: #0b1020; --card: #141b30; --card2: #1b2440; --line: #26304f;
+      --text: #e8ecf8; --muted: #8e98b8; --accent: #5ad1b4; --warn: #f2b84b;
+      --bad: #ef6b6b; --good: #5ad1b4; --blue: #7aa2ff;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 16px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    h1 { font-size: 1.3rem; margin: 4px 0 2px; }
+    .sub { color: var(--muted); font-size: 0.85rem; margin: 0 0 12px; }
+    nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: #0e1529f2;
+      border-top: 1px solid var(--line); display: flex; justify-content: space-around;
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); backdrop-filter: blur(8px); z-index: 10; }
+    nav.tabs button { flex: 1; background: none; border: 0; color: var(--muted); font-size: 0.7rem;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; cursor: pointer; }
+    nav.tabs button .ic { font-size: 1.35rem; }
+    nav.tabs button.on { color: var(--accent); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .between { justify-content: space-between; }
+    .pill { display: inline-block; font-size: 0.7rem; padding: 2px 8px; border-radius: 99px;
+      background: var(--card2); color: var(--muted); border: 1px solid var(--line); margin: 0 4px 4px 0; }
+    .pill.prop { color: #c9b6ff; border-color: #4a3d7a; }
+    .pill.crece { color: var(--good); } .pill.cae { color: var(--bad); } .pill.estable { color: var(--warn); }
+    h2 { font-size: 1.15rem; margin: 6px 0; }
+    h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 14px 0 6px; }
+    p { line-height: 1.45; margin: 6px 0; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    a { color: var(--blue); }
+    .ring { flex: 0 0 auto; width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center;
+      font-weight: 700; font-size: 1.1rem; }
+    .ring span { background: var(--card); width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; }
+    .crit { display: grid; grid-template-columns: 1.6rem 1fr 2rem; gap: 6px; align-items: center; margin: 6px 0; font-size: 0.85rem; }
+    .bar { height: 7px; background: var(--card2); border-radius: 9px; overflow: hidden; }
+    .bar i { display: block; height: 100%; border-radius: 9px; }
+    .note { grid-column: 2 / 4; color: var(--muted); font-size: 0.78rem; margin-top: -3px; }
+    .actions { display: flex; gap: 10px; margin-top: 14px; }
+    .btn { flex: 1; border: 1px solid var(--line); background: var(--card2); color: var(--text);
+      padding: 12px; border-radius: 12px; font-size: 1rem; cursor: pointer; }
+    .btn.like.on, .btn.like:active { background: #1d4a3f; border-color: var(--good); }
+    .btn.dis.on { background: #4a1d26; border-color: var(--bad); }
+    .btn.small { flex: 0 0 auto; padding: 6px 10px; font-size: 0.85rem; }
+    .btn.primary { background: var(--accent); color: #062018; border: 0; font-weight: 600; }
+    input[type=search], select, textarea { width: 100%; background: var(--card2); color: var(--text);
+      border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 0.95rem; font-family: inherit; }
+    textarea { min-height: 90px; resize: vertical; }
+    .filters { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .filters input { grid-column: 1 / 4; }
+    .li { display: flex; gap: 12px; align-items: center; cursor: pointer; }
+    .li .ring { width: 46px; height: 46px; font-size: 0.9rem; } .li .ring span { width: 37px; height: 37px; }
+    .li .t { flex: 1; min-width: 0; } .li .t b { display: block; }
+    .li .t small { color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mark { font-size: 1.1rem; }
+    dialog { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 18px;
+      width: min(720px, 96vw); max-height: 92vh; padding: 0; }
+    dialog::backdrop { background: #000a; }
+    dialog .in { padding: 16px; }
+    .x { float: right; background: none; border: 0; color: var(--muted); font-size: 1.4rem; cursor: pointer; }
+    .slider { width: 100%; accent-color: var(--accent); }
+    .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--card2);
+      border: 1px solid var(--line); padding: 10px 16px; border-radius: 12px; font-size: 0.9rem; opacity: 0;
+      transition: opacity .2s; pointer-events: none; z-index: 30; }
+    .toast.on { opacity: 1; }
+    .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+    .fb { border-left: 3px solid var(--line); padding-left: 10px; margin: 10px 0; }
+    .fb .r { color: var(--accent); font-size: 0.85rem; margin-top: 4px; }
+    .seg { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .seg button { background: var(--card2); border: 1px solid var(--line); color: var(--muted); border-radius: 99px; padding: 6px 12px; cursor: pointer; }
+    .seg button.on { color: var(--text); border-color: var(--accent); }
+    .build-id { text-align: center; font-size: 0.7rem; color: var(--muted); margin-top: 20px; font-family: ui-monospace, monospace; }
+    .progress { font-size: 0.8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>📡 Radar de negocios</h1>
+        <p class="sub" id="sub">Ciclo de 12 semanas · evalúa negocios e ideas con tus criterios</p>
+      </div>
+      <button class="btn small" id="fbTop" title="Dar feedback">💬 Feedback</button>
+    </header>
+    <main id="view"><div class="empty">Cargando…</div></main>
+    <div id="rutinas" class="muted" style="margin-top:18px"></div>
+    <div class="build-id">build __BUILD_ID__</div>
+  </div>
+
+  <nav class="tabs">
+    <button data-v="jugar" class="on"><span class="ic">🎴</span>Jugar</button>
+    <button data-v="nav"><span class="ic">🧭</span>Navegador</button>
+    <button data-v="crit"><span class="ic">📏</span>Criterios</button>
+    <button data-v="likes"><span class="ic">❤️</span>Me gusta</button>
+    <button data-v="fb"><span class="ic">💬</span>Feedback</button>
+  </nav>
+
+  <dialog id="dlg"><div class="in" id="dlgIn"></div></dialog>
+  <div class="toast" id="toast"></div>
+
+  <script>
+  const C = window.RADAR_CONFIG;
+  const H = { apikey: C.anonKey, Authorization: "Bearer " + C.anonKey, "Content-Type": "application/json" };
+  const api = (path, opts = {}) => fetch(`${C.url}/rest/v1/${path}`, { ...opts, headers: { ...H, ...(opts.headers || {}) } })
+    .then(async (r) => { if (!r.ok) throw new Error(await r.text()); return r.status === 204 ? null : r.text().then((t) => (t ? JSON.parse(t) : null)); });
+
+  const S = { crit: [], items: [], val: {}, fb: [], rut: [], view: "jugar", skip: new Set(), nav: { tipo: "", tend: "", sort: "score", q: "" }, likeTab: "item" };
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const eur = (n) => (n == null ? "—" : n >= 1e6 ? (n / 1e6).toLocaleString("es-ES", { maximumFractionDigits: 1 }) + " M€" : n >= 1000 ? Math.round(n / 1000) + " k€" : n + " €");
+  const toast = (m) => { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 1800); };
+
+  // ---- Pesos de los criterios: por defecto los de la tabla; el usuario los ajusta (se guardan en este navegador)
+  const PKEY = "radar_pesos";
+  const pesos = () => { const saved = JSON.parse(localStorage.getItem(PKEY) || "{}"); const o = {}; S.crit.forEach((c) => (o[c.id] = saved[c.id] ?? Number(c.peso))); return o; };
+  function score(it) {
+    const w = pesos(); let num = 0, den = 0;
+    S.crit.forEach((c) => { const v = it.puntos?.[c.id]; if (v == null) return; num += v * w[c.id]; den += w[c.id]; });
+    return den ? Math.round((num / den) * 10) : 0;
+  }
+  const color = (s) => (s >= 75 ? "var(--good)" : s >= 60 ? "#9bd15a" : s >= 45 ? "var(--warn)" : "var(--bad)");
+  const ring = (s) => `<div class="ring" style="background:conic-gradient(${color(s)} ${s * 3.6}deg, var(--card2) 0)"><span>${s}</span></div>`;
+  const veredicto = (s) => (s >= 75 ? "Encaja muy bien" : s >= 60 ? "Buena, con reservas" : s >= 45 ? "Floja" : "Descartable");
+  const vkey = (t, id) => t + ":" + id;
+  const valor = (t, id) => S.val[vkey(t, id)] || 0;
+
+  async function load() {
+    const [crit, items, val, fb, rut] = await Promise.all([
+      api("radar_criterios?select=*&order=orden"),
+      api("radar_items?select=*&order=created_at.desc"),
+      api("radar_valoraciones?select=*"),
+      api("radar_feedback?select=*&order=created_at.desc&limit=200"),
+      api("radar_rutinas?select=*&order=created_at.desc&limit=5"),
+    ]);
+    S.crit = crit; S.items = items; S.fb = fb; S.rut = rut;
+    S.val = {}; val.forEach((v) => (S.val[vkey(v.objeto_tipo, v.objeto_id)] = v.valor));
+    const nuevos = items.filter((i) => i.origen === "rutina" && Date.now() - new Date(i.created_at) < 7 * 864e5).length;
+    document.getElementById("sub").textContent = `${items.filter((i) => i.tipo === "existente").length} negocios · ${items.filter((i) => i.tipo === "propuesta").length} propuestas · ${crit.length} criterios` + (nuevos ? ` · ${nuevos} nuevos esta semana` : "");
+    document.getElementById("rutinas").innerHTML = rut.length
+      ? "🔁 Última búsqueda: " + new Date(rut[0].created_at).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" }) + " — " + esc(rut[0].resumen)
+      : "";
+    render();
+  }
+
+  async function setVal(t, id, v) {
+    const cur = valor(t, id);
+    const nv = cur === v ? 0 : v;
+    if (nv === 0) { delete S.val[vkey(t, id)]; await api(`radar_valoraciones?objeto_tipo=eq.${t}&objeto_id=eq.${encodeURIComponent(id)}`, { method: "DELETE" }); }
+    else { S.val[vkey(t, id)] = nv; await api("radar_valoraciones", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ objeto_tipo: t, objeto_id: String(id), valor: nv, updated_at: new Date().toISOString() }) }); }
+    toast(nv === 1 ? "❤️ Guardado en Me gusta" : nv === -1 ? "👎 Descartado" : "Valoración quitada");
+  }
+
+  // ---- Ficha de un negocio
+  function ficha(it, { compact = false } = {}) {
+    const s = score(it);
+    const crits = S.crit.map((c) => {
+      const v = it.puntos?.[c.id] ?? 0; const n = it.notas?.[c.id];
+      return `<div class="crit"><span title="${esc(c.nombre)}">${c.emoji}</span><div><div class="row between"><span>${esc(c.nombre)}</span></div><div class="bar"><i style="width:${v * 10}%;background:${color(v * 10)}"></i></div></div><b>${v}</b>${n ? `<div class="note">${esc(n)}</div>` : ""}</div>`;
+    }).join("");
+    const v = valor("item", it.id);
+    return `
+      <div class="row" style="align-items:flex-start">
+        <div style="flex:1">
+          <span class="pill ${it.tipo === "propuesta" ? "prop" : ""}">${it.tipo === "propuesta" ? "💡 Propuesta" : "🏢 Existente"}</span>
+          ${it.tendencia ? `<span class="pill ${it.tendencia}">${{ crece: "📈 Crece", estable: "➖ Estable", cae: "📉 Cae" }[it.tendencia]}</span>` : ""}
+          ${it.origen === "rutina" ? `<span class="pill">🆕 de la rutina</span>` : ""}
+          <h2>${esc(it.nombre)}</h2>
+          <div class="muted">${esc(it.sector || "")}${it.pais ? " · " + esc(it.pais) : ""} · inversión ≈ ${eur(it.inversion_eur)}</div>
+        </div>
+        <div style="text-align:center">${ring(s)}<div class="muted" style="font-size:.7rem;margin-top:3px">${veredicto(s)}</div></div>
+      </div>
+      <p>${esc(it.resumen)}</p>
+      ${it.descripcion ? `<p class="muted">${esc(it.descripcion)}</p>` : ""}
+      ${it.traccion ? `<p class="muted">📊 ${esc(it.traccion)}</p>` : ""}
+      ${it.modelo_ingresos ? `<p class="muted">💰 ${esc(it.modelo_ingresos)}</p>` : ""}
+      <h3>${it.tipo === "propuesta" ? "Por qué (según tus criterios)" : "Predicción"}</h3>
+      <p>${esc(it.prediccion || "")}</p>
+      ${it.como_para_mi ? `<h3>Cómo lo harías tú</h3><p>${esc(it.como_para_mi)}</p>` : ""}
+      ${it.primer_paso ? `<h3>Primer paso barato</h3><p>${esc(it.primer_paso)}</p>` : ""}
+      <h3>Criterios</h3>${crits}
+      ${it.url ? `<p><a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.url.replace(/^https?:\/\//, ""))} ↗</a></p>` : ""}
+      ${it.fuente ? `<p class="muted" style="font-size:.75rem">Fuente: ${esc(it.fuente)}</p>` : ""}
+      <div class="actions">
+        <button class="btn dis ${v === -1 ? "on" : ""}" data-act="dis" data-id="${it.id}">👎</button>
+        ${compact ? "" : `<button class="btn" data-act="skip" data-id="${it.id}">⏭️</button>`}
+        <button class="btn like ${v === 1 ? "on" : ""}" data-act="like" data-id="${it.id}">❤️</button>
+        <button class="btn" data-act="fb" data-id="${it.id}">💬</button>
+      </div>`;
+  }
+
+  // ---- Vistas
+  function vJugar() {
+    const pend = S.items.filter((i) => !valor("item", i.id) && !S.skip.has(i.id));
+    pend.sort((a, b) => (b.origen === "rutina") - (a.origen === "rutina") || score(b) - score(a));
+    const total = S.items.length, hechos = S.items.filter((i) => valor("item", i.id)).length;
+    if (!pend.length) return `<div class="card empty">🎉 Has valorado todo (${hechos}/${total}).<br><br>La rutina añadirá negocios nuevos. Mientras, repasa tus <a href="#" data-go="likes">Me gusta</a> o ajusta los <a href="#" data-go="crit">criterios</a>.${S.skip.size ? `<br><br><button class="btn small" data-act="unskip">Ver los ${S.skip.size} saltados</button>` : ""}</div>`;
+    return `<p class="progress">Valorados ${hechos}/${total} · ❤️ me gusta · 👎 descartar · ⏭️ luego · 💬 comentar</p><div class="card">${ficha(pend[0])}</div>`;
+  }
+
+  function vNav() {
+    const f = S.nav;
+    let xs = S.items.filter((i) => (!f.tipo || i.tipo === f.tipo) && (!f.tend || i.tendencia === f.tend || (f.tend === "like" && valor("item", i.id) === 1) || (f.tend === "nuevo" && !valor("item", i.id))));
+    if (f.q) { const q = f.q.toLowerCase(); xs = xs.filter((i) => [i.nombre, i.resumen, i.sector, i.prediccion, ...(i.etiquetas || [])].join(" ").toLowerCase().includes(q)); }
+    const sorters = { score: (a, b) => score(b) - score(a), inv: (a, b) => (a.inversion_eur ?? 1e12) - (b.inversion_eur ?? 1e12), nombre: (a, b) => a.nombre.localeCompare(b.nombre), reciente: (a, b) => new Date(b.created_at) - new Date(a.created_at) };
+    if (sorters[f.sort]) xs.sort(sorters[f.sort]); else xs.sort((a, b) => (b.puntos?.[f.sort] ?? 0) - (a.puntos?.[f.sort] ?? 0) || score(b) - score(a));
+    const opt = (v, l, cur) => `<option value="${v}" ${cur === v ? "selected" : ""}>${l}</option>`;
+    return `
+      <div class="filters">
+        <input type="search" id="q" placeholder="Buscar (nombre, sector, etiqueta…)" value="${esc(f.q)}" />
+        <select id="ftipo">${opt("", "Todo", f.tipo)}${opt("existente", "🏢 Existentes", f.tipo)}${opt("propuesta", "💡 Propuestas", f.tipo)}</select>
+        <select id="ftend">${opt("", "Cualquiera", f.tend)}${opt("crece", "📈 Crece", f.tend)}${opt("estable", "➖ Estable", f.tend)}${opt("cae", "📉 Cae", f.tend)}${opt("like", "❤️ Me gusta", f.tend)}${opt("nuevo", "Sin valorar", f.tend)}</select>
+        <select id="fsort">${opt("score", "Orden: puntuación", f.sort)}${opt("inv", "Menor inversión", f.sort)}${opt("reciente", "Más recientes", f.sort)}${opt("nombre", "Nombre", f.sort)}${S.crit.map((c) => opt(c.id, c.emoji + " " + c.nombre, f.sort)).join("")}</select>
+      </div>
+      <p class="progress">${xs.length} resultados</p>
+      ${xs.map((i) => { const v = valor("item", i.id); const s = score(i); return `<div class="card li" data-open="${i.id}">${ring(s)}<div class="t"><b>${esc(i.nombre)}</b><small>${i.tipo === "propuesta" ? "💡 " : ""}${i.tendencia ? { crece: "📈 ", estable: "➖ ", cae: "📉 " }[i.tendencia] : ""}${esc(i.sector || "")} · ${eur(i.inversion_eur)}</small><small>${esc(i.resumen)}</small></div><span class="mark">${v === 1 ? "❤️" : v === -1 ? "👎" : ""}</span></div>`; }).join("") || '<div class="empty">Nada con esos filtros.</div>'}`;
+  }
+
+  function vCrit() {
+    const w = pesos();
+    return `<p class="muted">Cada negocio se puntúa de 0 a 10 en cada criterio; la nota final (0-100) es la media ponderada. Mueve los pesos y todo se reordena. ❤️ los criterios con los que estés de acuerdo, 💬 para proponer cambios o criterios nuevos.</p>
+      ${S.crit.map((c) => { const v = valor("criterio", c.id); const top = [...S.items].sort((a, b) => (b.puntos?.[c.id] ?? 0) - (a.puntos?.[c.id] ?? 0) || score(b) - score(a)).slice(0, 3);
+        return `<div class="card">
+          <div class="row between"><h2>${c.emoji} ${esc(c.nombre)}</h2><span class="muted">peso <b id="pw-${c.id}">${w[c.id]}</b></span></div>
+          <p><b>${esc(c.pregunta)}</b></p>
+          <p class="muted">${esc(c.descripcion)}</p>
+          ${c.origen ? `<p class="muted" style="font-size:.75rem">📚 ${esc(c.origen)}</p>` : ""}
+          <input class="slider" type="range" min="0" max="3" step="0.5" value="${w[c.id]}" data-peso="${c.id}" />
+          <p class="muted" style="font-size:.8rem">Los que mejor lo cumplen: ${top.map((t) => `<a href="#" data-open="${t.id}">${esc(t.nombre)}</a>`).join(" · ")}</p>
+          <div class="actions"><button class="btn dis ${v === -1 ? "on" : ""}" data-cact="dis" data-id="${c.id}">👎</button><button class="btn like ${v === 1 ? "on" : ""}" data-cact="like" data-id="${c.id}">❤️</button><button class="btn" data-cact="fb" data-id="${c.id}">💬</button></div>
+        </div>`; }).join("")}
+      <button class="btn" id="resetPesos">Restaurar pesos por defecto</button>`;
+  }
+
+  function vLikes() {
+    const t = S.likeTab;
+    const items = S.items.filter((i) => valor("item", i.id) === (t === "dis" ? -1 : 1)).sort((a, b) => score(b) - score(a));
+    const crits = S.crit.filter((c) => valor("criterio", c.id) === 1);
+    const fbOf = (id) => S.fb.filter((f) => f.item_id === id);
+    return `<div class="seg"><button data-lt="item" class="${t === "item" ? "on" : ""}">❤️ Negocios (${S.items.filter((i) => valor("item", i.id) === 1).length})</button><button data-lt="crit" class="${t === "crit" ? "on" : ""}">📏 Criterios (${crits.length})</button><button data-lt="dis" class="${t === "dis" ? "on" : ""}">👎 Descartados (${S.items.filter((i) => valor("item", i.id) === -1).length})</button></div>
+      ${t === "crit"
+        ? crits.map((c) => `<div class="card"><h2>${c.emoji} ${esc(c.nombre)}</h2><p>${esc(c.pregunta)}</p><p class="muted">${esc(c.descripcion)}</p></div>`).join("") || '<div class="empty">Aún no has dado ❤️ a ningún criterio.</div>'
+        : items.map((i) => `<div class="card"><div class="li" data-open="${i.id}">${ring(score(i))}<div class="t"><b>${esc(i.nombre)}</b><small>${esc(i.resumen)}</small></div></div>${fbOf(i.id).map((f) => `<div class="fb"><div>💬 ${esc(f.texto)}</div>${f.respuesta ? `<div class="r">↳ ${esc(f.respuesta)}</div>` : ""}</div>`).join("")}</div>`).join("") || `<div class="empty">${t === "dis" ? "Nada descartado." : "Aún no hay me gusta. Ve a 🎴 Jugar."}</div>`}`;
+  }
+
+  function vFb() {
+    const name = (f) => f.item_id ? "🏢 " + (S.items.find((i) => i.id === f.item_id)?.nombre || "negocio") : f.criterio_id ? "📏 " + (S.crit.find((c) => c.id === f.criterio_id)?.nombre || f.criterio_id) : "🌐 General";
+    return `<div class="card"><h2>💬 Feedback general</h2><p class="muted">Lo que quieras: tipos de negocio que te interesan, criterios nuevos, fuentes que mirar, cosas de la app. La rutina lo lee en cada pasada y responde aquí.</p><textarea id="fbText" placeholder="Escribe aquí…"></textarea><div class="actions"><button class="btn primary" id="fbSend">Enviar</button></div></div>
+      <h3>Historial</h3>
+      ${S.fb.map((f) => `<div class="card"><div class="muted" style="font-size:.75rem">${name(f)} · ${new Date(f.created_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })} · ${f.procesado ? "✅ procesado" : "⏳ pendiente"}</div><p>${esc(f.texto)}</p>${f.respuesta ? `<div class="fb"><div class="r">↳ ${esc(f.respuesta)}</div></div>` : ""}</div>`).join("") || '<div class="empty">Sin feedback todavía.</div>'}`;
+  }
+
+  function render() {
+    const V = { jugar: vJugar, nav: vNav, crit: vCrit, likes: vLikes, fb: vFb }[S.view];
+    document.getElementById("view").innerHTML = V();
+    document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === S.view));
+    const bind = (id, k) => { const el = document.getElementById(id); if (el) el.addEventListener(id === "q" ? "input" : "change", (e) => { S.nav[k] = e.target.value; const pos = e.target.selectionStart; render(); if (id === "q") { const q = document.getElementById("q"); q.focus(); q.setSelectionRange(pos, pos); } }); };
+    bind("q", "q"); bind("ftipo", "tipo"); bind("ftend", "tend"); bind("fsort", "sort");
+  }
+
+  function openItem(id) {
+    const it = S.items.find((i) => i.id == id); if (!it) return;
+    document.getElementById("dlgIn").innerHTML = `<button class="x" data-close>✕</button>` + ficha(it, { compact: true });
+    const d = document.getElementById("dlg"); if (!d.open) d.showModal();
+  }
+
+  function askFeedback({ item_id = null, criterio_id = null, titulo }) {
+    document.getElementById("dlgIn").innerHTML = `<button class="x" data-close>✕</button><h2>💬 ${esc(titulo)}</h2><p class="muted">¿Qué te gusta, qué no, qué cambiarías? La rutina lo tendrá en cuenta.</p><textarea id="fbOne" autofocus></textarea><div class="actions"><button class="btn primary" id="fbOneSend">Enviar</button></div>`;
+    const d = document.getElementById("dlg"); if (!d.open) d.showModal();
+    document.getElementById("fbOneSend").onclick = async () => {
+      const texto = document.getElementById("fbOne").value.trim(); if (!texto) return;
+      await sendFb({ item_id, criterio_id, texto }); d.close();
+    };
+  }
+  async function sendFb(row) {
+    await api("radar_feedback", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(row) }).then((r) => S.fb.unshift(r[0]));
+    toast("💬 Feedback guardado"); render();
+  }
+
+  document.addEventListener("click", async (e) => {
+    const t = e.target.closest("[data-v],[data-act],[data-cact],[data-open],[data-go],[data-lt],[data-close],#fbTop,#fbSend,#resetPesos");
+    if (!t) return;
+    if (t.matches("a")) e.preventDefault();
+    if (t.dataset.v) { S.view = t.dataset.v; render(); scrollTo(0, 0); return; }
+    if (t.dataset.go) { S.view = t.dataset.go; render(); return; }
+    if (t.dataset.lt) { S.likeTab = t.dataset.lt; render(); return; }
+    if (t.hasAttribute("data-close")) { document.getElementById("dlg").close(); return; }
+    if (t.dataset.open) { openItem(t.dataset.open); return; }
+    if (t.id === "fbTop") { askFeedback({ titulo: "Feedback general" }); return; }
+    if (t.id === "fbSend") { const x = document.getElementById("fbText").value.trim(); if (x) await sendFb({ texto: x }); return; }
+    if (t.id === "resetPesos") { localStorage.removeItem(PKEY); render(); toast("Pesos restaurados"); return; }
+    const a = t.dataset.act, id = Number(t.dataset.id);
+    if (a === "like" || a === "dis") {
+      await setVal("item", id, a === "like" ? 1 : -1);
+      const d = document.getElementById("dlg"); if (d.open) openItem(id);
+      render(); return;
+    }
+    if (a === "skip") { S.skip.add(id); render(); scrollTo(0, 0); return; }
+    if (a === "unskip") { S.skip.clear(); render(); return; }
+    if (a === "fb") { askFeedback({ item_id: id, titulo: S.items.find((i) => i.id === id)?.nombre }); return; }
+    const ca = t.dataset.cact, cid = t.dataset.id;
+    if (ca === "like" || ca === "dis") { await setVal("criterio", cid, ca === "like" ? 1 : -1); render(); return; }
+    if (ca === "fb") { askFeedback({ criterio_id: cid, titulo: "Criterio: " + S.crit.find((c) => c.id === cid)?.nombre }); return; }
+  });
+  document.addEventListener("input", (e) => {
+    if (!e.target.dataset.peso) return;
+    const saved = JSON.parse(localStorage.getItem(PKEY) || "{}"); saved[e.target.dataset.peso] = Number(e.target.value);
+    localStorage.setItem(PKEY, JSON.stringify(saved));
+    document.getElementById("pw-" + e.target.dataset.peso).textContent = e.target.value;
+  });
+  document.addEventListener("change", (e) => { if (e.target.dataset.peso) render(); });
+  document.getElementById("dlg").addEventListener("close", () => render());
+
+  load().catch((err) => { document.getElementById("view").innerHTML = `<div class="card empty">No se pudo cargar: ${esc(err.message)}</div>`; });
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && e.data.type === "new-version") location.reload(); });
+  }
+  </script>
+</body>
+</html>

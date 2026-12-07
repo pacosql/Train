@@ -62,6 +62,7 @@ reglas para no interferir con las demás:
 | 🔟 Ortografía 10 | [`ortografia10/`](./ortografia10) | `/Train/ortografia10/` | `ortografia10_` |
 | 🏆 SHS Ranking | [`shs/`](./shs) | `/Train/shs/` | `shs_` |
 | 💬 Interview Coach | [`interview/`](./interview) | `/Train/interview/` | `interview_` |
+| 📡 Radar de negocios | [`radar/`](./radar) (rutina diaria: [`radar/RUTINA.md`](./radar/RUTINA.md)) | `/Train/radar/` | `radar_` |
 
 ## Añadir una app nueva
 
