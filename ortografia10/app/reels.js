@@ -5,10 +5,10 @@
 //   excepciones → truco → tu turno (pregunta) → practicar esta ficha.
 // La versión corta (al fallar en Practicar) empieza con tu fallo y va directa
 // a regla, ejemplo y truco (~15 s). Con voz del navegador (es-ES) si se deja
-// el 🔊; cada escena dura lo que tarda en leerse.
+// el ; cada escena dura lo que tarda en leerse.
 //
 // Controles: tocar a la derecha = siguiente escena, a la izquierda = anterior,
-// mantener pulsado = pausa, ⏭ = siguiente, ✕ / Esc = cerrar.
+// mantener pulsado = pausa, = siguiente, / Esc = cerrar.
 
 let actual = null;
 const HAB = {
@@ -73,7 +73,7 @@ function escenas(f, c, o) {
   }
 
   // 2 · La regla
-  out.push({ html: `<div class="k">📇 La regla</div><div class="m" style="${f.regla.length > 150 ? "font-size:20px" : ""}">${palabras(f.regla, e, 0.2, 0.09)}</div>`, voz: f.regla, dur: durLectura(f.regla) });
+  out.push({ html: `<div class="k">La regla</div><div class="m" style="${f.regla.length > 150 ? "font-size:20px" : ""}">${palabras(f.regla, e, 0.2, 0.09)}</div>`, voz: f.regla, dur: durLectura(f.regla) });
 
   // 3 · Demostración
   if (HAB[f.id] || (!o.corto && /^ACE\.(AGUDA|LLANA|ESDRU)/.test(f.id) && ps.length)) {
@@ -108,11 +108,11 @@ function escenas(f, c, o) {
   // 4 · Ojo
   if (!o.corto && f.exc.length) {
     const t = f.exc.slice(0, 2).join(" ");
-    out.push({ html: `<div class="k">⚠️ Ojo</div><div class="m">${palabras(t, e)}</div>`, voz: "Ojo. " + t, dur: durLectura(t) });
+    out.push({ html: `<div class="k">Ojo</div><div class="m">${palabras(t, e)}</div>`, voz: "Ojo. " + t, dur: durLectura(t) });
   }
 
   // 5 · Truco
-  if (f.truco) out.push({ claro: true, html: `<div class="k">💡 Truco</div><div class="${f.truco.length > 70 ? "m" : "t"} pop">${e(f.truco)}</div>`, voz: "Truco: " + f.truco, dur: durLectura(f.truco, 1800) });
+  if (f.truco) out.push({ claro: true, html: `<div class="k">Truco</div><div class="${f.truco.length > 70 ? "m" : "t"} pop">${e(f.truco)}</div>`, voz: "Truco: " + f.truco, dur: durLectura(f.truco, 1800) });
 
   // 6 · Tu turno
   if (!o.corto) {
@@ -123,7 +123,7 @@ function escenas(f, c, o) {
   }
 
   // 7 · Fin
-  out.push({ fin: true, html: `<div class="k">📇 Ficha · ${e(A.e)} ${e(A.n)}</div><div class="m">${e(f.titulo)}</div>`, voz: f.formatos.length ? "Ahora, practica esta ficha." : "", dur: 3500 });
+  out.push({ fin: true, html: `<div class="k">Ficha · ${e(A.e)} ${e(A.n)}</div><div class="m">${e(f.titulo)}</div>`, voz: f.formatos.length ? "Ahora, practica esta ficha." : "", dur: 3500 });
   return out;
 }
 
@@ -150,16 +150,16 @@ function escSilabas(w, f, S, e) {
 function escQuiz(q, e) {
   return {
     interactivo: true,
-    html: `<div class="k">🫵 Tu turno</div><div class="m">${e(q.enun)}</div>${q.palabra ? `<div class="t">${q.palabra}</div>` : ""}${q.frase ? `<div class="s">${q.frase}</div>` : ""}
+    html: `<div class="k">Tu turno</div><div class="m">${e(q.enun)}</div>${q.palabra ? `<div class="t">${q.palabra}</div>` : ""}${q.frase ? `<div class="s">${q.frase}</div>` : ""}
       <div class="rq" style="${q.ops.length === 3 && q.ops.join("").length < 30 ? "grid-template-columns:1fr 1fr 1fr" : ""}">${q.ops.map((x, i) => `<button data-i="${i}" style="${q.ops.length === 3 && q.ops.join("").length < 30 ? "font-size:17px;padding:14px 4px" : ""}">${e(x)}</button>`).join("")}</div><div class="s" id="rq-s"></div>`,
-    voz: q.enun.replace(/[🎯🪧]/gu, ""), dur: 999999,
+    voz: q.enun, dur: 999999,
     montar(el, api) {
       el.querySelectorAll(".rq button").forEach((b) => b.onclick = (ev) => {
         ev.stopPropagation();
         const ok = +b.dataset.i === q.ok;
         el.querySelectorAll(".rq button").forEach((x) => { x.disabled = true; if (+x.dataset.i === q.ok) x.classList.add("ok"); });
         if (!ok) b.classList.add("mal");
-        el.querySelector("#rq-s").textContent = ok ? "¡Bien! 🎉" : `Era: ${q.bien}`;
+        el.querySelector("#rq-s").textContent = ok ? "¡Bien! " : `Era: ${q.bien}`;
         api.hablar(ok ? "¡Bien!" : `No. Era: ${q.bien}`);
         setTimeout(() => api.seguir(), ok ? 1300 : 2600);
       });
@@ -186,10 +186,10 @@ export function abrirReel(f, c, o = {}) {
   root.className = "rp";
   root.innerHTML = `<div class="rp-st">
     <div class="rp-bars">${sc.map(() => "<span><i></i></span>").join("")}</div>
-    <div class="rp-top"><span class="marca">Orto-<br>grafía<br>10</span><span><button data-b="voz" aria-label="Voz">${o.voz !== false ? "🔊" : "🔇"}</button><button data-b="x" aria-label="Cerrar">✕</button></span></div>
+    <div class="rp-top"><span class="marca">Orto-<br>grafía<br>10</span><span><button data-b="voz" aria-label="Voz">${o.voz !== false ? "Voz" : "Sin voz"}</button><button data-b="x" aria-label="Cerrar">Cerrar</button></span></div>
     <div class="rp-esc"></div>
     <div class="rp-tap"><div data-t="-1"></div><div data-t="1"></div></div>
-    <div class="rp-pie"><span><b>${e(f.titulo)}</b>${e(A.e)} ${e(A.n)}${o.corto ? " · reel corto" : ""}${o.lista ? ` · ${o.idx + 1}/${o.lista.length}` : ""}</span><span class="acc">${f.formatos.length ? `<button data-b="prac" aria-label="Practicar">🎯</button>` : ""}<button data-b="sig" aria-label="Siguiente">⏭</button></span></div>
+    <div class="rp-pie"><span><b>${e(f.titulo)}</b>${e(A.e)} ${e(A.n)}${o.corto ? " · reel corto" : ""}${o.lista ? ` · ${o.idx + 1}/${o.lista.length}` : ""}</span><span class="acc">${f.formatos.length ? `<button data-b="prac" aria-label="Practicar">Practicar</button>` : ""}<button data-b="sig" aria-label="Siguiente">Siguiente</button></span></div>
   </div>`;
   document.body.appendChild(root);
   document.body.style.overflow = "hidden";
@@ -224,15 +224,15 @@ export function abrirReel(f, c, o = {}) {
     hablar(s.voz);
   };
   const finBotones = () => `<div class="fin-b" style="margin-top:10px">
-      ${f.formatos.length ? `<button data-b="prac">🎯 Practicar esta ficha</button>` : ""}
+      ${f.formatos.length ? `<button data-b="prac">Practicar esta ficha</button>` : ""}
       ${sig ? `<button data-b="sig" class="sec">Siguiente reel →</button>` : ""}
-      <button data-b="otra" class="sec">↺ Verlo otra vez</button>
-      ${o.corto || o.lista ? `<button data-b="ficha" class="sec">📇 Ver la ficha completa</button>` : ""}
+      <button data-b="otra" class="sec">Verlo otra vez</button>
+      ${o.corto || o.lista ? `<button data-b="ficha" class="sec">Ver la ficha completa</button>` : ""}
     </div>`;
   const montarFin = (el) => el.querySelectorAll("[data-b]").forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); boton(b.dataset.b); });
   function boton(b) {
     if (b === "x") return cerrar();
-    if (b === "voz") { vozOn = !vozOn; root.querySelector('[data-b="voz"]').textContent = vozOn ? "🔊" : "🔇"; if (!vozOn && "speechSynthesis" in window) speechSynthesis.cancel(); hablado = true; if (o.onVoz) o.onVoz(vozOn); return; }
+    if (b === "voz") { vozOn = !vozOn; root.querySelector('[data-b="voz"]').textContent = vozOn ? "Voz" : "Sin voz"; if (!vozOn && "speechSynthesis" in window) speechSynthesis.cancel(); hablado = true; if (o.onVoz) o.onVoz(vozOn); return; }
     if (b === "prac") { cerrar(); return o.onPracticar && o.onPracticar(f.id); }
     if (b === "ficha") { cerrar(); return o.onFicha && o.onFicha(f.id); }
     if (b === "otra") return ir(0);

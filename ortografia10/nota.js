@@ -16,19 +16,19 @@
 export const ULTIMAS = 40, MIN = 5;
 
 export const CATS = [
-  ["ACE", "🗣️", "Acentuación", "Agudas, llanas, esdrújulas, hiatos y diptongos"],
+  ["ACE", "", "Acentuación", "Agudas, llanas, esdrújulas, hiatos y diptongos"],
   ["DIA", "´", "Tilde diacrítica", "tú / tu, sí / si, más / mas, qué / que, aún / aun…"],
-  ["POR", "💡", "Porque, por qué, porqué", "Las cuatro formas y cuándo va cada una"],
-  ["BV", "🅱️", "B y V", "mb, bl/br, -aba, -bir, -ivo…"],
-  ["H", "🤫", "La h", "hie-/hue-, hum-, haber, hacer…"],
-  ["GJ", "🦒", "G y J", "-gen, -ger/-gir, -aje, dije, traje…"],
-  ["LLY", "🌧️", "Ll e Y", "-illo, y final, cayó, leyendo…"],
-  ["LET", "🔤", "Otras letras", "r/rr, c/z/qu, -ción, x/s, sc…"],
-  ["MAY", "🔠", "Mayúsculas", "Nombres propios, días, meses, cargos, siglas"],
-  ["PUN", "❗", "Puntuación", "Comas, ¿? ¡!, dos puntos y punto y coma"],
-  ["JS", "🔗", "Juntas o separadas", "a ver / haber, sino / si no, también / tan bien…"],
-  ["HOM", "👂", "Homófonos", "hay / ahí / ay, hecho / echo, vaya / valla…"],
-  ["ADU", "⚠️", "Las que más se escriben mal", "Palabras de uso frecuente con falta típica"],
+  ["POR", "", "Porque, por qué, porqué", "Las cuatro formas y cuándo va cada una"],
+  ["BV", "", "B y V", "mb, bl/br, -aba, -bir, -ivo…"],
+  ["H", "", "La h", "hie-/hue-, hum-, haber, hacer…"],
+  ["GJ", "", "G y J", "-gen, -ger/-gir, -aje, dije, traje…"],
+  ["LLY", "", "Ll e Y", "-illo, y final, cayó, leyendo…"],
+  ["LET", "", "Otras letras", "r/rr, c/z/qu, -ción, x/s, sc…"],
+  ["MAY", "", "Mayúsculas", "Nombres propios, días, meses, cargos, siglas"],
+  ["PUN", "", "Puntuación", "Comas, ¿? ¡!, dos puntos y punto y coma"],
+  ["JS", "", "Juntas o separadas", "a ver / haber, sino / si no, también / tan bien…"],
+  ["HOM", "", "Homófonos", "hay / ahí / ay, hecho / echo, vaya / valla…"],
+  ["ADU", "", "Las que más se escriben mal", "Palabras de uso frecuente con falta típica"],
 ];
 const CAT = Object.fromEntries(CATS.map((c) => [c[0], c]));
 

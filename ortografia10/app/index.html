@@ -231,6 +231,47 @@
     .barra-m i { display: block; height: 100%; background: currentColor; width: 0; animation: llena 1.6s ease forwards; }
     @keyframes llena { to { width: var(--w); } }
     @media (prefers-reduced-motion: reduce) { .esc *, .esc { animation-duration: .01s !important; animation-delay: 0s !important; } }
+
+    /* ===== Estilo periódico: blanco y negro, sin iconos ni adornos ===== */
+    :root { --mal: #000; --soft: #f4f4f4; --line: #c8c8c8; }
+    *, *::before, *::after { border-radius: 0 !important; box-shadow: none !important; }
+    .rosco > span { border-radius: 50% !important; }
+    header { border-bottom: 4px double var(--ink) !important; }
+    h2 { border-bottom: 1px solid var(--ink); padding-bottom: 8px; }
+    .tabs, .chips { background: none; padding: 0; gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
+    .tabs button { background: none; padding: 4px 0; border-bottom: 2px solid transparent; text-transform: uppercase; letter-spacing: .08em; font-size: 12px; font-weight: 700; }
+    .tabs button.on { background: none; color: var(--ink); border-bottom-color: var(--ink); }
+    @media (max-width: 420px) { .tabs { gap: 9px; } .tabs button { font-size: 11px; letter-spacing: .04em; padding: 4px 0; } }
+    .btn, .op, .pz, .sils button, .rej button, .falsas button, .tarjeta, .ficha, .cat, .stat, .obj, .reto, .truco, .correo, .nota-global, .nota-g,
+    .votar-ya, input.esc, input.txt, .filtros button, .voto, .probar, .chip, .mini, .tile, .usuario, .yo, .rank, .repaso, .ficha-c, .ejs span,
+    .cx button, .banco button, .banco-r button, .teclado button, .caja, .compara div, .lado, .carta, .raya button, .memo button, .sube, .preview { border-width: 1px !important; }
+    .btn { text-transform: uppercase; letter-spacing: .06em; font-size: 14px; }
+    .btn.big { font-size: 16px; letter-spacing: .08em; }
+    .filtros button, .chip, .probar, .voto { text-transform: uppercase; letter-spacing: .06em; font-size: 12px; font-weight: 700; }
+    .x, .volver { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; border: 0; border-bottom: 1px solid var(--ink); padding: 2px 0; background: none; }
+    .voto { min-width: 44px; }
+    .voto.on { color: var(--bg); }
+    .estrellas { gap: 0; margin-left: 6px; }
+    .estrellas button { font-size: 13px; font-weight: 700; width: 28px; height: 28px; padding: 0; border: 1px solid var(--ink) !important; margin-left: -1px; color: var(--ink); background: var(--bg); }
+    .estrellas button.on { background: var(--ink); color: var(--bg); }
+    .racha, .rk { background: none; color: var(--ink); border: 1px solid var(--ink); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; padding: 1px 6px; }
+    .toast { border: 1px solid #000; text-transform: uppercase; letter-spacing: .06em; font-size: 12px; font-weight: 700; }
+    /* Error: en vez de rojo, rayado y tachado */
+    .op.mal, .sils button.mal, .rej button.mal, .pz.mal, .falsas button.mal, .burbuja.mal, .tok.mal, .vocales button.mal, .sopa button.mal,
+    .rosco > span.mal, .desliza .carta.malc, .rq button.mal {
+      background: repeating-linear-gradient(135deg, #fff 0 6px, #d0d0d0 6px 7px) !important; color: #000 !important; border-color: #000 !important;
+      text-decoration: line-through; text-decoration-thickness: 2px; }
+    .burbuja.mal small { color: #000; }
+    .fb h3.mal { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; }
+    .falsas button.tachada { color: var(--mute); border-color: var(--mute); }
+    .compara div:last-child { border-style: dashed; color: var(--ink); }
+    /* App: sin iconos de tarjeta, inicial en lugar de avatar */
+    .tile .ic { display: none; }
+    .yo .av, .usuario .av { font-family: "P10", var(--sans); font-weight: 800; border: 1px solid currentColor; display: inline-grid; place-items: center; }
+    .yo .av { width: 26px; height: 26px; font-size: 14px; }
+    .usuario .av { width: 52px; height: 52px; font-size: 26px; margin-bottom: 4px; }
+    .flash { font-size: 56px; text-transform: uppercase; letter-spacing: .08em; }
+    .rp-top button, .rp-pie button { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
   </style>
 </head>
 <body>

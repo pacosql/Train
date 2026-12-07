@@ -1,9 +1,9 @@
 // Ortografía 10 — aprender ortografía jugando.
 //
 // Dos lados:
-//   · Jugar: rondas de 10 ejercicios de tipos variados (los 👍 salen más,
-//     los 👎 no salen), con la regla explicada en cada fallo.
-//   · Valorar: todos los tipos de ejercicio con 👍 / 👎 (como en Orto Redes).
+//   · Jugar: rondas de 10 ejercicios de tipos variados (los salen más,
+//     los no salen), con la regla explicada en cada fallo.
+//   · Valorar: todos los tipos de ejercicio con / (como en Orto Redes).
 //
 // El material sale de orto/ (palabras, frases de prensa y ejercicios hechos
 // a mano, ya validados): ver tools/datos.py. Los votos y las respuestas se
@@ -108,8 +108,8 @@ function aplicarServidor() {
 }
 
 // ------------------------------------------------------------ votos y estadísticas locales
-// Voto por tipo: -1 = 👎, 1-5 = 👍 con sus estrellas (un 👍 recién dado
-// empieza en 3 ★). En Supabase va igual en «valor» (0 = voto quitado).
+// Voto por tipo: -1 = , 1-5 = con sus estrellas (un recién dado
+// empieza en 3 ). En Supabase va igual en «valor» (0 = voto quitado).
 const votos = () => ls.get("votos", {});
 const PESO = { 1: 1.5, 2: 2, 3: 3, 4: 4.5, 5: 6 }; // cuánto más sale al jugar
 function votar(tipo, accion) {
@@ -144,7 +144,7 @@ function apuntar(tipo, ok) {
   }
   // Protector de racha: uno por cada 7 días seguidos (máximo 2).
   const r = racha(s.dias), pr = ls.get("protector", { n: 0, dado: 0 });
-  if (r >= 7 && r % 7 === 0 && pr.dado !== r) { pr.n = Math.min(2, pr.n + 1); pr.dado = r; ls.set("protector", pr); toast("🛡️ ¡Ganas un protector de racha!"); }
+  if (r >= 7 && r % 7 === 0 && pr.dado !== r) { pr.n = Math.min(2, pr.n + 1); pr.dado = r; ls.set("protector", pr); toast("¡Ganas un protector de racha!"); }
 }
 const UNA_PALABRA = new Set(["bienmal", "elige", "letra", "tilde", "intruso", "autocor", "corrige", "dictado", "repaso", "superviv", "rapido"]);
 // Si ayer no jugaste pero tienes protector, se gasta y la racha sigue.
@@ -296,20 +296,20 @@ const TEORIA = [
 // ------------------------------------------------------------ la coma (o la tilde) que cambia el sentido
 // [frase A, frase B, qué quiere decir A, qué quiere decir B, explicación]
 const COMAS = [
-  ["Vamos a comer, niños.", "Vamos a comer niños.", "Avisas a los niños de que es la hora de comer 🍽️", "Anuncias un menú de ogro: los niños son la comida 👹", "La coma separa el vocativo (a quién hablas): «Vamos a comer, niños»."],
-  ["Hay que comer, abuela.", "Hay que comer abuela.", "Animas a tu abuela a que coma 👵", "Propones comerse a la abuela 😱", "A la persona a la que hablas (vocativo) se la separa con coma."],
-  ["No, quiero café.", "No quiero café.", "Dices que no a otra cosa, pero sí quieres café ☕", "Rechazas el café 🙅", "Tras el «no» que responde va coma: «No, quiero café» = no (a lo otro), quiero café."],
-  ["Perdón imposible, que cumpla su condena.", "Perdón, imposible que cumpla su condena.", "El rey no perdona: a la cárcel ⛓️", "El rey perdona: no cumplirá la condena 🕊️", "Mover una coma cambia qué es «imposible»: el perdón o que cumpla la condena."],
-  ["Juan, mi tío viene.", "Juan, mi tío, viene.", "Le cuentas a Juan que viene tu tío 🗣️", "Anuncias que viene Juan, que es tu tío 👨", "Entre dos comas va una aclaración («mi tío» es Juan); con una sola, «Juan» es a quien hablas."],
-  ["Los niños, que estaban cansados, se fueron a casa.", "Los niños que estaban cansados se fueron a casa.", "Se fueron todos los niños (y todos estaban cansados) 🧒🧒🧒", "Solo se fueron los que estaban cansados; los demás se quedaron 🧒", "Con comas la aclaración vale para todos; sin comas especifica solo a unos."],
-  ["No es cierto, que lo hice yo.", "No, es cierto que lo hice yo.", "Dices que es mentira lo que te cuentan, porque lo hiciste tú 🙄", "Confiesas: sí, lo hiciste tú 🙋", "La coma tras el «no» de respuesta separa la negación del resto."],
-  ["Estudia, Paco.", "Estudia Paco.", "Le ordenas a Paco que estudie 📚", "Cuentas que Paco estudia (o el nombre de una asignatura: «Estudia Paco») 🤷", "El vocativo, siempre entre comas: «Estudia, Paco»."],
-  ["Dejó de fumar, tranquilo.", "Dejó de fumar tranquilo.", "Le dices a alguien que no se preocupe: ya no fuma 😌", "Cuentas cómo lo dejó: sin nervios 🧘", "Con coma, «tranquilo» es lo que le dices a la otra persona; sin coma, describe cómo lo dejó."],
-  ["Sí, voy.", "Si voy…", "Respondes que sí vas ✅", "Pones una condición: si voy, pasará algo 🤔", "«Sí» con tilde afirma; «si» sin tilde es condición."],
-  ["¿Por qué vienes?", "Porque vienes.", "Preguntas el motivo 🤔", "Das la razón de algo 💡", "«Por qué», separado y con tilde, pregunta; «porque», junto y sin tilde, responde."],
-  ["Él te da té.", "El te da te.", "Una persona te ofrece una infusión 🍵", "No significa nada: faltan las tildes 🤯", "Él (persona), té (bebida): la tilde diacrítica distingue palabras que se escriben igual."],
-  ["¡Qué rico está!", "Que rico está.", "Exclamas lo bueno que está algo 😋", "Cuentas que alguien está rico (de dinero), como en «dice que rico está» 💰", "«Qué» con tilde exclama o pregunta; «que» sin tilde enlaza."],
-  ["Si el hombre supiera realmente el valor que tiene, la mujer andaría a cuatro patas en su búsqueda.", "Si el hombre supiera realmente el valor que tiene la mujer, andaría a cuatro patas en su búsqueda.", "La que buscaría a cuatro patas es la mujer 🙋‍♀️", "El que buscaría a cuatro patas es el hombre 🙋‍♂️", "El famoso ejemplo de la coma: según dónde vaya, cambia quién tiene el valor y quién busca."],
+  ["Vamos a comer, niños.", "Vamos a comer niños.", "Avisas a los niños de que es la hora de comer ", "Anuncias un menú de ogro: los niños son la comida ", "La coma separa el vocativo (a quién hablas): «Vamos a comer, niños»."],
+  ["Hay que comer, abuela.", "Hay que comer abuela.", "Animas a tu abuela a que coma ", "Propones comerse a la abuela ", "A la persona a la que hablas (vocativo) se la separa con coma."],
+  ["No, quiero café.", "No quiero café.", "Dices que no a otra cosa, pero sí quieres café ", "Rechazas el café ", "Tras el «no» que responde va coma: «No, quiero café» = no (a lo otro), quiero café."],
+  ["Perdón imposible, que cumpla su condena.", "Perdón, imposible que cumpla su condena.", "El rey no perdona: a la cárcel ", "El rey perdona: no cumplirá la condena ", "Mover una coma cambia qué es «imposible»: el perdón o que cumpla la condena."],
+  ["Juan, mi tío viene.", "Juan, mi tío, viene.", "Le cuentas a Juan que viene tu tío ", "Anuncias que viene Juan, que es tu tío ", "Entre dos comas va una aclaración («mi tío» es Juan); con una sola, «Juan» es a quien hablas."],
+  ["Los niños, que estaban cansados, se fueron a casa.", "Los niños que estaban cansados se fueron a casa.", "Se fueron todos los niños (y todos estaban cansados) ", "Solo se fueron los que estaban cansados; los demás se quedaron ", "Con comas la aclaración vale para todos; sin comas especifica solo a unos."],
+  ["No es cierto, que lo hice yo.", "No, es cierto que lo hice yo.", "Dices que es mentira lo que te cuentan, porque lo hiciste tú ", "Confiesas: sí, lo hiciste tú ", "La coma tras el «no» de respuesta separa la negación del resto."],
+  ["Estudia, Paco.", "Estudia Paco.", "Le ordenas a Paco que estudie ", "Cuentas que Paco estudia (o el nombre de una asignatura: «Estudia Paco») ", "El vocativo, siempre entre comas: «Estudia, Paco»."],
+  ["Dejó de fumar, tranquilo.", "Dejó de fumar tranquilo.", "Le dices a alguien que no se preocupe: ya no fuma ", "Cuentas cómo lo dejó: sin nervios ", "Con coma, «tranquilo» es lo que le dices a la otra persona; sin coma, describe cómo lo dejó."],
+  ["Sí, voy.", "Si voy…", "Respondes que sí vas ", "Pones una condición: si voy, pasará algo ", "«Sí» con tilde afirma; «si» sin tilde es condición."],
+  ["¿Por qué vienes?", "Porque vienes.", "Preguntas el motivo ", "Das la razón de algo ", "«Por qué», separado y con tilde, pregunta; «porque», junto y sin tilde, responde."],
+  ["Él te da té.", "El te da te.", "Una persona te ofrece una infusión ", "No significa nada: faltan las tildes ", "Él (persona), té (bebida): la tilde diacrítica distingue palabras que se escriben igual."],
+  ["¡Qué rico está!", "Que rico está.", "Exclamas lo bueno que está algo ", "Cuentas que alguien está rico (de dinero), como en «dice que rico está» ", "«Qué» con tilde exclama o pregunta; «que» sin tilde enlaza."],
+  ["Si el hombre supiera realmente el valor que tiene, la mujer andaría a cuatro patas en su búsqueda.", "Si el hombre supiera realmente el valor que tiene la mujer, andaría a cuatro patas en su búsqueda.", "La que buscaría a cuatro patas es la mujer ", "El que buscaría a cuatro patas es el hombre ", "El famoso ejemplo de la coma: según dónde vaya, cambia quién tiene el valor y quién busca."],
 ];
 
 
@@ -324,7 +324,7 @@ const MISMO = [
   ["Mi amigo, el médico, vino.", "Mi amigo el médico vino.", false, "Entre comas, «el médico» explica quién es tu amigo (solo tienes uno). Sin comas, distingue: de tus amigos, vino el médico."],
   ["Mas no quiso.", "Más no quiso.", false, "«Mas» sin tilde significa «pero»: pero no quiso. «Más» con tilde es cantidad: no quiso más."],
   ["Solo vino Juan.", "Vino Juan solo.", false, "«Solo vino Juan»: no vino nadie más. «Vino Juan solo»: Juan vino sin compañía (quizá vinieron más)."],
-  ["Tú, llama.", "Tu llama.", false, "«Tú», con tilde, es la persona: tú, llama por teléfono. «Tu», sin tilde, es posesivo: tu llama 🦙."],
+  ["Tú, llama.", "Tu llama.", false, "«Tú», con tilde, es la persona: tú, llama por teléfono. «Tu», sin tilde, es posesivo: tu llama (el animal)."],
   ["El presidente dijo: «El ministro es un desastre».", "«El presidente», dijo el ministro, «es un desastre».", false, "Cambiando la puntuación cambia quién habla y quién es el desastre."],
   ["Aún no ha llegado.", "Todavía no ha llegado.", true, "«Aún» con tilde significa «todavía»: es lo mismo."],
   ["Aun así, lo hizo.", "Incluso así, lo hizo.", true, "«Aun» sin tilde significa «incluso»: es lo mismo."],
@@ -341,24 +341,24 @@ const MISMO = [
 // ------------------------------------------------------------ bandera roja: mensajes de una cita o del jefe
 // [quién, mensaje, palabra mal (o ""), cómo es]
 const BANDERAS = [
-  ["💘 Tu cita", "¿Te apetece quedar el viernes haber una peli?", "haber", "a ver"],
-  ["💘 Tu cita", "Me gustaría volver a verte. ¿Te viene bien el sábado?", "", ""],
-  ["💼 Tu jefe", "Tienes que hechar un vistazo al informe antes de las 12.", "hechar", "echar"],
-  ["💘 Tu cita", "Ayer me lo pasé genial, hací que repetimos cuando quieras.", "hací", "así"],
-  ["💘 Tu cita", "Valla, no sabía que te gustaba tanto el sushi.", "Valla", "Vaya"],
-  ["💼 Tu jefe", "Te he enviado el informe; revísalo cuando puedas.", "", ""],
-  ["💘 Tu cita", "Ahí un sitio nuevo en el centro que te va a encantar.", "Ahí", "Hay"],
-  ["💼 Tu jefe", "Si no te viene bien el lunes, lo dejamos para el martes.", "", ""],
-  ["💘 Tu cita", "Eres la persona más interesante que e conocido.", "e", "he"],
-  ["💼 Tu jefe", "A sido un placer trabajar contigo este año.", "A", "Ha"],
-  ["💘 Tu cita", "¿Porqué no me contestas?", "Porqué", "Por qué"],
-  ["💘 Tu cita", "No sé por qué, pero me haces reír muchísimo.", "", ""],
-  ["💼 Tu jefe", "Hemos reducido costes; aún así, habrá cena de Navidad.", "aún", "aun"],
-  ["💘 Tu cita", "Te espero aquí, en la puerta del cine.", "", ""],
-  ["💼 Tu jefe", "Me ubiera gustado avisarte antes del cambio.", "ubiera", "hubiera"],
-  ["💼 Tu jefe", "Echo de menos tu puntualidad de antes.", "", ""],
-  ["💘 Tu cita", "Tengo un regalo para tí.", "tí", "ti"],
-  ["💼 Tu jefe", "Mañana tenemos una reunión a las nueve en la sala grande.", "", ""],
+  ["Tu cita", "¿Te apetece quedar el viernes haber una peli?", "haber", "a ver"],
+  ["Tu cita", "Me gustaría volver a verte. ¿Te viene bien el sábado?", "", ""],
+  ["Tu jefe", "Tienes que hechar un vistazo al informe antes de las 12.", "hechar", "echar"],
+  ["Tu cita", "Ayer me lo pasé genial, hací que repetimos cuando quieras.", "hací", "así"],
+  ["Tu cita", "Valla, no sabía que te gustaba tanto el sushi.", "Valla", "Vaya"],
+  ["Tu jefe", "Te he enviado el informe; revísalo cuando puedas.", "", ""],
+  ["Tu cita", "Ahí un sitio nuevo en el centro que te va a encantar.", "Ahí", "Hay"],
+  ["Tu jefe", "Si no te viene bien el lunes, lo dejamos para el martes.", "", ""],
+  ["Tu cita", "Eres la persona más interesante que e conocido.", "e", "he"],
+  ["Tu jefe", "A sido un placer trabajar contigo este año.", "A", "Ha"],
+  ["Tu cita", "¿Porqué no me contestas?", "Porqué", "Por qué"],
+  ["Tu cita", "No sé por qué, pero me haces reír muchísimo.", "", ""],
+  ["Tu jefe", "Hemos reducido costes; aún así, habrá cena de Navidad.", "aún", "aun"],
+  ["Tu cita", "Te espero aquí, en la puerta del cine.", "", ""],
+  ["Tu jefe", "Me ubiera gustado avisarte antes del cambio.", "ubiera", "hubiera"],
+  ["Tu jefe", "Echo de menos tu puntualidad de antes.", "", ""],
+  ["Tu cita", "Tengo un regalo para tí.", "tí", "ti"],
+  ["Tu jefe", "Mañana tenemos una reunión a las nueve en la sala grande.", "", ""],
 ];
 const BANDERA_X = { "a ver": "«A ver» (de ver), no «haber» (verbo)", "echar": "«Echar» no lleva h: echar un vistazo, echar de menos", "así": "«Así», con s", "Vaya": "«Vaya» es exclamación; «valla» es una cerca", "Hay": "«Hay» es del verbo haber; «ahí» es un lugar", "he": "«He» es del verbo haber: he conocido", "Ha": "«Ha» es del verbo haber: ha sido", "Por qué": "Para preguntar, «por qué» separado y con tilde", "aun": "«Aun así» (= incluso así) va sin tilde", "hubiera": "«Hubiera», del verbo haber, con h", "ti": "«Ti» nunca lleva tilde: es monosílabo y no tiene pareja" };
 
@@ -410,7 +410,7 @@ function lienzoHistoria({ grande, sub, cuadros = "", trampaW = "" }) {
     x.fillRect(90, 1230, 900, 380); x.fillStyle = "#fff";
     x.font = F(46, 600); x.fillText("¿Bien o mal escrita?", 140, 1320);
     x.font = F(trampaW.length > 11 ? 84 : 110); x.fillText(trampaW, 140, 1470);
-    x.font = F(40, 600); x.fillText("Respóndelo en la app 👇", 140, 1560); x.fillStyle = "#000";
+    x.font = F(40, 600); x.fillText("Respóndelo en la app", 140, 1560); x.fillStyle = "#000";
   }
   x.font = F(44, 600); x.fillText("pacosql.github.io/Train/ortografia10", 90, 1800);
   return c;
@@ -461,7 +461,7 @@ function lienzoPar(a, b, mismo) {
   return c;
 }
 async function compartirPar(a, b, mismo) {
-  const msg = `${mismo ? "Es lo mismo" : "No es lo mismo"} «${a}» que «${b}». ¿Sabrías decir por qué? 🤔\n${URL_APP}`;
+  const msg = `${mismo ? "Es lo mismo" : "No es lo mismo"} «${a}» que «${b}». ¿Sabrías decir por qué?\n${URL_APP}`;
   try { await document.fonts.load('800 60px "P10"'); await document.fonts.load('600 60px "P10"'); } catch {}
   const blob = await new Promise((res) => lienzoPar(a, b, mismo).toBlob(res, "image/png"));
   const file = blob && new File([blob], "ortografia10-par.png", { type: "image/png" });
@@ -478,7 +478,7 @@ document.addEventListener("click", (e) => {
 });
 // Botón para el html de un resultado (se engancha con un único listener global).
 function botonCompartir(texto, grande, sub) {
-  return `<button class="btn" style="width:100%;margin-top:6px" data-compartir="${esc(JSON.stringify({ texto, grande: String(grande), sub }))}">📤 Compartir en redes</button>`;
+  return `<button class="btn" style="width:100%;margin-top:6px" data-compartir="${esc(JSON.stringify({ texto, grande: String(grande), sub }))}">Compartir en redes</button>`;
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-compartir]"); if (!b) return;
@@ -658,7 +658,7 @@ const SIGNIFICA = [
 
 const TIPOS = [
   {
-    id: "caza", e: "🎯", n: "Caza la falta", orig: "Projet Voltaire",
+    id: "caza", e: "", n: "Caza la falta", orig: "Projet Voltaire",
     desc: "Una frase real de prensa. Toca la palabra mal escrita… o pulsa «No hay ninguna falta» (a veces está perfecta).",
     ej: "«El equipo estubo a punto de ganar» → toca «estubo».",
     async run(el) {
@@ -679,18 +679,18 @@ const TIPOS = [
     },
   },
   {
-    id: "bienmal", e: "✅", n: "¿Bien o mal?", orig: "Instagram (encuesta de historias)",
+    id: "bienmal", e: "", n: "¿Bien o mal?", orig: "Instagram (encuesta de historias)",
     desc: "Sale una palabra: ¿está bien escrita o tiene falta? Un toque y a la siguiente.",
     ej: "«exhuberante» → Mal (es «exuberante»).",
     async run(el) {
       const p = palAzar((p) => p.d <= 3); const bien = Math.random() < 0.5; const w = bien ? p.w : pick(p.alts);
       el.innerHTML = `<p class="enun">¿Está bien escrita?</p><div class="palabra">${esc(w)}</div><div id="z"></div>`;
-      const ok = await opciones(el.querySelector("#z"), ["✓ Bien", "✗ Mal"], bien ? 0 : 1, { dos: true });
+      const ok = await opciones(el.querySelector("#z"), ["Bien", "Mal"], bien ? 0 : 1, { dos: true });
       return { ok, html: bien ? `<p>«<b>${esc(p.w)}</b>» está bien escrita.</p>${reglaDe(p.c)}` : `<p>Se escribe <b>${esc(p.w)}</b>, no «${esc(w)}».</p>${reglaDe(p.c)}` };
     },
   },
   {
-    id: "elige", e: "🅰️", n: "¿Cómo se escribe?", orig: "Instagram (quiz A, B o C)",
+    id: "elige", e: "", n: "¿Cómo se escribe?", orig: "Instagram (quiz A, B o C)",
     desc: "Dos o tres maneras de escribir la misma palabra. Solo una es buena.",
     ej: "¿«prever», «preveer» o «preber»?",
     async run(el) {
@@ -703,7 +703,7 @@ const TIPOS = [
     },
   },
   {
-    id: "letra", e: "🔤", n: "Falta la letra", orig: "Orto (juego de letras)",
+    id: "letra", e: "", n: "Falta la letra", orig: "Orto (juego de letras)",
     desc: "Una palabra con un hueco: ¿b o v?, ¿g o j?, ¿con h o sin h?, ¿ll o y?…",
     ej: "«hier_a» → b o v → hierba.",
     async run(el) {
@@ -715,7 +715,7 @@ const TIPOS = [
     },
   },
   {
-    id: "tilde", e: "´", n: "Pon la tilde", orig: "Orto (acentuación)",
+    id: "tilde", e: "", n: "Pon la tilde", orig: "Orto (acentuación)",
     desc: "La palabra aparece sin tildes. Toca la vocal que la lleva, o di que no lleva.",
     ej: "«camion» → toca la o → camión.",
     async run(el) {
@@ -729,13 +729,13 @@ const TIPOS = [
     },
   },
   {
-    id: "dictado", e: "🎧", n: "Dictado", orig: "Orto (dictado)",
+    id: "dictado", e: "", n: "Dictado", orig: "Orto (dictado)",
     desc: "Escucha la palabra y escríbela. Puedes repetirla las veces que quieras.",
-    ej: "🔊 «exhausto» → escribes «exhausto».",
+    ej: "«exhausto» → escribes «exhausto».",
     async run(el) {
       if (!("speechSynthesis" in window)) return null;
       const p = palAzar((p) => p.w.length >= 5 && p.d <= 3);
-      el.innerHTML = `<p class="enun">Escucha y escribe</p><div class="fila" style="margin:14px 0"><button class="btn neg" id="oir">🔊 Oír otra vez</button></div>
+      el.innerHTML = `<p class="enun">Escucha y escribe</p><div class="fila" style="margin:14px 0"><button class="btn neg" id="oir">Oír otra vez</button></div>
         <input class="esc" id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe aquí"><button class="btn" style="width:100%" id="ok">Comprobar</button>`;
       el.querySelector("#oir").onclick = () => hablar(p.w); setTimeout(() => hablar(p.w), 250);
       const inp = el.querySelector("#in"); inp.focus();
@@ -746,7 +746,7 @@ const TIPOS = [
     },
   },
   {
-    id: "hueco", e: "🕳️", n: "Rellena el hueco", orig: "Instagram (¿solo o sólo?) + Orto",
+    id: "hueco", e: "", n: "Rellena el hueco", orig: "Instagram (¿solo o sólo?) + Orto",
     desc: "Frase con un hueco y palabras que suenan igual: tú/tu, sí/si, haber/a ver, vaya/valla/baya…",
     ej: "«¿___ has terminado?» → Ya / Lla.",
     async run(el) {
@@ -757,7 +757,7 @@ const TIPOS = [
     },
   },
   {
-    id: "junto", e: "🔗", n: "¿Junto o separado?", orig: "Orto (homófonos)",
+    id: "junto", e: "", n: "¿Junto o separado?", orig: "Orto (homófonos)",
     desc: "porque / por qué / porqué, sino / si no, a parte / aparte, demás / de más…",
     ej: "«No sé ___ llora» → por qué.",
     async run(el) {
@@ -768,7 +768,7 @@ const TIPOS = [
     },
   },
   {
-    id: "intruso", e: "🕵️", n: "El intruso", orig: "Instagram (¿cuál está mal?)",
+    id: "intruso", e: "", n: "El intruso", orig: "Instagram (¿cuál está mal?)",
     desc: "Cuatro palabras y una tiene falta. Encuéntrala.",
     ej: "caballo · hierba · aber · jirafa → «aber».",
     async run(el) {
@@ -782,7 +782,7 @@ const TIPOS = [
     },
   },
   {
-    id: "cuantas", e: "🔢", n: "¿Cuántas faltas hay?", orig: "Instagram (cuenta las faltas)",
+    id: "cuantas", e: "", n: "¿Cuántas faltas hay?", orig: "Instagram (cuenta las faltas)",
     desc: "Una frase con 0, 1 o 2 faltas escondidas. ¿Cuántas ves?",
     ej: "«Ayer estubo aqui» → 2.",
     async run(el) {
@@ -797,7 +797,7 @@ const TIPOS = [
     },
   },
   {
-    id: "corrige", e: "✏️", n: "Corrígela tú", orig: "Nuevo (a prueba)",
+    id: "corrige", e: "", n: "Corrígela tú", orig: "Nuevo (a prueba)",
     desc: "Te enseño una palabra mal escrita y tú la escribes bien. Sin opciones: de memoria.",
     ej: "«exepción» → escribes «excepción».",
     async run(el) {
@@ -812,7 +812,7 @@ const TIPOS = [
     },
   },
   {
-    id: "cartel", e: "🪧", n: "El cartel con falta", orig: "Instagram (faltas en carteles reales)",
+    id: "cartel", e: "", n: "El cartel con falta", orig: "Instagram (faltas en carteles reales)",
     desc: "Un cartel de tienda o de la calle con una falta. Siempre hay una: búscala.",
     ej: "«SE BENDE PISO» → toca «BENDE».",
     async run(el) {
@@ -831,7 +831,7 @@ const TIPOS = [
     },
   },
   {
-    id: "refran", e: "📜", n: "El refrán roto", orig: "Orto Redes (idea de Instagram)",
+    id: "refran", e: "", n: "El refrán roto", orig: "Orto Redes (idea de Instagram)",
     desc: "Un refrán de toda la vida con una falta metida. ¿Dónde está?",
     ej: "«En voca cerrada no entran moscas» → «voca».",
     async run(el) {
@@ -844,7 +844,7 @@ const TIPOS = [
     },
   },
   {
-    id: "porque", e: "💡", n: "¿Por qué se escribe así?", orig: "Projet Voltaire (aprender la regla)",
+    id: "porque", e: "", n: "¿Por qué se escribe así?", orig: "Projet Voltaire (aprender la regla)",
     desc: "La palabra ya está bien escrita: elige qué regla lo explica. Para entender, no solo acertar.",
     ej: "«cambio» → «m antes de b y p».",
     async run(el) {
@@ -859,7 +859,7 @@ const TIPOS = [
     },
   },
   {
-    id: "tonica", e: "🔊", n: "La sílaba fuerte", orig: "Orto (base de la acentuación)",
+    id: "tonica", e: "", n: "La sílaba fuerte", orig: "Orto (base de la acentuación)",
     desc: "La palabra partida en sílabas: toca la que suena más fuerte. Es la base de todas las tildes.",
     ej: "ca · MIÓN → toca «mión».",
     async run(el) {
@@ -872,7 +872,7 @@ const TIPOS = [
     },
   },
   {
-    id: "clase", e: "🏷️", n: "Aguda, llana o esdrújula", orig: "Orto (base de la acentuación)",
+    id: "clase", e: "", n: "Aguda, llana o esdrújula", orig: "Orto (base de la acentuación)",
     desc: "¿Dónde cae el golpe de voz? Clasifica la palabra.",
     ej: "«lápiz» → llana.",
     async run(el) {
@@ -884,7 +884,7 @@ const TIPOS = [
     },
   },
   {
-    id: "puntua", e: "❗", n: "Comas y puntos", orig: "Orto (puntuación)",
+    id: "puntua", e: "", n: "Comas y puntos", orig: "Orto (puntuación)",
     desc: "Tres versiones de la misma frase: elige la que está bien puntuada.",
     ej: "«Hola, Ana» frente a «Hola Ana».",
     async run(el) {
@@ -895,7 +895,7 @@ const TIPOS = [
     },
   },
   {
-    id: "mayus", e: "🔠", n: "Mayúsculas", orig: "Orto (mayúsculas)",
+    id: "mayus", e: "", n: "Mayúsculas", orig: "Orto (mayúsculas)",
     desc: "¿Lunes o lunes? ¿Sevilla o sevilla? Elige la frase con las mayúsculas bien puestas.",
     ej: "«El lunes voy a Sevilla».",
     async run(el) {
@@ -906,7 +906,7 @@ const TIPOS = [
     },
   },
   {
-    id: "parejas", e: "🃏", n: "Une las parejas", orig: "Orto (parejas de homófonos)",
+    id: "parejas", e: "", n: "Une las parejas", orig: "Orto (parejas de homófonos)",
     desc: "Palabras que suenan igual y su significado. Toca una a la izquierda y su pareja a la derecha.",
     ej: "hay ↔ del verbo haber · ahí ↔ en ese lugar · ay ↔ quejido.",
     async run(el) {
@@ -926,7 +926,7 @@ const TIPOS = [
     },
   },
   {
-    id: "dosvalen", e: "⚖️", n: "¿Las dos valen?", orig: "Ortografix (Instagram / Threads)",
+    id: "dosvalen", e: "", n: "¿Las dos valen?", orig: "Ortografix (Instagram / Threads)",
     desc: "¿Se escribe A o B? Ojo: a veces valen las dos y una es la recomendada.",
     ej: "«quizá» o «quizás» → las dos valen.",
     async run(el) {
@@ -938,7 +938,7 @@ const TIPOS = [
     },
   },
   {
-    id: "anagrama", e: "🔀", n: "Anagrama", orig: "Juego de palabras (inteligencia)",
+    id: "anagrama", e: "", n: "Anagrama", orig: "Juego de palabras (inteligencia)",
     desc: "Las letras de una palabra, desordenadas. Ordénalas y escríbela bien escrita (con su tilde).",
     ej: "Ó · M · N · I · C · A → camión.",
     async run(el) {
@@ -954,7 +954,7 @@ const TIPOS = [
     },
   },
   {
-    id: "ahorcado", e: "🪢", n: "Palabra oculta", orig: "Juego de palabras (ahorcado)",
+    id: "ahorcado", e: "", n: "Palabra oculta", orig: "Juego de palabras (ahorcado)",
     desc: "Adivina la palabra letra a letra antes de 6 fallos. Las vocales con tilde son letras distintas: ¡piensa cómo se escribe!",
     ej: "_ _ _ _ _ Ó _ → camión.",
     async run(el) {
@@ -962,7 +962,7 @@ const TIPOS = [
       const w = p.w; const dichas = new Set(); let fallos = 0;
       const teclas = [..."aábcdeéfghiíjklmnñoópqrstuúüvwxyz"].filter((c) => !"üwk".includes(c) || w.includes(c));
       el.innerHTML = `<p class="enun">Adivina la palabra</p><div class="palabra" id="w"></div><div class="reloj" id="f"></div><div class="teclado">${teclas.map((c) => `<button data-c="${c}">${c}</button>`).join("")}</div>`;
-      const pinta = () => { el.querySelector("#w").textContent = [...w].map((c) => (dichas.has(c) ? c : "_")).join(" "); el.querySelector("#f").textContent = "♥".repeat(6 - fallos) + "♡".repeat(fallos); };
+      const pinta = () => { el.querySelector("#w").textContent = [...w].map((c) => (dichas.has(c) ? c : "_")).join(" "); el.querySelector("#f").textContent = "Vidas: " + (6 - fallos); };
       pinta();
       const ok = await new Promise((res) => el.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => {
         const c = b.dataset.c; dichas.add(c); b.disabled = true;
@@ -976,7 +976,7 @@ const TIPOS = [
     },
   },
   {
-    id: "vocales", e: "🫥", n: "Sin vocales", orig: "Juego de palabras (inteligencia)",
+    id: "vocales", e: "", n: "Sin vocales", orig: "Juego de palabras (inteligencia)",
     desc: "Solo quedan las consonantes. Adivina la palabra y escríbela entera, con sus tildes.",
     ej: "c _ m _ _ n → camión.",
     async run(el) {
@@ -992,7 +992,7 @@ const TIPOS = [
     },
   },
   {
-    id: "diptongo", e: "🔗", n: "¿Diptongo o hiato?", orig: "Clasificaciones (base de las reglas)",
+    id: "diptongo", e: "", n: "¿Diptongo o hiato?", orig: "Clasificaciones (base de las reglas)",
     desc: "Dos vocales juntas: ¿van en la misma sílaba (diptongo) o en sílabas distintas (hiato)?",
     ej: "«cielo» → diptongo (cie-lo) · «país» → hiato (pa-ís).",
     async run(el) {
@@ -1007,7 +1007,7 @@ const TIPOS = [
     },
   },
   {
-    id: "separa", e: "✂️", n: "Separa en sílabas", orig: "Clasificaciones (base de las reglas)",
+    id: "separa", e: "", n: "Separa en sílabas", orig: "Clasificaciones (base de las reglas)",
     desc: "Tres maneras de partir la palabra en sílabas. Solo una es la buena.",
     ej: "«ventana» → ven-ta-na.",
     async run(el) {
@@ -1028,7 +1028,7 @@ const TIPOS = [
     },
   },
   {
-    id: "teoria", e: "🎓", n: "Teoría de la tilde", orig: "Clasificaciones (base de las reglas)",
+    id: "teoria", e: "", n: "Teoría de la tilde", orig: "Clasificaciones (base de las reglas)",
     desc: "Preguntas cortas sobre las reglas: qué es una llana, cuándo hay hiato, qué es la tilde diacrítica…",
     ej: "«Las llanas llevan tilde cuando terminan en…» → consonante que no sea n ni s.",
     async run(el) {
@@ -1039,7 +1039,7 @@ const TIPOS = [
     },
   },
   {
-    id: "ortodle", e: "🟩", n: "Ortodle", orig: "Wordle (juego de palabras)",
+    id: "ortodle", e: "", n: "Ortodle", orig: "Wordle (juego de palabras)",
     desc: "Adivina la palabra en 6 intentos. Verde: letra en su sitio; amarilla: está pero en otro sitio. La á y la a son letras distintas, y la pista te dice qué regla tiene.",
     ej: "Pista «B o V sin regla», 5 letras → n·u·b·e·s.",
     async run(el, pFijo) {
@@ -1062,7 +1062,7 @@ const TIPOS = [
           for (let i = 0; i < L; i++) h += `<span class="${col ? col[i] : txt[i] ? "lleno" : ""}">${esc(txt[i] || "")}</span>`;
         }
         el.querySelector("#g").innerHTML = h;
-        el.querySelector("#k").innerHTML = teclas.map((c) => `<button data-c="${c}" class="${estado[c] || ""}">${c}</button>`).join("") + `<button data-c="⌫" class="ancha">⌫</button><button data-c="↵" class="ancha neg">OK</button>`;
+        el.querySelector("#k").innerHTML = teclas.map((c) => `<button data-c="${c}" class="${estado[c] || ""}">${c}</button>`).join("") + `<button data-c="⌫" class="ancha">Borrar</button><button data-c="↵" class="ancha neg">OK</button>`;
       };
       pinta();
       const ok = await new Promise((res) => {
@@ -1081,12 +1081,12 @@ const TIPOS = [
         el.querySelector("#k").onclick = (e) => { const b = e.target.closest("[data-c]"); if (b) tecla(b.dataset.c); };
       });
       el.querySelector("#k").onclick = null;
-      const cuadro = filas.map((g) => colorea(g).map((c) => (c === "ok" ? "🟩" : c === "casi" ? "🟨" : "⬜")).join("")).join("<br>");
+      const cuadro = filas.map((g) => colorea(g).map((c) => (c === "ok" ? "■" : c === "casi" ? "▣" : "□")).join("")).join("<br>");
       return { ok, html: `<p>${ok ? `¡En ${filas.length} de 6!` : "Se acabaron los intentos."} Era <b>${esc(w)}</b>.</p><p style="line-height:1.2">${cuadro}</p>${reglaDe(p.c)}` };
     },
   },
   {
-    id: "intercambia", e: "🔄", n: "Intercambia letras", orig: "Waffle (juego de palabras)",
+    id: "intercambia", e: "", n: "Intercambia letras", orig: "Waffle (juego de palabras)",
     desc: "Las letras están revueltas. Toca dos para cambiarlas de sitio hasta formar la palabra bien escrita. Las que ya están en su sitio se ponen en negro. Movimientos limitados.",
     ej: "C·N·A·I·Ó·M → camión en 4 cambios.",
     async run(el) {
@@ -1115,17 +1115,17 @@ const TIPOS = [
     },
   },
   {
-    id: "superviv", e: "❤️", n: "Supervivencia", orig: "Juegos arcade (vidas y récord)",
+    id: "superviv", e: "", n: "Supervivencia", orig: "Juegos arcade (vidas y récord)",
     desc: "Palabras sin parar: ¿bien o mal? Tienes 3 vidas y cada vez hay menos tiempo. ¿Cuántas aguantas? Guarda tu récord.",
     ej: "Récord: 23 seguidas.",
     async run(el) {
       const rec = ls.get("rec.superviv", 0); let vidas = 3, puntos = 0, t = 4500; const fallos = [];
       el.innerHTML = `<p class="enun">¿Bien o mal? Que no se te acabe el tiempo</p><div class="hud"><span id="v"></span><span id="pt"></span><span>Récord ${rec}</span></div>
-        <div class="barra-t"><i id="bt"></i></div><div class="palabra" id="w"></div><div class="ops dos"><button class="op" data-v="1">✓ Bien</button><button class="op" data-v="0">✗ Mal</button></div>`;
+        <div class="barra-t"><i id="bt"></i></div><div class="palabra" id="w"></div><div class="ops dos"><button class="op" data-v="1">Bien</button><button class="op" data-v="0">Mal</button></div>`;
       const $w = el.querySelector("#w"), $bt = el.querySelector("#bt");
       await new Promise((res) => {
         let act, tim;
-        const hud = () => { el.querySelector("#v").textContent = "♥".repeat(vidas) + "♡".repeat(3 - vidas); el.querySelector("#pt").textContent = `${puntos} puntos`; };
+        const hud = () => { el.querySelector("#v").textContent = "Vidas: " + (vidas); el.querySelector("#pt").textContent = `${puntos} puntos`; };
         const fallo = () => { vidas--; fallos.push(act); hud(); if (vidas <= 0) { clearTimeout(tim); res(); return true; } };
         const nueva = () => {
           const p = palAzar((p) => p.d <= 3); const ok = Math.random() < 0.5; act = { p, ok, w: ok ? p.w : pick(p.alts) };
@@ -1142,11 +1142,11 @@ const TIPOS = [
       });
       el.querySelectorAll(".op").forEach((b) => b.disabled = true);
       const nuevoRec = puntos > rec; if (nuevoRec) ls.set("rec.superviv", puntos);
-      return { ok: puntos >= 10 || nuevoRec, html: `<p><b>${puntos} puntos</b>. ${nuevoRec ? "🏆 ¡Nuevo récord!" : `Tu récord: ${rec}.`}</p>${fallos.map((f) => `<p>«${esc(f.w)}» → <b>${esc(f.p.w)}</b>${f.ok ? " (estaba bien)" : ""}</p>`).join("")}` };
+      return { ok: puntos >= 10 || nuevoRec, html: `<p><b>${puntos} puntos</b>. ${nuevoRec ? "¡Nuevo récord!" : `Tu récord: ${rec}.`}</p>${fallos.map((f) => `<p>«${esc(f.w)}» → <b>${esc(f.p.w)}</b>${f.ok ? " (estaba bien)" : ""}</p>`).join("")}` };
     },
   },
   {
-    id: "lluvia", e: "🌧️", n: "Lluvia de palabras", orig: "Arcade (lluvia de palabras)",
+    id: "lluvia", e: "", n: "Lluvia de palabras", orig: "Arcade (lluvia de palabras)",
     desc: "Caen palabras. Revienta las que están mal escritas antes de que lleguen al suelo; deja caer las buenas. 3 vidas, 45 segundos.",
     ej: "«exhuberante» cae → la tocas y explota.",
     async run(el) {
@@ -1154,7 +1154,7 @@ const TIPOS = [
       el.innerHTML = `<p class="enun">Toca solo las mal escritas</p><div class="hud"><span id="v"></span><span id="pt"></span><span id="tt"></span></div><div class="lluvia" id="z"></div>`;
       const z = el.querySelector("#z");
       await new Promise((res) => {
-        const hud = () => { el.querySelector("#v").textContent = "♥".repeat(Math.max(0, vidas)) + "♡".repeat(Math.max(0, 3 - vidas)); el.querySelector("#pt").textContent = `${puntos} puntos`; el.querySelector("#tt").textContent = `${Math.max(0, Math.ceil((fin - Date.now()) / 1000))} s`; };
+        const hud = () => { el.querySelector("#v").textContent = "Vidas: " + Math.max(0, vidas); el.querySelector("#pt").textContent = `${puntos} puntos`; el.querySelector("#tt").textContent = `${Math.max(0, Math.ceil((fin - Date.now()) / 1000))} s`; };
         let acabado = false;
         const acabar = () => { if (acabado) return; acabado = true; clearInterval(gen); clearInterval(rel); z.querySelectorAll(".gota").forEach((g) => g.remove()); res(); };
         const quita = () => { vidas--; hud(); if (vidas <= 0) acabar(); };
@@ -1172,11 +1172,11 @@ const TIPOS = [
         const rel = setInterval(() => { hud(); if (Date.now() > fin) acabar(); }, 250);
       });
       const nuevoRec = puntos > rec; if (nuevoRec) ls.set("rec.lluvia", puntos);
-      return { ok: vidas > 0 || nuevoRec, html: `<p><b>${puntos} puntos</b>. ${nuevoRec ? "🏆 ¡Nuevo récord!" : `Tu récord: ${rec}.`}</p>${fallos.slice(0, 6).map(([m, b, buena]) => `<p>${buena ? `Tocaste «${esc(m)}», que estaba bien` : `Se te escapó «<s>${esc(m)}</s>» → <b>${esc(b)}</b>`}</p>`).join("")}` };
+      return { ok: vidas > 0 || nuevoRec, html: `<p><b>${puntos} puntos</b>. ${nuevoRec ? "¡Nuevo récord!" : `Tu récord: ${rec}.`}</p>${fallos.slice(0, 6).map(([m, b, buena]) => `<p>${buena ? `Tocaste «${esc(m)}», que estaba bien` : `Se te escapó «<s>${esc(m)}</s>» → <b>${esc(b)}</b>`}</p>`).join("")}` };
     },
   },
   {
-    id: "construye", e: "🧱", n: "Construye la palabra", orig: "Construcción por sílabas",
+    id: "construye", e: "", n: "Construye la palabra", orig: "Construcción por sílabas",
     desc: "Monta la palabra tocando sus sílabas en orden. Cuidado: hay una sílaba trampa con la falta típica.",
     ej: "ca · vi · llo · ba → ca-ba-llo (la trampa es «va»).",
     async run(el) {
@@ -1198,7 +1198,7 @@ const TIPOS = [
     },
   },
   {
-    id: "conexiones", e: "🧩", n: "Conexiones", orig: "Connections del NYT (inteligencia)",
+    id: "conexiones", e: "", n: "Conexiones", orig: "Connections del NYT (inteligencia)",
     desc: "16 palabras: agrúpalas de 4 en 4 según la regla de ortografía que comparten. Solo puedes fallar 4 veces.",
     ej: "cambio, hombre, tiempo, siempre → «m antes de b y p».",
     async run(el) {
@@ -1244,7 +1244,7 @@ const TIPOS = [
     },
   },
   {
-    id: "sopa", e: "🔎", n: "Sopa de letras", orig: "Sopa de letras (pasatiempo)",
+    id: "sopa", e: "", n: "Sopa de letras", orig: "Sopa de letras (pasatiempo)",
     desc: "Te doy 4 palabras MAL escritas. Encuentra en la sopa la versión correcta: toca su primera y su última letra.",
     ej: "Buscas «ierba» → encuentras HIERBA en la sopa.",
     async run(el) {
@@ -1281,14 +1281,14 @@ const TIPOS = [
     },
   },
   {
-    id: "caja", e: "🔐", n: "La caja fuerte", orig: "Escape room de Projet Voltaire (Revolt-IA)",
+    id: "caja", e: "", n: "La caja fuerte", orig: "Escape room de Projet Voltaire (Revolt-IA)",
     desc: "Abre los 4 cierres de la caja fuerte: cada acierto abre uno y te da una cifra del código; cada fallo vuelve a cerrar el último. 60 segundos.",
-    ej: "🔓🔓🔒🔒 · código 7 3 _ _.",
+    ej: "2 de 4 cierres abiertos · código 7 3 _ _.",
     async run(el) {
       const codigo = Array.from({ length: 4 }, () => rnd(10)); let abiertos = 0, fin = Date.now() + 60000, preguntas = 0;
       el.innerHTML = `<p class="enun">Abre la caja fuerte</p><div class="caja"><div id="cer"></div><div id="cod"></div><div class="reloj" id="tt"></div></div><div id="q"></div>`;
       const hud = () => {
-        el.querySelector("#cer").textContent = "🔓".repeat(abiertos) + "🔒".repeat(4 - abiertos);
+        el.querySelector("#cer").textContent = `Cierres abiertos: ${abiertos}/4`;
         el.querySelector("#cod").textContent = codigo.map((d, i) => (i < abiertos ? d : "_")).join(" ");
         el.querySelector("#tt").textContent = `${Math.max(0, Math.ceil((fin - Date.now()) / 1000))} s`;
       };
@@ -1304,7 +1304,7 @@ const TIPOS = [
             bien = await opciones(q.querySelector("#z"), ops, ops.indexOf(pieza), { dos: true });
           } else {
             const b = Math.random() < 0.5; q.innerHTML = `<div class="palabra">${esc(b ? p.w : pick(p.alts))}</div><div id="z"></div>`;
-            bien = await opciones(q.querySelector("#z"), ["✓ Bien", "✗ Mal"], b ? 0 : 1, { dos: true });
+            bien = await opciones(q.querySelector("#z"), ["Bien", "Mal"], b ? 0 : 1, { dos: true });
           }
           if (yo !== preguntas || Date.now() > fin) return;
           abiertos = Math.max(0, abiertos + (bien ? 1 : -1)); hud();
@@ -1313,13 +1313,13 @@ const TIPOS = [
         hud(); pregunta();
       });
       preguntas = -1; el.querySelector("#q").innerHTML = "";
-      return { ok, html: `<p>${ok ? `🔓 ¡Abierta! El código era <b>${codigo.join(" ")}</b>, con ${Math.ceil((fin - Date.now()) / 1000)} s de sobra.` : `Se acabó el tiempo con ${abiertos} de 4 cierres abiertos.`}</p>` };
+      return { ok, html: `<p>${ok ? `¡Abierta! El código era <b>${codigo.join(" ")}</b>, con ${Math.ceil((fin - Date.now()) / 1000)} s de sobra.` : `Se acabó el tiempo con ${abiertos} de 4 cierres abiertos.`}</p>` };
     },
   },
   {
-    id: "duo", e: "🦉", n: "Escribe lo que oyes", orig: "Duolingo (banco de palabras)",
+    id: "duo", e: "", n: "Escribe lo que oyes", orig: "Duolingo (banco de palabras)",
     desc: "Oyes una frase y la montas tocando las fichas en orden. Entre las fichas hay trampas: la misma palabra con falta.",
-    ej: "🔊 «El equipo estuvo a punto…» → fichas: estuvo · estubo · …",
+    ej: "«El equipo estuvo a punto…» → fichas: estuvo · estubo · …",
     async run(el) {
       if (!("speechSynthesis" in window)) return null;
       let s, pi; for (let k = 0; k < 80; k++) { [s, pi] = pick(D.F); if (s.split(" ").length <= 11) break; }
@@ -1328,7 +1328,7 @@ const TIPOS = [
       const otra = pals.find((w) => w !== p.w && w.length > 3 && byWord.has(w)); if (otra) trampas.push(pick(P(byWord.get(otra)).alts));
       const fichas = shuffle([...pals.map((w) => ({ w, ok: true })), ...trampas.map((w) => ({ w, ok: false }))]);
       const puesto = [];
-      el.innerHTML = `<p class="enun">Escucha y monta la frase</p><div class="fila" style="margin:8px 0 12px"><button class="btn neg" id="oir">🔊 Oír</button><button class="btn" id="lento">🐢 Despacio</button></div>
+      el.innerHTML = `<p class="enun">Escucha y monta la frase</p><div class="fila" style="margin:8px 0 12px"><button class="btn neg" id="oir">Oír</button><button class="btn" id="lento">Despacio</button></div>
         <div class="banco-r" id="r"></div><div class="banco" id="b">${fichas.map((f, k) => `<button data-k="${k}">${esc(f.w)}</button>`).join("")}</div>
         <button class="btn" style="width:100%;margin-top:12px" id="ok">Comprobar</button>`;
       const di = (rate) => { const u = new SpeechSynthesisUtterance(s); u.lang = "es-ES"; u.rate = rate; const v = speechSynthesis.getVoices().find((v) => /^es/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); };
@@ -1348,7 +1348,7 @@ const TIPOS = [
     },
   },
   {
-    id: "rosco", e: "⭕", n: "El rosco", orig: "Pasapalabra (concurso de TV)",
+    id: "rosco", e: "", n: "El rosco", orig: "Pasapalabra (concurso de TV)",
     desc: "Una letra para cada palabra del abecedario. Te doy la palabra mal escrita y tú la escribes bien. «Pasapalabra» la deja para la siguiente vuelta. 150 segundos.",
     ej: "Con la H: «ierba» → hierba.",
     async run(el) {
@@ -1381,11 +1381,11 @@ const TIPOS = [
       inp.disabled = true; el.querySelectorAll(".rosco-c button").forEach((b) => b.disabled = true);
       const bien = ro.filter((r) => r.estado === "ok").length; const nuevoRec = bien > rec; if (nuevoRec) ls.set("rec.rosco", bien);
       const malas = ro.filter((r) => r.estado !== "ok");
-      return { ok: bien >= Math.ceil(ro.length * 0.6) || nuevoRec, html: `<p><b>${bien} de ${ro.length}</b>. ${nuevoRec ? "🏆 ¡Nuevo récord!" : `Tu récord: ${rec}.`}</p>${malas.length ? `<p>${malas.map((r) => `${r.l.toUpperCase()}: <b>${esc(r.p.w)}</b>${r.dijo ? ` (pusiste «${esc(r.dijo)}»)` : ""}`).join(" · ")}</p>` : ""}` };
+      return { ok: bien >= Math.ceil(ro.length * 0.6) || nuevoRec, html: `<p><b>${bien} de ${ro.length}</b>. ${nuevoRec ? "¡Nuevo récord!" : `Tu récord: ${rec}.`}</p>${malas.length ? `<p>${malas.map((r) => `${r.l.toUpperCase()}: <b>${esc(r.p.w)}</b>${r.dijo ? ` (pusiste «${esc(r.dijo)}»)` : ""}`).join(" · ")}</p>` : ""}` };
     },
   },
   {
-    id: "panal", e: "🐝", n: "El panal", orig: "Spelling Bee del NYT",
+    id: "panal", e: "", n: "El panal", orig: "Spelling Bee del NYT",
     desc: "7 letras en un panal. Forma todas las palabras que puedas de 4 letras o más, usando siempre la del centro. La á y la a son letras distintas.",
     ej: "Letras C·A·M·I·Ó·N·S (centro A) → «cama», «camión»…",
     async run(el) {
@@ -1419,7 +1419,7 @@ const TIPOS = [
           if (w.length < 4) toast("Mínimo 4 letras");
           else if (!w.includes(centro)) toast("Tiene que llevar la letra del centro");
           else if (hechas.includes(w)) toast("Esa ya la tienes");
-          else if (sol.includes(w)) { hechas.push(w); toast(new Set(w).size === 7 ? "🐝 ¡Usa las 7 letras!" : "¡Bien!"); if (hechas.length === sol.length) res(); }
+          else if (sol.includes(w)) { hechas.push(w); toast(new Set(w).size === 7 ? "¡Usa las 7 letras!" : "¡Bien!"); if (hechas.length === sol.length) res(); }
           else if (sol.includes(quitarTildes(w)) || sol.some((s) => quitarTildes(s) === quitarTildes(w))) toast("Casi: revisa la tilde");
           else toast("No está en la lista");
           pinta();
@@ -1431,7 +1431,7 @@ const TIPOS = [
     },
   },
   {
-    id: "memoria", e: "🃏", n: "Memoria de parejas", orig: "Juego de memoria (cartas boca abajo)",
+    id: "memoria", e: "", n: "Memoria de parejas", orig: "Juego de memoria (cartas boca abajo)",
     desc: "12 cartas boca abajo: 6 palabras bien escritas y sus 6 versiones con falta. Levanta dos y encuentra cada pareja con los menos intentos posibles.",
     ej: "«hierba» ↔ «ierba».",
     async run(el) {
@@ -1454,11 +1454,11 @@ const TIPOS = [
         };
       });
       const nuevoRec = !rec || intentos < rec; if (nuevoRec) ls.set("rec.memoria", intentos);
-      return { ok: intentos <= 12 || nuevoRec, html: `<p><b>${intentos} intentos</b> (lo perfecto son 6). ${nuevoRec ? "🏆 ¡Nuevo récord!" : `Tu récord: ${rec}.`}</p><p>${pares.map(([b, m]) => `<b>${esc(b)}</b> / <s>${esc(m)}</s>`).join(" · ")}</p>` };
+      return { ok: intentos <= 12 || nuevoRec, html: `<p><b>${intentos} intentos</b> (lo perfecto son 6). ${nuevoRec ? "¡Nuevo récord!" : `Tu récord: ${rec}.`}</p><p>${pares.map(([b, m]) => `<b>${esc(b)}</b> / <s>${esc(m)}</s>`).join(" · ")}</p>` };
     },
   },
   {
-    id: "desliza", e: "👆", n: "Desliza", orig: "Gesto de Tinder (deslizar)",
+    id: "desliza", e: "", n: "Desliza", orig: "Gesto de Tinder (deslizar)",
     desc: "Sale una palabra con hueco y dos opciones, una a cada lado. Desliza la tarjeta hacia la buena (o toca el lado). 25 segundos: ¿cuántas haces?",
     ej: "«hier_a» → desliza a la izquierda «b».",
     async run(el) {
@@ -1476,7 +1476,7 @@ const TIPOS = [
         const elige = (lado) => {
           if (Date.now() > fin) return; total++;
           if (act.ops[lado] === act.pieza) { bien++; $c.classList.add("bien"); } else { fallos.push(act.p.w); $c.classList.add("malc"); }
-          el.querySelector("#pt").textContent = `${bien} ✓`;
+          el.querySelector("#pt").textContent = `${bien} bien`;
           $c.style.transform = `translateX(${lado ? 140 : -140}%) rotate(${lado ? 20 : -20}deg)`;
           setTimeout(() => { $c.classList.remove("bien", "malc"); nueva(); }, 220);
         };
@@ -1489,18 +1489,18 @@ const TIPOS = [
       });
       $c.onpointerdown = null; el.querySelector("#li").onclick = el.querySelector("#ld").onclick = null;
       const nuevoRec = bien > rec; if (nuevoRec) ls.set("rec.desliza", bien);
-      return { ok: (bien >= 8 && bien / Math.max(1, total) >= 0.8) || nuevoRec, html: `<p><b>${bien} de ${total}</b>. ${nuevoRec ? "🏆 ¡Nuevo récord!" : `Tu récord: ${rec}.`}</p>${fallos.length ? `<p>Fallaste: ${fallos.map((w) => `<b>${esc(w)}</b>`).join(" · ")}</p>` : ""}` };
+      return { ok: (bien >= 8 && bien / Math.max(1, total) >= 0.8) || nuevoRec, html: `<p><b>${bien} de ${total}</b>. ${nuevoRec ? "¡Nuevo récord!" : `Tu récord: ${rec}.`}</p>${fallos.length ? `<p>Fallaste: ${fallos.map((w) => `<b>${esc(w)}</b>`).join(" · ")}</p>` : ""}` };
     },
   },
   {
-    id: "carrera", e: "🏁", n: "Carrera contra el Profe", orig: "Duelo contra un rival (carreras)",
+    id: "carrera", e: "", n: "Carrera contra el Profe", orig: "Duelo contra un rival (carreras)",
     desc: "El Profe Tilde avanza solo. Tú avanzas con cada acierto y retrocedes con cada fallo. El primero en llegar a la meta gana.",
-    ej: "Tú 🏃 ━━━━━━━━ 🏁 · Profe 🧑‍🏫 ━━━━ 🏁",
+    ej: "Tú ━━━━━━━━● · Profe ━━━━●",
     async run(el) {
       const META = 12; let yo = 0, profe = 0; const fallos = [];
-      el.innerHTML = `<div class="pista-c"><div>Tú <span id="py"></span></div><div>Profe <span id="pp"></span></div></div><div class="palabra" id="w"></div><div class="ops dos"><button class="op" data-v="1">✓ Bien</button><button class="op" data-v="0">✗ Mal</button></div>`;
-      const barra = (n, e) => "━".repeat(n) + e + "┄".repeat(META - n) + "🏁";
-      const hud = () => { el.querySelector("#py").textContent = barra(yo, "🏃"); el.querySelector("#pp").textContent = barra(profe, "🧑‍🏫"); };
+      el.innerHTML = `<div class="pista-c"><div>Tú <span id="py"></span></div><div>Profe <span id="pp"></span></div></div><div class="palabra" id="w"></div><div class="ops dos"><button class="op" data-v="1">Bien</button><button class="op" data-v="0">Mal</button></div>`;
+      const barra = (n, e) => "━".repeat(n) + "●" + "┄".repeat(META - n) + "|";
+      const hud = () => { el.querySelector("#py").textContent = barra(yo, ""); el.querySelector("#pp").textContent = barra(profe, ""); };
       let act; const nueva = () => { const p = palAzar((p) => p.d <= 3); const ok = Math.random() < 0.5; act = { p, ok, w: ok ? p.w : pick(p.alts) }; el.querySelector("#w").textContent = act.w; };
       hud(); nueva();
       const gana = await new Promise((res) => {
@@ -1512,13 +1512,13 @@ const TIPOS = [
         });
       });
       el.querySelectorAll(".op").forEach((b) => b.disabled = true);
-      return { ok: gana, html: `<p>${gana ? "🏆 ¡Le has ganado al Profe Tilde!" : "El Profe llegó antes. ¡La revancha!"}</p>${fallos.slice(0, 5).map((f) => `<p>«${esc(f.w)}» → <b>${esc(f.p.w)}</b>${f.ok ? " (estaba bien)" : ""}</p>`).join("")}` };
+      return { ok: gana, html: `<p>${gana ? "¡Le has ganado al Profe Tilde!" : "El Profe llegó antes. ¡La revancha!"}</p>${fallos.slice(0, 5).map((f) => `<p>«${esc(f.w)}» → <b>${esc(f.p.w)}</b>${f.ok ? " (estaba bien)" : ""}</p>`).join("")}` };
     },
   },
   {
-    id: "raya", e: "#️⃣", n: "Tres en raya", orig: "Juego de mesa (tres en raya)",
-    desc: "Juegas contra la máquina. Para poner tu ✗ en una casilla tienes que acertar la letra que falta; si fallas, pierdes el turno.",
-    ej: "Eliges la casilla del centro → «hier_a» → b → ✗ tuya.",
+    id: "raya", e: "", n: "Tres en raya", orig: "Juego de mesa (tres en raya)",
+    desc: "Juegas contra la máquina. Para poner tu X en una casilla tienes que acertar la letra que falta; si fallas, pierdes el turno.",
+    ej: "Eliges la casilla del centro → «hier_a» → b → X tuya.",
     async run(el) {
       const T = Array(9).fill(""); const lineas = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
       const gana = (s) => lineas.some((l) => l.every((i) => T[i] === s));
@@ -1527,8 +1527,8 @@ const TIPOS = [
       const bot = () => {
         const libres = T.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
         const prueba = (s) => libres.find((i) => { T[i] = s; const g = gana(s); T[i] = ""; return g; });
-        let i = prueba("◯"); if (i === undefined) i = prueba("✗"); if (i === undefined) i = T[4] ? pick(libres) : 4;
-        T[i] = "◯";
+        let i = prueba("O"); if (i === undefined) i = prueba("X"); if (i === undefined) i = T[4] ? pick(libres) : 4;
+        T[i] = "O";
       };
       pinta();
       const res = await new Promise((fin) => {
@@ -1542,23 +1542,23 @@ const TIPOS = [
           const ok = await opciones(q.querySelector("#z"), ops, ops.indexOf(pieza), { dos: true });
           el.querySelector("#msg").textContent = ok ? "¡Casilla tuya!" : `Era «${p.w}». Pierdes el turno.`;
           await new Promise((r) => setTimeout(r, ok ? 500 : 1200)); q.innerHTML = "";
-          if (ok) T[i] = "✗";
-          if (gana("✗")) { pinta(); return fin("gana"); }
+          if (ok) T[i] = "X";
+          if (gana("X")) { pinta(); return fin("gana"); }
           if (T.every(Boolean)) { pinta(); return fin("empate"); }
           bot(); pinta();
-          if (gana("◯")) return fin("pierde");
+          if (gana("O")) return fin("pierde");
           if (T.every(Boolean)) return fin("empate");
           el.querySelector("#msg").textContent = "Tu turno: elige casilla";
         };
       });
       el.querySelectorAll("#t button").forEach((b) => b.disabled = true);
-      return { ok: res === "gana", html: `<p>${res === "gana" ? "🏆 ¡Tres en raya!" : res === "empate" ? "Empate." : "Ha ganado la máquina."}</p>` };
+      return { ok: res === "gana", html: `<p>${res === "gana" ? "¡Tres en raya!" : res === "empate" ? "Empate." : "Ha ganado la máquina."}</p>` };
     },
   },
   {
-    id: "diario", e: "📅", n: "Reto del día", orig: "Wordle (un reto al día y racha)",
+    id: "diario", e: "", n: "Reto del día", orig: "Wordle (un reto al día y racha)",
     desc: "Un Ortodle al día, la misma palabra para todos ese día. Mantén la racha de días seguidos y comparte tu cuadrícula.",
-    ej: "Racha: 🔥 5 días.",
+    ej: "Racha: 5 días.",
     async run(el) {
       const hoy = new Date().toISOString().slice(0, 10);
       const elegibles = D.P.map((_, i) => i).filter((i) => { const w = D.P[i][0]; return w.length >= 5 && w.length <= 6 && D.P[i][5] <= 3 && /^[a-záéíóúñ]+$/.test(w); });
@@ -1570,16 +1570,16 @@ const TIPOS = [
         const ayer = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
         st.racha = res.ok ? (st.ult === ayer ? st.racha + 1 : 1) : 0; st.ult = hoy; st.hechos[hoy] = res.ok ? 1 : -1; ls.set("diario", st);
       }
-      return { ok: res.ok, html: `<p>${st.hechos[hoy] ? `Reto de hoy ${st.hechos[hoy] === 1 ? "superado" : "fallado"} · 🔥 racha de ${st.racha} ${st.racha === 1 ? "día" : "días"}. Mañana, palabra nueva.` : ""}</p>${res.html}` };
+      return { ok: res.ok, html: `<p>${st.hechos[hoy] ? `Reto de hoy ${st.hechos[hoy] === 1 ? "superado" : "fallado"} · racha de ${st.racha} ${st.racha === 1 ? "día" : "días"}. Mañana, palabra nueva.` : ""}</p>${res.html}` };
     },
   },
   {
-    id: "reloj", e: "⏱️", n: "Contrarreloj", orig: "Orto (semáforo) e Instagram (reto)",
+    id: "reloj", e: "", n: "Contrarreloj", orig: "Orto (semáforo) e Instagram (reto)",
     desc: "20 segundos: palabras que pasan rápido y tú dices bien o mal. ¿Cuántas aciertas?",
     ej: "10 aciertos de 12 en 20 s.",
     async run(el) {
       let fin = Date.now() + 20000, bien = 0, total = 0; const fallos = [];
-      el.innerHTML = `<p class="enun">¿Bien o mal? ¡Rápido!</p><div class="reloj" id="r">20</div><div class="palabra" id="w"></div><div class="ops dos"><button class="op" data-v="1">✓ Bien</button><button class="op" data-v="0">✗ Mal</button></div>`;
+      el.innerHTML = `<p class="enun">¿Bien o mal? ¡Rápido!</p><div class="reloj" id="r">20</div><div class="palabra" id="w"></div><div class="ops dos"><button class="op" data-v="1">Bien</button><button class="op" data-v="0">Mal</button></div>`;
       const $w = el.querySelector("#w"), $r = el.querySelector("#r");
       let actual;
       const nueva = () => { const p = palAzar((p) => p.d <= 3); const ok = Math.random() < 0.5; actual = { p, ok, w: ok ? p.w : pick(p.alts) }; $w.textContent = actual.w; };
@@ -1602,7 +1602,7 @@ const TIPOS = [
   // ---------------------------------------------------------------- tanda 3 (según los votos: decisiones rápidas,
   // contexto real, entender la regla y arcade con vidas; nada de adivinar palabras ni de teclear)
   {
-    id: "autocor", e: "📱", n: "El autocorrector", orig: "Nuevo · chats de WhatsApp",
+    id: "autocor", e: "", n: "El autocorrector", orig: "Nuevo · chats de WhatsApp",
     desc: "Escribes un mensaje y el autocorrector te propone un cambio. A veces arregla una falta… y a veces te la mete. ¿Aceptas o ignoras?",
     ej: "«Llegó aver» → sugiere «a ver»… ¡Ignorar! Era «ayer».",
     async run(el) {
@@ -1613,13 +1613,13 @@ const TIPOS = [
       const html = esc(toks.join("")).replace(`\u0000${i}`, `<u style="text-decoration-color:var(--mal);text-decoration-style:wavy">${esc(escrita)}</u>`);
       el.innerHTML = `<p class="enun">El autocorrector quiere cambiar la palabra subrayada</p>
         <div class="chat"><div class="burbuja yo">${html}</div></div>
-        <div class="sugiere">✨ ¿Querías decir <b>${esc(sugerida)}</b>?</div><div id="z"></div>`;
-      const ok = await opciones(el.querySelector("#z"), ["✓ Aceptar", "✗ Ignorar"], arregla ? 0 : 1, { dos: true });
+        <div class="sugiere">¿Querías decir <b>${esc(sugerida)}</b>?</div><div id="z"></div>`;
+      const ok = await opciones(el.querySelector("#z"), ["Aceptar", "Ignorar"], arregla ? 0 : 1, { dos: true });
       return { ok, html: arregla ? `<p>Bien hecho el cambio: «<s>${esc(mal)}</s>» → <b>${esc(p.w)}</b>.</p>${reglaDe(p.c)}` : `<p>¡Trampa! «<b>${esc(p.w)}</b>» ya estaba bien; el autocorrector te iba a meter «<s>${esc(mal)}</s>».</p>${reglaDe(p.c)}` };
     },
   },
   {
-    id: "coma", e: "🦸", n: "La coma que salva vidas", orig: "Nuevo · memes de «la coma salva vidas»",
+    id: "coma", e: "", n: "La coma que salva vidas", orig: "Nuevo · memes de «la coma salva vidas»",
     desc: "Dos frases casi iguales: una coma o una tilde les cambia el sentido. Te digo qué se quiere decir y eliges la frase que lo dice.",
     ej: "«Avisas a los niños de que es la hora de comer» → «Vamos a comer, niños».",
     async run(el) {
@@ -1631,9 +1631,9 @@ const TIPOS = [
     },
   },
   {
-    id: "jefe", e: "👾", n: "El jefe final", orig: "Nuevo · videojuegos (jefe con barra de vida)",
+    id: "jefe", e: "", n: "El jefe final", orig: "Nuevo · videojuegos (jefe con barra de vida)",
     desc: "Un párrafo de prensa con 2 o 3 faltas: cada una que tocas le quita vida al jefe. Tú tienes 3 corazones y cada toque en falso cuesta uno.",
-    ej: "👾 ▮▮▮ — tocas «estubo» y le quitas un trozo de vida.",
+    ej: "▮▮▮ — tocas «estubo» y le quitas un trozo de vida.",
     async run(el) {
       let toks, cambios = [];
       for (let k = 0; k < 30; k++) {
@@ -1645,9 +1645,9 @@ const TIPOS = [
         break;
       }
       let vidas = 3, quedan = cambios.length;
-      el.innerHTML = `<div class="hud"><span>👾 <span id="hp"></span></span><span id="v"></span></div>
+      el.innerHTML = `<div class="hud"><span>Jefe <span id="hp"></span></span><span id="v"></span></div>
         <p class="enun">Toca las faltas para derrotar al jefe</p><div class="frase" id="z">${toks.map((t, i) => esPal(t) ? `<button class="tok" data-i="${i}">${esc(t)}</button>` : esc(t)).join("")}</div>`;
-      const hud = () => { el.querySelector("#hp").textContent = "▮".repeat(quedan) + "▯".repeat(cambios.length - quedan); el.querySelector("#v").textContent = "♥".repeat(vidas) + "♡".repeat(3 - vidas); };
+      const hud = () => { el.querySelector("#hp").textContent = "▮".repeat(quedan) + "▯".repeat(cambios.length - quedan); el.querySelector("#v").textContent = "Vidas: " + (vidas); };
       hud();
       await new Promise((res) => el.querySelectorAll(".tok").forEach((b) => b.onclick = () => {
         const i = +b.dataset.i; const c = cambios.find((q) => q.i === i);
@@ -1657,11 +1657,11 @@ const TIPOS = [
       }));
       el.querySelectorAll(".tok").forEach((b) => { b.disabled = true; const c = cambios.find((q) => q.i === +b.dataset.i); if (c && !b.classList.contains("ok")) b.classList.add("era"); });
       const ok = !quedan;
-      return { ok, html: `<p>${ok ? `👾 ¡Jefe derrotado con ${vidas} ${vidas === 1 ? "corazón" : "corazones"}!` : "El jefe ha ganado esta vez."}</p>${cambios.map((c) => `<p>«<s>${esc(c.mal)}</s>» → <b>${esc(c.bien)}</b></p>`).join("")}${reglaDe(cambios[0] && cambios[0].c)}` };
+      return { ok, html: `<p>${ok ? `¡Jefe derrotado con ${vidas} ${vidas === 1 ? "corazón" : "corazones"}!` : "El jefe ha ganado esta vez."}</p>${cambios.map((c) => `<p>«<s>${esc(c.mal)}</s>» → <b>${esc(c.bien)}</b></p>`).join("")}${reglaDe(cambios[0] && cambios[0].c)}` };
     },
   },
   {
-    id: "escalera", e: "🪜", n: "La escalera", orig: "Nuevo · concursos de la tele (¿plantarse o seguir?)",
+    id: "escalera", e: "", n: "La escalera", orig: "Nuevo · concursos de la tele (¿plantarse o seguir?)",
     desc: "8 peldaños de puntos que se doblan. En cada uno: ¿cómo se escribe? Puedes plantarte y guardar lo ganado o arriesgar. El peldaño 3 es seguro y tienes un comodín 50:50.",
     ej: "Peldaño 6 · 400 puntos: ¿te plantas o subes?",
     async run(el) {
@@ -1687,22 +1687,22 @@ const TIPOS = [
       }
       const final = fallo ? (peldano > SEGURO ? PREM[SEGURO] : 0) : ganado();
       const nuevoRec = final > rec; if (nuevoRec) ls.set("rec.escalera", final);
-      return { ok: final >= PREM[SEGURO], html: `<p><b>${final} puntos</b>${peldano === PREM.length ? " · 🏆 ¡Escalera completa!" : plantado ? " · te has plantado" : ""}. ${nuevoRec ? "🏆 ¡Nuevo récord!" : `Tu récord: ${rec}.`}</p>${fallo ? `<p>Caíste en <b>${esc(fallo.w)}</b>.</p>${reglaDe(fallo.c)}` : ""}${botonCompartir(`🪜 He subido la escalera de la ortografía hasta ${final} puntos.`, final, "puntos en la escalera")}` };
+      return { ok: final >= PREM[SEGURO], html: `<p><b>${final} puntos</b>${peldano === PREM.length ? " · ¡Escalera completa!" : plantado ? " · te has plantado" : ""}. ${nuevoRec ? "¡Nuevo récord!" : `Tu récord: ${rec}.`}</p>${fallo ? `<p>Caíste en <b>${esc(fallo.w)}</b>.</p>${reglaDe(fallo.c)}` : ""}${botonCompartir(`He subido la escalera de la ortografía hasta ${final} puntos.`, final, "puntos en la escalera")}` };
     },
   },
   {
-    id: "cestas", e: "🧺", n: "Las tres cestas", orig: "Nuevo · arcade de clasificar",
+    id: "cestas", e: "", n: "Las tres cestas", orig: "Nuevo · arcade de clasificar",
     desc: "Caen palabras y las mandas a su cesta: aguda, llana o esdrújula. Cada vez más rápido, 3 vidas y combo ×2 a partir de 5 seguidas. ¿Cuál es tu récord?",
     ej: "«lápiz» → cesta LLANA · combo ×2.",
     async run(el) {
       const rec = ls.get("rec.cestas", 0), L = ["aguda", "llana", "esdrújula"];
       let vidas = 3, puntos = 0, seguidas = 0, t = 5000; const fallos = [];
       el.innerHTML = `<div class="hud"><span id="v"></span><span id="pt"></span><span>Récord ${rec}</span></div><div class="barra-t"><i id="bt"></i></div>
-        <div class="palabra" id="w"></div><div class="ops" style="grid-template-columns:1fr 1fr 1fr">${L.map((n, i) => `<button class="op cesta" data-k="${i}">🧺<br>${n}</button>`).join("")}</div>`;
+        <div class="palabra" id="w"></div><div class="ops" style="grid-template-columns:1fr 1fr 1fr">${L.map((n, i) => `<button class="op cesta" data-k="${i}">${n}</button>`).join("")}</div>`;
       const $w = el.querySelector("#w"), $bt = el.querySelector("#bt");
       await new Promise((res) => {
         let act, tim;
-        const hud = () => { el.querySelector("#v").textContent = "♥".repeat(vidas) + "♡".repeat(3 - vidas); el.querySelector("#pt").textContent = `${puntos} pts${seguidas >= 5 ? " · ×2" : ""}`; };
+        const hud = () => { el.querySelector("#v").textContent = "Vidas: " + (vidas); el.querySelector("#pt").textContent = `${puntos} pts${seguidas >= 5 ? " · ×2" : ""}`; };
         const fallo = () => { vidas--; seguidas = 0; fallos.push(act); hud(); if (vidas <= 0) { clearTimeout(tim); res(); return true; } };
         const nueva = () => {
           let p, a; for (let k = 0; k < 50; k++) { p = palAzar((p) => p.c.startsWith("ACE.") && p.c !== "ACE.MENTE" && silabear(p.w).length >= 2); a = analizar(p.w); if (a.coherente && L.includes(a.tipo)) break; }
@@ -1719,13 +1719,13 @@ const TIPOS = [
       });
       el.querySelectorAll(".cesta").forEach((b) => b.disabled = true);
       const nuevoRec = puntos > rec; if (nuevoRec) ls.set("rec.cestas", puntos);
-      return { ok: puntos >= 10 || nuevoRec, html: `<p><b>${puntos} puntos</b>. ${nuevoRec ? "🏆 ¡Nuevo récord!" : `Tu récord: ${rec}.`}</p>${fallos.filter((f) => f && f.p).slice(0, 4).map((f) => `<p><b>${esc(f.p.w)}</b> es ${L[f.k]}: ${esc(explicarTilde(f.p.w))}</p>`).join("")}${botonCompartir(`🧺 ${puntos} palabras clasificadas en agudas, llanas y esdrújulas.`, puntos, "puntos en las tres cestas")}` };
+      return { ok: puntos >= 10 || nuevoRec, html: `<p><b>${puntos} puntos</b>. ${nuevoRec ? "¡Nuevo récord!" : `Tu récord: ${rec}.`}</p>${fallos.filter((f) => f && f.p).slice(0, 4).map((f) => `<p><b>${esc(f.p.w)}</b> es ${L[f.k]}: ${esc(explicarTilde(f.p.w))}</p>`).join("")}${botonCompartir(`${puntos} palabras clasificadas en agudas, llanas y esdrújulas.`, puntos, "puntos en las tres cestas")}` };
     },
   },
   {
-    id: "diana", e: "🎯", n: "Tiro al acento", orig: "Nuevo · arcade de puntería",
+    id: "diana", e: "", n: "Tiro al acento", orig: "Nuevo · arcade de puntería",
     desc: "Las sílabas aparecen como dianas: dispara a la que suena más fuerte antes de que se acabe el tiempo. 3 vidas, cada vez más rápido.",
-    ej: "ca · MIÓN · → 🎯 en «mión».",
+    ej: "ca · MIÓN · → en «mión».",
     async run(el) {
       const rec = ls.get("rec.diana", 0); let vidas = 3, puntos = 0, t = 4500; const fallos = [];
       el.innerHTML = `<div class="hud"><span id="v"></span><span id="pt"></span><span>Récord ${rec}</span></div><div class="barra-t"><i id="bt"></i></div>
@@ -1733,7 +1733,7 @@ const TIPOS = [
       const z = el.querySelector("#z"), $bt = el.querySelector("#bt");
       await new Promise((res) => {
         let act, tim;
-        const hud = () => { el.querySelector("#v").textContent = "♥".repeat(vidas) + "♡".repeat(3 - vidas); el.querySelector("#pt").textContent = `${puntos} 🎯`; };
+        const hud = () => { el.querySelector("#v").textContent = "Vidas: " + (vidas); el.querySelector("#pt").textContent = `${puntos} dianas`; };
         const fallo = () => { vidas--; fallos.push(act); hud(); if (vidas <= 0) { clearTimeout(tim); res(); return true; } };
         const nueva = () => {
           const sinT = Math.random() < 0.6; // sin tilde la sílaba fuerte no se ve: hay que oírla
@@ -1751,11 +1751,11 @@ const TIPOS = [
       });
       z.querySelectorAll("button").forEach((b) => b.disabled = true);
       const nuevoRec = puntos > rec; if (nuevoRec) ls.set("rec.diana", puntos);
-      return { ok: puntos >= 10 || nuevoRec, html: `<p><b>${puntos} dianas</b>. ${nuevoRec ? "🏆 ¡Nuevo récord!" : `Tu récord: ${rec}.`}</p>${fallos.filter((f) => f && f.a).slice(0, 4).map((f) => `<p>${esc(marcarTonica(f.a))}</p>`).join("")}${botonCompartir(`🎯 He acertado ${puntos} sílabas fuertes seguidas.`, puntos, "dianas en el tiro al acento")}` };
+      return { ok: puntos >= 10 || nuevoRec, html: `<p><b>${puntos} dianas</b>. ${nuevoRec ? "¡Nuevo récord!" : `Tu récord: ${rec}.`}</p>${fallos.filter((f) => f && f.a).slice(0, 4).map((f) => `<p>${esc(marcarTonica(f.a))}</p>`).join("")}${botonCompartir(`He acertado ${puntos} sílabas fuertes seguidas.`, puntos, "dianas en el tiro al acento")}` };
     },
   },
   {
-    id: "razon", e: "💬", n: "¿Quién tiene razón?", orig: "Nuevo · discusiones de grupo de WhatsApp",
+    id: "razon", e: "", n: "¿Quién tiene razón?", orig: "Nuevo · discusiones de grupo de WhatsApp",
     desc: "Dos amigos discuten en el grupo cómo se escribe algo. Toca el mensaje de quien tiene razón… y te explico por qué.",
     ej: "Ana: «a ver si vienes» · Leo: «haber si vienes» → Ana.",
     async run(el) {
@@ -1775,7 +1775,7 @@ const TIPOS = [
   },
   // ---------------------------------------------------------------- tanda 5 (segunda ronda de investigación)
   {
-    id: "clasifica", e: "↔️", n: "Clasifica deslizando", orig: "Apps de ortografía (clasificar deslizando)",
+    id: "clasifica", e: "", n: "Clasifica deslizando", orig: "Apps de ortografía (clasificar deslizando)",
     desc: "Cae una palabra con un hueco y la mandas a la izquierda o a la derecha: ¿-ción o -sión?, ¿b o v?, ¿lleva tilde o no? Desliza o toca un lado. 3 vidas y cada vez más rápido.",
     ej: "«televi_ión» → desliza a «-sión».",
     async run(el) {
@@ -1790,7 +1790,7 @@ const TIPOS = [
       const $w = el.querySelector("#w"), $bt = el.querySelector("#bt");
       await new Promise((res) => {
         let act, tim, x0 = null;
-        const hud = () => { el.querySelector("#v").textContent = "♥".repeat(vidas) + "♡".repeat(3 - vidas); el.querySelector("#pt").textContent = `${puntos} pts`; };
+        const hud = () => { el.querySelector("#v").textContent = "Vidas: " + (vidas); el.querySelector("#pt").textContent = `${puntos} pts`; };
         const fallo = () => { vidas--; fallos.push(act); hud(); if (vidas <= 0) { clearTimeout(tim); res(); return true; } };
         const nueva = () => {
           const p = palAzar(M.f); const [txt, k] = M.m(p); act = { p, k, txt };
@@ -1812,30 +1812,30 @@ const TIPOS = [
       });
       el.querySelectorAll(".lado").forEach((b) => b.onclick = null);
       const nuevoRec = puntos > rec; if (nuevoRec) ls.set("rec.clasifica", puntos);
-      return { ok: puntos >= 10 || nuevoRec, html: `<p><b>${puntos} puntos</b>. ${nuevoRec ? "🏆 ¡Nuevo récord!" : `Tu récord: ${rec}.`}</p>${fallos.filter((f) => f && f.p).slice(0, 4).map((f) => `<p>«${esc(f.txt)}» → <b>${esc(f.p.w)}</b></p>`).join("")}${fallos[0] && fallos[0].p ? reglaDe(fallos[0].p.c) : ""}${botonCompartir(`↔️ ${puntos} palabras clasificadas (${M.n}).`, puntos, `puntos en Clasifica: ${M.n}`)}` };
+      return { ok: puntos >= 10 || nuevoRec, html: `<p><b>${puntos} puntos</b>. ${nuevoRec ? "¡Nuevo récord!" : `Tu récord: ${rec}.`}</p>${fallos.filter((f) => f && f.p).slice(0, 4).map((f) => `<p>«${esc(f.txt)}» → <b>${esc(f.p.w)}</b></p>`).join("")}${fallos[0] && fallos[0].p ? reglaDe(fallos[0].p.c) : ""}${botonCompartir(`↔${puntos} palabras clasificadas (${M.n}).`, puntos, `puntos en Clasifica: ${M.n}`)}` };
     },
   },
   {
-    id: "repaso", e: "🔁", n: "Repaso de tus fallos", orig: "Repetición espaciada (Duolingo, Palabra Correcta)",
+    id: "repaso", e: "", n: "Repaso de tus fallos", orig: "Repetición espaciada (Duolingo, Palabra Correcta)",
     desc: "Vuelven las palabras que fallaste hace unos días, para fijarlas. Cada una que aciertas sale de tu lista de fallos. Con explicación comparando la buena y la mala.",
     ej: "Fallaste «exhuberante» el lunes → el jueves vuelve.",
     async run(el) {
       const f = ls.get("fallos", {}), hoy = new Date().toISOString().slice(0, 10), hace = (d) => Math.round((Date.parse(hoy) - Date.parse(d)) / 864e5);
       let lista = Object.values(f).filter((x) => D.P[x.i]).sort((a, b) => hace(b.f) - hace(a.f));
       const maduras = lista.filter((x) => hace(x.f) >= 2); if (maduras.length) lista = maduras;
-      if (!lista.length) { el.innerHTML = `<p class="enun">🔁 Aún no tienes fallos que repasar.</p><p class="sub">Cuando falles una palabra en «¿Bien o mal?», «¿Cómo se escribe?», «Pon la tilde»… volverá aquí unos días después.</p>`; return { ok: true, html: `<p>Sigue jugando: aquí aparecerán tus fallos para repasarlos.</p>` }; }
+      if (!lista.length) { el.innerHTML = `<p class="enun">Aún no tienes fallos que repasar.</p><p class="sub">Cuando falles una palabra en «¿Bien o mal?», «¿Cómo se escribe?», «Pon la tilde»… volverá aquí unos días después.</p>`; return { ok: true, html: `<p>Sigue jugando: aquí aparecerán tus fallos para repasarlos.</p>` }; }
       const x = lista[0], p = P(x.i);
       const mal = pick(p.alts); const o = shuffle([p.w, ...p.alts.slice(0, 2)]);
-      el.innerHTML = `<p class="enun">🔁 La fallaste ${hace(x.f) === 0 ? "hoy" : hace(x.f) === 1 ? "ayer" : `hace ${hace(x.f)} días`}${x.n > 1 ? ` (${x.n} veces)` : ""}. ¿Cuál está bien?</p><p class="sub">Te quedan ${lista.length} por repasar.</p><div id="z"></div>`;
+      el.innerHTML = `<p class="enun">La fallaste ${hace(x.f) === 0 ? "hoy" : hace(x.f) === 1 ? "ayer" : `hace ${hace(x.f)} días`}${x.n > 1 ? ` (${x.n} veces)` : ""}. ¿Cuál está bien?</p><p class="sub">Te quedan ${lista.length} por repasar.</p><div id="z"></div>`;
       const ok = await opciones(el.querySelector("#z"), o, o.indexOf(p.w));
-      return { ok, html: `<div class="compara"><div><b>${esc(p.w)}</b><small>✓ así</small></div><div><s>${esc(mal)}</s><small>✗ así no</small></div></div>${reglaDe(p.c)}${ok ? "<p>✅ Sale de tu lista de fallos.</p>" : "<p>Se queda en tu lista: volverá.</p>"}` };
+      return { ok, html: `<div class="compara"><div><b>${esc(p.w)}</b><small>así</small></div><div><s>${esc(mal)}</s><small>así no</small></div></div>${reglaDe(p.c)}${ok ? "<p>Sale de tu lista de fallos.</p>" : "<p>Se queda en tu lista: volverá.</p>"}` };
     },
   },
   // ---------------------------------------------------------------- tanda 4 (ideas de Projet Voltaire, Ortografix, Merriam-Webster y Duolingo)
   {
-    id: "hayfalta", e: "🔍", n: "¿Hay falta o no?", orig: "Projet Voltaire (la pregunta del día)",
+    id: "hayfalta", e: "", n: "¿Hay falta o no?", orig: "Projet Voltaire (la pregunta del día)",
     desc: "Un mensaje real: un WhatsApp, un correo o un cartel. Toca la palabra mal escrita… o pulsa «Está bien». Casi la mitad están perfectos: esa es la trampa.",
-    ej: "📧 «Le adjunto el presupuesto» → Está bien.",
+    ej: "«Le adjunto el presupuesto» → Está bien.",
     async run(el) {
       let toks, err = -1, bien = "", mal = "", c = null, x = "";
       if (Math.random() < 0.3 && MAN.caza.length) { const m = pick(MAN.caza); toks = tokens(m.q); err = toks.indexOf(m.mal); bien = m.bien; mal = m.mal; c = m.c; x = m.x; }
@@ -1843,8 +1843,8 @@ const TIPOS = [
       const marco = pick(["chat", "correo", "cartel"]);
       const cuerpo = toks.map((t, i) => esPal(t) ? `<button class="tok" data-i="${i}">${esc(t)}</button>` : esc(t)).join("");
       el.innerHTML = `<p class="enun">¿Hay alguna falta? Tócala, o di que está bien.</p>
-        ${marco === "chat" ? `<div class="chat"><div class="burbuja otro frase" style="margin:0">${cuerpo}</div></div>` : marco === "correo" ? `<div class="correo"><small>📧 Asunto: Re: lo de mañana</small><div class="frase" style="margin:6px 0 0">${cuerpo}</div></div>` : `<div class="cartelito frase">${cuerpo}</div>`}
-        <button class="btn neg" style="width:100%;margin-top:10px" data-no>✓ Está bien</button>`;
+        ${marco === "chat" ? `<div class="chat"><div class="burbuja otro frase" style="margin:0">${cuerpo}</div></div>` : marco === "correo" ? `<div class="correo"><small>Asunto: Re: lo de mañana</small><div class="frase" style="margin:6px 0 0">${cuerpo}</div></div>` : `<div class="cartelito frase">${cuerpo}</div>`}
+        <button class="btn neg" style="width:100%;margin-top:10px" data-no>Está bien</button>`;
       const t = await new Promise((res) => { el.querySelectorAll(".tok").forEach((b) => b.onclick = () => res(+b.dataset.i)); el.querySelector("[data-no]").onclick = () => res(-1); });
       el.querySelectorAll("button").forEach((b) => b.disabled = true);
       marcarToks(el, t, err);
@@ -1854,9 +1854,9 @@ const TIPOS = [
     },
   },
   {
-    id: "anclaje", e: "⚓", n: "Repaso de tu regla floja", orig: "Projet Voltaire (corrección inmediata + repetición)",
+    id: "anclaje", e: "", n: "Repaso de tu regla floja", orig: "Projet Voltaire (corrección inmediata + repetición)",
     desc: "Te saco la regla que más fallas, te la recuerdo y te pongo 3 seguidas de esa regla para fijarla. Si ya te la sabes, «Ya me la sé» y paso a otra.",
-    ej: "⚓ «Por qué / porque» → 3 frases seguidas.",
+    ej: "«Por qué / porque» → 3 frases seguidas.",
     async run(el) {
       const huecos = {}; MAN.hueco.concat(MAN.junto).forEach((m) => (huecos[m.c] = huecos[m.c] || []).push(m));
       const palabras = {}; D.P.forEach((p, i) => { if (p[1].length >= 2 && p[5] <= 2) (palabras[p[4]] = palabras[p[4]] || []).push(i); });
@@ -1865,7 +1865,7 @@ const TIPOS = [
       const nota = (c) => (k[c] && k[c][0] ? (k[c][1] + 1) / (k[c][0] + 2) : 0.75);
       const comp = usables.sort((a, b) => nota(a) - nota(b) || Math.random() - 0.5)[rnd(Math.min(3, usables.length))];
       const [nombre, regla, truco] = COMP(comp);
-      el.innerHTML = `<p class="enun">⚓ Tu regla floja: <b>${esc(nombre)}</b></p><div class="regla" style="background:var(--soft);border-radius:12px;padding:10px 12px">${esc(regla)}${truco ? `<br><i>Truco: ${esc(truco)}</i>` : ""}</div>
+      el.innerHTML = `<p class="enun">Tu regla floja: <b>${esc(nombre)}</b></p><div class="regla" style="background:var(--soft);border-radius:12px;padding:10px 12px">${esc(regla)}${truco ? `<br><i>Truco: ${esc(truco)}</i>` : ""}</div>
         <div class="fila" style="margin:12px 0"><button class="btn neg" id="vamos">Vamos: 3 seguidas</button><button class="btn" id="ya">Ya me la sé</button></div><div id="z"></div>`;
       const ir = await new Promise((res) => { el.querySelector("#vamos").onclick = () => res(true); el.querySelector("#ya").onclick = () => res(false); });
       if (!ir) { saltadas.add(comp); ls.set("anclaje.ya", [...saltadas].slice(-30)); return { ok: true, html: `<p>Apuntado: no te vuelvo a sacar «${esc(nombre)}» aquí.</p>` }; }
@@ -1881,11 +1881,11 @@ const TIPOS = [
         await new Promise((r) => setTimeout(r, 700));
       }
       compUsada = comp;
-      return { ok: bien >= 2, html: `<p><b>${bien} de 3</b> en «${esc(nombre)}». ${bien === 3 ? "¡Anclada! ⚓" : "La volverás a ver."}</p>${fallos.map((f) => `<p>Era <b>${esc(f)}</b>.</p>`).join("")}` };
+      return { ok: bien >= 2, html: `<p><b>${bien} de 3</b> en «${esc(nombre)}». ${bien === 3 ? "¡Anclada! " : "La volverás a ver."}</p>${fallos.map((f) => `<p>Era <b>${esc(f)}</b>.</p>`).join("")}` };
     },
   },
   {
-    id: "rapido", e: "⚡", n: "Rápido y difícil", orig: "Merriam-Webster (True or False: puntos por velocidad)",
+    id: "rapido", e: "", n: "Rápido y difícil", orig: "Merriam-Webster (True or False: puntos por velocidad)",
     desc: "8 preguntas de «¿cómo se escribe?» con 15 segundos cada una. Cuanto antes contestas, más puntos; y las palabras difíciles valen el doble. ¿Superas tu récord?",
     ej: "«exhuberante / exuberante» en 3 s → +170.",
     async run(el) {
@@ -1905,11 +1905,11 @@ const TIPOS = [
         await new Promise((r) => setTimeout(r, 650));
       }
       const nuevoRec = puntos > rec; if (nuevoRec) ls.set("rec.rapido", puntos);
-      return { ok: bien >= 6, html: `<p><b>${puntos} puntos</b> · ${bien}/8. ${nuevoRec ? "🏆 ¡Nuevo récord!" : `Tu récord: ${rec}.`}</p>${fallos.slice(0, 4).map((f) => `<p>Era <b>${esc(f.w)}</b>.</p>`).join("")}${botonCompartir(`⚡ ${puntos} puntos en «Rápido y difícil» (${bien}/8).`, puntos, "puntos en Rápido y difícil")}` };
+      return { ok: bien >= 6, html: `<p><b>${puntos} puntos</b> · ${bien}/8. ${nuevoRec ? "¡Nuevo récord!" : `Tu récord: ${rec}.`}</p>${fallos.slice(0, 4).map((f) => `<p>Era <b>${esc(f.w)}</b>.</p>`).join("")}${botonCompartir(`${puntos} puntos en «Rápido y difícil» (${bien}/8).`, puntos, "puntos en Rápido y difícil")}` };
     },
   },
   {
-    id: "falsas", e: "❌", n: "Falsas tildes", orig: "Ortografix («palabras que no llevan tilde y creemos que sí»)",
+    id: "falsas", e: "", n: "Falsas tildes", orig: "Ortografix («palabras que no llevan tilde y creemos que sí»)",
     desc: "Seis parejas: guion/guión, dio/dió, examen/exámen… Tacha la que está mal en cada una a toda velocidad. Ojo, alguna trampa sí la lleva.",
     ej: "dio · ~~dió~~ · fe · ~~fé~~ · exámenes · ~~examenes~~.",
     async run(el) {
@@ -1933,14 +1933,14 @@ const TIPOS = [
     },
   },
   {
-    id: "truco", e: "🪄", n: "El truco", orig: "Ortografix (trucos de sustitución: «va a ser = será»)",
+    id: "truco", e: "", n: "El truco", orig: "Ortografix (trucos de sustitución: «va a ser = será»)",
     desc: "Te doy un truco para una duda (porque / por qué, a ver / haber, sino / si no…) y lo aplicas en 5 frases seguidas. Truco aprendido, duda resuelta para siempre.",
-    ej: "🪄 «Si cabe “vamos a ver”, es “a ver”» → 5 frases.",
+    ej: "«Si cabe “vamos a ver”, es “a ver”» → 5 frases.",
     async run(el) {
       const grupos = {}; MAN.hueco.concat(MAN.junto).forEach((m) => (grupos[m.c] = grupos[m.c] || []).push(m));
       const comps = Object.keys(grupos).filter((c) => grupos[c].length >= 5 && COMP(c)[2] && c !== "ACE.VERBOS");
       const comp = pick(comps); const [nombre, , truco] = COMP(comp);
-      el.innerHTML = `<div class="truco"><small>🪄 El truco</small><b>${esc(nombre)}</b><p>${esc(truco)}</p></div><div id="z"></div>`;
+      el.innerHTML = `<div class="truco"><small>El truco</small><b>${esc(nombre)}</b><p>${esc(truco)}</p></div><div id="z"></div>`;
       const z = el.querySelector("#z"); let bien = 0; const fallos = [];
       for (const [n, m] of shuffle(grupos[comp]).slice(0, 5).entries()) {
         z.innerHTML = `<p class="enun">${n + 1}/5 · ${esc(m.q).replace("___", '<span style="border-bottom:3px solid #000;padding:0 18px"></span>')}</p><div id="zz"></div>`;
@@ -1953,18 +1953,18 @@ const TIPOS = [
     },
   },
   {
-    id: "bandera", e: "🚩", n: "Bandera roja", orig: "Ortografix (humor: «si te invita haber una película, huye»)",
+    id: "bandera", e: "", n: "Bandera roja", orig: "Ortografix (humor: «si te invita haber una película, huye»)",
     desc: "Un mensaje de tu cita o de tu jefe. Si tiene falta, es bandera roja: ¡huye! Si está perfecto, quédate. Con explicación (y algo de humor).",
-    ej: "💘 «¿Quedamos haber una peli?» → 🚩 Huye.",
+    ej: "«¿Quedamos haber una peli?» → Huye.",
     async run(el) {
       const [quien, msg, mal, bien] = pick(BANDERAS);
       el.innerHTML = `<p class="enun">${esc(quien)} te escribe:</p><div class="chat"><div class="burbuja otro">${esc(msg)}</div></div><div id="z"></div>`;
-      const ok = await opciones(el.querySelector("#z"), ["🚩 Huye", "💚 Quédate"], mal ? 0 : 1, { dos: true });
-      return { ok, html: mal ? `<p>🚩 Bandera roja: «<s>${esc(mal)}</s>» → <b>${esc(bien)}</b>.</p><div class="regla"><b>Por qué</b>${esc(BANDERA_X[bien] || "")}.</div>` : `<p>💚 Mensaje impecable: ${quien.includes("cita") ? "esta cita merece la pena" : "este jefe escribe bien"}.</p>` };
+      const ok = await opciones(el.querySelector("#z"), ["Huye", "Quédate"], mal ? 0 : 1, { dos: true });
+      return { ok, html: mal ? `<p>Bandera roja: «<s>${esc(mal)}</s>» → <b>${esc(bien)}</b>.</p><div class="regla"><b>Por qué</b>${esc(BANDERA_X[bien] || "")}.</div>` : `<p>Mensaje impecable: ${quien.includes("cita") ? "esta cita merece la pena" : "este jefe escribe bien"}.</p>` };
     },
   },
   {
-    id: "tildemsj", e: "💌", n: "Una tilde cambia el mensaje", orig: "Ortografix (hacia / hacía, de más / demás, sino / si no)",
+    id: "tildemsj", e: "", n: "Una tilde cambia el mensaje", orig: "Ortografix (hacia / hacía, de más / demás, sino / si no)",
     desc: "Un mensaje con contexto y dos formas casi iguales: hacia o hacía, de más o demás, sino o si no, té o te. Una tilde o un espacio cambian lo que dices.",
     ej: "Tu abuela: «De pequeña ___ mucho frío» → hacía.",
     async run(el) {
@@ -1975,7 +1975,7 @@ const TIPOS = [
     },
   },
   {
-    id: "mismo", e: "🟰", n: "¿Es lo mismo?", orig: "Ortografix (Instagram: «No es lo mismo… que…»)",
+    id: "mismo", e: "", n: "¿Es lo mismo?", orig: "Ortografix (Instagram: «No es lo mismo… que…»)",
     desc: "Dos frases casi iguales. ¿Significan lo mismo o una coma, una tilde o una palabra les cambia el sentido? Luego, compártelo como post.",
     ej: "«No me mires feo» / «No me mires, feo» → No es lo mismo.",
     async run(el) {
@@ -1984,16 +1984,16 @@ const TIPOS = [
       if (Math.random() < 0.5) { [a, b] = [b, a]; [sa, sb] = [sb, sa]; }
       [a, b] = [a, b].map((f) => f.replace(/\.$/, "")); // como en el post: «no me mires feo», sin punto dentro de las comillas
       el.innerHTML = `<div class="par"><p>«<b>${esc(a)}</b>»</p><p>«<b>${esc(b)}</b>»</p></div><div id="z"></div>`;
-      const ok = await opciones(el.querySelector("#z"), ["🟰 Es lo mismo", "≠ No es lo mismo"], mismo ? 0 : 1, { dos: true });
+      const ok = await opciones(el.querySelector("#z"), ["Es lo mismo", "No es lo mismo"], mismo ? 0 : 1, { dos: true });
       return { ok, html: `<p><b>${mismo ? "Es lo mismo." : "No es lo mismo."}</b></p>${sa ? `<p>«${esc(a)}» → ${esc(sa)}</p><p>«${esc(b)}» → ${esc(sb)}</p>` : ""}<div class="regla"><b>Por qué</b>${esc(x)}</div>
-        <button class="btn" style="width:100%;margin-top:6px" data-par="${esc(JSON.stringify([a, b, mismo]))}">📤 Compartir como post</button>` };
+        <button class="btn" style="width:100%;margin-top:6px" data-par="${esc(JSON.stringify([a, b, mismo]))}">Compartir como post</button>` };
     },
   },
   // ---------------------------------------------------------------- tanda 5 (olimpiadas y concursos de ortografía)
   {
-    id: "triple", e: "🥇", n: "La oración correcta", orig: "Concurso Hispanoamericano de Ortografía (1.er ejercicio)",
+    id: "triple", e: "", n: "La oración correcta", orig: "Concurso Hispanoamericano de Ortografía (1.er ejercicio)",
     desc: "Tres frases casi iguales llenas de trampas (haya/halla, vasto/basto, echo/hecho). Solo una está perfecta: encuéntrala. Es el primer ejercicio del examen del Concurso Hispanoamericano.",
-    ej: "«Cuando haya terminado, echa un vistazo a ver…» ✓ / «Cuando halla terminado…» ✗.",
+    ej: "«Cuando haya terminado, echa un vistazo a ver…» (bien) / «Cuando halla terminado…» (mal).",
     async run(el) {
       const [fr, x, c] = pick(TRIPLE); compUsada = c;
       const o = shuffle(fr.map((f, i) => [f, i === 0]));
@@ -2003,9 +2003,9 @@ const TIPOS = [
     },
   },
   {
-    id: "serie", e: "📑", n: "La serie correcta", orig: "Olimpiada de Lengua Española (Universidad de Alicante)",
+    id: "serie", e: "", n: "La serie correcta", orig: "Olimpiada de Lengua Española (Universidad de Alicante)",
     desc: "Tres series de tres palabras. Solo en una están las tres bien escritas; en las otras se cuela una falta. ¿Cuál es la serie limpia?",
-    ej: "inhibición, retahíla, hibernación ✓ · omóplato, desechar, transumante ✗.",
+    ej: "inhibición, retahíla, hibernación (bien) · omóplato, desechar, transumante (mal).",
     async run(el) {
       const usadas = new Set(); const coger = () => { const p = palAzar((p) => p.w.length > 4 && !usadas.has(p.w) && p.alts.length); usadas.add(p.w); return p; };
       const series = [0, 1, 2].map(() => [coger(), coger(), coger()]);
@@ -2019,7 +2019,7 @@ const TIPOS = [
     },
   },
   {
-    id: "rejilla", e: "🔲", n: "Rodea las incorrectas", orig: "Concurso Hispanoamericano de Ortografía (2.º ejercicio)",
+    id: "rejilla", e: "", n: "Rodea las incorrectas", orig: "Concurso Hispanoamericano de Ortografía (2.º ejercicio)",
     desc: "Una rejilla de 12 palabras con varias faltas escondidas (no sabes cuántas). Toca todas las mal escritas y pulsa «Corregir». Si marcas una buena, cuenta como fallo.",
     ej: "exhausto · zaerir · umedal · bohemio… → «zaerir» y «umedal».",
     async run(el) {
@@ -2041,7 +2041,7 @@ const TIPOS = [
     },
   },
   {
-    id: "defini", e: "📖", n: "Definición e inicial", orig: "Concurso Hispanoamericano de Ortografía (3.er ejercicio)",
+    id: "defini", e: "", n: "Definición e inicial", orig: "Concurso Hispanoamericano de Ortografía (3.er ejercicio)",
     desc: "Una definición del diccionario, la primera letra y el número de letras. Ya sabes qué palabra es… pero ¿cómo se escribe? Elige la forma correcta.",
     ej: "«Muy cansado, sin fuerzas» · E _ _ _ _ _ _ _ → exhausto (no «exausto»).",
     async run(el) {
@@ -2055,7 +2055,7 @@ const TIPOS = [
     },
   },
   {
-    id: "familia", e: "🌳", n: "Familia de palabras", orig: "Concurso Hispanoamericano de Ortografía (cuadro sustantivo-adjetivo-verbo)",
+    id: "familia", e: "", n: "Familia de palabras", orig: "Concurso Hispanoamericano de Ortografía (cuadro sustantivo-adjetivo-verbo)",
     desc: "De una palabra sacas otra de su familia: raíz → enraizar, hueso → óseo, conducir → conduje. Al cambiar de forma, cambian las letras. ¿Cuál es la buena?",
     ej: "hueso → adjetivo: óseo (sin h).",
     async run(el) {
@@ -2067,7 +2067,7 @@ const TIPOS = [
     },
   },
   {
-    id: "paronimo", e: "🎭", n: "La palabra impostora", orig: "Concurso Hispanoamericano de Ortografía (5.º ejercicio: corrige las expresiones)",
+    id: "paronimo", e: "", n: "La palabra impostora", orig: "Concurso Hispanoamericano de Ortografía (5.º ejercicio: corrige las expresiones)",
     desc: "Frases con una palabra que suena casi igual que la buena pero no lo es: rebelar por revelar, túmulo por cúmulo, preveer… Tócala, o di que la frase está bien.",
     ej: "«Sus excusas fueron un túmulo de despropósitos» → cúmulo.",
     async run(el) {
@@ -2080,9 +2080,9 @@ const TIPOS = [
     },
   },
   {
-    id: "contexto", e: "🧭", n: "Úsala bien", orig: "Concurso Puertorriqueño de Deletreo Contextualizado",
+    id: "contexto", e: "", n: "Úsala bien", orig: "Concurso Puertorriqueño de Deletreo Contextualizado",
     desc: "En el deletreo contextualizado no basta con escribir la palabra: hay que usarla bien en una frase. Te doy una palabra y tres frases; elige la única donde está bien usada.",
-    ej: "«halla» → «Busca y halla la llave» ✓ · «Espero que no halla tráfico» ✗.",
+    ej: "«halla» → «Busca y halla la llave» (bien) · «Espero que no halla tráfico» (mal).",
     async run(el) {
       const [w, fr, x, c] = pick(CONTEXTO); compUsada = c;
       const o = shuffle(fr.map((f, i) => [f, i === 0]));
@@ -2092,7 +2092,7 @@ const TIPOS = [
     },
   },
   {
-    id: "significa", e: "🐝", n: "¿Qué significa?", orig: "Spelling bees (ronda de vocabulario)",
+    id: "significa", e: "", n: "¿Qué significa?", orig: "Spelling bees (ronda de vocabulario)",
     desc: "Como la ronda de vocabulario de los spelling bees: te doy una palabra con pareja que suena igual (basto/vasto, cima/sima, grabar/gravar) y eliges qué significa. La letra cambia el significado.",
     ej: "«sima» → Grieta muy profunda en la tierra (la «cima» es lo alto).",
     async run(el) {
@@ -2105,7 +2105,7 @@ const TIPOS = [
     },
   },
   {
-    id: "regla", e: "📏", n: "¿Qué regla se ha saltado?", orig: "Concurso «Ortografiando mi ciudad» (Cuba: explicar la regla incumplida)",
+    id: "regla", e: "", n: "¿Qué regla se ha saltado?", orig: "Concurso «Ortografiando mi ciudad» (Cuba: explicar la regla incumplida)",
     desc: "Una palabra mal escrita y su corrección. No basta con saber que está mal: ¿qué regla se ha saltado? Elige entre tres reglas.",
     ej: "«ombre» → «hombre»: H inicial (palabras que empiezan por h).",
     async run(el) {
@@ -2119,9 +2119,9 @@ const TIPOS = [
     },
   },
   {
-    id: "olimpiada", e: "🏅", n: "Examen de olimpiada", orig: "Olimpiada de Lengua (Alicante) + concurso online de Castilla y León con Walinwa",
+    id: "olimpiada", e: "", n: "Examen de olimpiada", orig: "Olimpiada de Lengua (Alicante) + concurso online de Castilla y León con Walinwa",
     desc: "10 preguntas tipo test en 3 minutos, con las reglas de una olimpiada: +1 por acierto, −0,5 por fallo y 0 si pasas. ¿Te la juegas o pasas? Al final, medalla de bronce, plata u oro y tu medallero.",
-    ej: "8 aciertos, 1 fallo, 1 pasada → 7,5 → 🥈 plata.",
+    ej: "8 aciertos, 1 fallo, 1 pasada → 7,5 → plata.",
     async run(el) {
       const pregs = [];
       const pool = shuffle(MAN.elige.concat(MAN.hueco, MAN.junto)).slice(0, 6);
@@ -2135,7 +2135,7 @@ const TIPOS = [
         el.innerHTML = `<div class="hud"><span>${n + 1}/10</span><span>${(bien - mal / 2).toLocaleString("es")} pts</span><span id="tt"></span></div>
           <p class="enun" style="margin-top:10px">${esc(it.q).replace("___", '<span style="border-bottom:3px solid #000;padding:0 18px"></span>')}</p><div id="z"></div>
           <button class="btn" style="width:100%;margin-top:8px" id="pasa">Paso (0 puntos)</button>`;
-        const pinta = () => { const s = Math.max(0, Math.ceil((fin - Date.now()) / 1000)); const t = el.querySelector("#tt"); if (t) t.textContent = `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+        const pinta = () => { const s = Math.max(0, Math.ceil((fin - Date.now()) / 1000)); const t = el.querySelector("#tt"); if (t) t.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
         pinta(); clearInterval(tic); tic = setInterval(pinta, 250);
         const r = await Promise.race([
           opciones(el.querySelector("#z"), it.o, it.a, { dos: it.o.length === 2 }),
@@ -2148,19 +2148,19 @@ const TIPOS = [
       }
       clearInterval(tic);
       const nota = Math.max(0, bien - mal / 2);
-      const med = nota >= 9 ? ["🥇", "oro"] : nota >= 7 ? ["🥈", "plata"] : nota >= 5 ? ["🥉", "bronce"] : null;
+      const med = nota >= 9 ? ["Oro", "oro"] : nota >= 7 ? ["Plata", "plata"] : nota >= 5 ? ["Bronce", "bronce"] : null;
       const mdl = ls.get("medallas", { oro: 0, plata: 0, bronce: 0 }); if (med) { mdl[med[1]]++; ls.set("medallas", mdl); }
       const rec = ls.get("rec.olimpiada", 0); if (nota > rec) ls.set("rec.olimpiada", nota);
       if (fallos[0]) compUsada = fallos[0].c;
-      return { ok: nota >= 7, html: `<div style="text-align:center;font-size:64px;line-height:1">${med ? med[0] : "📝"}</div>
+      return { ok: nota >= 7, html: `<div style="text-align:center;font-size:40px;line-height:1;font-family:'P10';font-weight:800;text-transform:uppercase;letter-spacing:.04em">${med ? med[0] : "Sin medalla"}</div>
         <p style="text-align:center"><b>${nota.toLocaleString("es")} / 10</b>${med ? ` · medalla de ${med[1]}` : " · sin medalla (5 para el bronce)"}</p>
         <p class="sub" style="text-align:center">${bien} aciertos · ${mal} fallos (−${(mal / 2).toLocaleString("es")}) · ${pasa} sin contestar</p>
-        <p style="text-align:center">Medallero: 🥇 ${mdl.oro} · 🥈 ${mdl.plata} · 🥉 ${mdl.bronce}${nota > rec ? " · 🏆 ¡récord!" : ""}</p>
-        ${fallos.slice(0, 3).map((f) => `<p>Era <b>${esc(f.sol)}</b>.</p>`).join("")}${botonCompartir(`🏅 ${nota.toLocaleString("es")}/10 en el Examen de olimpiada de Ortografía 10${med ? ` (${med[1]})` : ""}.`, nota.toLocaleString("es"), "en el Examen de olimpiada")}` };
+        <p style="text-align:center">Medallero: oro ${mdl.oro} · plata ${mdl.plata} · bronce ${mdl.bronce}${nota > rec ? " · ¡récord!" : ""}</p>
+        ${fallos.slice(0, 3).map((f) => `<p>Era <b>${esc(f.sol)}</b>.</p>`).join("")}${botonCompartir(`${nota.toLocaleString("es")}/10 en el Examen de olimpiada de Ortografía 10${med ? ` (${med[1]})` : ""}.`, nota.toLocaleString("es"), "en el Examen de olimpiada")}` };
     },
   },
   {
-    id: "final", e: "🎙️", n: "La final en directo", orig: "Concurso Hispanoamericano de Ortografía (fase final: eliminación directa)",
+    id: "final", e: "", n: "La final en directo", orig: "Concurso Hispanoamericano de Ortografía (fase final: eliminación directa)",
     desc: "Como la final del Concurso Hispanoamericano: rondas de dificultad creciente y quien falla queda eliminado. Primero palabras (20 s), luego palabras difíciles y al final frases (30 s). ¿Hasta qué ronda llegas?",
     ej: "Ronda 13 de 20: eliminado en «onceava → undécima».",
     async run(el) {
@@ -2181,11 +2181,11 @@ const TIPOS = [
       }
       const nuevo = ronda > rec; if (nuevo) ls.set("rec.final", ronda);
       if (caida) compUsada = caida.c;
-      return { ok: ronda >= 10, html: `<p>${ronda === 20 ? "🏆 <b>¡Campeón! Has superado las 20 rondas.</b>" : `Eliminado en la ronda <b>${ronda + 1}</b>${caida.tiempo ? " (se acabó el tiempo)" : ""}.`} ${nuevo ? "🏆 ¡Nuevo récord!" : `Récord: ${rec}.`}</p>${caida ? `<p>Era <b>${esc(caida.sol)}</b>.</p>${reglaDe(caida.c)}` : ""}${botonCompartir(`🎙️ He llegado a la ronda ${Math.min(ronda + 1, 20)} de la Final en directo de Ortografía 10.`, ronda, "rondas superadas en la Final")}` };
+      return { ok: ronda >= 10, html: `<p>${ronda === 20 ? "<b>¡Campeón! Has superado las 20 rondas.</b>" : `Eliminado en la ronda <b>${ronda + 1}</b>${caida.tiempo ? " (se acabó el tiempo)" : ""}.`} ${nuevo ? "¡Nuevo récord!" : `Récord: ${rec}.`}</p>${caida ? `<p>Era <b>${esc(caida.sol)}</b>.</p>${reglaDe(caida.c)}` : ""}${botonCompartir(`He llegado a la ronda ${Math.min(ronda + 1, 20)} de la Final en directo de Ortografía 10.`, ronda, "rondas superadas en la Final")}` };
     },
   },
   {
-    id: "texto", e: "📝", n: "Corrige el texto", orig: "Olimpiada de Lengua (Alicante): prueba de corrección de textos",
+    id: "texto", e: "", n: "Corrige el texto", orig: "Olimpiada de Lengua (Alicante): prueba de corrección de textos",
     desc: "Un párrafo con un número exacto de faltas. Te digo cuántas hay: tócalas todas y pulsa «Corregir». Como la prueba de corrección de textos de las olimpiadas, pero sin teclear.",
     ej: "«Hay 3 faltas» → estubo, aver, echo.",
     async run(el) {
@@ -2240,7 +2240,7 @@ const VA = {
   separa: [1, 2, "Mecánico pero rápido."],
   teoria: [1, 1, "Para repasar reglas; poco juego."],
   reloj: [2, 3, "La presión del tiempo engancha: «¿cuántas haces en 20 s?»."],
-  ortodle: [3, 3, "El fenómeno Wordle: un reto corto, colores y la cuadrícula 🟩🟨 para compartir."],
+  ortodle: [3, 3, "El fenómeno Wordle: un reto corto, colores y la cuadrícula para compartir."],
   intercambia: [2, 3, "Como Waffle: pocos movimientos y la sensación de «ya casi» engancha."],
   superviv: [3, 3, "Vidas + récord + cada vez más rápido: el «una más» de los arcades."],
   lluvia: [3, 3, "Arcade puro: grabado en vídeo da un reel muy vistoso."],
@@ -2319,16 +2319,16 @@ function irA(t) {
 let protegido = usarProtector();
 function objetivoHTML(hoy) {
   const o = ls.get("objetivo", 0);
-  if (!o) return `<div class="obj"><b>🎯 ¿Cuál es tu objetivo diario?</b><div class="filtros" style="margin:8px 0 0">${[[10, "Suave"], [20, "Normal"], [30, "Serio"], [50, "Intenso"]].map(([n, t]) => `<button data-obj="${n}">${t} · ${n}</button>`).join("")}</div></div>`;
+  if (!o) return `<div class="obj"><b>¿Cuál es tu objetivo diario?</b><div class="filtros" style="margin:8px 0 0">${[[10, "Suave"], [20, "Normal"], [30, "Serio"], [50, "Intenso"]].map(([n, t]) => `<button data-obj="${n}">${t} · ${n}</button>`).join("")}</div></div>`;
   const pc = Math.min(100, Math.round((100 * hoy) / o));
-  return `<div class="obj"><div style="display:flex;justify-content:space-between"><b>🎯 Objetivo de hoy: ${Math.min(hoy, o)}/${o}${hoy >= o ? " ✅" : ""}</b><button class="probar" data-obj="0" style="padding:2px 10px;font-size:12px">Cambiar</button></div><div class="barra-t" style="margin-top:8px"><i style="width:${pc}%;transition:none"></i></div></div>`;
+  return `<div class="obj"><div style="display:flex;justify-content:space-between"><b>Objetivo de hoy: ${Math.min(hoy, o)}/${o}${hoy >= o ? " " : ""}</b><button class="probar" data-obj="0" style="padding:2px 10px;font-size:12px">Cambiar</button></div><div class="barra-t" style="margin-top:8px"><i style="width:${pc}%;transition:none"></i></div></div>`;
 }
 function inicio() {
   const s = ls.get("stats", { n: 0, ok: 0, tipos: {}, dias: [] }); const v = Object.fromEntries(Object.entries(votos()).filter(([k]) => TIPO[k]));
   const hoy = s.hoyFecha === new Date().toISOString().slice(0, 10) ? s.hoy || 0 : 0;
   const nUp = Object.values(v).filter((x) => x > 0).length, nDown = Object.values(v).filter((x) => x === -1).length;
   $main.innerHTML = `
-    <a class="btn neg big" href="app/" style="text-decoration:none;margin-bottom:18px">📱 App</a>
+    <a class="btn neg big" href="app/" style="text-decoration:none;margin-bottom:18px">App</a>
     <h2>Aprende ortografía jugando</h2>
     <p class="sub">Rondas de ${RONDA} ejercicios de ${TIPOS.length} tipos distintos. Si fallas, te explico la regla.</p>
     ${retoHTML()}
@@ -2337,15 +2337,15 @@ function inicio() {
     <div class="stats">
       <div class="stat"><b>${hoy}</b><span>hoy</span></div>
       <div class="stat"><b>${s.n ? Math.round((100 * s.ok) / s.n) + "%" : "—"}</b><span>aciertos</span></div>
-      <div class="stat"><b>${racha(s.dias || [])}${ls.get("protector", { n: 0 }).n ? `<small> 🛡️${ls.get("protector", { n: 0 }).n}</small>` : ""}</b><span>días seguidos</span></div>
+      <div class="stat"><b>${racha(s.dias || [])}${ls.get("protector", { n: 0 }).n ? `<small> · ${ls.get("protector", { n: 0 }).n} prot.</small>` : ""}</b><span>días seguidos</span></div>
       <div class="stat"><b>${(ls.get("xp", { sem: {} }).sem[semana()] || 0)}</b><span>XP semana</span></div>
     </div>
-    <p class="sub">${nUp || nDown ? `Has valorado ${nUp + nDown} tipos: los 👍 (${nUp}) te salen más, y cuantas más ★ más, y los 👎 (${nDown}) ya no te salen.` : "Aún no has valorado ningún tipo de ejercicio: puedes hacerlo mientras juegas o en «Ejercicios»."}</p>
-    <button class="btn" style="width:100%" id="val">👍 👎 Ejercicios: valora los ${TIPOS.length} tipos</button>`;
+    <p class="sub">${nUp || nDown ? `Has valorado ${nUp + nDown} tipos: los que te gustan (${nUp}) te salen más, cuanto más alta la nota más, y los que no (${nDown}) ya no te salen.` : "Aún no has valorado ningún tipo de ejercicio: puedes hacerlo mientras juegas o en «Ejercicios»."}</p>
+    <button class="btn" style="width:100%" id="val">Ejercicios: valora los ${TIPOS.length} tipos</button>`;
   $main.querySelector("#go").onclick = () => empezar();
   $main.querySelector("#val").onclick = () => irA("valorar");
   $main.querySelectorAll("[data-obj]").forEach((b) => b.onclick = () => { ls.set("objetivo", +b.dataset.obj); inicio(); });
-  if (protegido) { toast("🛡️ Has gastado un protector: tu racha sigue viva"); protegido = false; }
+  if (protegido) { toast("Has gastado un protector: tu racha sigue viva"); protegido = false; }
   const rt = $main.querySelector(".reto");
   if (rt) rt.querySelectorAll("[data-rb]").forEach((b) => b.onclick = () => {
     const R = RETO, p = P(R.t), ok = (b.dataset.rb === "1") === R.bien;
@@ -2363,8 +2363,8 @@ try {
 function retoHTML() {
   if (!RETO || !D || !D.P[RETO.t]) return "";
   const p = P(RETO.t); const w = RETO.bien ? p.w : (p.alts[0] || p.w);
-  return `<div class="reto"><b>⚔️ Te han retado: ${esc(RETO.reto)}</b><p>Primero, la palabra trampa: ¿está bien escrita?</p>
-    <div class="palabra">${esc(w)}</div><div class="ops dos"><button class="op" data-rb="1">✓ Bien</button><button class="op" data-rb="0">✗ Mal</button></div><p class="rsol"></p></div>`;
+  return `<div class="reto"><b>Te han retado: ${esc(RETO.reto)}</b><p>Primero, la palabra trampa: ¿está bien escrita?</p>
+    <div class="palabra">${esc(w)}</div><div class="ops dos"><button class="op" data-rb="1">Bien</button><button class="op" data-rb="0">Mal</button></div><p class="rsol"></p></div>`;
 }
 
 // ------------------------------------------------------------ ideas de lanzamiento, marketing, juegos y retos
@@ -2376,9 +2376,9 @@ function ideas() {
     $main.innerHTML = `
       <button class="probar" id="volver">← Todas las ideas</button>
       <h2 style="margin-top:14px">${i.e} ${esc(i.n)}</h2>
-      <div class="orig" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)">${CATS_IDEAS.find((q) => q[0] === i.cat).slice(1, 3).join(" ")} · ${esc(i.red)}${i.hecho ? " · ✅ ya está en la app" : ""}</div>
+      <div class="orig" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)">${CATS_IDEAS.find((q) => q[0] === i.cat).slice(1, 3).join(" ")} · ${esc(i.red)}${i.hecho ? " · ya está en la app" : ""}</div>
       <div class="pot"><b>${i.pt}/10</b><i style="width:${i.pt * 10}%"></i></div>
-      <p>${esc(i.desc)}</p><p class="sub">💡 ${esc(i.por)}</p>
+      <p>${esc(i.desc)}</p><p class="sub">${esc(i.por)}</p>
       <ol class="pasos">${i.pasos.map((p) => `<li>${esc(p)}</li>`).join("")}</ol>
       <p class="sub" style="margin:14px 0 6px">Así se vería (maqueta, datos inventados):</p>
       <div class="mqs">${i.mq().join("")}</div>
@@ -2394,14 +2394,14 @@ function ideas() {
   const rank = [...IDEAS].sort((x, y) => y.pt - x.pt || IDEAS.indexOf(x) - IDEAS.indexOf(y));
   const puesto = (i) => rank.indexOf(i) + 1;
   const tarjeta = (i) => { const x = v["idea:" + i.id] || 0; const c = CATS_IDEAS.find((q) => q[0] === i.cat); return `<div class="tarjeta ${x > 0 ? "like" : x === -1 ? "dislike" : ""}">
-      <h3><span class="rk">#${puesto(i)}</span><span>${i.e}</span>${esc(i.n)}${i.hecho ? " <small>✅ ya está</small>" : ""}</h3>
+      <h3><span class="rk">#${puesto(i)}</span><span>${i.e}</span>${esc(i.n)}${i.hecho ? " <small>ya está</small>" : ""}</h3>
       <div class="orig">${c[1]} ${esc(c[2])} · ${esc(i.red)}</div>
-      <div class="pot"><b>${i.pt}/10</b><i style="width:${i.pt * 10}%"></i></div><p>${esc(i.desc)}</p><p class="ej">💡 ${esc(i.por)}</p>
-      <div class="pie"><button class="probar" data-idea="${i.id}">👁 Ver cómo sería</button>${botonesVoto("idea:" + i.id, x)}</div></div>`; };
+      <div class="pot"><b>${i.pt}/10</b><i style="width:${i.pt * 10}%"></i></div><p>${esc(i.desc)}</p><p class="ej">${esc(i.por)}</p>
+      <div class="pie"><button class="probar" data-idea="${i.id}">Ver cómo sería</button>${botonesVoto("idea:" + i.id, x)}</div></div>`; };
   $main.innerHTML = `
     <h2>Ideas de lanzamiento</h2>
     <p class="sub">${IDEAS.length} ideas de lanzamiento, viralidad, marketing y juegos, con un ranking de potencial (de 1 a 10) pensando en que la app aún no ha salido: arriba, lo que más usuarios traería en el lanzamiento. Es mi estimación, no un dato medido. Toca una para ver maquetas. Llevas ${n} de ${IDEAS.length} valoradas.</p>
-    <div class="filtros"><button data-fi="rank" class="${filtroIdeas === "rank" ? "on" : ""}">🏆 Ranking</button>${CATS_IDEAS.map(([k, e, nom]) => `<button data-fi="${k}" class="${filtroIdeas === k ? "on" : ""}">${e} ${nom}</button>`).join("")}</div>
+    <div class="filtros"><button data-fi="rank" class="${filtroIdeas === "rank" ? "on" : ""}">Ranking</button>${CATS_IDEAS.map(([k, e, nom]) => `<button data-fi="${k}" class="${filtroIdeas === k ? "on" : ""}">${e} ${nom}</button>`).join("")}</div>
     ${filtroIdeas === "rank" ? rank.map(tarjeta).join("") : CATS_IDEAS.filter((c) => c[0] === filtroIdeas).map(([k, e, nom, d]) => `<p class="sub">${esc(d)}</p>${rank.filter((i) => i.cat === k).map(tarjeta).join("")}`).join("")}`;
   $main.querySelectorAll("[data-fi]").forEach((b) => b.onclick = () => { filtroIdeas = b.dataset.fi; ideas(); });
   $main.querySelectorAll("[data-idea]").forEach((b) => b.onclick = () => { ideaAbierta = b.dataset.idea; ideas(); scrollTo(0, 0); });
@@ -2421,7 +2421,7 @@ async function turno() {
   for (let k = 0; k < 8 && !res; k++) {
     t = siguienteTipo(R.ultimo, R.forzado);
     $main.innerHTML = `
-      <div class="barra"><button class="x" id="salir" aria-label="Salir">✕</button>${R.forzado ? `<div class="prog"></div><b>Probando · ${votos()[R.forzado] ? "valorado" : "sin valorar"}</b>` : `<div class="prog"><i style="width:${(100 * R.n) / R.total}%"></i></div><b>${R.n + 1}/${R.total}</b>`}</div>
+      <div class="barra"><button class="x" id="salir" aria-label="Salir">Salir</button>${R.forzado ? `<div class="prog"></div><b>Probando · ${votos()[R.forzado] ? "valorado" : "sin valorar"}</b>` : `<div class="prog"><i style="width:${(100 * R.n) / R.total}%"></i></div><b>${R.n + 1}/${R.total}</b>`}</div>
       <div class="tipo">${t.e} ${esc(t.n)}</div>
       ${R.forzado ? `<div class="votar-ya"><span>¿Te gusta? Vota sin jugar:</span>${botonesVoto(t.id, votos()[t.id] || 0, true)}<button class="probar" id="saltatipo">Siguiente tipo →</button></div>` : ""}
       <div id="ej"></div><div id="fb"></div>`;
@@ -2446,7 +2446,7 @@ async function turno() {
   const v = votos()[t.id] || 0;
   const fb = $main.querySelector("#fb");
   fb.innerHTML = `<div class="fb">
-      <h3 class="${res.ok ? "" : "mal"}">${res.ok ? pick(["¡Bien!", "¡Correcto!", "¡Eso es!", "¡Perfecto!"]) : "Casi…"}${R.racha >= 3 ? ` <span class="racha">🔥 ${R.racha} seguidas</span>` : ""}${xp ? ` <span class="racha">+${xp} XP${mult > 1 ? ` ×${mult}` : ""}</span>` : ""}</h3>${res.html}
+      <h3 class="${res.ok ? "" : "mal"}">${res.ok ? pick(["¡Bien!", "¡Correcto!", "¡Eso es!", "¡Perfecto!"]) : "Casi…"}${R.racha >= 3 ? ` <span class="racha">${R.racha} seguidas</span>` : ""}${xp ? ` <span class="racha">+${xp} XP${mult > 1 ? ` ×${mult}` : ""}</span>` : ""}</h3>${res.html}
       <div class="mini"><span>¿Te gusta este tipo de ejercicio?</span>${botonesVoto(t.id, v, true)}</div>
       ${R.forzado
         ? `<div class="fila"><button class="btn" id="sig">Otro ejemplo</button><button class="btn neg" id="sigtipo">${sinVal() ? "Siguiente tipo sin valorar →" : "Volver a Ejercicios"}</button></div>`
@@ -2474,19 +2474,19 @@ function resumen() {
     <h2>${R.ok} de ${R.total}</h2>
     <p class="sub">${R.ok === R.total ? "¡Ronda perfecta!" : R.ok >= R.total * 0.7 ? "Muy bien. Sigue así." : "Cada fallo es una regla nueva aprendida."}</p>
     ${Object.entries(porTipo).map(([id, [n, ok]]) => `<div class="mini" style="color:#000"><span>${TIPO[id].e} ${esc(TIPO[id].n)} · ${ok}/${n}</span>${botonesVoto(id, votos()[id] || 0)}</div>`).join("")}
-    ${R.forzado ? "" : `<button class="btn neg big" id="comp" style="margin-top:14px">📤 Compartir en redes</button>`}
+    ${R.forzado ? "" : `<button class="btn neg big" id="comp" style="margin-top:14px">Compartir en redes</button>`}
     <div class="fila" style="margin-top:18px"><button class="btn neg" id="otra">${R.forzado ? "Probar otra vez" : "Otra ronda"}</button><button class="btn" id="val">${R.forzado ? "Volver a Ejercicios" : "Ejercicios"}</button></div>`;
   enganchaVotos($main);
   $main.querySelector("#otra").onclick = () => empezar(R.forzado);
   const cp = $main.querySelector("#comp");
-  if (cp) cp.onclick = () => compartir({ texto: `🔟 Ortografía 10: ${R.ok}/${R.total}\n${R.hist.map(([, ok]) => (ok ? "⬛" : "🟥")).join("")}`, grande: `${R.ok}/${R.total}`, sub: R.ok === R.total ? "¡Ronda perfecta de ortografía!" : `aciertos en mi ronda de ortografía${R.mejor >= 3 ? ` · 🔥 ${R.mejor} seguidas` : ""}`, cuadros: R.hist.map(([, ok]) => (ok ? "⬛" : "🟥")).join("") });
+  if (cp) cp.onclick = () => compartir({ texto: `Ortografía 10: ${R.ok}/${R.total}\n${R.hist.map(([, ok]) => (ok ? "■" : "□")).join("")}`, grande: `${R.ok}/${R.total}`, sub: R.ok === R.total ? "¡Ronda perfecta de ortografía!" : `aciertos en mi ronda de ortografía${R.mejor >= 3 ? ` · ${R.mejor} seguidas` : ""}`, cuadros: R.hist.map(([, ok]) => (ok ? "■" : "□")).join("") });
   $main.querySelector("#val").onclick = () => irA(R.forzado ? "valorar" : "valorar");
 }
 
 function botonesVoto(id, v, siempreEstrellas = false) {
   return `<span class="votos" data-vt="${id}">
-    <button class="voto ${v > 0 ? "on" : ""}" data-voto="up" aria-label="Me gusta">👍</button><button class="voto ${v === -1 ? "on" : ""}" data-voto="down" aria-label="No me gusta">👎</button>
-    ${v > 0 || siempreEstrellas ? `<span class="estrellas" title="¿Cuánto te gusta?">${[1, 2, 3, 4, 5].map((n) => `<button data-voto="${n}" class="${n <= v ? "on" : ""}" aria-label="${n} estrellas">★</button>`).join("")}</span>` : ""}
+    <button class="voto ${v > 0 ? "on" : ""}" data-voto="up" aria-label="Me gusta">Sí</button><button class="voto ${v === -1 ? "on" : ""}" data-voto="down" aria-label="No me gusta">No</button>
+    ${v > 0 || siempreEstrellas ? `<span class="estrellas" title="¿Cuánto te gusta?">${[1, 2, 3, 4, 5].map((n) => `<button data-voto="${n}" class="${n <= v ? "on" : ""}" aria-label="${n} estrellas">${n}</button>`).join("")}</span>` : ""}
   </span>`;
 }
 const TXT = { 1: "Te gusta un poco", 2: "Te gusta algo", 3: "Te gusta", 4: "Te gusta mucho", 5: "¡Te encanta! Te saldrá muchísimo" };
@@ -2495,7 +2495,7 @@ function enganchaVotos(root, despues) {
     const id = cont.dataset.vt; const nuevo = votar(id, b.dataset.voto);
     root.querySelectorAll(`[data-vt="${id}"]`).forEach((x) => { x.outerHTML = botonesVoto(id, nuevo); });
     enganchaVotos(root, despues);
-    toast(nuevo > 0 ? `${"★".repeat(nuevo)} ${TXT[nuevo]}${b.dataset.voto === "up" ? " · pon de 1 a 5 ★" : ""}` : nuevo === -1 ? "👎 Ya no te saldrá" : "Voto quitado");
+    toast(nuevo > 0 ? `${nuevo}/5 · ${TXT[nuevo]}${b.dataset.voto === "up" ? " · puntúa de 1 a 5" : ""}` : nuevo === -1 ? "No: ya no te saldrá" : "Voto quitado");
     if (despues) despues(b.dataset.voto, nuevo);
   }));
 }
@@ -2512,21 +2512,21 @@ function valorar() {
   const n = (f) => TIPOS.filter(f).length;
   $main.innerHTML = `
     <h2>¿Qué ejercicios te gustan?</h2>
-    <p class="sub">${TIPOS.length} tipos, sacados de Projet Voltaire, de cuentas de ortografía de Instagram, de olimpiadas y concursos de ortografía (Concurso Hispanoamericano, Olimpiada de Lengua, spelling bees), de lo que ya teníamos en Orto y de juegos de palabras. «Viral» y «adictivo» son mi estimación, no un dato medido. Con 👍 eliges de 1 a 5 ★: cuantas más estrellas, más te sale al jugar. Los 👎 dejan de salir.</p>
+    <p class="sub">${TIPOS.length} tipos, sacados de Projet Voltaire, de cuentas de ortografía de Instagram, de olimpiadas y concursos de ortografía (Concurso Hispanoamericano, Olimpiada de Lengua, spelling bees), de lo que ya teníamos en Orto y de juegos de palabras. «Viral» y «adictivo» son mi estimación, no un dato medido. Con «Sí» puntúas de 1 a 5: cuanto más alta la nota, más te sale al jugar. Los «No» dejan de salir.</p>
     <div class="filtros">
       <button data-f="todos" class="${filtro === "todos" ? "on" : ""}">Todos ${TIPOS.length}</button>
       <button data-f="sin" class="${filtro === "sin" ? "on" : ""}">Sin valorar ${n((t) => !v[t.id])}</button>
-      <button data-f="up" class="${filtro === "up" ? "on" : ""}">👍 ${n((t) => v[t.id] > 0)}</button>
-      <button data-f="down" class="${filtro === "down" ? "on" : ""}">👎 ${n((t) => v[t.id] === -1)}</button>
+      <button data-f="up" class="${filtro === "up" ? "on" : ""}">Sí ${n((t) => v[t.id] > 0)}</button>
+      <button data-f="down" class="${filtro === "down" ? "on" : ""}">No ${n((t) => v[t.id] === -1)}</button>
     </div>
-    ${uno && lista.length ? `<p class="quedan">Quedan <b>${sinValorar.length}</b> sin valorar. Toca 👎, 👍 (3 ★) o directamente las estrellas: pasa solo al siguiente.</p>` : ""}
+    ${uno && lista.length ? `<p class="quedan">Quedan <b>${sinValorar.length}</b> sin valorar. Toca No, Sí (un 3) o directamente un número del 1 al 5: pasa solo al siguiente.</p>` : ""}
     ${lista.map((t) => { const st = (s.tipos || {})[t.id]; return `<article class="tarjeta ${v[t.id] > 0 ? "like" : v[t.id] === -1 ? "dislike" : ""}">
       <h3><span>${t.e}</span>${esc(t.n)}</h3><div class="orig">${esc(t.orig)}</div>
-      <p>${esc(t.desc)}</p><p class="ej">Ejemplo: ${esc(t.ej)}</p>${VA[t.id] ? `<p class="va"><span>🔥 Viral ${puntos(VA[t.id][0])}</span><span>🔁 Adictivo ${puntos(VA[t.id][1])}</span><br>${esc(VA[t.id][2])}</p>` : ""}
-      <div class="pie"><button class="probar" data-probar="${t.id}">▶ Probar${st ? ` · ${st[1]}/${st[0]}` : ""}</button>${botonesVoto(t.id, v[t.id] || 0, uno)}</div>
+      <p>${esc(t.desc)}</p><p class="ej">Ejemplo: ${esc(t.ej)}</p>${VA[t.id] ? `<p class="va"><span>Viral ${puntos(VA[t.id][0])}</span><span>Adictivo ${puntos(VA[t.id][1])}</span><br>${esc(VA[t.id][2])}</p>` : ""}
+      <div class="pie"><button class="probar" data-probar="${t.id}">Probar${st ? ` · ${st[1]}/${st[0]}` : ""}</button>${botonesVoto(t.id, v[t.id] || 0, uno)}</div>
       ${uno ? `<div class="fila" style="margin-top:12px"><button class="btn" id="saltar">Saltar</button></div>` : ""}
-    </article>`; }).join("") || (uno ? `<div class="tarjeta like"><h3>¡Ya los has valorado todos! 🎉</h3><p>Puedes cambiar cualquier voto en «Todos».</p><button class="btn neg" id="vertodos">Ver todos</button></div>` : `<p class="sub">Nada por aquí.</p>`)}
-    <p class="nota">Solo votas tú: de cada tipo cuenta tu último 👍/👎/★, lo des en el móvil o navegador que sea. Se guarda en Supabase (<code>ortografia10_votos</code>) y se aplica solo al abrir la app en cualquier sitio.</p>`;
+    </article>`; }).join("") || (uno ? `<div class="tarjeta like"><h3>¡Ya los has valorado todos! </h3><p>Puedes cambiar cualquier voto en «Todos».</p><button class="btn neg" id="vertodos">Ver todos</button></div>` : `<p class="sub">Nada por aquí.</p>`)}
+    <p class="nota">Solo votas tú: de cada tipo cuenta tu último voto (no, sí o del 1 al 5), lo des en el móvil o navegador que sea. Se guarda en Supabase (<code>ortografia10_votos</code>) y se aplica solo al abrir la app en cualquier sitio.</p>`;
   $main.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => { filtro = b.dataset.f; valorar(); });
   $main.querySelectorAll("[data-probar]").forEach((b) => b.onclick = () => empezar(b.dataset.probar));
   const otra = (ms) => setTimeout(() => { if (tab === "valorar" && !ronda) { valorar(); scrollTo(0, 0); } }, ms);
@@ -2568,23 +2568,23 @@ function datosFichas() {
   return (datosFichas.c = [...conf, ...reglas]);
 }
 function fichaHTML(f) {
-  if (f.tipo === "conf") return `<details class="ficha"><summary><span class="fb-b">👂 Se confunden</span>${esc(f.titulo)}</summary>
+  if (f.tipo === "conf") return `<details class="ficha"><summary><span class="fb-b">Se confunden</span>${esc(f.titulo)}</summary>
     <ul>${f.pares.map((p) => `<li><b>${esc(p[0])}</b>: ${esc(p[1])}</li>`).join("")}</ul>
     ${f.frases.length ? `<p class="lab">Ejemplos</p><ul>${f.frases.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
     ${f.regla ? `<p class="lab">Regla</p><p>${esc(f.regla)}</p>` : ""}</details>`;
-  if (f.tipo === "dos") return `<details class="ficha"><summary><span class="fb-b">⚖️ Se confunden</span>${esc(f.titulo)}</summary>
+  if (f.tipo === "dos") return `<details class="ficha"><summary><span class="fb-b">Se confunden</span>${esc(f.titulo)}</summary>
     <ul>${f.lista.map(([a, b, r, x]) => `<li><b>${esc(a)}</b> / <b>${esc(b)}</b>: ${r === 2 ? "valen las dos" : `solo «${esc(r === 0 ? a : b)}»`}. ${esc(x)}</li>`).join("")}</ul></details>`;
   const B = D.B[f.b] || ["", ""];
   return `<details class="ficha"><summary><span class="fb-b">${B[1]} ${esc(B[0])}${f.curso ? ` · ${esc(f.curso)}` : ""}</span>${esc(f.titulo)}</summary>
     <p class="lab">Regla</p><p>${esc(f.regla)}</p>
-    ${f.ej.length ? `<p class="lab">✓ Palabras que la cumplen</p><p>${f.ej.map(esc).join(" · ")}</p>` : ""}
-    <p class="lab">✗ Excepciones y palabras que no la siguen</p><p>${f.exc.length ? f.exc.map(esc).join("<br>") : "No tiene excepciones importantes."}</p>
-    ${f.errores.length ? `<p class="lab">⚠️ Errores típicos</p><p>${f.errores.map(([m, b]) => `<s>${esc(m)}</s> → <b>${esc(b)}</b>`).join(" · ")}</p>` : ""}
-    ${f.truco ? `<p class="lab">💡 Truco</p><p>${esc(f.truco)}</p>` : ""}</details>`;
+    ${f.ej.length ? `<p class="lab">Palabras que la cumplen</p><p>${f.ej.map(esc).join(" · ")}</p>` : ""}
+    <p class="lab">Excepciones y palabras que no la siguen</p><p>${f.exc.length ? f.exc.map(esc).join("<br>") : "No tiene excepciones importantes."}</p>
+    ${f.errores.length ? `<p class="lab">Errores típicos</p><p>${f.errores.map(([m, b]) => `<s>${esc(m)}</s> → <b>${esc(b)}</b>`).join(" · ")}</p>` : ""}
+    ${f.truco ? `<p class="lab">Truco</p><p>${esc(f.truco)}</p>` : ""}</details>`;
 }
 function fichas() {
   const todas = datosFichas();
-  const bloques = [["todas", "Todas"], ["CONF", "👂 Se confunden"], ...Object.entries(D.B).map(([id, [n, e]]) => [id, `${e} ${n}`])];
+  const bloques = [["todas", "Todas"], ["CONF", "Se confunden"], ...Object.entries(D.B).map(([id, [n, e]]) => [id, `${e} ${n}`])];
   $main.innerHTML = `<h2>Fichas de ortografía</h2>
     <p class="sub">${todas.length} fichas: cada regla con las palabras que la cumplen, las que no y los errores típicos, y las palabras que más se confunden. Toca una para abrirla.</p>
     <input class="esc buscar" id="q" placeholder="Buscar: mb, hiato, porque, haber…" value="${esc(fTexto)}">
