@@ -98,6 +98,11 @@ values ('existente','...','https://...','...','🎓 Educación y exámenes','Ten
 on conflict (nombre) do nothing;
 ```
 
+Cada ficha nueva lleva también `descripcion` (en qué consiste y cómo gana
+dinero, 2-3 frases claras), `caso` (un ejemplo concreto de cliente usándolo)
+y una nota corta en `notas` para **los 8 criterios** explicando la puntuación.
+Coherencia: si la nota de `oceano` dice «pocos rivales», la puntuación debe ser alta.
+
 Al final, siempre:
 
 ```sql
