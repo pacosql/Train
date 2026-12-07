@@ -88,6 +88,9 @@
     .card.li { content-visibility: auto; contain-intrinsic-size: 80px; }
     dialog { overscroll-behavior: contain; }
     button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    .rank .pos { width: 1.8rem; text-align: center; font-size: 1.2rem; color: var(--muted); flex: 0 0 auto; }
+    .rank .why { white-space: normal !important; font-size: .74rem; margin-top: 2px; }
+    nav.tabs button { font-size: 0.64rem; }
     .build-id { text-align: center; font-size: 0.7rem; color: var(--muted); margin-top: 20px; font-family: ui-monospace, monospace; }
     .progress { font-size: 0.8rem; color: var(--muted); }
   </style>
@@ -108,6 +111,7 @@
 
   <nav class="tabs">
     <button data-v="jugar" class="on"><span class="ic">🎴</span>Jugar</button>
+    <button data-v="rank"><span class="ic">🏆</span>Ranking</button>
     <button data-v="nav"><span class="ic">🧭</span>Navegador</button>
     <button data-v="crit"><span class="ic">📏</span>Criterios</button>
     <button data-v="likes"><span class="ic">❤️</span>Me gusta</button>
@@ -123,7 +127,7 @@
   const api = (path, opts = {}) => fetch(`${C.url}/rest/v1/${path}`, { ...opts, headers: { ...H, ...(opts.headers || {}) } })
     .then(async (r) => { if (!r.ok) throw new Error(await r.text()); return r.status === 204 ? null : r.text().then((t) => (t ? JSON.parse(t) : null)); });
 
-  const S = { crit: [], items: [], val: {}, fb: [], rut: [], view: "jugar", skip: new Set(), nav: { tipo: "", tend: "", sort: "score", q: "", cat: "", reg: "" }, navLimit: 40, likeTab: "item", dirty: false };
+  const S = { crit: [], items: [], val: {}, fb: [], rut: [], view: "jugar", skip: new Set(), nav: { tipo: "", tend: "", sort: "score", q: "", cat: "", reg: "" }, navLimit: 40, rank: { solo: true, tipo: "", n: 25 }, likeTab: "item", dirty: false };
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const eur = (n) => (n == null ? "—" : n >= 1e6 ? (n / 1e6).toLocaleString("es-ES", { maximumFractionDigits: 1 }) + " M€" : n >= 1000 ? Math.round(n / 1000) + " k€" : n + " €");
   const toast = (m) => { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 1800); };
@@ -223,6 +227,23 @@
     return `<p class="progress">Valorados ${hechos}/${total} · ❤️ me gusta · 👎 descartar · ⏭️ luego · 💬 comentar</p><div class="card">${ficha(pend[0])}</div>`;
   }
 
+  // Ranking: los que más sentido tienen para ti según los pesos actuales.
+  function vRank() {
+    const r = S.rank;
+    const hacible = (i) => i.categoria !== "🏆 Grandes referentes" && (i.puntos?.capital ?? 0) > 0 && valor("item", i.id) !== -1;
+    let xs = S.items.filter((i) => (!r.solo || hacible(i)) && (!r.tipo || i.tipo === r.tipo));
+    xs.sort((a, b) => score(b) - score(a) || (b.puntos?.foso_ia ?? 0) - (a.puntos?.foso_ia ?? 0));
+    const top = xs.slice(0, r.n);
+    const by = (i, dir) => S.crit.map((c) => ({ c, v: i.puntos?.[c.id] ?? 0, w: pesos()[c.id] })).filter((x) => x.w > 0).sort((a, b) => dir * (a.v - b.v) || b.w - a.w);
+    const medal = (k) => ["🥇", "🥈", "🥉"][k] || `<b>${k + 1}</b>`;
+    return `<p class="muted">Ordenado por tu nota (media ponderada de los 8 criterios con los pesos que tengas en 📏 Criterios). Cambia los pesos y el ranking cambia.</p>
+      <div class="seg"><button data-rk="solo" class="${r.solo ? "on" : ""}">✅ Solo lo que podrías montar tú</button><button data-rk="tipo:" class="${!r.tipo ? "on" : ""}">Todo</button><button data-rk="tipo:propuesta" class="${r.tipo === "propuesta" ? "on" : ""}">💡 Propuestas</button><button data-rk="tipo:existente" class="${r.tipo === "existente" ? "on" : ""}">🏢 Existentes</button></div>
+      ${r.solo ? `<p class="muted" style="font-size:.78rem">Sin grandes referentes, sin los que pasan de ~100K y sin los que has descartado.</p>` : ""}
+      ${top.map((i, k) => { const best = by(i, -1).slice(0, 2), worst = by(i, 1)[0]; const v = valor("item", i.id);
+        return `<div class="card li rank" data-open="${i.id}"><div class="pos">${medal(k)}</div>${ring(score(i))}<div class="t"><b>${esc(i.nombre)} ${v === 1 ? "❤️" : ""}</b><small>${i.tipo === "propuesta" ? "💡 " : ""}${esc(i.categoria || "")} · 📍 ${esc(i.region || "")} · ${eur(i.inversion_eur)}</small><small class="why">✅ ${best.map((x) => x.c.emoji + " " + esc(x.c.nombre) + " " + x.v).join(" · ")}  ⚠️ ${worst.c.emoji} ${esc(worst.c.nombre)} ${worst.v}</small></div></div>`; }).join("") || '<div class="empty">Nada que mostrar.</div>'}
+      ${xs.length > r.n ? `<button class="btn" data-rk="more">Ver más (${xs.length - r.n})</button>` : ""}`;
+  }
+
   function vNav() {
     const f = S.nav;
     const base = S.items.filter((i) => (!f.reg || (f.reg === "tras" ? i.traslado : i.region === f.reg)));
@@ -282,7 +303,7 @@
   }
 
   function render() {
-    const V = { jugar: vJugar, nav: vNav, crit: vCrit, likes: vLikes, fb: vFb }[S.view];
+    const V = { jugar: vJugar, rank: vRank, nav: vNav, crit: vCrit, likes: vLikes, fb: vFb }[S.view];
     document.getElementById("view").innerHTML = V();
     document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === S.view));
     const bind = (id, k) => { const el = document.getElementById(id); if (!el) return;
@@ -325,12 +346,13 @@
   }
 
   document.addEventListener("click", async (e) => {
-    const t = e.target.closest("[data-v],[data-act],[data-cact],[data-open],[data-go],[data-lt],[data-close],[data-cat],[data-more],#fbTop,#fbSend,#resetPesos");
+    const t = e.target.closest("[data-v],[data-act],[data-cact],[data-open],[data-go],[data-lt],[data-close],[data-cat],[data-more],[data-rk],#fbTop,#fbSend,#resetPesos");
     if (!t) return;
     if (t.matches("a")) e.preventDefault();
     if (t.dataset.v) { go(t.dataset.v); return; }
     if (t.dataset.go) { go(t.dataset.go); return; }
     if (t.dataset.cat !== undefined) { S.nav.cat = t.dataset.cat; S.navLimit = 40; render(); return; }
+    if (t.dataset.rk) { const k = t.dataset.rk; if (k === "solo") S.rank.solo = !S.rank.solo; else if (k === "more") S.rank.n += 25; else { S.rank.tipo = k.split(":")[1]; S.rank.n = 25; } render(); return; }
     if (t.hasAttribute("data-more")) { S.navLimit += 60; render(); return; }
     if (t.dataset.lt) { S.likeTab = t.dataset.lt; render(); return; }
     if (t.hasAttribute("data-close")) { closeDlg(); return; }
