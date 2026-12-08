@@ -17,6 +17,15 @@ https://pacosql.github.io/Train/ortografia10/app/ — enlazada arriba del todo e
 - **Reels**: «vídeos» 9:16 en HTML/CSS/JS con voz del navegador, generados para cada ficha (gancho ¿cuál está bien? → regla → la letra que cambia / sílaba a sílaba → ejemplos → ojo → truco → tu turno → practicar). Recomendados según fallos recientes, áreas flojas y curso cercano a tu nivel.
 - Formatos: solo los que tienen 👍 en «Ejercicios» (elige, bien o mal, intruso, hueco, caza, cartel, ¿por qué?, aguda/llana/esdrújula, sílaba fuerte, separa, diptongo, frases), con más peso cuantas más ★.
 
+## Versiones anteriores (`versiones/`)
+
+Antes de un rediseño grande, congela la versión publicada en
+`versiones/AAAA-MM-DD/` (copia de `ortografia10/` en ese commit, sin `tools/`,
+`*.sql`, `README.md` ni `sw.js`; quita el registro del service worker y
+sustituye `__BUILD_ID__` por el hash de ese commit) y añade una entrada en
+`versiones/index.html`. El usuario quiere conservar lo que le gustaba (p. ej. el
+logo partido «Orto- / grafía / 10»).
+
 ## Votos (un solo votante)
 
 Solo vota Paco: de cada tipo cuenta el último voto en `ortografia10_votos`, venga del dispositivo que venga (menos `8qzg79on`, pruebas de Claude), y al abrir se aplica directamente. Ya no hay «Recuperar N votos» ni totales por dispositivo.
