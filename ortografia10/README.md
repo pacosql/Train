@@ -17,6 +17,16 @@ https://pacosql.github.io/Train/ortografia10/app/ — enlazada arriba del todo e
 - **Reels**: «vídeos» 9:16 en HTML/CSS/JS con voz del navegador, generados para cada ficha (gancho ¿cuál está bien? → regla → la letra que cambia / sílaba a sílaba → ejemplos → ojo → truco → tu turno → practicar). Recomendados según fallos recientes, áreas flojas y curso cercano a tu nivel.
 - Formatos: solo los que tienen 👍 en «Ejercicios» (elige, bien o mal, intruso, hueco, caza, cartel, ¿por qué?, aguda/llana/esdrújula, sílaba fuerte, separa, diptongo, frases), con más peso cuantas más ★.
 
+## App 2 (`app2/`): retos entre usuarios
+
+https://pacosql.github.io/Train/ortografia10/app2/ — copia de `app/` con lo que propone la guía viral (la app 1 no se toca). Código en `app2/juego.js` (sección «App 2» al final); tablas en `tablas_app2.sql`. Comparte usuarios, respuestas y retos del día con la app 1; su `localStorage` va con el prefijo `o10app2.`.
+
+- **Duelo por enlace** `?d=<código>` (`ortografia10_duelos` + `ortografia10_duelo_partidas`): el retador juega 10 preguntas (semilla guardada en el duelo, nivel fácil/normal/difícil) y manda el enlace por WhatsApp. El retado ve «Lucía, Paco te reta. Sacó 8 de 10» con la primera pregunta ya en pantalla, juega sin registrarse (nombre al final) y con los cuadros del rival apareciendo a la vez. Si el nombre del retado es un usuario, al abrir el enlace la app entra como él («Entras como Lucía: el reto es para ti»). Marcador cara a cara, revancha (10 preguntas nuevas) y «retar a otro con estas».
+- **Duelo de grupo** (sin nombre): mini ranking con todos los que lo juegan. **Mis duelos** y avisos en el menú (te reta, ya ha jugado).
+- **Reto del día numerado** (n.º 1 = 27-11-2026), enlace `?r=<n>` y texto para WhatsApp con 10 cuadros, racha y «la que pilla a todos» (la pregunta que más se falla hoy, sin respuesta).
+- **Compartir sin miedo**: tarjetas racha / he mejorado / me ha pillado / hoy he aprendido; la nota solo si se marca.
+- **Rivales de práctica** (nivel 5 a 10, siempre marcados) y **ranking de la semana** en escalera: mi clase, mi colegio (media por clase), mi municipio (fundadores) y región; perfil en `ortografia10_perfiles` (municipio, colegio, clase). Puntos = reto del día + 300 por día jugado.
+
 ## Versiones anteriores (`versiones/`)
 
 Antes de un rediseño grande, congela la versión publicada en
