@@ -16,7 +16,7 @@ const HAB = {
   "ACE.CLASIFICA": { gancho: "¿Aguda, llana o esdrújula?", palabras: ["camión", "árbol", "música"] },
   "ACE.TONICA": { gancho: "¿Dónde suena más fuerte?", palabras: ["reloj", "lápiz", "teléfono"] },
   "ACE.SILABAS": { gancho: "mur-cié-la-go", palabras: ["murciélago", "casa", "estrella"] },
-  "ACE.DIPTONGO": { gancho: "ciu-dad · pa-ís", palabras: ["ciudad", "país", "buey"] },
+  "ACE.DIPTONGO": { gancho: "ciu-dad, pa-ís", palabras: ["ciudad", "país", "buey"] },
 };
 
 // Diferencia entre la palabra bien escrita y una mal escrita: prefijo y sufijo comunes.
@@ -25,6 +25,7 @@ function diff(w, alt) {
   let b = 0; while (b < w.length - a && b < alt.length - a && w[w.length - 1 - b] === alt[alt.length - 1 - b]) b++;
   return { pre: w.slice(0, a), ws: w.slice(a, w.length - b), as: alt.slice(a, alt.length - b), suf: w.slice(w.length - b) };
 }
+const etq = (txt, d) => `<span class="et" style="animation-delay:${d}s">${txt}</span>`;
 const palabras = (t, e, d0 = 0.25, paso = 0.08) => t.split(/\s+/).filter(Boolean).map((x, i) => `<span class="w" style="animation-delay:${(d0 + i * paso).toFixed(2)}s">${e(x)}</span>`).join("");
 const durLectura = (t, base = 1400) => base + String(t).split(/\s+/).length * 330;
 
@@ -59,23 +60,23 @@ function escenas(f, c, o) {
     const corto = (s) => String(s || "").length <= 26;
     const cl = corto(o.fallo.bien) && corto(o.fallo.mal) ? "t" : "m";
     out.push({
-      html: `<div class="k">Antes has fallado…</div><div class="vs">${o.fallo.mal ? `<div class="${cl} tacha" style="--d:.9s">${e(o.fallo.mal)}</div>` : ""}<div class="${cl} buena" style="--d:1.4s">${e(o.fallo.bien)}</div></div><div class="s pop" style="animation-delay:2s">Vamos a verlo en 15 segundos.</div>`,
-      voz: "Has fallado esta. Vamos a verlo en quince segundos.", dur: 3800,
+      html: `<div class="k">Antes has fallado esta</div><div class="vs">${o.fallo.mal ? `<div class="fila-vs"><div class="${cl} tacha" style="--d:.9s">${e(o.fallo.mal)}</div>${etq("Mal", 1.1)}</div>` : ""}<div class="fila-vs"><div class="${cl} buena" style="--d:1.4s">${e(o.fallo.bien)}</div>${etq("Bien", 1.6)}</div></div><div class="s pop" style="animation-delay:2s">Vamos a ver por qué.</div>`,
+      voz: `Has fallado esta. Se escribe así: ${o.fallo.bien}. Vamos a ver por qué.`, dur: 4200,
     });
   } else if (HAB[f.id]) {
-    out.push({ html: `<div class="k">${e(A.n)}</div><div class="t pop">${e(HAB[f.id].gancho)}</div><div class="s pop" style="animation-delay:.8s">En 30 segundos lo sabes.</div>`, voz: HAB[f.id].gancho.includes("-") ? "¿Cómo se separa en sílabas?" : HAB[f.id].gancho, dur: 3000 });
+    out.push({ html: `<div class="k">${e(A.n)}</div><div class="t pop">${e(HAB[f.id].gancho)}</div><div class="s pop" style="animation-delay:.8s">${e(f.titulo)}</div>`, voz: HAB[f.id].gancho.includes("-") ? "¿Cómo se separa en sílabas?" : HAB[f.id].gancho, dur: 3000 });
   } else if (ps.length) {
     const p = c.pick(ps.slice(0, 6)), alt = p.alts[0], arriba = Math.random() < 0.5;
-    const mal = `<div class="t tacha" style="--d:2.2s">${e(alt)}</div>`, bien = `<div class="t buena" style="--d:2.4s">${e(p.w)}</div>`;
-    out.push({ html: `<div class="k">¿Cuál está bien?</div><div class="vs">${arriba ? mal + bien : bien + mal}</div>`, voz: "¿Cuál de las dos está bien escrita? Fíjate bien…", dur: 3800 });
+    const mal = `<div class="fila-vs"><div class="t tacha" style="--d:2.4s">${e(alt)}</div>${etq("Mal", 2.6)}</div>`, bien = `<div class="fila-vs"><div class="t buena" style="--d:2.6s">${e(p.w)}</div>${etq("Bien", 2.8)}</div>`;
+    out.push({ html: `<div class="k">¿Cuál de las dos está bien escrita?</div><div class="vs">${arriba ? mal + bien : bien + mal}</div>`, voz: `¿Cuál de las dos está bien escrita? … La buena es ${p.w}.`, dur: 4600 });
   } else {
     const m = (f.man.hueco || [])[0] || (f.man.eligeM || [])[0] || (f.man.frase || [])[0];
     const k = (f.man.caza || []).find((x) => x.mal);
     if (m && m.o) {
-      const ops = m.o.map((x, i) => `<div class="${m.o.join("").length < 30 ? "t" : "m"} ${i === m.a ? "buena" : "tacha"}" style="--d:${i === m.a ? 2.6 : 2.3}s">${e(x)}</div>`).join("");
-      out.push({ html: `<div class="k">¿Cuál va?</div><div class="m">${palabras(m.q || "", e)}</div><div class="vs">${ops}</div>`, voz: (m.q || "").replace("___", "…") + " ¿Cuál va?", dur: 4600 });
+      const ops = m.o.map((x, i) => `<div class="fila-vs"><div class="${m.o.join("").length < 30 ? "t" : "m"} ${i === m.a ? "buena" : "tacha"}" style="--d:${i === m.a ? 2.8 : 2.5}s">${e(x)}</div>${etq(i === m.a ? "Bien" : "Mal", i === m.a ? 3 : 2.7)}</div>`).join("");
+      out.push({ html: `<div class="k">¿Cuál va en el hueco?</div><div class="m">${palabras(m.q || "", e)}</div><div class="vs">${ops}</div>`, voz: (m.q || "").replace("___", "…") + ` ¿Cuál va? … Va ${m.o[m.a]}.`, dur: 5200 });
     } else if (k) {
-      out.push({ html: `<div class="k">¿Ves la falta?</div><div class="m">${palabras(k.q, e)}</div><div class="vs"><div class="t tacha" style="--d:2.4s">${e(k.mal)}</div><div class="t buena" style="--d:2.8s">${e(k.bien)}</div></div>`, voz: "¿Ves la falta?", dur: 4400 });
+      out.push({ html: `<div class="k">¿Ves la falta?</div><div class="m">${palabras(k.q, e)}</div><div class="vs"><div class="fila-vs"><div class="t tacha" style="--d:2.4s">${e(k.mal)}</div>${etq("Mal", 2.6)}</div><div class="fila-vs"><div class="t buena" style="--d:2.8s">${e(k.bien)}</div>${etq("Bien", 3)}</div></div>`, voz: `¿Ves la falta? … Se escribe ${k.bien}.`, dur: 4800 });
     } else {
       out.push({ html: `<div class="t pop" style="animation-delay:.3s">${e(f.titulo)}</div>`, voz: f.titulo, dur: 3000 });
     }
@@ -132,7 +133,7 @@ function escenas(f, c, o) {
   }
 
   // 7 · Fin
-  out.push({ fin: true, html: `<div class="k">${e(A.n)}</div><div class="m">${e(f.titulo)}</div>`, voz: f.formatos.length ? "Ahora, entrena esta regla." : "", dur: 3500 });
+  out.push({ fin: true, html: `<div class="k">${e(A.n)}</div><div class="m">${e(f.titulo)}</div>`, voz: "", dur: 2200 });
   return out;
 }
 
@@ -141,17 +142,17 @@ function escSilabas(w, f, S, e) {
   const g = f.id === "ACE.DIPTONGO" ? S.gruposVocalicos(w)[0] : null;
   const desde = sil.map((_, i) => n - i);
   const tipo = n === 1 ? "monosílaba" : a.tipo;
-  const regla = f.id === "ACE.SILABAS" ? `${n} sílabas` : g ? `«${g.grupo}»: ${g.clase}` : tipo === "aguda" ? (a.pide ? "termina en vocal, n o s → tilde" : "no termina en vocal, n ni s → sin tilde")
-    : tipo === "llana" ? (a.pide || a.conTilde ? "no termina en vocal, n ni s → tilde" : "termina en vocal, n o s → sin tilde") : tipo === "monosílaba" ? "sin tilde" : "siempre con tilde";
+  const regla = f.id === "ACE.SILABAS" ? `${n} sílabas` : g ? `«${g.grupo}»: ${g.clase}` : tipo === "aguda" ? (a.pide ? "termina en vocal, n o s: lleva tilde" : "no termina en vocal, n ni s: sin tilde")
+    : tipo === "llana" ? (a.pide || a.conTilde ? "no termina en vocal, n ni s: lleva tilde" : "termina en vocal, n o s: sin tilde") : tipo === "monosílaba" ? "sin tilde" : "siempre con tilde";
   const dT = 0.3 + n * 0.35;
   const verTon = f.id !== "ACE.SILABAS" && !g;
   return {
     html: `<div class="k">Sílaba a sílaba</div><div class="t pop">${e(w)}</div>
       <div class="silsr">${sil.map((s, i) => `<span class="${verTon && i === a.tonica ? "ton" : ""}" style="animation-delay:${(0.3 + i * 0.35).toFixed(2)}s">${e(s)}</span>`).join("")}</div>
-      ${verTon ? `<div class="cuenta">${desde.map((d, i) => `<span style="animation-delay:${(dT + 0.3 + (n - 1 - i) * 0.3).toFixed(2)}s">${d}ª ←</span>`).join("")}</div>` : ""}
-      <div class="tipo-r" style="animation-delay:${(dT + 1.4).toFixed(2)}s">${g ? e(g.clase.toUpperCase()) : f.id === "ACE.SILABAS" ? `${n} SÍLABAS` : e(tipo.toUpperCase())}</div>
+      ${verTon ? `<div class="cuenta">${desde.map((d, i) => `<span style="animation-delay:${(dT + 0.3 + (n - 1 - i) * 0.3).toFixed(2)}s">${d}.ª</span>`).join("")}</div>` : ""}
+      <div class="tipo-r" style="animation-delay:${(dT + 1.4).toFixed(2)}s">${g ? e(g.clase[0].toUpperCase() + g.clase.slice(1)) : f.id === "ACE.SILABAS" ? `${n} sílabas` : e(tipo[0].toUpperCase() + tipo.slice(1))}</div>
       <div class="s pop" style="animation-delay:${(dT + 1.9).toFixed(2)}s">${e(regla)}</div>`,
-    voz: g ? `${w}. ${sil.join(", ")}. ${g.grupo}: ${g.clase}.` : f.id === "ACE.SILABAS" ? `${w}: ${sil.join(", ")}. ${n} sílabas.` : `${w}. ${sil.join(", ")}. Suena fuerte ${sil[a.tonica]}: es ${tipo}, ${regla.replace("→", ",")}.`,
+    voz: g ? `${w}. ${sil.join(", ")}. ${g.grupo}: ${g.clase}.` : f.id === "ACE.SILABAS" ? `${w}: ${sil.join(", ")}. ${n} sílabas.` : `${w}. ${sil.join(", ")}. Suena fuerte ${sil[a.tonica]}: es ${tipo}, ${regla.replace(":", ",")}.`,
     dur: 2600 + n * 600,
   };
 }
