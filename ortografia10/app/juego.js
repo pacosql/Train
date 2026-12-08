@@ -383,10 +383,12 @@ function scorecard(enlace = true) {
   const ok = RESP.filter((x) => x.acierto).length, pct = RESP.length ? Math.round((100 * ok) / RESP.length) : null;
   const notaReto = r ? (10 * r.aciertos) / r.total : null;
   const num = (x) => (Number.isInteger(x) ? String(x) : f2(x));
+  // Faltas en 2 folios (4 caras, unas 600 palabras): (1 − aciertos) × 6 por cada 100 palabras.
+  const fx = RESP.length >= 10 ? Math.round((1 - ok / RESP.length) * 6 * 600 / 100) : null;
   const celda = (k, v, s) => `<div class="sc"><span class="k">${k}</span><b>${v}</b><small>${s}</small></div>`;
   return `<section class="score${enlace ? " link" : ""}" ${enlace ? 'id="score" role="button" tabindex="0"' : ""}>
       ${celda("Reto del día", r ? `${num(notaReto)}<span class="sobre"> / 10</span>` : "Pendiente", r ? `${r.aciertos} de ${r.total} · <a href="#" id="compartir-reto">Compartir</a>` : `<a href="#" id="jugar-reto">Jugar ahora</a>`)}
-      ${celda("Nota media", global == null ? "—" : `${f2(global)}<span class="sobre"> / 10</span>`, global == null ? "Aún sin datos" : provisional ? "Provisional" : "De todas tus áreas")}
+      ${celda("Si escribieras 2 folios en un examen de universidad, tendrías", fx == null ? "—" : `${fx} ${fx === 1 ? "falta" : "faltas"}`, fx == null ? "Juega para calcularlo" : fx > 2 ? "Y eso quita puntos." : "Con 2 o menos no restan.")}
       ${celda("Racha de días seguidos", String(ra), ra ? (ra === 1 ? "Un día jugando" : `${ra} días jugando`) : "Juega hoy para empezar")}
       ${celda("Aciertos", pct == null ? "—" : `${pct} %`, RESP.length ? `En ${RESP.length} respuestas` : "Aún sin respuestas")}
       ${enlace ? `<div class="score-mas"><span>Ver tu progreso</span></div>` : ""}
@@ -428,7 +430,7 @@ function progreso() {
     ${scorecard(false)}
     <dl class="def">
       <dt>Reto del día</dt><dd>Tus aciertos en el reto de hoy, sobre 10.</dd>
-      <dt>Nota media</dt><dd>La media de tus áreas con al menos ${MIN} respuestas, sobre 10.</dd>
+      <dt>Faltas en 2 folios</dt><dd>Las faltas que tendrías en un examen de universidad de 2 folios (4 caras, unas 600 palabras), según tus aciertos. Se calcula como (1 − aciertos) × 6 faltas por cada 100 palabras: la app pregunta por palabras con trampa y un texto real tiene muchas fáciles. Con 2 o menos no restan.</dd>
       <dt>Racha de días seguidos</dt><dd>Los días seguidos que has jugado, hasta hoy.</dd>
       <dt>Aciertos</dt><dd>El porcentaje de respuestas correctas desde que empezaste.</dd>
     </dl>
