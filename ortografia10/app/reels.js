@@ -8,8 +8,8 @@
 // el ; cada escena dura lo que tarda en leerse.
 //
 // Controles: deslizar hacia arriba = siguiente vídeo (como Instagram), hacia
-// abajo = anterior; tocar a la derecha = siguiente escena, a la izquierda =
-// anterior; mantener pulsado = pausa; Esc = cerrar. Compartir graba el vídeo.
+// abajo = anterior (la pantalla sigue al dedo); tocar = pausa; una sola barra
+// de progreso continua; Esc = cerrar. Compartir graba el vídeo.
 
 let actual = null;
 const HAB = {
@@ -123,8 +123,8 @@ function escenas(f, c, o) {
   // 5 · Truco
   if (f.truco) out.push({ claro: true, html: `<div class="k">Truco</div><div class="${f.truco.length > 70 ? "m" : "t"} pop">${e(f.truco)}</div>`, voz: "Truco: " + f.truco, dur: durLectura(f.truco, 1800) });
 
-  // 6 · Tu turno
-  if (!o.corto) {
+  // 6 · Tu turno: quitado (2026-12-08). Los vídeos se ven sin tocar; para ejercicios, «Practicar».
+  if (false) {
     const prefer = ["clase", "elige", "hueco", "bienmal", "eligeM", "diptongo", "separa"];
     let q = null;
     for (const fmt of prefer) if (!q && f.formatos.includes(fmt)) { q = c.generar(f.id, { formato: fmt }); if (q && (q.k !== "op" || q.ops.join(" ").length > 90)) q = null; }
@@ -196,17 +196,18 @@ export function abrirReel(f, c, o = {}) {
   const root = document.createElement("div");
   root.className = "rp";
   root.innerHTML = `<div class="rp-st">
-    <div class="rp-bars">${sc.map(() => "<span><i></i></span>").join("")}</div>
+    <div class="rp-bars"><span><i></i></span></div>
     <div class="rp-top"><span class="marca">Orto-<br>grafía<br>10</span><span><button data-b="comp" aria-label="Compartir">Compartir</button><button data-b="voz" aria-label="Voz">${o.voz !== false ? "Voz" : "Sin voz"}</button><button data-b="x" aria-label="Cerrar">Cerrar</button></span></div>
     <div class="rp-esc"></div>
-    <div class="rp-tap"><div data-t="-1"></div><div data-t="1"></div></div>
+    <div class="rp-tap"></div><div class="pausa" hidden>Pausa</div>
     <div class="rp-pie"><span><b>${e(f.titulo)}</b>${e(A.n)}</span><span class="acc">${f.formatos.length ? `<button data-b="prac" aria-label="Practicar">Practicar</button>` : ""}<button data-b="sig" aria-label="Siguiente">Siguiente</button></span></div>
   </div>`;
   document.body.appendChild(root);
   document.body.style.overflow = "hidden";
   if (o.dir) root.querySelector(".rp-st").classList.add(o.dir > 0 ? "sube" : "baja");
   const st = root.querySelector(".rp-st"), cont = root.querySelector(".rp-esc"), tap = root.querySelector(".rp-tap");
-  const bars = [...root.querySelectorAll(".rp-bars i")];
+  const barra = root.querySelector(".rp-bars i"), $pausa = root.querySelector(".pausa");
+  const TOTAL = sc.reduce((a, x) => a + x.dur, 0), antes = sc.map((_, k) => sc.slice(0, k).reduce((a, x) => a + x.dur, 0));
   let i = -1, t = 0, pausa = false, hablado = true, vozOn = o.voz !== false, raf = 0, ult = 0, cerrado = false;
 
   const hablar = (txt) => {
@@ -226,13 +227,13 @@ export function abrirReel(f, c, o = {}) {
     k = Math.max(0, k);
     i = k; t = 0;
     const s = sc[i];
-    bars.forEach((b, j) => { b.style.width = j < i ? "100%" : "0"; });
-    cont.innerHTML = `<div class="esc ${s.claro ? "blanca" : ""}">${s.html}${s.fin ? finBotones() : ""}</div>`;
+    barra.style.width = (100 * antes[i]) / TOTAL + "%";
+    cont.innerHTML = `<div class="esc ${s.claro ? "blanca" : ""}">${s.html}${s.fin && !sig ? finBotones() : ""}</div>`;
     st.classList.toggle("claro", !!s.claro);
-    tap.style.display = s.interactivo || (s.fin && !sig) ? "none" : "";
+    tap.style.display = s.fin && !sig ? "none" : "";
     const el = cont.firstElementChild;
     if (s.montar) s.montar(el, { seguir: () => ir(i + 1), hablar });
-    if (s.fin) montarFin(el);
+    if (s.fin && !sig) montarFin(el);
     hablar(s.voz);
   };
   const finBotones = () => `<div class="fin-b" style="margin-top:10px">
@@ -265,17 +266,31 @@ export function abrirReel(f, c, o = {}) {
   // Tocar: izquierda = atrás, derecha = adelante; mantener = pausa.
   let hold = null, porHold = false, y0 = 0;
   const desliza = (d) => { if (d > 0 && sig) return otro(1); if (d < 0 && ant) return otro(-1); if (d > 0) return ir(sc.length - 1); };
+  const ponPausa = (v) => { pausa = v; $pausa.hidden = !v; if ("speechSynthesis" in window) { if (v) speechSynthesis.pause(); else speechSynthesis.resume(); } };
+  let arrastre = false;
+  tap.addEventListener("pointermove", (ev) => {
+    if (ev.buttons === 0 && ev.pointerType === "mouse") return;
+    const dy = ev.clientY - y0;
+    if (!arrastre && Math.abs(dy) > 8) { arrastre = true; clearTimeout(hold); }
+    if (arrastre) { const lim = (dy < 0 && !sig) || (dy > 0 && !ant) ? 0.25 : 1; st.style.transition = "none"; st.style.transform = `translateY(${dy * lim}px)`; }
+  });
   tap.addEventListener("pointerdown", (ev) => {
-    porHold = false; y0 = ev.clientY;
-    hold = setTimeout(() => { porHold = true; pausa = true; if ("speechSynthesis" in window) speechSynthesis.pause(); }, 260);
+    porHold = false; arrastre = false; y0 = ev.clientY; try { tap.setPointerCapture(ev.pointerId); } catch {}
+    hold = setTimeout(() => { porHold = true; ponPausa(true); }, 300);
   });
   tap.addEventListener("pointerup", (ev) => {
     clearTimeout(hold);
-    if (porHold && Math.abs(ev.clientY - y0) < 40) { pausa = false; if ("speechSynthesis" in window) speechSynthesis.resume(); return; }
-    pausa = false;
-    if (Math.abs(ev.clientY - y0) > 50) return desliza(ev.clientY < y0 ? 1 : -1);
-    const d = +ev.target.dataset.t || 1;
-    ir(i + d);
+    const dy = ev.clientY - y0;
+    if (arrastre) {
+      arrastre = false;
+      const vaA = dy < -70 && sig ? 1 : dy > 70 && ant ? -1 : 0;
+      if (vaA) { st.style.transition = "transform .22s ease"; st.style.transform = `translateY(${vaA > 0 ? "-100%" : "100%"})`; setTimeout(() => desliza(vaA), 200); }
+      else { st.style.transition = "transform .2s ease"; st.style.transform = ""; }
+      if (porHold) ponPausa(false);
+      return;
+    }
+    if (porHold) return ponPausa(false);
+    ponPausa(!pausa);
   });
   tap.addEventListener("pointercancel", () => { clearTimeout(hold); if (porHold) { pausa = false; if ("speechSynthesis" in window) speechSynthesis.resume(); } });
   const tecla = (ev) => {
@@ -284,7 +299,7 @@ export function abrirReel(f, c, o = {}) {
     else if (ev.key === "ArrowLeft") ir(i - 1);
     else if (ev.key === "ArrowDown") desliza(1);
     else if (ev.key === "ArrowUp") desliza(-1);
-    else if (ev.key === " ") { pausa = !pausa; ev.preventDefault(); }
+    else if (ev.key === " ") { ponPausa(!pausa); ev.preventDefault(); }
   };
   document.addEventListener("keydown", tecla);
   let rueda = 0;
@@ -297,11 +312,11 @@ export function abrirReel(f, c, o = {}) {
     if (cerrado) return;
     const dt = ult ? Math.min(100, ts - ult) : 0; ult = ts;
     const s = sc[i];
-    if (s && !pausa && !s.interactivo && !(s.fin && !sig)) {
+    if (s && !pausa && !(s.fin && !sig)) {
       t += dt;
-      bars[i].style.width = Math.min(100, (100 * t) / s.dur) + "%";
+      barra.style.width = Math.min(100, (100 * (antes[i] + Math.min(t, s.dur))) / TOTAL) + "%";
       if ((t >= s.dur && hablado) || t >= s.dur * 3) ir(i + 1);
-    } else if (s && (s.interactivo || s.fin)) bars[i].style.width = "100%";
+    } else if (s && s.fin && !sig) barra.style.width = "100%";
     raf = requestAnimationFrame(bucle);
   };
   function cerrar(silencio = false) {

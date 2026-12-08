@@ -379,7 +379,26 @@
     .sc-v b { white-space: nowrap; }
     .sc-a { font-weight: 700; color: #000; text-underline-offset: 3px; }
     .ver-prog { margin: -14px 0 22px; text-align: right; font-size: 14px; }
+    /* Vídeos pasivos y modo oscuro (2026-12-08) */
+    .rp-st { height: 100dvh !important; width: min(100vw, calc(100dvh * 9 / 16)) !important; }
+    .rp-bars span { height: 3px; }
+    .pausa { font-size: 15px !important; font-weight: 700; opacity: 1 !important; }
+    .pausa span, .pausa { color: inherit; }
+    .pausa[hidden] { display: none !important; }
+    html { background: #fff; }
+    html.oscuro { filter: invert(1); }
+    .rp { filter: invert(1); }
+    html.oscuro img.preview { filter: invert(1); }
+    .modos { display: grid; gap: 10px; margin: 8px 0 18px; }
+    .modo { border: 1px solid #000; background: #fff; padding: 14px; text-align: left; font-size: 16px; }
+    .modo b { display: block; font-family: var(--disp); font-weight: 800; font-size: 19px; }
+    .modo.on { background: #000; color: #fff; }
+    /* Siguiente con cuenta atrás: el relleno negro se vacía */
+    .cuenta-atras { position: relative; overflow: hidden; background: #fff; color: #000; }
+    .cuenta-atras i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: #000; }
+    .cuenta-atras span { position: relative; color: #fff; mix-blend-mode: difference; }
   </style>
+  <script>try { if (JSON.parse(localStorage.getItem("o10app.modo")) === "oscuro") document.documentElement.classList.add("oscuro"); } catch (e) {}</script>
 </head>
 <body>
   <div class="wrap">

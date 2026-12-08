@@ -294,8 +294,28 @@ const cursoObjetivo = (g) => Math.max(2, Math.min(11, Math.round(1 + (g ?? 2.5) 
 
 // ------------------------------------------------------------ cabecera
 function pintarYo() {
-  $yo.innerHTML = U ? `<span class="yo">Hola, <button id="cambiar" title="Cambiar de usuario">${esc(U.nombre)}</button></span>` : "";
-  const b = $yo.querySelector("#cambiar"); if (b) b.onclick = () => usuarios();
+  $yo.innerHTML = U ? `<span class="yo">Hola, <button id="cambiar" title="Ajustes">${esc(U.nombre)}</button></span>` : "";
+  const b = $yo.querySelector("#cambiar"); if (b) b.onclick = () => ajustes();
+}
+
+// ------------------------------------------------------------ pantalla: ajustes (al tocar el nombre)
+function ponModo(m) { ls.set("modo", m); document.documentElement.classList.toggle("oscuro", m === "oscuro"); }
+function ajustes() {
+  pararReloj(); sesion = null; scrollTo(0, 0);
+  const m = ls.get("modo", "claro");
+  $main.innerHTML = `<button class="volver" id="vol">← Menú</button><h2>Ajustes</h2>
+    <h3>Modo</h3>
+    <div class="modos">
+      <button class="modo ${m === "claro" ? "on" : ""}" data-m="claro"><b>Claro</b>Negro sobre blanco</button>
+      <button class="modo ${m === "oscuro" ? "on" : ""}" data-m="oscuro"><b>Oscuro</b>Blanco sobre negro</button>
+    </div>
+    <p class="sub">Los vídeos cortos también cambian: en modo claro se ven en blanco y en modo oscuro, en negro.</p>
+    <h3>Usuario</h3>
+    <p>Has entrado como <b>${esc(U.nombre)}</b>.</p>
+    <button class="btn big" id="cambiar-u">Cambiar de usuario</button>`;
+  $main.querySelector("#vol").onclick = menu;
+  $main.querySelector("#cambiar-u").onclick = () => usuarios();
+  $main.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { ponModo(b.dataset.m); ajustes(); });
 }
 
 // ------------------------------------------------------------ pantalla: usuarios
@@ -689,9 +709,22 @@ async function siguiente() {
     <h3 class="${r.ok ? "" : "mal"}">${r.ok ? pick(["¡Bien!", "¡Correcto!", "¡Eso es!", "¡Perfecto!"]) : "Casi…"}</h3>
     ${r.ok ? "" : `<p>La buena: <b>${esc(q.bien)}</b></p>`}
     ${q.explic ? `<p>${esc(q.explic)}</p>` : ""}
-    <button class="btn neg big" id="sig">${ses.n >= PRACT_N ? "Ver resultado" : "Siguiente"}</button>
-    <button class="volver" id="reel" style="margin-top:14px">Ver el reel de esta regla</button></div>`;
-  fb.querySelector("#sig").onclick = () => siguiente();
+    <button class="btn big cuenta-atras" id="sig"><i></i><span>${ses.n >= PRACT_N ? "Ver resultado" : "Siguiente"}</span></button>
+    <button class="volver" id="reel" style="margin-top:14px">Ver el vídeo de esta regla</button></div>`;
+  fb.querySelector("#sig").onclick = () => { ses.auto = null; siguiente(); };
+  // Cuenta atrás: el botón se va vaciando y pasa solo a la siguiente (se para mientras hay un vídeo abierto).
+  const dur = r.ok ? 4000 : 8000, relleno = fb.querySelector("#sig i"), marca = {};
+  ses.auto = marca;
+  let quedan = dur, ult = performance.now();
+  const paso = (ts) => {
+    if (sesion !== ses || ses.auto !== marca || !relleno.isConnected) return;
+    const dt = ts - ult; ult = ts;
+    if (!document.querySelector(".rp") && !document.hidden) quedan -= dt;
+    relleno.style.width = Math.max(0, (100 * quedan) / dur) + "%";
+    if (quedan <= 0) { ses.auto = null; return siguiente(); }
+    requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
   fb.querySelector("#reel").onclick = () => verReel(q.f, { corto: true, fallo: r.ok ? null : { mal: r.elegido, bien: q.bien } });
   fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
   if (!r.ok && autoReel && !ses.vistos.has(q.f)) {
