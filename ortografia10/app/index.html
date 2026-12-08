@@ -270,6 +270,32 @@
     .yo .av, .usuario .av { font-family: "P10", var(--sans); font-weight: 800; border: 1px solid currentColor; display: inline-grid; place-items: center; }
     .yo .av { width: 26px; height: 26px; font-size: 14px; }
     .usuario .av { width: 52px; height: 52px; font-size: 26px; margin-bottom: 4px; }
+    /* Portada (2026-12-08): cabecera en una línea, nombre sin inicial, scorecard + menú de texto + frase del día */
+    header { align-items: baseline !important; padding: 2px 0 8px !important; }
+    .logo { flex-direction: row !important; font-size: 20px !important; white-space: nowrap; }
+    .yo { border: 0 !important; padding: 0 !important; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; background: none; }
+    .usuario { font-size: 20px; padding: 20px 10px; }
+    .fecha { margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); }
+    h2.hola { font-size: 30px; border-bottom: 0; margin: 2px 0 12px; padding: 0; }
+    .k { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); }
+    .score { display: grid; grid-template-columns: 1fr 1.4fr; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); margin: 0 0 20px; }
+    .score-n { padding: 14px 14px 14px 0; border-right: 1px solid var(--ink); display: flex; flex-direction: column; justify-content: center; }
+    .score-n b { font-family: var(--disp); font-weight: 800; font-size: 54px; line-height: 1; margin: 6px 0 4px; letter-spacing: -.02em; }
+    .score-n small, .score-g small { color: var(--mute); font-size: 12px; }
+    .score-g { display: grid; grid-template-columns: 1fr 1fr; }
+    .score-g > div { padding: 10px 0 10px 14px; }
+    .score-g > div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    .score-g b { display: block; font-family: var(--disp); font-weight: 800; font-size: 24px; line-height: 1.1; margin-top: 2px; }
+    .mnu { border-top: 1px solid var(--ink); margin-bottom: 26px; }
+    .mi { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 14px 0; }
+    .mi b { display: block; font-family: var(--disp); font-weight: 800; font-size: 21px; line-height: 1.15; }
+    .mi small { display: block; color: var(--mute); font-size: 14px; margin-top: 2px; }
+    .mi:active b, .mi:hover b { text-decoration: underline; text-decoration-thickness: 2px; }
+    .cita { margin: 0; padding: 16px 0 0; border-top: 4px double var(--ink); }
+    .cita blockquote { margin: 8px 0 8px; font-family: Georgia, "Times New Roman", serif; font-size: 21px; line-height: 1.4; font-style: italic; }
+    .cita figcaption { font-size: 13px; font-weight: 700; }
+    .cita figcaption i { font-weight: 400; }
+    .lema { margin: 18px 0 0; font-size: 12px; color: var(--mute); text-transform: uppercase; letter-spacing: .06em; }
     .flash { font-size: 56px; text-transform: uppercase; letter-spacing: .08em; }
     .rp-top button, .rp-pie button { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
   </style>
@@ -277,7 +303,7 @@
 <body>
   <div class="wrap">
     <header>
-      <a class="logo" href="../" aria-label="Ortografía 10"><span>Orto-</span><span>grafía</span><span>10</span></a>
+      <a class="logo" href="./" aria-label="Ortografía 10">Ortografía 10</a>
       <div id="yo"></div>
     </header>
     <main id="main"><p class="sub">Cargando…</p></main>

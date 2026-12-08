@@ -17,7 +17,7 @@ export const ULTIMAS = 40, MIN = 5;
 
 export const CATS = [
   ["ACE", "", "Acentuación", "Agudas, llanas, esdrújulas, hiatos y diptongos"],
-  ["DIA", "´", "Tilde diacrítica", "tú / tu, sí / si, más / mas, qué / que, aún / aun…"],
+  ["DIA", "", "Tilde diacrítica", "tú / tu, sí / si, más / mas, qué / que, aún / aun…"],
   ["POR", "", "Porque, por qué, porqué", "Las cuatro formas y cuándo va cada una"],
   ["BV", "", "B y V", "mb, bl/br, -aba, -bir, -ivo…"],
   ["H", "", "La h", "hie-/hue-, hum-, haber, hacer…"],

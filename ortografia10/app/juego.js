@@ -96,7 +96,7 @@ const pesoFormato = (fmt) => { const v = GUSTOS[TIPO_DE[fmt]]; return v > 0 ? PE
 // ------------------------------------------------------------ material
 let D = null;
 const FICHAS = {};
-const AREAS = CATS.map(([id, e, n, d]) => ({ id, e, n, d, fichas: [] }));
+const AREAS = CATS.map(([id, , n, d]) => ({ id, e: "", n, d, fichas: [] })); // sin iconos
 const AREA = Object.fromEntries(AREAS.map((a) => [a.id, a]));
 const HABILIDAD = { "ACE.SILABAS": "separa", "ACE.TONICA": "tonica", "ACE.CLASIFICA": "clase", "ACE.DIPTONGO": "diptongo" };
 const CLASIFICABLES = new Set(["ACE.AGUDA_NS", "ACE.AGUDA_VOCAL", "ACE.AGUDA_SIN", "ACE.LLANA_CON", "ACE.LLANA_SIN", "ACE.ESDRUJULA"]);
@@ -125,7 +125,7 @@ async function cargarDatos() {
     if (HABILIDAD[id]) f.formatos.push(HABILIDAD[id]);
     if (pals.length >= 4) {
       f.formatos.push("elige", "bienmal", "intruso");
-      if (!/MEMORIA|FRECUENTES/.test(id)) f.formatos.push("porque");
+      // «¿Por qué se escribe así?» quitado (2026-12-08): demasiado lioso.
       if (CLASIFICABLES.has(id)) f.formatos.push("clase");
     }
     for (const t of ["hueco", "eligeM", "frase"]) if ((f.man[t] || []).length) f.formatos.push(t);
@@ -294,7 +294,7 @@ const cursoObjetivo = (g) => Math.max(2, Math.min(11, Math.round(1 + (g ?? 2.5) 
 
 // ------------------------------------------------------------ cabecera
 function pintarYo() {
-  $yo.innerHTML = U ? `<button class="yo" id="cambiar"><span class="av">${esc(inicial(U.nombre))}</span>${esc(U.nombre)}</button>` : "";
+  $yo.innerHTML = U ? `<button class="yo" id="cambiar" title="Cambiar de usuario">${esc(U.nombre)}</button>` : "";
   const b = $yo.querySelector("#cambiar"); if (b) b.onclick = () => usuarios();
 }
 
@@ -303,8 +303,8 @@ async function usuarios() {
   pararReloj();
   $main.innerHTML = `<h2>¿Quién eres?</h2><p class="sub">Elige tu usuario o crea uno nuevo. Tu nota se guarda con tu nombre.</p><div class="usuarios" id="us"></div><div id="nuevo"></div>`;
   const pinta = () => {
-    $main.querySelector("#us").innerHTML = USERS.map((u) => `<button class="usuario" data-u="${esc(u.id)}"><span class="av">${esc(inicial(u.nombre))}</span>${esc(u.nombre)}${U && U.id === u.id ? "<small>ahora</small>" : ""}</button>`).join("")
-      + `<button class="usuario nuevo" id="crear"><span class="av">＋</span>Nuevo<small>usuario</small></button>`;
+    $main.querySelector("#us").innerHTML = USERS.map((u) => `<button class="usuario" data-u="${esc(u.id)}">${esc(u.nombre)}${U && U.id === u.id ? "<small>ahora</small>" : ""}</button>`).join("")
+      + `<button class="usuario nuevo" id="crear">Nuevo<small>usuario</small></button>`;
     $main.querySelectorAll("[data-u]").forEach((b) => b.onclick = () => entrar(USERS.find((u) => u.id === b.dataset.u)));
     $main.querySelector("#crear").onclick = formNuevo;
   };
@@ -344,33 +344,100 @@ async function entrar(u) {
 
 // ------------------------------------------------------------ pantalla: menú
 function retoHecho(fecha = hoyISO()) { return (ls.get("retos." + U.id, {}))[fecha] || null; }
+// Frase del día: homenaje a quienes usan bien el español. Una por día, igual para todos.
+const FRASES = [
+  ["Despacito y buena letra: el hacer las cosas bien importa más que el hacerlas.", "Antonio Machado", "Proverbios y cantares"],
+  ["Intelijencia, dame el nombre exacto de las cosas.", "Juan Ramón Jiménez", "Eternidades (con su jota)"],
+  ["La pluma es lengua del alma.", "Miguel de Cervantes", "Don Quijote de la Mancha"],
+  ["El que lee mucho y anda mucho, ve mucho y sabe mucho.", "Miguel de Cervantes", "Don Quijote de la Mancha"],
+  ["Verde que te quiero verde. Verde viento. Verdes ramas.", "Federico García Lorca", "Romance sonámbulo"],
+  ["Caminante, no hay camino, se hace camino al andar.", "Antonio Machado", "Campos de Castilla"],
+  ["Hoy es siempre todavía.", "Antonio Machado", "Nuevas canciones"],
+  ["Lo bueno, si breve, dos veces bueno.", "Baltasar Gracián", "Oráculo manual y arte de prudencia"],
+  ["¿Qué es poesía?, dices mientras clavas en mi pupila tu pupila azul. ¿Qué es poesía? ¿Y tú me lo preguntas? Poesía… eres tú.", "Gustavo Adolfo Bécquer", "Rima XXI"],
+  ["Yo, que me figuraba el Paraíso bajo la especie de una biblioteca.", "Jorge Luis Borges", "Poema de los dones"],
+  ["La vida no es la que uno vivió, sino la que uno recuerda y cómo la recuerda para contarla.", "Gabriel García Márquez", "Vivir para contarla"],
+  ["Puedo escribir los versos más tristes esta noche.", "Pablo Neruda", "Veinte poemas de amor"],
+  ["Que toda la vida es sueño, y los sueños, sueños son.", "Pedro Calderón de la Barca", "La vida es sueño"],
+  ["Poderoso caballero es don Dinero.", "Francisco de Quevedo", "Letrilla satírica"],
+  ["Tristes guerras si no es amor la empresa.", "Miguel Hernández", "Cancionero y romancero de ausencias"],
+];
+function fraseDelDia(fecha = hoyISO()) { const r = semilla("ortografia10-frase-" + fecha); return FRASES[Math.floor(r() * FRASES.length)]; }
+
+// Racha: días seguidos con alguna respuesta, terminando hoy (o ayer, si hoy aún no ha jugado).
+const diaDe = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+function racha() {
+  const dias = new Set(RESP.map((r) => r.created_at && diaDe(r.created_at)));
+  const d = new Date(); let n = 0;
+  if (!dias.has(diaDe(d))) d.setDate(d.getDate() - 1);
+  while (dias.has(diaDe(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function deHoy() {
+  const h = RESP.filter((r) => r.created_at && diaDe(r.created_at) === hoyISO());
+  const ok = h.filter((r) => r.acierto).length;
+  return { n: h.length, ok, nota: h.length ? (10 * ok) / h.length : null };
+}
+function scorecard() {
+  const { global, provisional } = notas(), nv = nivel(global), r = retoHecho(), hoy = deHoy(), ra = racha();
+  return `<section class="score">
+      <div class="score-n"><span class="k">Nota del día</span><b>${f2(hoy.nota)}</b><small>${hoy.n ? `${hoy.ok} de ${hoy.n} bien hoy` : "Aún no has jugado hoy"}</small></div>
+      <div class="score-g">
+        <div><span class="k">Nota global</span><b>${f2(global)}</b><small>${global == null ? "sin datos" : provisional ? "provisional" : nv[1]}</small></div>
+        <div><span class="k">Reto de hoy</span><b>${r ? r.puntos : "—"}</b><small>${r ? `${r.aciertos}/${r.total} aciertos` : "pendiente"}</small></div>
+        <div><span class="k">Racha</span><b>${ra}</b><small>${ra === 1 ? "día" : "días"} seguidos</small></div>
+        <div><span class="k">Respuestas</span><b>${RESP.length}</b><small>en total</small></div>
+      </div>
+    </section>`;
+}
 function menu() {
   pararReloj(); scrollTo(0, 0);
-  const { filas, global, provisional } = notas();
-  const nv = nivel(global), r = retoHecho();
-  const ord = [...filas].sort((a, b) => (b.n > 0) - (a.n > 0) || (a.nota ?? 0) - (b.nota ?? 0));
+  const r = retoHecho(), [fr, autor, obra] = fraseDelDia(), { filas } = notas();
+  const floja = filas.filter((f) => f.n >= MIN).sort((a, b) => a.nota - b.nota)[0];
+  const item = (ir, t, d) => `<button class="mi" data-ir="${ir}"><b>${t}</b><small>${d}</small></button>`;
   $main.innerHTML = `
-    <h2>Hola, ${esc(U.nombre)}</h2>
-    <div class="nota-g"><div><span>Tu nota</span><b>${f2(global)}</b><small>${global == null ? "Juega el reto o practica para tener nota" : provisional ? "provisional: aún hay pocas respuestas" : `media de ${filas.filter((f) => f.n >= MIN).length} áreas`}</small></div>
-      <div class="nivel"><span>Nivel</span><b>${nv[2]} ${nv[1]}</b><small>${RESP.length} respuestas</small></div></div>
-    <div class="menu">
-      <button class="tile neg" data-ir="reto"><span class="ic"></span><span><b>Reto del día</b><small>${r ? `Hecho hoy: ${r.puntos} puntos · ${r.aciertos}/${r.total}. Puedes repetirlo (no cuenta).` : "10 preguntas, una de cada área, 2 minutos. El mismo para todos. Compártelo en Instagram."}</small></span></button>
-      <button class="tile" data-ir="practicar"><span class="ic"></span><span><b>Practicar</b><small>Libre. Sube tu nota por áreas. Si fallas, reel.</small></span></button>
-      <button class="tile" data-ir="fichas"><span class="ic"></span><span><b>Fichas</b><small>${Object.keys(FICHAS).length} reglas con ejemplos y truco</small></span></button>
-      <button class="tile" data-ir="reels" style="grid-column:span 2;min-height:96px"><span class="ic"></span><span><b>Reels para ti</b><small>Vídeos cortos de cada ficha, elegidos según tu nivel y tus fallos</small></span></button>
-    </div>
+    <p class="fecha">${esc(fechaBonita(hoyISO()))}</p>
+    <h2 class="hola">Hola, ${esc(U.nombre)}</h2>
+    ${scorecard()}
+    <nav class="mnu">
+      ${item("reto", "Reto del día", r ? `Hecho: ${r.puntos} puntos. Puedes repetirlo, pero no cuenta.` : "Diez preguntas, dos minutos. El mismo para todos.")}
+      ${item("practicar", "Practicar", floja ? `Libre, con más peso en lo flojo. Ahora: ${esc(floja.nom.toLowerCase())}.` : "Libre, a tu ritmo. Si fallas, un reel de la regla.")}
+      ${item("progreso", "Progreso", "Tu nota por áreas, tus retos y tu evolución.")}
+      ${item("fichas", "Fichas", `${Object.keys(FICHAS).length} reglas con ejemplos y truco.`)}
+      ${item("reels", "Reels", "Vídeos cortos elegidos según tu nivel y tus fallos.")}
+    </nav>
+    <figure class="cita">
+      <span class="k">Frase del día</span>
+      <blockquote>«${esc(fr)}»</blockquote>
+      <figcaption>${esc(autor)} · <i>${esc(obra)}</i></figcaption>
+    </figure>
+    <p class="lema">Ortografía 10 rinde homenaje a quienes escriben bien el español.</p>`;
+  $main.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ({ reto: retoIntro, practicar: () => practicar(), progreso, fichas: () => fichas(), reels })[b.dataset.ir]());
+}
+
+// ------------------------------------------------------------ pantalla: progreso
+function progreso() {
+  pararReloj(); scrollTo(0, 0);
+  const { filas, global, provisional } = notas(), nv = nivel(global);
+  const ord = [...filas].sort((a, b) => (b.n > 0) - (a.n > 0) || (a.nota ?? 0) - (b.nota ?? 0));
+  const retos = Object.values(ls.get("retos." + U.id, {})).sort((a, b) => (a.fecha < b.fecha ? 1 : -1)).slice(0, 10);
+  $main.innerHTML = `<button class="volver" id="vol">← Menú</button>
+    <h2>Progreso</h2>
+    ${scorecard()}
+    <p class="sub">Nivel: <b>${esc(nv[1])}</b>${provisional && global != null ? " (provisional)" : ""}. La nota global es la media de las áreas con al menos ${MIN} respuestas.</p>
     <h3>Tu nota por áreas</h3>
-    <div class="areas">${ord.map((a) => `<div class="area" data-area="${a.id}"><span class="n">${a.e} ${esc(a.nom)}</span><span class="v ${a.n && a.n < MIN ? "prov" : ""}">${a.n ? f2(a.nota) : "—"}</span><div class="bar"><i style="width:${(a.nota ?? 0) * 10}%"></i></div></div>`).join("")}</div>
-    <p class="sub" style="margin-top:12px">Toca un área para practicarla. Nota = aciertos de tus últimas ${ULTIMAS} respuestas de esa área (con menos de ${MIN}, provisional). Se guarda en Supabase con tu usuario.</p>
-    <a class="btn" href="../" style="width:100%;margin-top:6px">← Volver a Ortografía 10</a>`;
-  $main.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ({ reto: retoIntro, practicar: () => practicar(), fichas: () => fichas(), reels })[b.dataset.ir]());
+    <div class="areas">${ord.map((a) => `<div class="area" data-area="${a.id}"><span class="n">${esc(a.nom)}</span><span class="v ${a.n && a.n < MIN ? "prov" : ""}">${a.n ? f2(a.nota) : "—"}</span><div class="bar"><i style="width:${(a.nota ?? 0) * 10}%"></i></div></div>`).join("")}</div>
+    <p class="sub" style="margin-top:12px">Toca un área para practicarla. Nota = aciertos de tus últimas ${ULTIMAS} respuestas de esa área (con menos de ${MIN}, provisional).</p>
+    <h3>Tus últimos retos</h3>
+    ${retos.length ? `<div class="rank">${retos.map((x) => `<div><span>${esc(fechaBonita(x.fecha))}</span><b>${x.puntos} · ${x.aciertos}/${x.total}</b></div>`).join("")}</div>` : `<p class="sub">Aún no has hecho ningún reto del día.</p>`}`;
+  $main.querySelector("#vol").onclick = menu;
   $main.querySelectorAll("[data-area]").forEach((b) => b.onclick = () => practicar({ area: b.dataset.area }));
 }
 
 // ------------------------------------------------------------ pintar una pregunta (devuelve {ok, elegido})
 function pintarPregunta(q, cont) {
   return new Promise((res) => {
-    const cab = `<div class="etq"><span>${AREA[q.area].e} ${esc(AREA[q.area].n)}</span><span>· ${esc(FICHAS[q.f].titulo)}</span></div>`;
+    const cab = "";
     if (q.k === "op") {
       cont.innerHTML = `${cab}<p class="enun">${esc(q.enun)}</p>${q.palabra ? `<div class="palabra">${q.palabra}</div>` : ""}${q.frase ? `<p class="frase">${q.frase}</p>` : ""}
         <div class="ops ${q.lay === "fr" ? "" : q.lay}">${q.ops.map((o, i) => `<button class="op ${q.lay === "fr" ? "fr" : ""}" data-i="${i}">${esc(o)}</button>`).join("")}</div>`;
@@ -445,7 +512,7 @@ async function jugarReto(oficial) {
   const fecha = hoyISO(), qs = preguntasReto(fecha);
   const R = { fecha, qs, i: 0, hist: [], fin: false, t0: Date.now(), oficial };
   const restante = () => Math.max(0, RETO_S - (Date.now() - R.t0) / 1000);
-  $main.innerHTML = `<div class="barra"><button class="x" id="salir" aria-label="Salir">Salir</button><div class="prog tiempo"><i id="pt" style="width:100%"></i></div><span class="reloj" id="rl">2:00</span></div>
+  $main.innerHTML = `<div class="barra"><button class="x" id="salir">← Volver</button><div class="prog tiempo"><i id="pt" style="width:100%"></i></div><span class="reloj" id="rl">2:00</span></div>
     <div class="etq" id="cont-n"></div><div id="q"></div>`;
   $main.querySelector("#salir").onclick = () => { R.fin = true; pararReloj(); retoIntro(); };
   const pt = $main.querySelector("#pt"), rl = $main.querySelector("#rl");
@@ -478,7 +545,7 @@ async function jugarReto(oficial) {
   }
   terminar();
 }
-const cuadros = (hist) => hist.map((h) => (h.ok ? "" : "")).join("");
+const cuadros = (hist) => hist.map((h) => (h.ok ? "■" : "□")).join("");
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 async function resultadoReto(res, recien = false) {
   pararReloj(); scrollTo(0, 0);
@@ -564,24 +631,18 @@ function practicar(o = {}) {
   sesion = { area: o.area || null, ficha: o.ficha || null, formato: o.formato || null, n: 0, ok: 0, vistos: new Set(), id: Math.random() };
   siguiente();
 }
+const PRACT_N = 10; // practicar va en partidas de 10 preguntas
 async function siguiente() {
   const ses = sesion; if (!ses) return;
+  if (ses.n >= PRACT_N) return finSesion();
   scrollTo(0, 0);
   let q = null;
   for (let k = 0; k < 8 && !q; k++) q = generar(elegirFicha(ses), { formato: ses.formato });
   if (!q) { toast("No hay ejercicios para esto"); return menu(); }
-  const titulo = ses.ficha ? `${FICHAS[ses.ficha].titulo}` : ses.area ? `${AREA[ses.area].e} ${AREA[ses.area].n}` : "Mezcla para ti";
   const autoReel = ls.get("autoReel", true);
-  $main.innerHTML = `<div class="barra"><button class="x" id="salir" aria-label="Salir">Salir</button><div class="prog"><i style="width:${ses.n ? (100 * ses.ok) / ses.n : 0}%"></i></div><b>${ses.ok}/${ses.n}</b></div>
-    <div class="chips"><button class="chip on">${esc(titulo)}</button><button class="chip" id="cambia">Cambiar área ▾</button></div>
-    <div id="sel"></div><div id="q"></div><div id="fb"></div>`;
+  $main.innerHTML = `<div class="barra"><button class="x" id="salir">← Volver</button><div class="prog"><i style="width:${(100 * ses.n) / PRACT_N}%"></i></div><b>${ses.n + 1} de ${PRACT_N}</b></div>
+    <div id="q"></div><div id="fb"></div>`;
   $main.querySelector("#salir").onclick = () => finSesion();
-  $main.querySelector("#cambia").onclick = () => {
-    const s = $main.querySelector("#sel");
-    if (s.innerHTML) { s.innerHTML = ""; return; }
-    s.innerHTML = `<div class="chips"><button class="chip ${!ses.area && !ses.ficha ? "on" : ""}" data-a="">Mezcla para ti</button>${AREAS.filter((a) => conFormatos(a).length).map((a) => `<button class="chip ${ses.area === a.id ? "on" : ""}" data-a="${a.id}">${a.e} ${esc(a.n)}</button>`).join("")}</div>`;
-    s.querySelectorAll("[data-a]").forEach((b) => b.onclick = () => { ses.area = b.dataset.a || null; ses.ficha = null; ses.formato = null; siguiente(); });
-  };
   const antes = notaArea(q.area);
   const r = await pintarPregunta(q, $main.querySelector("#q"));
   if (sesion !== ses) return;
@@ -594,13 +655,10 @@ async function siguiente() {
     <h3 class="${r.ok ? "" : "mal"}">${r.ok ? pick(["¡Bien!", "¡Correcto!", "¡Eso es!", "¡Perfecto!"]) : "Casi…"}</h3>
     ${r.ok ? "" : `<p>La buena: <b>${esc(q.bien)}</b></p>`}
     ${q.explic ? `<p>${esc(q.explic)}</p>` : ""}
-    <div class="regla"><b>${esc(f.titulo)}</b>${esc(f.regla)}${f.truco ? `<br>${esc(f.truco)}` : ""}</div>
-    <div class="sube"><span>${A.e} ${esc(A.n)}</span><b>${antes.nota == null ? "" : f2(antes.nota) + " → "}${f2(desp.nota)}${flecha}</b></div>
-    <div class="fila"><button class="btn" id="reel">Reel</button><button class="btn neg" id="sig" style="flex:2 1 0">Siguiente</button></div>
-    <label class="chk"><input type="checkbox" id="auto" ${autoReel ? "checked" : ""}> Abrir el reel solo cuando fallo</label></div>`;
+    <button class="btn neg big" id="sig">${ses.n >= PRACT_N ? "Ver resultado" : "Siguiente"}</button>
+    <button class="volver" id="reel" style="margin-top:14px">Ver el reel de esta regla</button></div>`;
   fb.querySelector("#sig").onclick = () => siguiente();
   fb.querySelector("#reel").onclick = () => verReel(q.f, { corto: true, fallo: r.ok ? null : { mal: r.elegido, bien: q.bien } });
-  fb.querySelector("#auto").onchange = (e) => ls.set("autoReel", e.target.checked);
   fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
   if (!r.ok && autoReel && !ses.vistos.has(q.f)) {
     ses.vistos.add(q.f);
@@ -611,10 +669,11 @@ function finSesion() {
   const ses = sesion; sesion = null;
   if (!ses || !ses.n) return menu();
   scrollTo(0, 0);
-  const { filas } = notas();
-  $main.innerHTML = `<h2>${ses.ok} de ${ses.n}</h2><p class="sub">${ses.ok === ses.n ? "¡Sin fallos!" : "Cada fallo es una regla que ya conoces mejor."}</p>
-    <h3>Así van tus áreas</h3><div class="areas">${filas.filter((a) => a.n).sort((a, b) => a.nota - b.nota).map((a) => `<div class="area"><span class="n">${a.e} ${esc(a.nom)}</span><span class="v ${a.n < MIN ? "prov" : ""}">${f2(a.nota)}</span><div class="bar"><i style="width:${a.nota * 10}%"></i></div></div>`).join("")}</div>
-    <div class="fila" style="margin-top:14px"><button class="btn neg" id="otra">Seguir practicando</button><button class="btn" id="m">Menú</button></div>`;
+  $main.innerHTML = `<h2>Partida terminada</h2>
+    <div class="puntos">${ses.ok}/${ses.n}</div>
+    <p class="sub" style="text-align:center;margin-top:8px">${ses.ok === ses.n ? "Sin fallos." : ses.ok >= 7 ? "Muy bien." : "Cada fallo es una regla que ya conoces mejor."}</p>
+    <button class="btn neg big" id="otra">Otra partida de ${PRACT_N}</button>
+    <button class="btn big" id="m" style="margin-top:10px">Volver al menú</button>`;
   $main.querySelector("#otra").onclick = () => practicar({ area: ses.area, ficha: ses.ficha, formato: ses.formato });
   $main.querySelector("#m").onclick = menu;
 }
@@ -628,7 +687,7 @@ function fichas(abrir = null) {
   $main.innerHTML = `<button class="volver" id="vol">← Menú</button><h2>Fichas</h2>
     <p class="sub">Cada ficha es una regla: qué dice, ejemplos, excepciones y un truco, con su reel y sus ejercicios. Tu acierto en cada una sale en la barra.</p>
     <input class="txt" id="q" placeholder="Buscar: mb, esdrújula, porque, h…" value="${esc(fTexto)}" style="font-size:17px;font-weight:500">
-    <div class="chips"><button class="chip ${fArea === "todas" ? "on" : ""}" data-a="todas">Todas</button>${AREAS.map((a) => `<button class="chip ${fArea === a.id ? "on" : ""}" data-a="${a.id}">${a.e} ${esc(a.n)}</button>`).join("")}</div>
+    <div class="chips"><button class="chip ${fArea === "todas" ? "on" : ""}" data-a="todas">Todas</button>${AREAS.map((a) => `<button class="chip ${fArea === a.id ? "on" : ""}" data-a="${a.id}">${esc(a.n)}</button>`).join("")}</div>
     <div id="l"></div>`;
   $main.querySelector("#vol").onclick = menu;
   const sinT = (s) => S.quitarTildes(String(s).toLowerCase());
@@ -637,7 +696,7 @@ function fichas(abrir = null) {
     const l = AREAS.filter((a) => fArea === "todas" || a.id === fArea).map((a) => {
       const fs = a.fichas.filter((f) => !q || sinT(f.titulo + " " + f.regla + " " + f.ej.join(" ")).includes(q)).sort((x, y) => x.curso - y.curso);
       if (!fs.length) return "";
-      return `<h3>${a.e} ${esc(a.n)}</h3>` + fs.map((f) => { const s = statsFicha(f.id); return `<button class="ficha-c" data-f="${f.id}"><b>${esc(f.titulo)}</b><small>${esc(f.cursoTxt)}${HABILIDAD[f.id] ? " · habilidad" : ""}${s.n ? ` · ${s.ok}/${s.n} bien` : ""}${f.formatos.length ? "" : " · solo teoría"}</small>${s.n ? `<div class="bar"><i style="width:${(s.nota ?? 0) * 10}%"></i></div>` : ""}</button>`; }).join("");
+      return `<h3>${esc(a.n)}</h3>` + fs.map((f) => { const s = statsFicha(f.id); return `<button class="ficha-c" data-f="${f.id}"><b>${esc(f.titulo)}</b><small>${esc(f.cursoTxt)}${HABILIDAD[f.id] ? " · habilidad" : ""}${s.n ? ` · ${s.ok}/${s.n} bien` : ""}${f.formatos.length ? "" : " · solo teoría"}</small>${s.n ? `<div class="bar"><i style="width:${(s.nota ?? 0) * 10}%"></i></div>` : ""}</button>`; }).join("");
     }).join("");
     $main.querySelector("#l").innerHTML = l || `<p class="sub">No hay fichas con eso.</p>`;
     $main.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => ficha(b.dataset.f));
@@ -654,7 +713,7 @@ function ficha(id) {
   const frases = [...(f.man.hueco || []).slice(0, 2).map((m) => m.q.replace("___", `«${m.o[m.a]}»`)), ...(f.man.caza || []).filter((m) => m.mal).slice(0, 1).map((m) => `${m.q.replace(m.mal, m.bien)}`)];
   const clasifica = f.formatos.includes("clase");
   $main.innerHTML = `<button class="volver" id="vol">← Fichas</button>
-    <div class="ficha-d"><div class="etq">${A.e} ${esc(A.n)} · ${esc(f.cursoTxt)}</div><h2>${esc(f.titulo)}</h2>
+    <div class="ficha-d"><div class="etq">${esc(A.n)} · ${esc(f.cursoTxt)}</div><h2>${esc(f.titulo)}</h2>
     <p class="lab">Regla</p><p>${esc(f.regla)}</p>
     ${ejemplos.length ? `<p class="lab">Ejemplos</p><div class="ejs">${ejemplos.map((e) => `<span>${e}</span>`).join("")}</div>` : ""}
     ${frases.length ? `<p class="lab">En frases</p>${frases.map((x) => `<p>${esc(x)}</p>`).join("")}` : ""}
@@ -695,7 +754,7 @@ function reels() {
   $main.innerHTML = `<button class="volver" id="vol">← Menú</button><h2>Reels para ti</h2>
     <p class="sub">Vídeos cortos (con voz: sube el volumen) de cada ficha. Primero los de tus fallos y tus áreas flojas, y los de tu nivel (${nv[2]} ${nv[1]}). Toca → para saltar, mantén pulsado para pausar.</p>
     <button class="btn neg big" id="todo">Ver seguidos</button>
-    <div class="reels" style="margin-top:14px">${l.slice(0, 24).map(({ f, por, visto }) => `<button class="reel-c ${visto ? "visto" : ""}" data-r="${f.id}"><span class="por">${esc(por)}</span><span class="play">${visto ? "Visto" : "Ver"}</span><span class="gancho">${ganchoHTML(f, ctx())}</span><span><b>${esc(f.titulo)}</b><br><small>${AREA[f.area].e} ${esc(AREA[f.area].n)}</small></span></button>`).join("")}</div>`;
+    <div class="reels" style="margin-top:14px">${l.slice(0, 24).map(({ f, por, visto }) => `<button class="reel-c ${visto ? "visto" : ""}" data-r="${f.id}"><span class="por">${esc(por)}</span><span class="play">${visto ? "Visto" : "Ver"}</span><span class="gancho">${ganchoHTML(f, ctx())}</span><span><b>${esc(f.titulo)}</b><br><small>${esc(AREA[f.area].n)}</small></span></button>`).join("")}</div>`;
   $main.querySelector("#vol").onclick = menu;
   const lista = l.slice(0, 24).map((x) => x.f.id);
   $main.querySelector("#todo").onclick = () => verReel(lista[0], { lista, idx: 0 });

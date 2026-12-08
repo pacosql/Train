@@ -54,7 +54,7 @@ function escenas(f, c, o) {
       voz: "Has fallado esta. Vamos a verlo en quince segundos.", dur: 3800,
     });
   } else if (HAB[f.id]) {
-    out.push({ html: `<div class="k">${e(A.e)} ${e(A.n)}</div><div class="t pop">${e(HAB[f.id].gancho)}</div><div class="s pop" style="animation-delay:.8s">En 30 segundos lo sabes.</div>`, voz: HAB[f.id].gancho.includes("-") ? "¿Cómo se separa en sílabas?" : HAB[f.id].gancho, dur: 3000 });
+    out.push({ html: `<div class="k">${e(A.n)}</div><div class="t pop">${e(HAB[f.id].gancho)}</div><div class="s pop" style="animation-delay:.8s">En 30 segundos lo sabes.</div>`, voz: HAB[f.id].gancho.includes("-") ? "¿Cómo se separa en sílabas?" : HAB[f.id].gancho, dur: 3000 });
   } else if (ps.length) {
     const p = c.pick(ps.slice(0, 6)), alt = p.alts[0], arriba = Math.random() < 0.5;
     const mal = `<div class="t tacha" style="--d:2.2s">${e(alt)}</div>`, bien = `<div class="t buena" style="--d:2.4s">${e(p.w)}</div>`;
@@ -68,7 +68,7 @@ function escenas(f, c, o) {
     } else if (k) {
       out.push({ html: `<div class="k">¿Ves la falta?</div><div class="m">${palabras(k.q, e)}</div><div class="vs"><div class="t tacha" style="--d:2.4s">${e(k.mal)}</div><div class="t buena" style="--d:2.8s">${e(k.bien)}</div></div>`, voz: "¿Ves la falta?", dur: 4400 });
     } else {
-      out.push({ html: `<div class="emoji-g pop">${e(A.e)}</div><div class="t pop" style="animation-delay:.3s">${e(f.titulo)}</div>`, voz: f.titulo, dur: 3000 });
+      out.push({ html: `<div class="t pop" style="animation-delay:.3s">${e(f.titulo)}</div>`, voz: f.titulo, dur: 3000 });
     }
   }
 
@@ -123,7 +123,7 @@ function escenas(f, c, o) {
   }
 
   // 7 · Fin
-  out.push({ fin: true, html: `<div class="k">Ficha · ${e(A.e)} ${e(A.n)}</div><div class="m">${e(f.titulo)}</div>`, voz: f.formatos.length ? "Ahora, practica esta ficha." : "", dur: 3500 });
+  out.push({ fin: true, html: `<div class="k">Ficha · ${e(A.n)}</div><div class="m">${e(f.titulo)}</div>`, voz: f.formatos.length ? "Ahora, practica esta ficha." : "", dur: 3500 });
   return out;
 }
 
@@ -189,7 +189,7 @@ export function abrirReel(f, c, o = {}) {
     <div class="rp-top"><span class="marca">Orto-<br>grafía<br>10</span><span><button data-b="voz" aria-label="Voz">${o.voz !== false ? "Voz" : "Sin voz"}</button><button data-b="x" aria-label="Cerrar">Cerrar</button></span></div>
     <div class="rp-esc"></div>
     <div class="rp-tap"><div data-t="-1"></div><div data-t="1"></div></div>
-    <div class="rp-pie"><span><b>${e(f.titulo)}</b>${e(A.e)} ${e(A.n)}${o.corto ? " · reel corto" : ""}${o.lista ? ` · ${o.idx + 1}/${o.lista.length}` : ""}</span><span class="acc">${f.formatos.length ? `<button data-b="prac" aria-label="Practicar">Practicar</button>` : ""}<button data-b="sig" aria-label="Siguiente">Siguiente</button></span></div>
+    <div class="rp-pie"><span><b>${e(f.titulo)}</b>${e(A.n)}${o.corto ? " · reel corto" : ""}${o.lista ? ` · ${o.idx + 1}/${o.lista.length}` : ""}</span><span class="acc">${f.formatos.length ? `<button data-b="prac" aria-label="Practicar">Practicar</button>` : ""}<button data-b="sig" aria-label="Siguiente">Siguiente</button></span></div>
   </div>`;
   document.body.appendChild(root);
   document.body.style.overflow = "hidden";
