@@ -378,21 +378,45 @@ function deHoy() {
   const ok = h.filter((r) => r.acierto).length;
   return { n: h.length, ok, nota: h.length ? (10 * ok) / h.length : null };
 }
+// Nota global calculada solo con las respuestas anteriores a «hasta» (para ver la evolución).
+function notaGlobalHasta(hasta) {
+  const prev = RESP; RESP = prev.filter((x) => x.created_at && x.created_at <= hasta);
+  try { return notas().global; } finally { RESP = prev; }
+}
+function evolucion(dias = 14) {
+  const out = [], d = new Date(); d.setHours(23, 59, 59, 999);
+  for (let k = dias - 1; k >= 0; k--) { const t = new Date(d); t.setDate(d.getDate() - k); out.push(notaGlobalHasta(t.toISOString())); }
+  return out;
+}
+function sparkline(vals) {
+  const pts = vals.map((v, i) => [i, v]).filter(([, v]) => v != null);
+  if (pts.length < 2) return "";
+  const W = 84, H = 30, n = vals.length - 1, lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1]));
+  const rg = Math.max(0.5, hi - lo), X = (i) => (i / n) * (W - 4) + 2, Y = (v) => H - 3 - ((v - lo) / rg) * (H - 6);
+  const d = pts.map(([i, v], k) => `${k ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join("");
+  const [li, lv] = pts[pts.length - 1];
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Evolución de tu nota en los últimos 14 días"><path d="${d}" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(li).toFixed(1)}" cy="${Y(lv).toFixed(1)}" r="3" fill="#000"/></svg>`;
+}
 function scorecard(enlace = true) {
-  const { global, provisional } = notas(), r = retoHecho(), ra = racha();
-  const ok = RESP.filter((x) => x.acierto).length, pct = RESP.length ? Math.round((100 * ok) / RESP.length) : null;
+  const { global } = notas(), r = retoHecho(), ra = racha();
+  const nRetos = Object.keys(ls.get("retos." + U.id, {})).length;
   const notaReto = r ? (10 * r.aciertos) / r.total : null;
   const num = (x) => (Number.isInteger(x) ? String(x) : f2(x));
-  // Faltas en 2 folios (4 caras, unas 600 palabras): (1 − aciertos) × 6 por cada 100 palabras.
-  const fx = RESP.length >= 10 ? Math.round((1 - ok / RESP.length) * 6 * 600 / 100) : null;
-  const celda = (k, v, s) => `<div class="sc"><span class="k">${k}</span><b>${v}</b><small>${s}</small></div>`;
-  return `<section class="score${enlace ? " link" : ""}" ${enlace ? 'id="score" role="button" tabindex="0"' : ""}>
-      ${celda("Reto del día", r ? `${num(notaReto)}<span class="sobre"> / 10</span>` : "Pendiente", r ? `${r.aciertos} de ${r.total} · <a href="#" id="compartir-reto">Compartir</a>` : `<a href="#" id="jugar-reto">Jugar ahora</a>`)}
-      ${celda("Si escribieras 2 folios en un examen de universidad, tendrías", fx == null ? "—" : `${fx} ${fx === 1 ? "falta" : "faltas"}`, fx == null ? "Juega para calcularlo" : fx > 2 ? "Y eso quita puntos." : "Con 2 o menos no restan.")}
+  // Faltas en 2 folios (4 caras, unas 600 palabras) con tus últimas 100 respuestas: (1 − aciertos) × 6 por cada 100 palabras.
+  const rec = RESP.slice(-100), okRec = rec.filter((x) => x.acierto).length;
+  const fx = rec.length >= 10 ? Math.round((1 - okRec / rec.length) * 6 * 600 / 100) : null;
+  // Tendencia: nota de hoy frente a la de hace 7 días.
+  const ev = evolucion(14), hace7 = ev[ev.length - 8], dif = global != null && hace7 != null ? global - hace7 : null;
+  const tend = dif == null ? (global == null ? "Juega para tener nota" : "Tu primera semana") : Math.abs(dif) < 0.05 ? "Igual que hace una semana" : `${dif > 0 ? "Sube" : "Baja"} ${f2(Math.abs(dif))} esta semana`;
+  const retosTxt = nRetos ? `Has completado ${nRetos} ${nRetos === 1 ? "reto" : "retos"}` : "Aún no has completado ninguno";
+  const celda = (k, v, s, extra = "") => `<div class="sc"><span class="k">${k}</span><div class="sc-v"><b>${v}</b>${extra}</div><small>${s}</small></div>`;
+  return `<section class="score">
+      ${celda("Reto del día", r ? `${num(notaReto)}<span class="sobre"> / 10</span>` : "Pendiente", r ? `${retosTxt} · <a href="#" class="sc-a" data-sc="compartir">Compartir</a>` : `<a href="#" class="sc-a" data-sc="jugar">Jugar ahora</a> · ${retosTxt.toLowerCase()}`)}
+      ${celda("Tu nota a día de hoy", global == null ? "—" : `${f2(global)}<span class="sobre"> / 10</span>`, tend, sparkline(ev))}
+      ${celda("En un examen de 2 folios, hoy cometerías", fx == null ? "—" : `${fx} ${fx === 1 ? "falta" : "faltas"}`, fx == null ? "Juega para calcularlo" : fx > 2 ? "Y eso quita puntos." : "Con 2 o menos no restan.")}
       ${celda("Racha de días seguidos", String(ra), ra ? (ra === 1 ? "Un día jugando" : `${ra} días jugando`) : "Juega hoy para empezar")}
-      ${celda("Aciertos", pct == null ? "—" : `${pct} %`, RESP.length ? `En ${RESP.length} respuestas` : "Aún sin respuestas")}
-      ${enlace ? `<div class="score-mas"><span>Ver tu progreso</span></div>` : ""}
-    </section>`;
+    </section>
+    ${enlace ? `<p class="ver-prog"><a href="#" class="sc-a" data-sc="progreso">Ver tu progreso</a></p>` : ""}`;
 }
 function menu() {
   pararReloj(); scrollTo(0, 0);
@@ -414,9 +438,7 @@ function menu() {
     <p class="lema"><b>Ortografía10</b> rinde homenaje a quienes escriben bien en español.</p>
     <p class="lema"><a href="../versiones/">Versiones anteriores</a></p>`;
   $main.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ({ reto: retoIntro, compartir: () => resultadoReto(r), practicar: () => practicar(), fichas: () => fichas(), reels })[b.dataset.ir]());
-  const sc = $main.querySelector("#score");
-  sc.onclick = (e) => { if (e.target.id === "jugar-reto") { e.preventDefault(); return retoIntro(); } if (e.target.id === "compartir-reto") { e.preventDefault(); return resultadoReto(r); } progreso(); };
-  sc.onkeydown = (e) => { if (e.key === "Enter") progreso(); };
+  $main.querySelectorAll(".sc-a").forEach((a) => a.onclick = (e) => { e.preventDefault(); ({ jugar: retoIntro, compartir: () => resultadoReto(r), progreso })[a.dataset.sc](); });
 }
 
 // ------------------------------------------------------------ pantalla: progreso
@@ -429,10 +451,10 @@ function progreso() {
     <h2>Tu progreso</h2>
     ${scorecard(false)}
     <dl class="def">
-      <dt>Reto del día</dt><dd>Tus aciertos en el reto de hoy, sobre 10.</dd>
-      <dt>Faltas en 2 folios</dt><dd>Las faltas que tendrías en un examen de universidad de 2 folios (4 caras, unas 600 palabras), según tus aciertos. Se calcula como (1 − aciertos) × 6 faltas por cada 100 palabras: la app pregunta por palabras con trampa y un texto real tiene muchas fáciles. Con 2 o menos no restan.</dd>
+      <dt>Reto del día</dt><dd>Tus aciertos en el reto de hoy, sobre 10, y cuántos retos has completado.</dd>
+      <dt>Tu nota a día de hoy</dt><dd>La media de tus áreas con al menos ${MIN} respuestas, sobre 10. La línea muestra cómo ha ido en los últimos 14 días y debajo ves si sube o baja respecto a hace una semana.</dd>
+      <dt>En un examen de 2 folios</dt><dd>Las faltas que cometerías hoy en un examen de universidad de 2 folios (4 caras, unas 600 palabras), según tus últimas 100 respuestas. Se calcula como (1 − aciertos) × 6 faltas por cada 100 palabras: la app pregunta por palabras con trampa y un texto real tiene muchas fáciles. Con 2 o menos no restan.</dd>
       <dt>Racha de días seguidos</dt><dd>Los días seguidos que has jugado, hasta hoy.</dd>
-      <dt>Aciertos</dt><dd>El porcentaje de respuestas correctas desde que empezaste.</dd>
     </dl>
     <h3>Nota por área</h3>
     <p class="sub">Sobre tus últimas ${ULTIMAS} respuestas de cada área. Toca una para entrenarla.</p>
@@ -441,6 +463,7 @@ function progreso() {
     ${retos.length ? `<div class="tabla">${retos.map((x) => `<div class="fila-a"><span class="n">${esc(fechaBonita(x.fecha))}</span><span class="v">${x.aciertos} / ${x.total}</span></div>`).join("")}</div>` : `<p class="sub">Aún no has hecho ningún reto del día.</p>`}`;
   $main.querySelector("#vol").onclick = menu;
   $main.querySelectorAll("[data-area]").forEach((b) => b.onclick = () => practicar({ area: b.dataset.area }));
+  $main.querySelectorAll(".sc-a").forEach((x) => x.onclick = (e) => { e.preventDefault(); ({ jugar: retoIntro, compartir: () => resultadoReto(retoHecho()) })[x.dataset.sc](); });
 }
 
 // ------------------------------------------------------------ pintar una pregunta (devuelve {ok, elegido})
