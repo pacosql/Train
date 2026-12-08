@@ -385,7 +385,7 @@ function scorecard(enlace = true) {
   const num = (x) => (Number.isInteger(x) ? String(x) : f2(x));
   const celda = (k, v, s) => `<div class="sc"><span class="k">${k}</span><b>${v}</b><small>${s}</small></div>`;
   return `<section class="score${enlace ? " link" : ""}" ${enlace ? 'id="score" role="button" tabindex="0"' : ""}>
-      ${celda("Reto del día", r ? `${num(notaReto)}<span class="sobre"> / 10</span>` : "Pendiente", r ? `${r.aciertos} aciertos de ${r.total}` : `<a href="#" id="jugar-reto">Jugar ahora</a>`)}
+      ${celda("Reto del día", r ? `${num(notaReto)}<span class="sobre"> / 10</span>` : "Pendiente", r ? `${r.aciertos} de ${r.total} · <a href="#" id="compartir-reto">Compartir</a>` : `<a href="#" id="jugar-reto">Jugar ahora</a>`)}
       ${celda("Nota media", global == null ? "—" : `${f2(global)}<span class="sobre"> / 10</span>`, global == null ? "Aún sin datos" : provisional ? "Provisional" : "De todas tus áreas")}
       ${celda("Racha de días seguidos", String(ra), ra ? (ra === 1 ? "Un día jugando" : `${ra} días jugando`) : "Juega hoy para empezar")}
       ${celda("Aciertos", pct == null ? "—" : `${pct} %`, RESP.length ? `En ${RESP.length} respuestas` : "Aún sin respuestas")}
@@ -399,7 +399,7 @@ function menu() {
   $main.innerHTML = `
     ${scorecard()}
     <nav class="mnu">
-      ${item("reto", "Reto del día", r ? `Hecho hoy. Puedes repetirlo, pero no cuenta.` : "Diez preguntas cronometradas. El mismo para todos.", r ? "hecho" : "")}
+      ${r ? item("compartir", "Compartir el reto del día", `Has sacado ${r.aciertos} de ${r.total}. Rétalos a superarlo.`) : item("reto", "Reto del día", "Diez preguntas cronometradas. El mismo para todos.")}
       ${item("practicar", "Entrenar", "Método adaptativo. Preguntas y explicaciones.")}
       ${item("fichas", "Reglas", `${Object.keys(FICHAS).length} reglas con ejemplos y trucos.`)}
       ${item("reels", "Vídeos cortos", "Para aprender sin esfuerzo, en un rato de descanso.")}
@@ -411,9 +411,9 @@ function menu() {
     </figure>
     <p class="lema"><b>Ortografía10</b> rinde homenaje a quienes escriben bien en español.</p>
     <p class="lema"><a href="../versiones/">Versiones anteriores</a></p>`;
-  $main.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ({ reto: retoIntro, practicar: () => practicar(), fichas: () => fichas(), reels })[b.dataset.ir]());
+  $main.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ({ reto: retoIntro, compartir: () => resultadoReto(r), practicar: () => practicar(), fichas: () => fichas(), reels })[b.dataset.ir]());
   const sc = $main.querySelector("#score");
-  sc.onclick = (e) => { if (e.target.id === "jugar-reto") { e.preventDefault(); return retoIntro(); } progreso(); };
+  sc.onclick = (e) => { if (e.target.id === "jugar-reto") { e.preventDefault(); return retoIntro(); } if (e.target.id === "compartir-reto") { e.preventDefault(); return resultadoReto(r); } progreso(); };
   sc.onkeydown = (e) => { if (e.key === "Enter") progreso(); };
 }
 
@@ -561,13 +561,13 @@ async function resultadoReto(res, recien = false) {
     <p class="puntos">${res.puntos}</p><p class="sub" style="text-align:center;margin:0">puntos${res.oficial ? "" : " · repetición, no cuenta"}</p>
     <div class="cuadros">${cuadros(res.hist)}</div>
     <p style="text-align:center;margin:0 0 10px"><b>${res.aciertos}/${res.total}</b> bien en <b>${mmss(res.segundos)}</b></p>
-    <button class="btn neg big" id="comp">Compartir en Instagram</button>
+    <button class="btn neg big" id="comp">Compartir</button>
     <div class="fila" style="margin-top:10px"><button class="btn" id="guar">Guardar imagen</button><button class="btn" id="cop">Copiar texto</button></div>
     <img class="preview" id="prev" alt="Imagen del resultado para compartir">
     <p class="sub" style="text-align:center">Si tu móvil no deja compartir directo, guarda la imagen (o mantén pulsada) y súbela a tu historia, o haz captura de esta pantalla.</p>
     <div id="rk"></div>
     ${res.hist.some((h) => !h.ok) ? `<h3>Repasa tus fallos</h3>${res.hist.filter((h) => !h.ok).map((h) => `<div class="repaso"><span><b>${esc(h.bien)}</b><br><small>${esc(FICHAS[h.f]?.titulo || "")}${h.elegido ? ` · pusiste «${esc(h.elegido)}»` : " · sin tiempo"}</small></span><button class="mini" data-reel="${esc(h.f)}">Reel</button></div>`).join("")}` : ""}
-    <button class="btn big" id="prac" style="margin-top:12px">Practicar</button>`;
+    <button class="btn big" id="prac" style="margin-top:12px">Entrenar</button>`;
   $main.querySelector("#vol").onclick = menu;
   $main.querySelector("#prac").onclick = () => practicar();
   $main.querySelectorAll("[data-reel]").forEach((b) => b.onclick = () => verReel(b.dataset.reel));
