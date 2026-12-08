@@ -349,21 +349,21 @@ async function entrar(u) {
 function retoHecho(fecha = hoyISO()) { return (ls.get("retos." + U.id, {}))[fecha] || null; }
 // Frase del día: homenaje a quienes usan bien el español. Una por día, igual para todos.
 const FRASES = [
-  ["Despacito y buena letra: el hacer las cosas bien importa más que el hacerlas.", "Antonio Machado", "Proverbios y cantares"],
-  ["Intelijencia, dame el nombre exacto de las cosas.", "Juan Ramón Jiménez", "Eternidades (con su jota)"],
-  ["La pluma es lengua del alma.", "Miguel de Cervantes", "Don Quijote de la Mancha"],
-  ["El que lee mucho y anda mucho, ve mucho y sabe mucho.", "Miguel de Cervantes", "Don Quijote de la Mancha"],
-  ["Verde que te quiero verde. Verde viento. Verdes ramas.", "Federico García Lorca", "Romance sonámbulo"],
-  ["Caminante, no hay camino, se hace camino al andar.", "Antonio Machado", "Campos de Castilla"],
-  ["Hoy es siempre todavía.", "Antonio Machado", "Nuevas canciones"],
-  ["Lo bueno, si breve, dos veces bueno.", "Baltasar Gracián", "Oráculo manual y arte de prudencia"],
-  ["¿Qué es poesía?, dices mientras clavas en mi pupila tu pupila azul. ¿Qué es poesía? ¿Y tú me lo preguntas? Poesía… eres tú.", "Gustavo Adolfo Bécquer", "Rima XXI"],
-  ["Yo, que me figuraba el Paraíso bajo la especie de una biblioteca.", "Jorge Luis Borges", "Poema de los dones"],
-  ["La vida no es la que uno vivió, sino la que uno recuerda y cómo la recuerda para contarla.", "Gabriel García Márquez", "Vivir para contarla"],
-  ["Puedo escribir los versos más tristes esta noche.", "Pablo Neruda", "Veinte poemas de amor"],
-  ["Que toda la vida es sueño, y los sueños, sueños son.", "Pedro Calderón de la Barca", "La vida es sueño"],
-  ["Poderoso caballero es don Dinero.", "Francisco de Quevedo", "Letrilla satírica"],
-  ["Tristes guerras si no es amor la empresa.", "Miguel Hernández", "Cancionero y romancero de ausencias"],
+  ["Despacito y buena letra: el hacer las cosas bien importa más que el hacerlas.", "Antonio Machado", "«Proverbios y cantares», en *Nuevas canciones*"],
+  ["Intelijencia, dame el nombre exacto de las cosas.", "Juan Ramón Jiménez", "*Eternidades* (Juan Ramón escribía «intelijencia» con jota)"],
+  ["La pluma es lengua del alma.", "Miguel de Cervantes", "*Don Quijote de la Mancha*"],
+  ["El que lee mucho y anda mucho, ve mucho y sabe mucho.", "Miguel de Cervantes", "*Don Quijote de la Mancha*"],
+  ["Verde que te quiero verde. Verde viento. Verdes ramas.", "Federico García Lorca", "«Romance sonámbulo»"],
+  ["Caminante, no hay camino, se hace camino al andar.", "Antonio Machado", "*Campos de Castilla*"],
+  ["Hoy es siempre todavía.", "Antonio Machado", "*Nuevas canciones*"],
+  ["Lo bueno, si breve, dos veces bueno.", "Baltasar Gracián", "*Oráculo manual y arte de prudencia*"],
+  ["¿Qué es poesía?, dices mientras clavas en mi pupila tu pupila azul. ¿Qué es poesía? ¿Y tú me lo preguntas? Poesía… eres tú.", "Gustavo Adolfo Bécquer", "«Rima XXI»"],
+  ["Yo, que me figuraba el Paraíso bajo la especie de una biblioteca.", "Jorge Luis Borges", "«Poema de los dones»"],
+  ["La vida no es la que uno vivió, sino la que uno recuerda y cómo la recuerda para contarla.", "Gabriel García Márquez", "*Vivir para contarla*"],
+  ["Puedo escribir los versos más tristes esta noche.", "Pablo Neruda", "*Veinte poemas de amor y una canción desesperada*"],
+  ["Que toda la vida es sueño, y los sueños, sueños son.", "Pedro Calderón de la Barca", "*La vida es sueño*"],
+  ["Poderoso caballero es don Dinero.", "Francisco de Quevedo", "letrilla «Poderoso caballero es don Dinero»"],
+  ["Tristes guerras si no es amor la empresa.", "Miguel Hernández", "*Cancionero y romancero de ausencias*"],
 ];
 function fraseDelDia(fecha = hoyISO()) { const r = semilla("ortografia10-frase-" + fecha); return FRASES[Math.floor(r() * FRASES.length)]; }
 
@@ -415,7 +415,7 @@ function menu() {
     <figure class="cita">
       <span class="k">Frase del día</span>
       <blockquote>«${esc(fr)}»</blockquote>
-      <figcaption>${esc(autor)} · <i>${esc(obra)}</i></figcaption>
+      <figcaption>${esc(autor)}, ${esc(obra).replace(/\*([^*]+)\*/g, "<i>$1</i>")}</figcaption>
     </figure>
     <p class="lema">Ortografía 10 rinde homenaje a quienes escriben bien en español.</p>
     <p class="lema"><a href="../app/">Volver a la app 1</a> · <a href="../versiones/">Versiones anteriores</a></p>`;

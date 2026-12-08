@@ -2562,7 +2562,7 @@ function citas() {
   const lista = { sin, si, no, todas: CITAS }[filtroCitas];
   const tarjeta = (c) => `<div class="tarjeta ${voto(c) > 0 ? "like" : voto(c) === -1 ? "dislike" : ""}">
       <p style="font-family:Georgia,serif;font-size:19px;line-height:1.35;margin:0 0 8px">«${esc(c.t)}»</p>
-      <div class="orig">${esc(c.autor)} · <i>${esc(c.obra)}</i></div>
+      <div class="orig">${esc(c.autor)}, ${esc(c.obra).replace(/\*([^*]+)\*/g, "<i>$1</i>")}</div>
       <div class="pie">${botonesVoto("cita:" + c.id, voto(c))}</div></div>`;
   $main.innerHTML = `
     <h2>Citas</h2>

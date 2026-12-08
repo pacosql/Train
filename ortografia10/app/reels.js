@@ -132,7 +132,7 @@ function escenas(f, c, o) {
   }
 
   // 7 · Fin
-  out.push({ fin: true, html: `<div class="k">Regla · ${e(A.n)}</div><div class="m">${e(f.titulo)}</div>`, voz: f.formatos.length ? "Ahora, entrena esta regla." : "", dur: 3500 });
+  out.push({ fin: true, html: `<div class="k">${e(A.n)}</div><div class="m">${e(f.titulo)}</div>`, voz: f.formatos.length ? "Ahora, entrena esta regla." : "", dur: 3500 });
   return out;
 }
 
@@ -394,7 +394,7 @@ export async function compartirVideo(f, c, o = {}) {
   rec.stop(); await fin;
   const tipo = (rec.mimeType || mime || "video/webm").split(";")[0], ext = tipo.includes("mp4") ? "mp4" : "webm";
   const file = new File([new Blob(trozos, { type: tipo })], `ortografia10-${f.id.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.${ext}`, { type: tipo });
-  const texto = `${f.titulo} · Ortografía10.com`;
+  const texto = `${f.titulo}. Ortografía10.com`;
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: "Ortografía10.com", text: texto }); return; } catch (err) { if (err && err.name === "AbortError") return; }
   }
