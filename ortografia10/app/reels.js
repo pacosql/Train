@@ -7,8 +7,9 @@
 // a regla, ejemplo y truco (~15 s). Con voz del navegador (es-ES) si se deja
 // el ; cada escena dura lo que tarda en leerse.
 //
-// Controles: tocar a la derecha = siguiente escena, a la izquierda = anterior,
-// mantener pulsado = pausa, = siguiente, / Esc = cerrar.
+// Controles: deslizar hacia arriba = siguiente vídeo (como Instagram), hacia
+// abajo = anterior; tocar a la derecha = siguiente escena, a la izquierda =
+// anterior; mantener pulsado = pausa; Esc = cerrar. Compartir graba el vídeo.
 
 let actual = null;
 const HAB = {
@@ -40,9 +41,17 @@ export function ganchoHTML(f, c) {
 }
 
 // ------------------------------------------------------------ escenas
+// Vídeos de cada regla: 0 = completo, 1 = en 15 segundos, 2 = más ejemplos (si hay material).
+export function videosDe(f) {
+  const vs = [{ v: 0, nombre: "La regla completa", dur: "1 min" }, { v: 1, nombre: "En 15 segundos", dur: "15 s" }];
+  if (f.pals.length >= 12) vs.push({ v: 2, nombre: "Más ejemplos", dur: "40 s" });
+  return vs;
+}
 function escenas(f, c, o) {
   const e = c.esc, S = c.S, A = c.AREA[f.area];
-  const ps = f.pals.slice(0, 14).map(c.pal).filter((p) => p.alts[0]);
+  if (o.v === 1) o = { ...o, corto: true };
+  const off = o.v === 2 ? 6 : 0;
+  const ps = f.pals.slice(off, off + 14).map(c.pal).filter((p) => p.alts[0]);
   const out = [];
 
   // 1 · Gancho
@@ -123,7 +132,7 @@ function escenas(f, c, o) {
   }
 
   // 7 · Fin
-  out.push({ fin: true, html: `<div class="k">Ficha · ${e(A.n)}</div><div class="m">${e(f.titulo)}</div>`, voz: f.formatos.length ? "Ahora, practica esta ficha." : "", dur: 3500 });
+  out.push({ fin: true, html: `<div class="k">Regla · ${e(A.n)}</div><div class="m">${e(f.titulo)}</div>`, voz: f.formatos.length ? "Ahora, entrena esta regla." : "", dur: 3500 });
   return out;
 }
 
@@ -182,17 +191,20 @@ export function abrirReel(f, c, o = {}) {
   const e = c.esc, A = c.AREA[f.area];
   const sc = escenas(f, c, o);
   const sig = o.lista && o.idx != null && o.idx + 1 < o.lista.length ? o.lista[o.idx + 1] : null;
+  const ant = o.lista && o.idx > 0 ? o.lista[o.idx - 1] : null;
+  const otro = (d) => o.onOtro(null, { lista: o.lista, idx: o.idx + d, voz: vozOn, dir: d });
   const root = document.createElement("div");
   root.className = "rp";
   root.innerHTML = `<div class="rp-st">
     <div class="rp-bars">${sc.map(() => "<span><i></i></span>").join("")}</div>
-    <div class="rp-top"><span class="marca">Orto-<br>grafía<br>10</span><span><button data-b="voz" aria-label="Voz">${o.voz !== false ? "Voz" : "Sin voz"}</button><button data-b="x" aria-label="Cerrar">Cerrar</button></span></div>
+    <div class="rp-top"><span class="marca">Orto-<br>grafía<br>10</span><span><button data-b="comp" aria-label="Compartir">Compartir</button><button data-b="voz" aria-label="Voz">${o.voz !== false ? "Voz" : "Sin voz"}</button><button data-b="x" aria-label="Cerrar">Cerrar</button></span></div>
     <div class="rp-esc"></div>
     <div class="rp-tap"><div data-t="-1"></div><div data-t="1"></div></div>
-    <div class="rp-pie"><span><b>${e(f.titulo)}</b>${e(A.n)}${o.corto ? " · reel corto" : ""}${o.lista ? ` · ${o.idx + 1}/${o.lista.length}` : ""}</span><span class="acc">${f.formatos.length ? `<button data-b="prac" aria-label="Practicar">Practicar</button>` : ""}<button data-b="sig" aria-label="Siguiente">Siguiente</button></span></div>
+    <div class="rp-pie"><span><b>${e(f.titulo)}</b>${e(A.n)}</span><span class="acc">${f.formatos.length ? `<button data-b="prac" aria-label="Practicar">Practicar</button>` : ""}<button data-b="sig" aria-label="Siguiente">Siguiente</button></span></div>
   </div>`;
   document.body.appendChild(root);
   document.body.style.overflow = "hidden";
+  if (o.dir) root.querySelector(".rp-st").classList.add(o.dir > 0 ? "sube" : "baja");
   const st = root.querySelector(".rp-st"), cont = root.querySelector(".rp-esc"), tap = root.querySelector(".rp-tap");
   const bars = [...root.querySelectorAll(".rp-bars i")];
   let i = -1, t = 0, pausa = false, hablado = true, vozOn = o.voz !== false, raf = 0, ult = 0, cerrado = false;
@@ -210,7 +222,7 @@ export function abrirReel(f, c, o = {}) {
     } catch { hablado = true; }
   };
   const ir = (k) => {
-    if (k >= sc.length) { if (sig) return o.onOtro(sig, { lista: o.lista, idx: o.idx + 1, voz: vozOn }); i = sc.length - 1; t = sc[i].dur; return; }
+    if (k >= sc.length) { if (sig) return otro(1); i = sc.length - 1; t = sc[i].dur; return; }
     k = Math.max(0, k);
     i = k; t = 0;
     const s = sc[i];
@@ -224,10 +236,10 @@ export function abrirReel(f, c, o = {}) {
     hablar(s.voz);
   };
   const finBotones = () => `<div class="fin-b" style="margin-top:10px">
-      ${f.formatos.length ? `<button data-b="prac">Practicar esta ficha</button>` : ""}
-      ${sig ? `<button data-b="sig" class="sec">Siguiente reel →</button>` : ""}
+      ${f.formatos.length ? `<button data-b="prac">Entrenar esta regla</button>` : ""}
+      ${sig ? `<button data-b="sig" class="sec">Siguiente vídeo</button>` : ""}
       <button data-b="otra" class="sec">Verlo otra vez</button>
-      ${o.corto || o.lista ? `<button data-b="ficha" class="sec">Ver la ficha completa</button>` : ""}
+      <button data-b="ficha" class="sec">Leer la regla</button>
     </div>`;
   const montarFin = (el) => el.querySelectorAll("[data-b]").forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); boton(b.dataset.b); });
   function boton(b) {
@@ -236,19 +248,32 @@ export function abrirReel(f, c, o = {}) {
     if (b === "prac") { cerrar(); return o.onPracticar && o.onPracticar(f.id); }
     if (b === "ficha") { cerrar(); return o.onFicha && o.onFicha(f.id); }
     if (b === "otra") return ir(0);
-    if (b === "sig") { if (sig) return o.onOtro(sig, { lista: o.lista, idx: o.idx + 1, voz: vozOn }); if (i < sc.length - 1) return ir(i + 1); return cerrar(); }
+    if (b === "sig") { if (sig) return otro(1); if (i < sc.length - 1) return ir(i + 1); return cerrar(); }
+    if (b === "comp") {
+      pausa = true; if ("speechSynthesis" in window) speechSynthesis.cancel();
+      const btn = root.querySelector('[data-b="comp"]'); btn.textContent = "Preparando…"; btn.disabled = true;
+      Promise.resolve(o.onCompartir && o.onCompartir(f, o.v || 0)).catch(() => false).then((r) => {
+        if (cerrado) return;
+        pausa = false; btn.disabled = false; btn.textContent = r === false ? "No disponible" : "Compartir";
+        if (r === false) setTimeout(() => { if (!cerrado) btn.textContent = "Compartir"; }, 2500);
+      });
+      return;
+    }
   }
   root.querySelectorAll(".rp-top [data-b], .rp-pie [data-b]").forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); boton(b.dataset.b); });
 
   // Tocar: izquierda = atrás, derecha = adelante; mantener = pausa.
-  let hold = null, porHold = false;
+  let hold = null, porHold = false, y0 = 0;
+  const desliza = (d) => { if (d > 0 && sig) return otro(1); if (d < 0 && ant) return otro(-1); if (d > 0) return ir(sc.length - 1); };
   tap.addEventListener("pointerdown", (ev) => {
-    porHold = false;
+    porHold = false; y0 = ev.clientY;
     hold = setTimeout(() => { porHold = true; pausa = true; if ("speechSynthesis" in window) speechSynthesis.pause(); }, 260);
   });
   tap.addEventListener("pointerup", (ev) => {
     clearTimeout(hold);
-    if (porHold) { pausa = false; if ("speechSynthesis" in window) speechSynthesis.resume(); return; }
+    if (porHold && Math.abs(ev.clientY - y0) < 40) { pausa = false; if ("speechSynthesis" in window) speechSynthesis.resume(); return; }
+    pausa = false;
+    if (Math.abs(ev.clientY - y0) > 50) return desliza(ev.clientY < y0 ? 1 : -1);
     const d = +ev.target.dataset.t || 1;
     ir(i + d);
   });
@@ -257,9 +282,14 @@ export function abrirReel(f, c, o = {}) {
     if (ev.key === "Escape") cerrar();
     else if (ev.key === "ArrowRight") ir(i + 1);
     else if (ev.key === "ArrowLeft") ir(i - 1);
+    else if (ev.key === "ArrowDown") desliza(1);
+    else if (ev.key === "ArrowUp") desliza(-1);
     else if (ev.key === " ") { pausa = !pausa; ev.preventDefault(); }
   };
   document.addEventListener("keydown", tecla);
+  let rueda = 0;
+  root.addEventListener("wheel", (ev) => { ev.preventDefault(); const ahora = Date.now(); if (ahora - rueda < 700 || Math.abs(ev.deltaY) < 25) return; rueda = ahora; desliza(ev.deltaY > 0 ? 1 : -1); }, { passive: false });
+  tap.style.touchAction = "none";
   const vis = () => { if (document.hidden) { pausa = true; if ("speechSynthesis" in window) speechSynthesis.cancel(); } else pausa = false; };
   document.addEventListener("visibilitychange", vis);
 
@@ -288,4 +318,70 @@ export function abrirReel(f, c, o = {}) {
   ir(0);
   raf = requestAnimationFrame(bucle);
   return actual;
+}
+
+// ------------------------------------------------------------ compartir el vídeo
+// Graba en un lienzo 720×1280 una versión del reel (gancho, regla, ejemplos,
+// truco y cierre con «Ortografía10.com») con MediaRecorder y la comparte con
+// la Web Share API (o la descarga si el navegador no deja compartir archivos).
+// La voz del navegador no se puede grabar: el vídeo va sin sonido, con texto.
+export async function compartirVideo(f, c, o = {}) {
+  const W = 720, H = 1280, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const x = cv.getContext("2d");
+  if (!cv.captureStream || !window.MediaRecorder) return false;
+  try { await Promise.all([document.fonts.load('800 60px "P10"'), document.fonts.load('600 30px "P10"')]); } catch {}
+  const off = o.v === 2 ? 6 : 0;
+  const ps = f.pals.slice(off, off + 8).map(c.pal).filter((p) => p.alts[0]);
+  const esc = [];
+  if (ps.length) esc.push({ k: "¿Cuál está bien?", mal: ps[0].alts[0], bien: ps[0].w, dur: 3200 });
+  else esc.push({ k: c.AREA[f.area].n, t: f.titulo, dur: 2600 });
+  esc.push({ k: "La regla", t: f.regla, dur: 1800 + f.regla.split(/\s+/).length * 260, peq: true });
+  if (ps.length > 1) esc.push({ k: "Así se escribe", lista: ps.slice(0, 4).map((p) => p.w), dur: 3600, claro: true });
+  if (f.truco && o.v !== 1) esc.push({ k: "Truco", t: f.truco, dur: 1800 + f.truco.split(/\s+/).length * 260 });
+  esc.push({ fin: true, k: "Aprende ortografía en", t: "Ortografía10.com", sub: f.titulo, dur: 3000, claro: true });
+  const total = esc.reduce((s, e) => s + e.dur, 0);
+
+  const envolver = (txt, ancho) => {
+    const ws = String(txt).split(/\s+/), ls = []; let l = "";
+    for (const w of ws) { const p = l ? l + " " + w : w; if (x.measureText(p).width > ancho && l) { ls.push(l); l = w; } else l = p; }
+    if (l) ls.push(l); return ls;
+  };
+  const pinta = (t) => {
+    let acc = 0, j = 0; while (j < esc.length - 1 && t >= acc + esc[j].dur) acc += esc[j++].dur;
+    const e = esc[j], fondo = e.claro ? "#fff" : "#000", tinta = e.claro ? "#000" : "#fff";
+    x.fillStyle = fondo; x.fillRect(0, 0, W, H); x.fillStyle = tinta; x.textBaseline = "alphabetic";
+    // barras
+    let a2 = 0; esc.forEach((s, k) => { const bw = (W - 60 - (esc.length - 1) * 6) / esc.length, bx = 30 + k * (bw + 6); x.globalAlpha = .35; x.fillRect(bx, 40, bw, 5); x.globalAlpha = 1; x.fillRect(bx, 40, bw * Math.max(0, Math.min(1, (t - a2) / s.dur)), 5); a2 += s.dur; });
+    x.font = '800 30px "P10", Arial'; x.fillText("Ortografía10.com", 30, 100);
+    x.font = '600 26px "P10", Arial'; x.fillText(e.k, 60, 420);
+    if (e.mal) {
+      const p = Math.min(1, Math.max(0, (t - acc - 1200) / 500));
+      x.font = '800 92px "P10", Arial'; x.fillText(e.mal, 60, 560); x.fillText(e.bien, 60, 720);
+      if (p > 0) { x.fillRect(50, 528, (x.measureText(e.mal).width + 20) * p, 10); x.fillRect(50, 735, (x.measureText(e.bien).width + 20) * p, 8); }
+    } else if (e.lista) {
+      x.font = '800 70px "P10", Arial'; e.lista.forEach((w, k) => { if (t - acc > k * 600) x.fillText(w, 60, 540 + k * 110); });
+    } else if (e.fin) {
+      x.font = '800 72px "P10", Arial'; x.fillText(e.t, 60, 560);
+      x.font = '600 32px "P10", Arial'; envolver(e.sub, W - 120).slice(0, 3).forEach((l, k) => x.fillText(l, 60, 640 + k * 44));
+    } else {
+      const fs = e.peq ? (e.t.length > 160 ? 36 : 44) : (e.t.length > 70 ? 48 : 64);
+      x.font = `800 ${fs}px "P10", Arial`; envolver(e.t, W - 120).slice(0, 12).forEach((l, k) => x.fillText(l, 60, 500 + k * fs * 1.25));
+    }
+  };
+  const tipos = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"];
+  const mime = tipos.find((m) => MediaRecorder.isTypeSupported(m)) || "";
+  const rec = new MediaRecorder(cv.captureStream(30), mime ? { mimeType: mime, videoBitsPerSecond: 2500000 } : {});
+  const trozos = []; rec.ondataavailable = (ev) => ev.data.size && trozos.push(ev.data);
+  const fin = new Promise((r) => rec.onstop = r);
+  pinta(0); rec.start(250);
+  const t0 = performance.now();
+  await new Promise((r) => { const iv = setInterval(() => { const t = performance.now() - t0; pinta(Math.min(t, total - 1)); if (t >= total) { clearInterval(iv); r(); } }, 33); });
+  rec.stop(); await fin;
+  const tipo = (rec.mimeType || mime || "video/webm").split(";")[0], ext = tipo.includes("mp4") ? "mp4" : "webm";
+  const file = new File([new Blob(trozos, { type: tipo })], `ortografia10-${f.id.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.${ext}`, { type: tipo });
+  const texto = `${f.titulo} · Ortografía10.com`;
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: "Ortografía10.com", text: texto }); return; } catch (err) { if (err && err.name === "AbortError") return; }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
 }

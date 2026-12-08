@@ -361,6 +361,16 @@
     h2 + .score { border-top: 0; margin-top: 0; }
     .def { grid-template-columns: 1fr; gap: 0; margin-bottom: 14px; }
     .def dt { margin-top: 10px; }
+    /* Vídeos cortos (2026-12-08): lista por regla y scroll vertical */
+    .lab-a { margin: 18px 0 6px; font-size: 13px; font-weight: 700; }
+    .fila-r { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; width: 100%; background: none; border: 0; border-bottom: 1px solid #000; padding: 12px 0; text-align: left; font-size: 15px; }
+    .fila-r .n { font-weight: 600; }
+    .fila-r .v { font-size: 13px; white-space: nowrap; }
+    .tag { display: inline-block; margin-left: 8px; border: 1px solid #000; padding: 0 6px; font-size: 12px; font-weight: 700; }
+    .rp-st.sube { animation: rpSube .35s ease both; } .rp-st.baja { animation: rpBaja .35s ease both; }
+    @keyframes rpSube { from { transform: translateY(100%); } } @keyframes rpBaja { from { transform: translateY(-100%); } }
+    .rp-top button:disabled { opacity: 1; }
+    h2 + .tabla { border-top: 0; }
   </style>
 </head>
 <body>

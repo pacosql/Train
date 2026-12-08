@@ -20,7 +20,7 @@
 const V = new URL(import.meta.url).searchParams.get("v") || "0";
 const S = await import("../silabas.js");
 const { CATS, catDe } = await import("../nota.js?app=" + V);
-const { abrirReel, ganchoHTML } = await import("./reels.js?v=" + V);
+const { abrirReel, videosDe, compartirVideo } = await import("./reels.js?v=" + V);
 
 const CFG = window.ORTOGRAFIA10_CONFIG;
 const $main = document.getElementById("main");
@@ -691,8 +691,8 @@ function fichas(abrir = null) {
   sesion = null; pararReloj();
   if (abrir) return ficha(abrir);
   scrollTo(0, 0);
-  $main.innerHTML = `<button class="volver" id="vol">← Menú</button><h2>Fichas</h2>
-    <p class="sub">Cada ficha es una regla: qué dice, ejemplos, excepciones y un truco, con su reel y sus ejercicios. Tu acierto en cada una sale en la barra.</p>
+  $main.innerHTML = `<button class="volver" id="vol">← Menú</button><h2>Reglas</h2>
+    <p class="sub">Cada regla con lo que dice, ejemplos, excepciones y un truco, con sus vídeos y sus ejercicios. Tu acierto en cada una sale en la barra.</p>
     <input class="txt" id="q" placeholder="Buscar: mb, esdrújula, porque, h…" value="${esc(fTexto)}" style="font-size:17px;font-weight:500">
     <div class="chips"><button class="chip ${fArea === "todas" ? "on" : ""}" data-a="todas">Todas</button>${AREAS.map((a) => `<button class="chip ${fArea === a.id ? "on" : ""}" data-a="${a.id}">${esc(a.n)}</button>`).join("")}</div>
     <div id="l"></div>`;
@@ -705,7 +705,7 @@ function fichas(abrir = null) {
       if (!fs.length) return "";
       return `<h3>${esc(a.n)}</h3>` + fs.map((f) => { const s = statsFicha(f.id); return `<button class="ficha-c" data-f="${f.id}"><b>${esc(f.titulo)}</b><small>${esc(f.cursoTxt)}${HABILIDAD[f.id] ? " · habilidad" : ""}${s.n ? ` · ${s.ok}/${s.n} bien` : ""}${f.formatos.length ? "" : " · solo teoría"}</small>${s.n ? `<div class="bar"><i style="width:${(s.nota ?? 0) * 10}%"></i></div>` : ""}</button>`; }).join("");
     }).join("");
-    $main.querySelector("#l").innerHTML = l || `<p class="sub">No hay fichas con eso.</p>`;
+    $main.querySelector("#l").innerHTML = l || `<p class="sub">No hay reglas con eso.</p>`;
     $main.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => ficha(b.dataset.f));
   };
   $main.querySelector("#q").oninput = (e) => { fTexto = e.target.value; pinta(); };
@@ -719,7 +719,7 @@ function ficha(id) {
   const errores = f.pals.slice(0, 6).map((i) => pal(i)).filter((p) => p.alts[0]);
   const frases = [...(f.man.hueco || []).slice(0, 2).map((m) => m.q.replace("___", `«${m.o[m.a]}»`)), ...(f.man.caza || []).filter((m) => m.mal).slice(0, 1).map((m) => `${m.q.replace(m.mal, m.bien)}`)];
   const clasifica = f.formatos.includes("clase");
-  $main.innerHTML = `<button class="volver" id="vol">← Fichas</button>
+  $main.innerHTML = `<button class="volver" id="vol">← Reglas</button>
     <div class="ficha-d"><div class="etq">${esc(A.n)} · ${esc(f.cursoTxt)}</div><h2>${esc(f.titulo)}</h2>
     <p class="lab">Regla</p><p>${esc(f.regla)}</p>
     ${ejemplos.length ? `<p class="lab">Ejemplos</p><div class="ejs">${ejemplos.map((e) => `<span>${e}</span>`).join("")}</div>` : ""}
@@ -728,11 +728,11 @@ function ficha(id) {
     ${errores.length ? `<p class="lab">Errores típicos</p><p>${errores.map((p) => `<s>${esc(p.alts[0])}</s> → <b>${esc(p.w)}</b>`).join(" · ")}</p>` : ""}
     ${f.truco ? `<div class="truco">${esc(f.truco)}</div>` : ""}
     ${s.n ? `<p class="lab">Tú</p><p>${s.ok} de ${s.n} bien${s.nota != null ? ` · nota reciente ${f2(s.nota)}` : ""}</p>` : ""}</div>
-    <button class="btn neg big" id="reel" style="margin-top:8px">Ver el reel</button>
-    ${f.formatos.length ? `<button class="btn big" id="prac" style="margin-top:10px">Practicar esta ficha</button>` : `<p class="sub" style="margin-top:10px">Esta ficha aún no tiene ejercicios propios: practica su área.</p><button class="btn big" id="praca">Practicar ${esc(A.n)}</button>`}
-    ${clasifica ? `<button class="btn big" id="clas" style="margin-top:10px">↔Clasifica: aguda, llana o esdrújula</button>` : ""}`;
+    <button class="btn neg big" id="reel" style="margin-top:8px">Ver los vídeos de esta regla</button>
+    ${f.formatos.length ? `<button class="btn big" id="prac" style="margin-top:10px">Entrenar esta regla</button>` : `<p class="sub" style="margin-top:10px">Esta regla aún no tiene ejercicios propios: entrena su área.</p><button class="btn big" id="praca">Entrenar ${esc(A.n)}</button>`}
+    ${clasifica ? `<button class="btn big" id="clas" style="margin-top:10px">Clasifica: aguda, llana o esdrújula</button>` : ""}`;
   $main.querySelector("#vol").onclick = () => fichas();
-  $main.querySelector("#reel").onclick = () => verReel(id);
+  $main.querySelector("#reel").onclick = () => verRegla(id);
   const p = $main.querySelector("#prac"); if (p) p.onclick = () => practicar({ ficha: id });
   const pa = $main.querySelector("#praca"); if (pa) pa.onclick = () => practicar({ area: f.area });
   const c = $main.querySelector("#clas"); if (c) c.onclick = () => practicar({ ficha: id, formato: "clase" });
@@ -755,20 +755,57 @@ function recomendados() {
     return { f, p, por, visto: v[f.id] || 0 };
   }).sort((a, b) => b.p - a.p);
 }
+// Vídeos cortos: «Empezar a ver para tu nivel» (feed adaptativo con scroll
+// vertical, como Instagram) o elegir una regla y ver sus vídeos (cada regla
+// tiene varios: completo, en 15 segundos y, si hay material, más ejemplos).
 function reels() {
   sesion = null; pararReloj(); scrollTo(0, 0);
-  const l = recomendados(), nv = nivel(notas().global);
+  const l = recomendados();
+  const porArea = AREAS.map((a) => ({ a, fs: l.filter((x) => x.f.area === a.id) })).filter((x) => x.fs.length);
+  const etq = (x) => (x.f && statsFicha(x.f.id).fallosRec ? `<span class="tag">${esc(x.por)}</span>` : "");
   $main.innerHTML = `<button class="volver" id="vol">← Menú</button><h2>Vídeos cortos</h2>
-    <p class="sub">Vídeos cortos (con voz: sube el volumen) de cada ficha. Primero los de tus fallos y tus áreas flojas. Toca a la derecha para saltar, mantén pulsado para pausar.</p>
-    <button class="btn neg big" id="todo">Ver seguidos</button>
-    <div class="reels" style="margin-top:14px">${l.slice(0, 24).map(({ f, por, visto }) => `<button class="reel-c ${visto ? "visto" : ""}" data-r="${f.id}"><span class="por">${esc(por)}</span><span class="play">${visto ? "Visto" : "Ver"}</span><span class="gancho">${ganchoHTML(f, ctx())}</span><span><b>${esc(f.titulo)}</b><br><small>${esc(AREA[f.area].n)}</small></span></button>`).join("")}</div>`;
+    <p class="sub">Con voz: sube el volumen. Desliza hacia arriba para pasar al siguiente; también avanzan solos.</p>
+    <button class="btn neg big" id="todo">Empezar a ver para tu nivel</button>
+    <p class="sub" style="margin-top:8px">Adaptativo: primero las reglas que has fallado hace poco y las de tu nivel.</p>
+    <h3>Por regla</h3>
+    <input class="txt" id="bus" placeholder="Buscar una regla" autocomplete="off">
+    <div id="lr"></div>`;
+  const pinta = (q = "") => {
+    const n = q.trim().toLowerCase();
+    $main.querySelector("#lr").innerHTML = porArea.map(({ a, fs }) => {
+      const v = fs.filter((x) => !n || x.f.titulo.toLowerCase().includes(n) || a.n.toLowerCase().includes(n));
+      if (!v.length) return "";
+      return `<p class="lab-a">${esc(a.n)}</p><div class="tabla">${v.map((x) => `<button class="fila-r" data-regla="${x.f.id}"><span class="n">${esc(x.f.titulo)}${etq(x)}</span><span class="v">${videosDe(x.f).length} vídeos</span></button>`).join("")}</div>`;
+    }).join("") || `<p class="sub">No hay reglas con eso.</p>`;
+    $main.querySelectorAll("[data-regla]").forEach((b) => b.onclick = () => verRegla(b.dataset.regla));
+  };
+  pinta();
+  $main.querySelector("#bus").oninput = (e) => pinta(e.target.value);
   $main.querySelector("#vol").onclick = menu;
-  const lista = l.slice(0, 24).map((x) => x.f.id);
-  $main.querySelector("#todo").onclick = () => verReel(lista[0], { lista, idx: 0 });
-  $main.querySelectorAll("[data-r]").forEach((b) => b.onclick = () => verReel(b.dataset.r, { lista, idx: lista.indexOf(b.dataset.r) }));
+  $main.querySelector("#todo").onclick = () => {
+    const lista = recomendados().map((x) => ({ id: x.f.id, v: 0 }));
+    verReel(lista[0].id, { lista, idx: 0 });
+  };
+}
+// Una regla: sus vídeos, uno detrás de otro.
+function verRegla(id) {
+  sesion = null; pararReloj(); scrollTo(0, 0);
+  const f = FICHAS[id], vs = videosDe(f), st = statsFicha(id);
+  $main.innerHTML = `<button class="volver" id="vol">← Vídeos cortos</button>
+    <p class="lab-a" style="margin-top:12px">${esc(AREA[f.area].n)}</p><h2>${esc(f.titulo)}</h2>
+    ${st.fallosRec ? `<p class="sub"><span class="tag">Fallaste ${st.fallosRec} hace poco</span></p>` : ""}
+    <div class="tabla">${vs.map((x, i) => `<button class="fila-r" data-v="${i}"><span class="n">${esc(x.nombre)}</span><span class="v">${esc(x.dur)}</span></button>`).join("")}</div>
+    <button class="btn neg big" id="todos" style="margin-top:14px">Ver los ${vs.length} seguidos</button>
+    <button class="btn big" id="regla" style="margin-top:10px">Leer la regla</button>`;
+  const lista = vs.map((x) => ({ id, v: x.v }));
+  $main.querySelector("#vol").onclick = reels;
+  $main.querySelector("#regla").onclick = () => ficha(id);
+  $main.querySelector("#todos").onclick = () => verReel(id, { lista, idx: 0 });
+  $main.querySelectorAll("[data-v]").forEach((b) => b.onclick = () => verReel(id, { lista, idx: +b.dataset.v }));
 }
 function ctx() { return { D, FICHAS, AREA, S, esc, pal, shuffle: (a) => shuffle(a), pick: (a) => pick(a), GEN, generar }; }
 function verReel(id, o = {}) {
+  if (o.lista && o.idx != null && o.lista[o.idx]) { id = o.lista[o.idx].id; o = { ...o, v: o.lista[o.idx].v }; }
   const v = vistos(); v[id] = (v[id] || 0) + 1; if (U) ls.set("vistos." + U.id, v);
   abrirReel(FICHAS[id], ctx(), {
     ...o,
@@ -777,6 +814,7 @@ function verReel(id, o = {}) {
     onPracticar: (fid) => { if (sesion && sesion.ficha === fid) return; if (sesion) { sesion.ficha = fid; sesion.area = null; sesion.formato = null; siguiente(); } else practicar({ ficha: fid }); },
     onFicha: (fid) => { sesion = null; ficha(fid); },
     onOtro: (fid, o2) => verReel(fid, o2),
+    onCompartir: (f, v2) => compartirVideo(f, ctx(), { v: v2 }),
   });
 }
 
