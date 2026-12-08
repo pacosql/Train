@@ -1,7 +1,7 @@
 // Ortografía 10 — pestaña «Citas»: frases de grandes autores del español para
 // elegir cuáles saldrán como «Frase del día» en la app (ortografia10/app/).
 // Cada cita se vota Sí/No (ortografia10_votos, tipo = "cita:<id>").
-// Formato: [texto, autor, obra]. Solo citas literales con su obra. En la obra,
+// Formato: [texto, autor, obra, nueva]. Si la autoría no está documentada, obra = "atribuida". Solo citas literales con su obra. En la obra,
 // *cursiva* para libros y obras completas, «comillas» para poemas y artículos.
 
 const h = (s) => { let x = 5381; for (const c of s) x = ((x * 33) ^ c.charCodeAt(0)) >>> 0; return x.toString(36); };
@@ -79,6 +79,26 @@ const LISTA = [
   ["Muchos años después, frente al pelotón de fusilamiento, el coronel Aureliano Buendía había de recordar aquella tarde remota en que su padre lo llevó a conocer el hielo.", "Gabriel García Márquez", "*Cien años de soledad*"],
   ["El mundo era tan reciente, que muchas cosas carecían de nombre, y para mencionarlas había que señalarlas con el dedo.", "Gabriel García Márquez", "*Cien años de soledad*"],
   ["La vida no es la que uno vivió, sino la que uno recuerda y cómo la recuerda para contarla.", "Gabriel García Márquez", "*Vivir para contarla*"],
+  // Tanda 2026-12-08: pensadas para compartir (sobre la lengua, leer y escribir bien)
+  ["Jubilemos la ortografía, terror del ser humano desde la cuna.", "Gabriel García Márquez", "«Botella al mar para el dios de las palabras» (discurso, Zacatecas, 1997)", 1],
+  ["Nadie ha de leer lágrima donde diga lagrima ni confundirá revólver con revolver.", "Gabriel García Márquez", "«Botella al mar para el dios de las palabras» (discurso, Zacatecas, 1997)", 1],
+  ["Simplifiquemos la gramática antes de que la gramática termine por simplificarnos a nosotros.", "Gabriel García Márquez", "«Botella al mar para el dios de las palabras» (discurso, Zacatecas, 1997)", 1],
+  ["Limpia, fija y da esplendor.", "Real Academia Española", "lema de la institución (1713)", 1],
+  ["La claridad es la cortesía del filósofo.", "José Ortega y Gasset", "*¿Qué es filosofía?*", 1],
+  ["Llaneza, muchacho; no te encumbres, que toda afectación es mala.", "Miguel de Cervantes", "*Don Quijote de la Mancha*", 1],
+  ["La verdad es la verdad, dígala Agamenón o su porquero.", "Antonio Machado", "*Juan de Mairena*", 1],
+  ["Se llevaron el oro y nos dejaron el oro… Se lo llevaron todo y nos dejaron todo… Nos dejaron las palabras.", "Pablo Neruda", "*Confieso que he vivido*", 1],
+  ["Cada libro, cada tomo que ves, tiene alma. El alma de quien lo escribió y el alma de quienes lo leyeron y vivieron y soñaron con él.", "Carlos Ruiz Zafón", "*La sombra del viento*", 1],
+  ["Aprendí a leer a los cinco años… Es la cosa más importante que me ha pasado en la vida.", "Mario Vargas Llosa", "«Elogio de la lectura y la ficción» (discurso del Nobel, 2010)", 1],
+  ["El que no inventa, no vive.", "Ana María Matute", "«En el bosque» (discurso de ingreso en la RAE, 1998)", 1],
+  ["El olvido es la única venganza y el único perdón.", "Jorge Luis Borges", "«Fragmentos de un evangelio apócrifo»", 1],
+  ["El tiempo es la sustancia de que estoy hecho.", "Jorge Luis Borges", "«Nueva refutación del tiempo»", 1],
+  ["En la calle, codo a codo, somos mucho más que dos.", "Mario Benedetti", "«Te quiero»", 1],
+  ["No te quedes inmóvil al borde del camino.", "Mario Benedetti", "«No te salves»", 1],
+  ["Lo urgente no deja tiempo para lo importante.", "Quino", "*Mafalda*", 1],
+  ["Uno no es lo que es por lo que escribe, sino por lo que ha leído.", "Jorge Luis Borges", "atribuida", 1],
+  ["Las palabras nunca alcanzan cuando lo que hay que decir desborda el alma.", "Julio Cortázar", "atribuida", 1],
+  ["Cuando creíamos que teníamos todas las respuestas, de pronto, cambiaron todas las preguntas.", "Mario Benedetti", "atribuida", 1],
 ];
 
-export const CITAS = LISTA.map(([t, autor, obra]) => ({ id: h(t), t, autor, obra }));
+export const CITAS = LISTA.map(([t, autor, obra, nueva]) => ({ id: h(t), t, autor, obra, nueva: !!nueva }));

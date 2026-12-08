@@ -2558,16 +2558,17 @@ let filtroCitas = null;
 function citas() {
   const v = votos(), voto = (c) => v["cita:" + c.id] || 0;
   const sin = CITAS.filter((c) => !voto(c)), si = CITAS.filter((c) => voto(c) > 0), no = CITAS.filter((c) => voto(c) === -1);
-  if (!filtroCitas) filtroCitas = sin.length ? "sin" : "si";
-  const lista = { sin, si, no, todas: CITAS }[filtroCitas];
+  const nuevas = CITAS.filter((c) => c.nueva);
+  if (!filtroCitas) filtroCitas = nuevas.some((c) => !voto(c)) ? "nuevas" : sin.length ? "sin" : "si";
+  const lista = { sin, nuevas, si, no, todas: CITAS }[filtroCitas];
   const tarjeta = (c) => `<div class="tarjeta ${voto(c) > 0 ? "like" : voto(c) === -1 ? "dislike" : ""}">
       <p style="font-family:Georgia,serif;font-size:19px;line-height:1.35;margin:0 0 8px">«${esc(c.t)}»</p>
-      <div class="orig">${esc(c.autor)}, ${esc(c.obra).replace(/\*([^*]+)\*/g, "<i>$1</i>")}</div>
+      <div class="orig">${esc(c.autor)}${c.obra === "atribuida" ? " (atribuida)" : ", " + esc(c.obra).replace(/\*([^*]+)\*/g, "<i>$1</i>")}${c.nueva ? " <small>nueva</small>" : ""}</div>
       <div class="pie">${botonesVoto("cita:" + c.id, voto(c))}</div></div>`;
   $main.innerHTML = `
     <h2>Citas</h2>
     <p class="sub">Frases de quienes mejor han escrito en español, para elegir las que saldrán como «Frase del día» en la app. Di Sí o No a cada una. Llevas ${si.length} elegidas y ${no.length} descartadas de ${CITAS.length}.</p>
-    <div class="filtros">${[["sin", "Sin valorar", sin], ["si", "Elegidas", si], ["no", "Descartadas", no], ["todas", "Todas", CITAS]].map(([k, n, l]) => `<button data-fc="${k}" class="${filtroCitas === k ? "on" : ""}">${n} (${l.length})</button>`).join("")}</div>
+    <div class="filtros">${[["sin", "Sin valorar", sin], ["nuevas", "Nuevas para compartir", nuevas], ["si", "Elegidas", si], ["no", "Descartadas", no], ["todas", "Todas", CITAS]].map(([k, n, l]) => `<button data-fc="${k}" class="${filtroCitas === k ? "on" : ""}">${n} (${l.length})</button>`).join("")}</div>
     ${lista.length ? lista.map(tarjeta).join("") : `<p class="sub">${filtroCitas === "sin" ? "Ya las has valorado todas." : "Ninguna todavía."}</p>`}`;
   $main.querySelectorAll("[data-fc]").forEach((b) => b.onclick = () => { filtroCitas = b.dataset.fc; citas(); });
   enganchaVotos($main, () => setTimeout(() => { if (tab === "citas") { const y = scrollY; citas(); scrollTo(0, y); } }, 400));
