@@ -109,7 +109,7 @@ function aplicarServidor() {
 }
 
 // ------------------------------------------------------------ votos y estadísticas locales
-// Voto por tipo: -1 = , 1-5 = con sus estrellas (un recién dado
+// Voto por tipo: -1 = no, -2 = ya he visto uno similar (repetido: tampoco sale), 1-5 = con sus estrellas (un recién dado
 // empieza en 3 ). En Supabase va igual en «valor» (0 = voto quitado).
 const votos = () => ls.get("votos", {});
 const PESO = { 1: 1.5, 2: 2, 3: 3, 4: 4.5, 5: 6 }; // cuánto más sale al jugar
@@ -118,6 +118,7 @@ function votar(tipo, accion) {
   let nuevo;
   if (accion === "up") nuevo = antes > 0 ? 0 : 3;
   else if (accion === "down") nuevo = antes === -1 ? 0 : -1;
+  else if (accion === "similar") nuevo = antes === -2 ? 0 : -2; // ya he visto uno similar (repetido)
   else nuevo = +accion; // 1-5 estrellas
   if (nuevo) v[tipo] = nuevo; else delete v[tipo];
   ls.set("votos", v);
@@ -2293,7 +2294,7 @@ const puntos = (n) => "●".repeat(n) + "○".repeat(3 - n);
 function siguienteTipo(ultimo, forzado) {
   if (forzado) return TIPO[forzado];
   const v = votos();
-  let pool = TIPOS.filter((t) => v[t.id] !== -1 && t.id !== ultimo);
+  let pool = TIPOS.filter((t) => !(v[t.id] < 0) && t.id !== ultimo);
   if (!pool.length) pool = TIPOS.filter((t) => t.id !== ultimo);
   const peso = (t) => (v[t.id] > 0 ? PESO[v[t.id]] : 1);
   let r = Math.random() * pool.reduce((s, t) => s + peso(t), 0);
@@ -2507,7 +2508,7 @@ function citas() {
 
 function botonesVoto(id, v, siempreEstrellas = false) {
   return `<span class="votos" data-vt="${id}">
-    <button class="voto ${v > 0 ? "on" : ""}" data-voto="up" aria-label="Me gusta">Sí</button><button class="voto ${v === -1 ? "on" : ""}" data-voto="down" aria-label="No me gusta">No</button>
+    <button class="voto ${v > 0 ? "on" : ""}" data-voto="up" aria-label="Me gusta">Sí</button><button class="voto ${v === -1 ? "on" : ""}" data-voto="down" aria-label="No me gusta">No</button>${TIPO[id] ? `<button class="voto similar ${v === -2 ? "on" : ""}" data-voto="similar">Ya he visto uno similar</button>` : ""}
     ${v > 0 || siempreEstrellas ? `<span class="estrellas" title="¿Cuánto te gusta?">${[1, 2, 3, 4, 5].map((n) => `<button data-voto="${n}" class="${n <= v ? "on" : ""}" aria-label="${n} estrellas">${n}</button>`).join("")}</span>` : ""}
   </span>`;
 }
@@ -2517,7 +2518,7 @@ function enganchaVotos(root, despues) {
     const id = cont.dataset.vt; const nuevo = votar(id, b.dataset.voto);
     root.querySelectorAll(`[data-vt="${id}"]`).forEach((x) => { x.outerHTML = botonesVoto(id, nuevo); });
     enganchaVotos(root, despues);
-    toast(nuevo > 0 ? `${nuevo}/5 · ${TXT[nuevo]}${b.dataset.voto === "up" ? " · puntúa de 1 a 5" : ""}` : nuevo === -1 ? "No: ya no te saldrá" : "Voto quitado");
+    toast(nuevo > 0 ? `${nuevo}/5 · ${TXT[nuevo]}${b.dataset.voto === "up" ? " · puntúa de 1 a 5" : ""}` : nuevo === -1 ? "No: ya no te saldrá" : nuevo === -2 ? "Repetido: apuntado como parecido a otro, ya no te saldrá" : "Voto quitado");
     if (despues) despues(b.dataset.voto, nuevo);
   }));
 }
@@ -2530,19 +2531,20 @@ function valorar() {
   const sinValorar = TIPOS.filter((t) => !v[t.id]).sort((a, b) => saltados.indexOf(a.id) - saltados.indexOf(b.id));
   if (!filtro) filtro = sinValorar.length ? "sin" : "todos";
   const uno = filtro === "sin";
-  const lista = uno ? sinValorar.slice(0, 1) : TIPOS.filter((t) => filtro === "todos" || (filtro === "up" && v[t.id] > 0) || (filtro === "down" && v[t.id] === -1));
+  const lista = uno ? sinValorar.slice(0, 1) : TIPOS.filter((t) => filtro === "todos" || (filtro === "up" && v[t.id] > 0) || (filtro === "down" && v[t.id] === -1) || (filtro === "similar" && v[t.id] === -2));
   const n = (f) => TIPOS.filter(f).length;
   $main.innerHTML = `
     <h2>¿Qué ejercicios te gustan?</h2>
-    <p class="sub">${TIPOS.length} tipos, sacados de Projet Voltaire, de cuentas de ortografía de Instagram, de olimpiadas y concursos de ortografía (Concurso Hispanoamericano, Olimpiada de Lengua, spelling bees), de lo que ya teníamos en Orto y de juegos de palabras. «Viral» y «adictivo» son mi estimación, no un dato medido. Con «Sí» puntúas de 1 a 5: cuanto más alta la nota, más te sale al jugar. Los «No» dejan de salir.</p>
+    <p class="sub">${TIPOS.length} tipos, sacados de Projet Voltaire, de cuentas de ortografía de Instagram, de olimpiadas y concursos de ortografía (Concurso Hispanoamericano, Olimpiada de Lengua, spelling bees), de lo que ya teníamos en Orto y de juegos de palabras. «Viral» y «adictivo» son mi estimación, no un dato medido. Con «Sí» puntúas de 1 a 5: cuanto más alta la nota, más te sale al jugar. Los «No» y los repetidos («Ya he visto uno similar») dejan de salir.</p>
     <div class="filtros">
       <button data-f="todos" class="${filtro === "todos" ? "on" : ""}">Todos ${TIPOS.length}</button>
       <button data-f="sin" class="${filtro === "sin" ? "on" : ""}">Sin valorar ${n((t) => !v[t.id])}</button>
       <button data-f="up" class="${filtro === "up" ? "on" : ""}">Sí ${n((t) => v[t.id] > 0)}</button>
       <button data-f="down" class="${filtro === "down" ? "on" : ""}">No ${n((t) => v[t.id] === -1)}</button>
+      <button data-f="similar" class="${filtro === "similar" ? "on" : ""}">Repetidos ${n((t) => v[t.id] === -2)}</button>
     </div>
-    ${uno && lista.length ? `<p class="quedan">Quedan <b>${sinValorar.length}</b> sin valorar. Toca No, Sí (un 3) o directamente un número del 1 al 5: pasa solo al siguiente.</p>` : ""}
-    ${lista.map((t) => { const st = (s.tipos || {})[t.id]; return `<article class="tarjeta ${v[t.id] > 0 ? "like" : v[t.id] === -1 ? "dislike" : ""}">
+    ${uno && lista.length ? `<p class="quedan">Quedan <b>${sinValorar.length}</b> sin valorar. Toca No, Sí (un 3), un número del 1 al 5 o «Ya he visto uno similar» si se repite con otro: pasa solo al siguiente.</p>` : ""}
+    ${lista.map((t) => { const st = (s.tipos || {})[t.id]; return `<article class="tarjeta ${v[t.id] > 0 ? "like" : v[t.id] < 0 ? "dislike" : ""}">
       <h3><span>${t.e}</span>${esc(t.n)}</h3><div class="orig">${esc(t.orig)}</div>
       <p>${esc(t.desc)}</p><p class="ej">Ejemplo: ${esc(t.ej)}</p>${VA[t.id] ? `<p class="va"><span>Viral ${puntos(VA[t.id][0])}</span><span>Adictivo ${puntos(VA[t.id][1])}</span><br>${esc(VA[t.id][2])}</p>` : ""}
       <div class="pie"><button class="probar" data-probar="${t.id}">Probar${st ? ` · ${st[1]}/${st[0]}` : ""}</button>${botonesVoto(t.id, v[t.id] || 0, uno)}</div>
