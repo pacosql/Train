@@ -48,7 +48,12 @@ export function videosDe(f) {
   if (f.pals.length >= 12) vs.push({ v: 2, nombre: "Más ejemplos", dur: "40 s" });
   return vs;
 }
-function escenas(f, c, o) {
+function azar(str) {
+  let h = 2166136261; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return () => { h += 0x6d2b79f5; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+export function escenas(f, c, o) {
+  const rnd = azar(f.id + ":" + (o.v || 0));
   const e = c.esc, S = c.S, A = c.AREA[f.area];
   if (o.v === 1) o = { ...o, corto: true };
   const off = o.v === 2 ? 6 : 0;
@@ -61,12 +66,12 @@ function escenas(f, c, o) {
     const cl = corto(o.fallo.bien) && corto(o.fallo.mal) ? "t" : "m";
     out.push({
       html: `<div class="k">Antes has fallado esta</div><div class="vs">${o.fallo.mal ? `<div class="fila-vs"><div class="${cl} tacha" style="--d:.9s">${e(o.fallo.mal)}</div>${etq("Mal", 1.1)}</div>` : ""}<div class="fila-vs"><div class="${cl} buena" style="--d:1.4s">${e(o.fallo.bien)}</div>${etq("Bien", 1.6)}</div></div><div class="s pop" style="animation-delay:2s">Vamos a ver por qué.</div>`,
-      voz: `Has fallado esta. Se escribe así: ${o.fallo.bien}. Vamos a ver por qué.`, dur: 4200,
+      voz: "Has fallado esta. Vamos a ver por qué.", dur: 4200,
     });
   } else if (HAB[f.id]) {
     out.push({ html: `<div class="k">${e(A.n)}</div><div class="t pop">${e(HAB[f.id].gancho)}</div><div class="s pop" style="animation-delay:.8s">${e(f.titulo)}</div>`, voz: HAB[f.id].gancho.includes("-") ? "¿Cómo se separa en sílabas?" : HAB[f.id].gancho, dur: 3000 });
   } else if (ps.length) {
-    const p = c.pick(ps.slice(0, 6)), alt = p.alts[0], arriba = Math.random() < 0.5;
+    const p6 = ps.slice(0, 6), p = p6[Math.floor(rnd() * p6.length)], alt = p.alts[0], arriba = rnd() < 0.5;
     const mal = `<div class="fila-vs"><div class="t tacha" style="--d:2.4s">${e(alt)}</div>${etq("Mal", 2.6)}</div>`, bien = `<div class="fila-vs"><div class="t buena" style="--d:2.6s">${e(p.w)}</div>${etq("Bien", 2.8)}</div>`;
     out.push({ html: `<div class="k">¿Cuál de las dos está bien escrita?</div><div class="vs">${arriba ? mal + bien : bien + mal}</div>`, voz: `¿Cuál de las dos está bien escrita? … La buena es ${p.w}.`, dur: 4600 });
   } else {
@@ -177,6 +182,18 @@ function escQuiz(q, e) {
   };
 }
 
+// ------------------------------------------------------------ voz grabada
+// Los MP3 están en app/voz/<clave>.mp3 (generados una vez con Google TTS,
+// voz es-ES-Chirp3-HD-Leda, por ortografia10/tools/voz.py). La clave sale del
+// texto ya limpio, así que si cambia el guion, falta el MP3 y suena la voz del
+// dispositivo hasta que se regenere.
+export const limpiaVoz = (t) => String(t || "").replace(/[«»]/g, "").replace(/→/g, ",").replace(/\s+/g, " ").trim();
+export function claveVoz(t) { let h = 2166136261; for (const ch of t) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0; return h.toString(16).padStart(8, "0") + t.length.toString(36); }
+const BASE_VOZ = new URL("./voz/", import.meta.url).href;
+let indiceVoz = null;
+const cargaIndice = fetch(BASE_VOZ + "indice.json").then((r) => (r.ok ? r.json() : [])).then((l) => { indiceVoz = new Set(l); }).catch(() => { indiceVoz = new Set(); });
+const urlVoz = (t) => { const k = claveVoz(limpiaVoz(t)); return indiceVoz && indiceVoz.has(k) ? BASE_VOZ + k + ".mp3" : null; };
+
 // ------------------------------------------------------------ reproductor
 let vozES = null;
 function voz() {
@@ -211,12 +228,29 @@ export function abrirReel(f, c, o = {}) {
   const TOTAL = sc.reduce((a, x) => a + x.dur, 0), antes = sc.map((_, k) => sc.slice(0, k).reduce((a, x) => a + x.dur, 0));
   let i = -1, t = 0, pausa = false, hablado = true, vozOn = o.voz !== false, raf = 0, ult = 0, cerrado = false;
 
+  let audio = null;
+  const paraAudio = () => { if (audio) { audio.onended = audio.onerror = null; audio.pause(); audio = null; } };
   const hablar = (txt) => {
+    hablado = true;
+    paraAudio();
+    if (!vozOn || !txt) return;
+    const url = urlVoz(txt);
+    if (url) {
+      try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch {}
+      const a = new Audio(url); audio = a; hablado = false;
+      a.onended = () => { if (audio === a) hablado = true; };
+      a.onerror = () => { if (audio === a) { audio = null; hablaDispositivo(txt); } };
+      a.play().catch(() => { if (audio === a) { audio = null; hablaDispositivo(txt); } });
+      return;
+    }
+    hablaDispositivo(txt);
+  };
+  const hablaDispositivo = (txt) => {
     hablado = true;
     if (!vozOn || !txt || !("speechSynthesis" in window)) return;
     try {
       speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(txt.replace(/[«»]/g, "").replace(/→/g, ","));
+      const u = new SpeechSynthesisUtterance(limpiaVoz(txt));
       u.lang = "es-ES"; u.rate = 1.05; const v = voz(); if (v) u.voice = v;
       hablado = false;
       u.onend = u.onerror = () => { hablado = true; };
@@ -246,7 +280,7 @@ export function abrirReel(f, c, o = {}) {
   const montarFin = (el) => el.querySelectorAll("[data-b]").forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); boton(b.dataset.b); });
   function boton(b) {
     if (b === "x") return cerrar();
-    if (b === "voz") { vozOn = !vozOn; root.querySelector('[data-b="voz"]').textContent = vozOn ? "Voz" : "Sin voz"; if (!vozOn && "speechSynthesis" in window) speechSynthesis.cancel(); hablado = true; if (o.onVoz) o.onVoz(vozOn); return; }
+    if (b === "voz") { vozOn = !vozOn; root.querySelector('[data-b="voz"]').textContent = vozOn ? "Voz" : "Sin voz"; if (!vozOn) { paraAudio(); if ("speechSynthesis" in window) speechSynthesis.cancel(); } hablado = true; if (o.onVoz) o.onVoz(vozOn); return; }
     if (b === "prac") { cerrar(); return o.onPracticar && o.onPracticar(f.id); }
     if (b === "ficha") { cerrar(); return o.onFicha && o.onFicha(f.id); }
     if (b === "otra") return ir(0);
@@ -267,7 +301,7 @@ export function abrirReel(f, c, o = {}) {
   // Tocar: izquierda = atrás, derecha = adelante; mantener = pausa.
   let hold = null, porHold = false, y0 = 0;
   const desliza = (d) => { if (d > 0 && sig) return otro(1); if (d < 0 && ant) return otro(-1); if (d > 0) return ir(sc.length - 1); };
-  const ponPausa = (v) => { pausa = v; $pausa.hidden = !v; if ("speechSynthesis" in window) { if (v) speechSynthesis.pause(); else speechSynthesis.resume(); } };
+  const ponPausa = (v) => { pausa = v; $pausa.hidden = !v; if (audio) { if (v) audio.pause(); else audio.play().catch(() => {}); } if ("speechSynthesis" in window) { if (v) speechSynthesis.pause(); else speechSynthesis.resume(); } };
   let arrastre = false;
   tap.addEventListener("pointermove", (ev) => {
     if (ev.buttons === 0 && ev.pointerType === "mouse") return;
@@ -306,7 +340,7 @@ export function abrirReel(f, c, o = {}) {
   let rueda = 0;
   root.addEventListener("wheel", (ev) => { ev.preventDefault(); const ahora = Date.now(); if (ahora - rueda < 700 || Math.abs(ev.deltaY) < 25) return; rueda = ahora; desliza(ev.deltaY > 0 ? 1 : -1); }, { passive: false });
   tap.style.touchAction = "none";
-  const vis = () => { if (document.hidden) { pausa = true; if ("speechSynthesis" in window) speechSynthesis.cancel(); } else pausa = false; };
+  const vis = () => { if (document.hidden) { pausa = true; if (audio) audio.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel(); } else pausa = false; };
   document.addEventListener("visibilitychange", vis);
 
   const bucle = (ts) => {
@@ -322,7 +356,7 @@ export function abrirReel(f, c, o = {}) {
   };
   function cerrar(silencio = false) {
     if (cerrado) return; cerrado = true;
-    cancelAnimationFrame(raf); clearTimeout(hold);
+    cancelAnimationFrame(raf); clearTimeout(hold); paraAudio();
     if ("speechSynthesis" in window) speechSynthesis.cancel();
     document.removeEventListener("keydown", tecla);
     document.removeEventListener("visibilitychange", vis);
@@ -331,7 +365,7 @@ export function abrirReel(f, c, o = {}) {
     if (!silencio && o.onCerrar) o.onCerrar();
   }
   actual = { root, cerrar };
-  ir(0);
+  if (indiceVoz) ir(0); else { cargaIndice.then(() => { if (!cerrado) ir(0); }); }
   raf = requestAnimationFrame(bucle);
   return actual;
 }

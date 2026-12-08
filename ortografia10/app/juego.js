@@ -892,4 +892,4 @@ try {
   console.error(e);
   $main.innerHTML = `<p>No se ha podido cargar la app. ${esc(e.message)}</p>`;
 }
-window.__o10app = { FICHAS, AREAS, generar, preguntasReto, notas, verReel, get RESP() { return RESP; } };
+window.__o10app = { FICHAS, AREAS, generar, preguntasReto, notas, verReel, ctx, get RESP() { return RESP; } };
