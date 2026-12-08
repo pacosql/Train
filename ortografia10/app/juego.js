@@ -362,7 +362,9 @@ const FRASES = [
   ["Poderoso caballero es don Dinero.", "Francisco de Quevedo", "Letrilla satírica"],
   ["Tristes guerras si no es amor la empresa.", "Miguel Hernández", "Cancionero y romancero de ausencias"],
 ];
-function fraseDelDia(fecha = hoyISO()) { const r = semilla("ortografia10-frase-" + fecha); return FRASES[Math.floor(r() * FRASES.length)]; }
+// Fija por decisión de Paco (2026-12-08) hasta que se decida cómo se eligen las frases.
+const FRASE_FIJA = ["El que lee mucho y anda mucho, ve mucho y sabe mucho.", "Miguel de Cervantes", "Don Quijote de la Mancha, segunda parte"];
+function fraseDelDia(fecha = hoyISO()) { if (FRASE_FIJA) return FRASE_FIJA; const r = semilla("ortografia10-frase-" + fecha); return FRASES[Math.floor(r() * FRASES.length)]; }
 
 // Racha: días seguidos con alguna respuesta, terminando hoy (o ayer, si hoy aún no ha jugado).
 const diaDe = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
