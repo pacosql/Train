@@ -14,6 +14,7 @@ import { quitarTildes, silabear, analizar, explicarTilde, marcarTonica } from ".
 import { catDe, registrarNota, sembrarNota, pintarNota } from "./nota.js?v=__BUILD_ID__";
 import { IDEAS, CATS_IDEAS } from "./ideas.js?v=__BUILD_ID__";
 import { CITAS } from "./citas.js?v=__BUILD_ID__";
+import { JUEGOS, jugar, prepararJuegos, sonidoActivo } from "./juegos.js?v=__BUILD_ID__";
 
 const CFG = window.ORTOGRAFIA10_CONFIG;
 const $main = document.getElementById("main");
@@ -51,6 +52,7 @@ let MAN = {};
 async function cargar() {
   const r = await fetch("datos.json");
   D = await r.json();
+  try { prepararJuegos(D); } catch (e) { console.error(e); }
   D.P.forEach((p, i) => { if (!byWord.has(p[0])) byWord.set(p[0], i); });
   MAN = {
     hueco: manual((m) => m.t === "hueco" && !m.c.startsWith("JS.") && m.q && m.q.includes("___")),
@@ -2372,14 +2374,14 @@ function siguienteTipo(ultimo, forzado) {
 let tab = "jugar";
 // Si el móvil aún tiene un index.html viejo en caché, añadir la pestaña que falte.
 { const nav = document.querySelector(".tabs");
-  for (const [id, n] of [["valorar", "Ejercicios"], ["fichas", "Fichas"], ["nota", "Nota"], ["ideas", "Ideas"], ["citas", "Citas"]]) if (nav && !nav.querySelector(`[data-tab="${id}"]`)) { const b = document.createElement("button"); b.dataset.tab = id; b.textContent = n; nav.appendChild(b); }
+  for (const [id, n] of [["valorar", "Ejercicios"], ["fichas", "Fichas"], ["nota", "Nota"], ["juegos", "Juegos"], ["ideas", "Ideas"], ["citas", "Citas"]]) if (nav && !nav.querySelector(`[data-tab="${id}"]`)) { const b = document.createElement("button"); b.dataset.tab = id; b.textContent = n; nav.appendChild(b); }
   const vb = nav && nav.querySelector('[data-tab="valorar"]'); if (vb) vb.textContent = "Ejercicios"; }
 document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => irA(b.dataset.tab));
 function irA(t) {
   tab = t; ronda = null; if (t !== "ideas") ideaAbierta = null;
   document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
   if ("speechSynthesis" in window) speechSynthesis.cancel();
-  t === "jugar" ? inicio() : t === "ideas" ? ideas() : t === "citas" ? citas() : t === "fichas" ? fichas() : t === "nota" ? pintarNota($main, { COMP, esc, empezar }) : valorar();
+  t === "jugar" ? inicio() : t === "juegos" ? (jAbierto = null, juegosVista()) : t === "ideas" ? ideas() : t === "citas" ? citas() : t === "fichas" ? fichas() : t === "nota" ? pintarNota($main, { COMP, esc, empezar }) : valorar();
   scrollTo(0, 0);
 }
 
@@ -2470,7 +2472,7 @@ function ideas() {
     <h2>Ideas de lanzamiento</h2>
     <p class="sub">${IDEAS.length} ideas de lanzamiento, viralidad, marketing y juegos, con un ranking de potencial (de 1 a 10) pensando en que la app aún no ha salido: arriba, lo que más usuarios traería en el lanzamiento. Es mi estimación, no un dato medido. Toca una para ver maquetas. Llevas ${n} de ${IDEAS.length} valoradas.</p>
     <div class="filtros"><button data-fi="rank" class="${filtroIdeas === "rank" ? "on" : ""}">Ranking</button><button data-fi="nuevas" class="${filtroIdeas === "nuevas" ? "on" : ""}">Nuevas (${IDEAS.filter((i) => i.nuevo).length})</button>${CATS_IDEAS.map(([k, e, nom]) => `<button data-fi="${k}" class="${filtroIdeas === k ? "on" : ""}">${e} ${nom}</button>`).join("")}</div>
-    ${filtroIdeas === "rank" ? rank.map(tarjeta).join("") : filtroIdeas === "nuevas" ? `<p class="sub">Ideas de diseño viral añadidas el 8 de diciembre, de más a menos potencial.</p>${rank.filter((i) => i.nuevo).map(tarjeta).join("")}` : CATS_IDEAS.filter((c) => c[0] === filtroIdeas).map(([k, e, nom, d]) => `<p class="sub">${esc(d)}</p>${rank.filter((i) => i.cat === k).map(tarjeta).join("")}`).join("")}`;
+    ${filtroIdeas === "rank" ? rank.map(tarjeta).join("") : filtroIdeas === "nuevas" ? `<p class="sub">Ideas añadidas el 8 de diciembre (diseño viral y enganche), de más a menos potencial.</p>${rank.filter((i) => i.nuevo).map(tarjeta).join("")}` : CATS_IDEAS.filter((c) => c[0] === filtroIdeas).map(([k, e, nom, d]) => `<p class="sub">${esc(d)}</p>${rank.filter((i) => i.cat === k).map(tarjeta).join("")}`).join("")}`;
   $main.querySelectorAll("[data-fi]").forEach((b) => b.onclick = () => { filtroIdeas = b.dataset.fi; ideas(); });
   $main.querySelectorAll("[data-idea]").forEach((b) => b.onclick = () => { ideaAbierta = b.dataset.idea; ideas(); scrollTo(0, 0); });
   enganchaVotos($main, () => setTimeout(() => { if (tab === "ideas" && !ideaAbierta) { const y = scrollY; ideas(); scrollTo(0, y); } }, 400));
@@ -2550,6 +2552,59 @@ function resumen() {
   const cp = $main.querySelector("#comp");
   if (cp) cp.onclick = () => compartir({ texto: `Ortografía 10: ${R.ok}/${R.total}\n${R.hist.map(([, ok]) => (ok ? "■" : "□")).join("")}`, grande: `${R.ok}/${R.total}`, sub: R.ok === R.total ? "¡Ronda perfecta de ortografía!" : `aciertos en mi ronda de ortografía${R.mejor >= 3 ? ` · ${R.mejor} seguidas` : ""}`, cuadros: R.hist.map(([, ok]) => (ok ? "■" : "□")).join("") });
   $main.querySelector("#val").onclick = () => irA(R.forzado ? "valorar" : "valorar");
+}
+
+// ------------------------------------------------------------ juegos arcade (juegos.js)
+// Como Ejercicios: se juega y se vota Sí/No (1-5). Voto en ortografia10_votos con tipo "juego:<id>".
+let filtroJ = "todos", jAbierto = null;
+const recJ = (id) => ls.get("jrec." + id, 0);
+function juegosVista() {
+  const v = votos(), voto = (j) => v["juego:" + j.id] || 0;
+  const grupos = { todos: JUEGOS, sin: JUEGOS.filter((j) => !voto(j)), si: JUEGOS.filter((j) => voto(j) > 0), no: JUEGOS.filter((j) => voto(j) === -1) };
+  const lista = grupos[filtroJ] || JUEGOS;
+  const tarjeta = (j) => `<div class="tarjeta ${voto(j) > 0 ? "like" : voto(j) === -1 ? "dislike" : ""}">
+      <h3>${esc(j.n)}${j.destacado ? ` <span class="jdest">nuevo</span>` : ""}</h3>
+      <div class="orig">${esc(j.mec)}. Practica: ${esc(j.tema)}</div>
+      <p>${esc(j.desc)}</p><p class="ej">Ejemplo: ${esc(j.ej)}</p>
+      <div class="pie"><button class="probar" data-jj="${j.id}">Jugar</button>${recJ(j.id) ? `<small>Récord: ${recJ(j.id)}</small>` : ""}${botonesVoto("juego:" + j.id, voto(j))}</div></div>`;
+  $main.innerHTML = `
+    <h2>Juegos</h2>
+    <p class="sub">${JUEGOS.length} juegos arcade con palabras en movimiento: caen, suben, vuelan, nadan y se disparan. Todos tienen vidas o reloj, combo (a partir de cinco aciertos seguidos, puntos dobles; de diez, triples), niveles que aceleran y récord. Juega y di Sí o No; con Sí puntúas de 1 a 5. Llevas ${grupos.si.length + grupos.no.length} de ${JUEGOS.length} valorados.</p>
+    <div class="filtros">${[["todos", "Todos"], ["sin", "Sin valorar"], ["si", "Sí"], ["no", "No"]].map(([k, n]) => `<button data-fj="${k}" class="${filtroJ === k ? "on" : ""}">${n} ${grupos[k].length}</button>`).join("")}</div>
+    <p class="quedan"><button class="jsonido" id="jsnd">${sonidoActivo() ? "Sonido activado: quitar" : "Sonido desactivado: poner"}</button></p>
+    ${lista.length ? lista.map(tarjeta).join("") : `<p class="sub">Ninguno todavía.</p>`}`;
+  $main.querySelectorAll("[data-fj]").forEach((b) => b.onclick = () => { filtroJ = b.dataset.fj; juegosVista(); });
+  $main.querySelector("#jsnd").onclick = () => { sonidoActivo(!sonidoActivo()); juegosVista(); };
+  $main.querySelectorAll("[data-jj]").forEach((b) => b.onclick = () => abrirJuego(b.dataset.jj));
+  enganchaVotos($main, () => setTimeout(() => { if (tab === "juegos" && !jAbierto) { const y = scrollY; juegosVista(); scrollTo(0, y); } }, 400));
+}
+function abrirJuego(id) {
+  const j = JUEGOS.find((x) => x.id === id); jAbierto = id;
+  $main.innerHTML = `<div class="barra"><button class="x" id="jx">Volver</button><b style="flex:1;font-family:'P10',var(--sans);font-size:20px">${esc(j.n)}</b><span>Récord: ${recJ(id)}</span></div>
+    <div id="jesc" class="jescena"><p class="orig" style="font-size:13px;font-weight:700;margin:0 0 6px">${esc(j.mec)}. Practica: ${esc(j.tema)}</p><p>${esc(j.desc)}</p><button class="btn neg big" id="jgo">Empezar</button></div>`;
+  $main.querySelector("#jx").onclick = () => { jAbierto = null; juegosVista(); scrollTo(0, 0); };
+  const el = $main.querySelector("#jesc");
+  $main.querySelector("#jgo").onclick = async () => {
+    scrollTo(0, 0);
+    const r = await jugar(el, j);
+    if (!el.isConnected || jAbierto !== id) return;
+    setTimeout(() => { if (el.isConnected) resultadoJuego(j, r); }, 600);
+  };
+}
+function resultadoJuego(j, r) {
+  const rec = recJ(j.id), nuevo = r.puntos > rec; if (nuevo) ls.set("jrec." + j.id, r.puntos);
+  const v = votos()["juego:" + j.id] || 0;
+  const i = JUEGOS.indexOf(j), vs = votos(); const sig = JUEGOS.slice(i + 1).concat(JUEGOS.slice(0, i)).find((x) => !vs["juego:" + x.id]) || JUEGOS[(i + 1) % JUEGOS.length];
+  $main.innerHTML = `<div class="barra"><button class="x" id="jx">Volver</button><b style="flex:1;font-family:'P10',var(--sans);font-size:20px">${esc(j.n)}</b></div>
+    <h2>${r.puntos} ${r.puntos === 1 ? (j.unidad || "puntos").replace(/s$/, "") : j.unidad || "puntos"}</h2>
+    <p class="sub">${nuevo ? (rec ? `¡Nuevo récord! El anterior era ${rec}.` : "Primer récord apuntado.") : `Tu récord: ${rec}.`} ${r.aciertos} ${r.aciertos === 1 ? "acierto" : "aciertos"}.</p>
+    <div class="mini" style="color:#000"><span>¿Te gusta este juego?</span>${botonesVoto("juego:" + j.id, v)}</div>
+    <div class="fila"><button class="btn neg" id="jotra">Otra vez</button><button class="btn" id="jsig">Siguiente: ${esc(sig.n)}</button></div>
+    ${r.fallos.length ? `<h3 style="font-family:'P10',var(--sans);margin:22px 0 8px">Para repasar</h3>${r.fallos.slice(-8).map((f) => `<div class="ficha"><p>${f.m ? `<s>${esc(f.m)}</s>: se escribe ` : ""}<b>${esc(f.b)}</b></p>${f.p ? `<p class="ej">${esc(f.p)}</p>` : ""}</div>`).join("")}` : ""}`;
+  $main.querySelector("#jx").onclick = () => { jAbierto = null; juegosVista(); scrollTo(0, 0); };
+  $main.querySelector("#jotra").onclick = () => { abrirJuego(j.id); $main.querySelector("#jgo").click(); };
+  $main.querySelector("#jsig").onclick = () => abrirJuego(sig.id);
+  enganchaVotos($main);
 }
 
 // ------------------------------------------------------------ citas para la «Frase del día»
