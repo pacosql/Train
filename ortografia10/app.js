@@ -13,6 +13,7 @@
 import { quitarTildes, silabear, analizar, explicarTilde, marcarTonica } from "./silabas.js";
 import { catDe, registrarNota, sembrarNota, pintarNota } from "./nota.js?v=__BUILD_ID__";
 import { IDEAS, CATS_IDEAS } from "./ideas.js?v=__BUILD_ID__";
+import { CITAS } from "./citas.js?v=__BUILD_ID__";
 
 const CFG = window.ORTOGRAFIA10_CONFIG;
 const $main = document.getElementById("main");
@@ -2304,14 +2305,14 @@ function siguienteTipo(ultimo, forzado) {
 let tab = "jugar";
 // Si el móvil aún tiene un index.html viejo en caché, añadir la pestaña que falte.
 { const nav = document.querySelector(".tabs");
-  for (const [id, n] of [["valorar", "Ejercicios"], ["fichas", "Fichas"], ["nota", "Nota"], ["ideas", "Ideas"]]) if (nav && !nav.querySelector(`[data-tab="${id}"]`)) { const b = document.createElement("button"); b.dataset.tab = id; b.textContent = n; nav.appendChild(b); }
+  for (const [id, n] of [["valorar", "Ejercicios"], ["fichas", "Fichas"], ["nota", "Nota"], ["ideas", "Ideas"], ["citas", "Citas"]]) if (nav && !nav.querySelector(`[data-tab="${id}"]`)) { const b = document.createElement("button"); b.dataset.tab = id; b.textContent = n; nav.appendChild(b); }
   const vb = nav && nav.querySelector('[data-tab="valorar"]'); if (vb) vb.textContent = "Ejercicios"; }
 document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => irA(b.dataset.tab));
 function irA(t) {
   tab = t; ronda = null; if (t !== "ideas") ideaAbierta = null;
   document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
   if ("speechSynthesis" in window) speechSynthesis.cancel();
-  t === "jugar" ? inicio() : t === "ideas" ? ideas() : t === "fichas" ? fichas() : t === "nota" ? pintarNota($main, { COMP, esc, empezar }) : valorar();
+  t === "jugar" ? inicio() : t === "ideas" ? ideas() : t === "citas" ? citas() : t === "fichas" ? fichas() : t === "nota" ? pintarNota($main, { COMP, esc, empezar }) : valorar();
   scrollTo(0, 0);
 }
 
@@ -2394,15 +2395,15 @@ function ideas() {
   const rank = [...IDEAS].sort((x, y) => y.pt - x.pt || IDEAS.indexOf(x) - IDEAS.indexOf(y));
   const puesto = (i) => rank.indexOf(i) + 1;
   const tarjeta = (i) => { const x = v["idea:" + i.id] || 0; const c = CATS_IDEAS.find((q) => q[0] === i.cat); return `<div class="tarjeta ${x > 0 ? "like" : x === -1 ? "dislike" : ""}">
-      <h3><span class="rk">#${puesto(i)}</span><span>${i.e}</span>${esc(i.n)}${i.hecho ? " <small>ya está</small>" : ""}</h3>
+      <h3><span class="rk">#${puesto(i)}</span><span>${i.e}</span>${esc(i.n)}${i.hecho ? " <small>ya está</small>" : ""}${i.nuevo ? " <small>nueva</small>" : ""}</h3>
       <div class="orig">${c[1]} ${esc(c[2])} · ${esc(i.red)}</div>
       <div class="pot"><b>${i.pt}/10</b><i style="width:${i.pt * 10}%"></i></div><p>${esc(i.desc)}</p><p class="ej">${esc(i.por)}</p>
       <div class="pie"><button class="probar" data-idea="${i.id}">Ver cómo sería</button>${botonesVoto("idea:" + i.id, x)}</div></div>`; };
   $main.innerHTML = `
     <h2>Ideas de lanzamiento</h2>
     <p class="sub">${IDEAS.length} ideas de lanzamiento, viralidad, marketing y juegos, con un ranking de potencial (de 1 a 10) pensando en que la app aún no ha salido: arriba, lo que más usuarios traería en el lanzamiento. Es mi estimación, no un dato medido. Toca una para ver maquetas. Llevas ${n} de ${IDEAS.length} valoradas.</p>
-    <div class="filtros"><button data-fi="rank" class="${filtroIdeas === "rank" ? "on" : ""}">Ranking</button>${CATS_IDEAS.map(([k, e, nom]) => `<button data-fi="${k}" class="${filtroIdeas === k ? "on" : ""}">${e} ${nom}</button>`).join("")}</div>
-    ${filtroIdeas === "rank" ? rank.map(tarjeta).join("") : CATS_IDEAS.filter((c) => c[0] === filtroIdeas).map(([k, e, nom, d]) => `<p class="sub">${esc(d)}</p>${rank.filter((i) => i.cat === k).map(tarjeta).join("")}`).join("")}`;
+    <div class="filtros"><button data-fi="rank" class="${filtroIdeas === "rank" ? "on" : ""}">Ranking</button><button data-fi="nuevas" class="${filtroIdeas === "nuevas" ? "on" : ""}">Nuevas (${IDEAS.filter((i) => i.nuevo).length})</button>${CATS_IDEAS.map(([k, e, nom]) => `<button data-fi="${k}" class="${filtroIdeas === k ? "on" : ""}">${e} ${nom}</button>`).join("")}</div>
+    ${filtroIdeas === "rank" ? rank.map(tarjeta).join("") : filtroIdeas === "nuevas" ? `<p class="sub">Ideas de diseño viral añadidas el 8 de diciembre, de más a menos potencial.</p>${rank.filter((i) => i.nuevo).map(tarjeta).join("")}` : CATS_IDEAS.filter((c) => c[0] === filtroIdeas).map(([k, e, nom, d]) => `<p class="sub">${esc(d)}</p>${rank.filter((i) => i.cat === k).map(tarjeta).join("")}`).join("")}`;
   $main.querySelectorAll("[data-fi]").forEach((b) => b.onclick = () => { filtroIdeas = b.dataset.fi; ideas(); });
   $main.querySelectorAll("[data-idea]").forEach((b) => b.onclick = () => { ideaAbierta = b.dataset.idea; ideas(); scrollTo(0, 0); });
   enganchaVotos($main, () => setTimeout(() => { if (tab === "ideas" && !ideaAbierta) { const y = scrollY; ideas(); scrollTo(0, y); } }, 400));
@@ -2481,6 +2482,27 @@ function resumen() {
   const cp = $main.querySelector("#comp");
   if (cp) cp.onclick = () => compartir({ texto: `Ortografía 10: ${R.ok}/${R.total}\n${R.hist.map(([, ok]) => (ok ? "■" : "□")).join("")}`, grande: `${R.ok}/${R.total}`, sub: R.ok === R.total ? "¡Ronda perfecta de ortografía!" : `aciertos en mi ronda de ortografía${R.mejor >= 3 ? ` · ${R.mejor} seguidas` : ""}`, cuadros: R.hist.map(([, ok]) => (ok ? "■" : "□")).join("") });
   $main.querySelector("#val").onclick = () => irA(R.forzado ? "valorar" : "valorar");
+}
+
+// ------------------------------------------------------------ citas para la «Frase del día»
+// Sí/No a cada cita; las de Sí son las candidatas a salir en la app.
+let filtroCitas = null;
+function citas() {
+  const v = votos(), voto = (c) => v["cita:" + c.id] || 0;
+  const sin = CITAS.filter((c) => !voto(c)), si = CITAS.filter((c) => voto(c) > 0), no = CITAS.filter((c) => voto(c) === -1);
+  if (!filtroCitas) filtroCitas = sin.length ? "sin" : "si";
+  const lista = { sin, si, no, todas: CITAS }[filtroCitas];
+  const tarjeta = (c) => `<div class="tarjeta ${voto(c) > 0 ? "like" : voto(c) === -1 ? "dislike" : ""}">
+      <p style="font-family:Georgia,serif;font-size:19px;line-height:1.35;margin:0 0 8px">«${esc(c.t)}»</p>
+      <div class="orig">${esc(c.autor)} · <i>${esc(c.obra)}</i></div>
+      <div class="pie">${botonesVoto("cita:" + c.id, voto(c))}</div></div>`;
+  $main.innerHTML = `
+    <h2>Citas</h2>
+    <p class="sub">Frases de quienes mejor han escrito en español, para elegir las que saldrán como «Frase del día» en la app. Di Sí o No a cada una. Llevas ${si.length} elegidas y ${no.length} descartadas de ${CITAS.length}.</p>
+    <div class="filtros">${[["sin", "Sin valorar", sin], ["si", "Elegidas", si], ["no", "Descartadas", no], ["todas", "Todas", CITAS]].map(([k, n, l]) => `<button data-fc="${k}" class="${filtroCitas === k ? "on" : ""}">${n} (${l.length})</button>`).join("")}</div>
+    ${lista.length ? lista.map(tarjeta).join("") : `<p class="sub">${filtroCitas === "sin" ? "Ya las has valorado todas." : "Ninguna todavía."}</p>`}`;
+  $main.querySelectorAll("[data-fc]").forEach((b) => b.onclick = () => { filtroCitas = b.dataset.fc; citas(); });
+  enganchaVotos($main, () => setTimeout(() => { if (tab === "citas") { const y = scrollY; citas(); scrollTo(0, y); } }, 400));
 }
 
 function botonesVoto(id, v, siempreEstrellas = false) {

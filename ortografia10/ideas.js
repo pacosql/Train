@@ -16,6 +16,7 @@ export const CATS_IDEAS = [
   ["vir", "", "Viralidad", "Que los propios jugadores compartan y traigan a otros"],
   ["mkt", "", "Marketing y contenido", "Contenido para redes y medios"],
   ["jue", "", "Retos y juegos", "Mecánicas que enganchan y hacen volver"],
+  ["dis", "", "Diseño viral", "Formatos visuales pensados para que la gente los comparta sin que se lo pidas"],
 ];
 
 export const IDEAS = [
@@ -224,5 +225,107 @@ export const IDEAS = [
     mq: () => [
       m("El anuncio", `${logo}<div class="mv-big" style="font-size:30px">El Gran Dictado</div><p>23 de abril · 19:00<br>En directo y en la app</p><div class="mv-btn neg">Me apunto</div>`),
       m("La corrección", `<div class="mv-card"><b>Trampa 4: «hubo»</b><p>«Hubieron muchos problemas» (mal) → «Hubo muchos problemas» (bien). Haber impersonal no tiene plural.</p></div><div class="mv-row"><span>Acertaron</span><b>31 %</b></div>`),
+    ] },
+  // ---------------------------------------------------------------- tanda 2026-12-08: diseño viral
+  { id: "portada", cat: "dis", nuevo: true, pt: 9, por: "Aprovecha la estética de periódico que ya tiene la app: nadie más puede hacerlo tan creíble, y una portada con tu nombre se comparte por ego y por gracia.", e: "", n: "Tu portada de periódico", red: "Instagram / WhatsApp", tipo: "Compartir",
+    desc: "Al sacar un 10/10 o batir un récord, la app genera una portada de diario en blanco y negro con tu nombre de titular: «Lucía Martín acaba con las tildes mal puestas». Con fecha, edición y una noticia breve con la palabra trampa del día.",
+    pasos: ["Haces un 10/10 o un récord.", "Se crea una portada vertical con tu nombre en el titular.", "La compartes en historias; la palabra trampa invita a entrar."],
+    mq: () => [
+      m("La portada", `<div style="text-align:center;border-bottom:3px double #000;padding-bottom:4px"><div style="font-family:Georgia,serif;font-size:20px;font-weight:700">El Diario Ortográfico</div><div class="mv-sm">Martes, 8 de diciembre · Edición especial</div></div><div style="font-family:Georgia,serif;font-size:21px;font-weight:700;line-height:1.1;margin:10px 0">Lucía Martín acaba con las tildes mal puestas</div><p style="font-family:Georgia,serif">La madrileña firmó ayer un 10 de 10 perfecto. «La clave es la palabra llana», declaró.</p><div class="mv-trap"><small>Breves · ¿Bien o mal escrita?</small><b>exhuberante</b></div>`, { app: "Instagram" }),
+      m("En el grupo", chat("Primos", [[1, "Salgo en portada"], [0, "jajaja ¿qué es esto?"], [0, "¿Exhuberante va con h?"], [1, "Entra y lo ves"]]), { app: "WhatsApp" }),
+    ] },
+  { id: "tipoesc", cat: "dis", nuevo: true, pt: 9, por: "Los tests de personalidad («¿qué personaje eres?») son de lo más compartido que existe: el resultado habla de ti, no de la app.", e: "", n: "¿Qué tipo de escritor eres?", red: "Instagram / TikTok", tipo: "Test",
+    desc: "Un test de 12 preguntas que, además de la nota, te asigna un perfil: «El Notario» (ni una tilde fuera de sitio), «El Poeta» (comas a lo loco), «El Telegrafista» (sin tildes ni signos de apertura), «El Académico»… Cada perfil tiene su tarjeta.",
+    pasos: ["Haces el test en un par de minutos.", "Te sale tu perfil con sus puntos fuertes y su debilidad.", "Compartes la tarjeta: «Soy El Poeta, ¿y tú?»."],
+    mq: () => [
+      m("Tu perfil", `${logo}<p class="mv-k">Tu perfil de escritor</p><div class="mv-h" style="font-size:28px">El Poeta</div><p>Tildes impecables. Comas, donde te dicta el corazón.</p><div class="mv-row"><span>Punto fuerte</span><b>Acentuación</b></div><div class="mv-row"><span>Talón de Aquiles</span><b>La coma</b></div><div class="mv-row"><span>Escribe como</span><b>Bécquer</b></div><div class="mv-btn neg">¿Y tú cuál eres?</div>`, { app: "Instagram" }),
+      m("Los 6 perfiles", `<p class="mv-k">¿Cuál eres?</p>${["El Notario", "El Poeta", "El Telegrafista", "El Académico", "El Despistado", "El Corrector"].map((t, i) => `<div class="mv-row ${i === 1 ? "me" : ""}"><span>${t}</span><b>${["12 %", "23 %", "31 %", "6 %", "19 %", "9 %"][i]}</b></div>`).join("")}<p class="mv-sm">Porcentaje de jugadores con cada perfil.</p>`),
+    ] },
+  { id: "edad", cat: "dis", nuevo: true, pt: 9, por: "Picar al adulto con «escribes como uno de 6.º de primaria» funciona como el «¿sabes más que un niño de primaria?» de la tele: nadie lo deja sin responder.", e: "", n: "Tu edad ortográfica", red: "WhatsApp / X", tipo: "Test",
+    desc: "Diez preguntas de dificultad creciente sacadas de cada curso (de 3.º de primaria a 2.º de bachillerato). El resultado no es una nota, es un curso: «Tu ortografía es de 1.º de la ESO».",
+    pasos: ["Diez preguntas, cada una de un curso más alto.", "Donde fallas, ahí está tu edad ortográfica.", "Lo compartes: «¿Escribes mejor que uno de 6.º?»."],
+    mq: () => [
+      m("El resultado", `${logo}<p class="mv-k">Tu edad ortográfica</p><div class="mv-big" style="font-size:40px">1.º ESO</div><p>12 años. Te has caído en «porque / por qué / porqué».</p><div class="mv-cal" style="grid-template-columns:repeat(10,1fr)">${"1111111000".split("").map((c) => `<i style="${c === "1" ? "" : "background:#ddd"}"></i>`).join("")}</div><p class="mv-sm">3.º primaria → 2.º bachillerato</p><div class="mv-btn neg">Retar a alguien</div>`),
+      m("En X", `<div class="mv-post"><b>@jorgeb</b><p>Tengo 41 años y mi ortografía es de 5.º de primaria. No sé cómo sentirme.</p><div class="mv-img">5.º<br><small>ortografía 10</small></div><small>3.402 · 812 respuestas</small></div>`, { app: "X" }),
+    ] },
+  { id: "ciudades", cat: "dis", nuevo: true, pt: 9, por: "El orgullo local mueve muchísimo: «Valladolid, la ciudad que mejor escribe» sale en la prensa de cada provincia y cada ciudad quiere subir.", e: "", n: "Mapa: dónde se escribe mejor", red: "Prensa local / X", tipo: "Marketing",
+    desc: "Un mapa de España (y de Hispanoamérica) en escala de grises con la nota media por provincia, a partir de las respuestas reales. Al jugar sumas puntos para tu provincia. Cada mes, un mapa nuevo para redes y una nota de prensa.",
+    pasos: ["Al empezar eliges tu provincia (opcional).", "Cada respuesta suma a la media de tu provincia.", "Cada mes se publica el mapa y el ranking."],
+    mq: () => [
+      m("El mapa", `<p class="mv-k">¿Dónde se escribe mejor?</p><div class="mv-grid" style="line-height:1">${[[0, 3, 3, 2, 0], [2, 3, 1, 2, 2], [1, 2, 3, 1, 0], [0, 1, 2, 2, 1], [0, 0, 1, 1, 0]].map((f) => f.map((c) => `<i class="sq big" style="border-color:${c ? "#000" : "transparent"};background:${["transparent", "#ccc", "#777", "#000"][c]}"></i>`).join("")).join("<br>")}</div>${[["1. Valladolid", "8,41"], ["2. Soria", "8,37"], ["3. Salamanca", "8,30"], ["… 34. Tu provincia", "7,12"]].map(([a, b], i) => `<div class="mv-row ${i === 3 ? "me" : ""}"><span>${a}</span><b>${b}</b></div>`).join("")}`),
+      m("En la prensa local", `<div class="mv-post"><b>El Norte · Sociedad</b><div class="mv-news">Valladolid, la provincia que mejor escribe de España según una app</div><p>Con una nota media de 8,41, supera a Madrid y Barcelona…</p></div>`),
+    ] },
+  { id: "1de100", cat: "dis", nuevo: true, pt: 9, por: "El formato «solo el 1 % lo consigue» es el gancho clásico de TikTok y Facebook; el contador en directo lo hace creíble.", e: "", n: "«Solo 1 de cada 100 acierta las 5»", red: "TikTok / Facebook", tipo: "Reto",
+    desc: "Un reto fijo de 5 palabras muy difíciles con un contador real: cuántos lo han intentado y cuántos lo han pasado. Al terminar, tu percentil: «Estás en el 3 % mejor».",
+    pasos: ["Pantalla de entrada con el contador real.", "Cinco palabras, sin segunda oportunidad.", "Tu percentil en una tarjeta para compartir."],
+    mq: () => [
+      m("La entrada", `<div style="text-align:center;margin-top:30px"><div class="mv-big" style="font-size:44px">1 de 100</div><p>acierta las cinco</p><div class="mv-row"><span>Lo han intentado</span><b>48.213</b></div><div class="mv-row"><span>Lo han pasado</span><b>512</b></div></div><div class="mv-btn neg">Intentarlo</div>`),
+      m("Tu resultado", `${logo}<div class="mv-big">4/5</div><p>Estás en el <b>7 % mejor</b>. Te tumbó «inmiscuir».</p><div class="sqs">${sq("11112")}</div><div class="mv-btn neg">Compartir</div>`),
+    ] },
+  { id: "amigos", cat: "dis", nuevo: true, pt: 8, por: "Como los «¿cuánto me conoces?»: lo crea un usuario y lo hacen todos sus contactos, así cada creador trae decenas de jugadores.", e: "", n: "Crea tu test para tus amigos", red: "WhatsApp / Instagram", tipo: "Reto",
+    desc: "Eliges 5 palabras trampa de una lista (o las que más te cuestan) y la app crea tu test con tu nombre. Tus amigos lo hacen y ves una clasificación de quién escribe mejor de tu círculo.",
+    pasos: ["Eliges 5 palabras trampa.", "Compartes el enlace «El test de Paco».", "Ves la clasificación de tus amigos."],
+    mq: () => [
+      m("Lo creas", `<p class="mv-k">Tu test</p><div class="mv-h" style="font-size:18px">Elige 5 palabras trampa</div>${["exhuberante / exuberante", "haber / a ver", "aprender / haprender", "vaya / valla / baya", "sino / si no"].map((t) => `<div class="mv-row"><span>${t}</span><b>sí</b></div>`).join("")}<div class="mv-btn neg">Crear mi test</div>`),
+      m("La clasificación", `<p class="mv-k">El test de Paco · 14 amigos</p>${[["Marta", "5/5"], ["Luis", "5/5"], ["Ana", "4/5"], ["Tu madre", "4/5"], ["Jorge", "2/5"]].map(([a, b]) => `<div class="mv-row"><span>${a}</span><b>${b}</b></div>`).join("")}<div class="mv-btn">Compartir otra vez</div>`),
+    ] },
+  { id: "filtro", cat: "dis", nuevo: true, pt: 8, por: "Los filtros de «inclina la cabeza para elegir» arrasaron en TikTok: el vídeo de la persona jugando ES el anuncio.", e: "", n: "Filtro de cámara: inclina la cabeza", red: "TikTok / Instagram", tipo: "Marketing",
+    desc: "Un efecto de cámara: sobre tu cabeza aparecen dos versiones de una palabra y eliges inclinando la cabeza a un lado o al otro. Al final, tu marcador. Se graba solo y se sube como vídeo.",
+    pasos: ["Abres el filtro desde TikTok o Instagram.", "Inclinas la cabeza hacia la palabra bien escrita.", "Diez palabras y tu nota al final del vídeo."],
+    mq: () => [
+      m("Jugando", `<div class="mv-tt"><div class="mv-2" style="margin-top:20px"><span style="background:#fff;color:#000">hierba</span><span style="background:#fff;color:#000">yerba</span></div><div style="width:90px;height:110px;border:2px solid #fff;border-radius:50% 50% 45% 45%;margin:30px auto 0;transform:rotate(-14deg)"></div><p><b>@marta_vlc</b> no me esperaba la de «yerba» #ortografía10</p><div class="mv-side">8/10<br><br>24k</div></div>`, { app: "TikTok", negro: true }),
+    ] },
+  { id: "wrapped", cat: "dis", nuevo: true, pt: 8, por: "En diciembre todo el mundo comparte su resumen del año (Spotify y compañía): subirse a esa ola sale casi gratis.", e: "", n: "Tu año en ortografía", red: "Instagram", tipo: "Compartir",
+    desc: "En diciembre, un resumen en tarjetas deslizables: cuántas palabras has acertado, tu palabra némesis, tu mejor racha, tu mes más fuerte y en qué % de jugadores estás. Cada tarjeta se puede compartir.",
+    pasos: ["Desde el 1 de diciembre aparece «Tu año».", "Cinco tarjetas a pantalla completa.", "Compartes la que más te guste."],
+    mq: () => [
+      m("Tarjeta 1", `<div style="margin-top:60px"><p class="mv-k" style="color:#aaa">Tu año en ortografía</p><div class="mv-big">3.412</div><p>palabras acertadas en 2026</p></div>`, { negro: true }),
+      m("Tarjeta 2", `<div style="margin-top:60px"><p class="mv-k" style="color:#aaa">Tu palabra némesis</p><div class="mv-h" style="font-size:32px">exhausto</div><p>La fallaste 9 veces. Ya no: las 5 últimas, bien.</p></div>`, { negro: true }),
+      m("Tarjeta 3", `<div style="margin-top:60px"><p class="mv-k">Estás en el</p><div class="mv-big">4 %</div><p>de los que mejor escriben de la app.</p><div class="mv-btn neg">Compartir</div></div>`),
+    ] },
+  { id: "corrige", cat: "dis", nuevo: true, pt: 8, por: "«Corregir» el mensaje de un amigo con boli de profe es muy gracioso y se reenvía; cada imagen lleva la marca.", e: "", n: "Corrige un mensaje como un profe", red: "WhatsApp", tipo: "Compartir",
+    desc: "Pegas un texto (un mensaje del grupo, un tuit) y la app devuelve una imagen como un examen corregido: tachones, la palabra buena encima y una nota al margen («4,5 · Repasa la h»). Solo se procesa en tu móvil.",
+    pasos: ["Copias un mensaje y lo pegas en la app.", "Sale una imagen de examen corregido con nota.", "La mandas al grupo. Risas aseguradas."],
+    mq: () => [
+      m("El examen corregido", `<div class="mv-card" style="font-family:Georgia,serif;font-size:14px;line-height:1.9">Mañana <s>aber</s> <sup>a ver</sup> si <s>vamos</s> nos vemos, que <s>ase</s> <sup>hace</sup> mucho que no <s>ablamos</s> <sup>hablamos</sup>.<div style="text-align:right;font-size:22px;font-weight:700;border-top:1px solid #000;margin-top:8px">4,5<br><small style="font-size:11px">Repasa la h</small></div></div><p class="mv-sm">Corregido con Ortografía 10</p>`),
+      m("En el grupo", `${chat("Cena viernes", [[0, "Mañana aber si nos vemos"]])}<div class="mv-b yo">[imagen del examen corregido: 4,5]</div><div class="mv-b">JAJAJA te odio</div><div class="mv-b">pásame la app que se la mando a mi cuñado</div>`, { app: "WhatsApp" }),
+    ] },
+  { id: "carrusel", cat: "dis", nuevo: true, pt: 7, por: "Los carruseles de Instagram y LinkedIn son el formato que más se guarda y comparte; con el estilo periódico quedan muy reconocibles.", e: "", n: "Carrusel «La regla en 5 diapositivas»", red: "Instagram / LinkedIn", tipo: "Marketing",
+    desc: "Cada ficha de la app se convierte en un carrusel de 5 diapositivas en blanco y negro: la pregunta trampa, la respuesta, la regla, tres ejemplos y «pon a prueba a un amigo». Plantilla fija, se genera solo.",
+    pasos: ["Se elige una ficha (por ejemplo, «a ver / haber»).", "La plantilla genera las 5 diapositivas.", "Se publica con la misma estética cada semana."],
+    mq: () => [
+      m("Diapositiva 1", `<div class="mv-sq" style="margin-top:40px"><small>¿Cuál es la correcta?</small><b>Haber si vienes</b><b>A ver si vienes</b><small>Desliza →</small></div>`, { app: "Instagram" }),
+      m("Diapositiva 3", `<div class="mv-sq" style="margin-top:40px"><small>La regla</small><b style="font-size:16px">«A ver» = mirar o esperar algo.</b><p>«Haber» es un verbo: «puede haber problemas».</p><small>Truco: si puedes decir «a mirar», es «a ver».</small></div>`, { app: "Instagram" }),
+    ] },
+  { id: "carne", cat: "dis", nuevo: true, pt: 7, por: "Un carné con número de socio da sensación de club y de exclusividad; los primeros números (nº 000001) se presumen.", e: "", n: "Carné de socio con número", red: "Instagram / WhatsApp", tipo: "Lanzamiento",
+    desc: "Al registrarte recibes un carné en blanco y negro con tu nombre, tu número de socio por orden de llegada y tu nivel. Los primeros mil, «socio fundador». Se actualiza con tu nota.",
+    pasos: ["Te registras y recibes tu número de socio.", "El carné muestra nombre, número y nivel.", "Lo compartes: «socio fundador nº 000214»."],
+    mq: () => [
+      m("El carné", `<div class="mv-card" style="margin-top:40px;border-width:3px"><div style="display:flex;justify-content:space-between"><b>ORTOGRAFÍA 10</b><span class="mv-sm">Socio fundador</span></div><div class="mv-h" style="font-size:20px">Paco González</div><div class="mv-row"><span>Socio nº</span><b>000214</b></div><div class="mv-row"><span>Nivel</span><b>Notario</b></div><div class="mv-row"><span>Desde</span><b>12/2026</b></div></div><div class="mv-btn neg">Compartir mi carné</div>`),
+    ] },
+  { id: "certqr", cat: "dis", nuevo: true, pt: 7, por: "Un certificado que se puede verificar con un código QR vale para el CV y LinkedIn; cada perfil que lo muestra es publicidad duradera.", e: "", n: "Certificado verificable con QR", red: "LinkedIn / CV", tipo: "Compartir",
+    desc: "Un examen de 40 preguntas da un certificado en PDF, sobrio, con nivel (A, B, C), fecha y un QR que lleva a una página de verificación. Se puede añadir a LinkedIn como licencia o certificación.",
+    pasos: ["Haces el examen de 40 preguntas sin ayudas.", "Recibes el certificado en PDF con un QR.", "Lo añades a LinkedIn o al CV."],
+    mq: () => [
+      m("El certificado", `<div class="mv-card" style="text-align:center;margin-top:24px;border-width:3px;font-family:Georgia,serif"><div class="mv-sm">Ortografía 10 certifica que</div><div style="font-size:18px;font-weight:700;margin:6px 0">Laura Martín Ruiz</div><div class="mv-sm">ha superado el examen de ortografía con nivel</div><div class="mv-big" style="font-size:44px">C</div><div class="mv-sm">8 de diciembre de 2026</div><div style="width:44px;height:44px;margin:8px auto 0;background:repeating-conic-gradient(#000 0 25%,#fff 0 50%) 0 0/11px 11px;border:2px solid #000"></div></div>`),
+      m("En LinkedIn", `<div class="mv-post"><b>Licencias y certificaciones</b><div class="mv-row"><span>Ortografía del español · Nivel C</span><b></b></div><p class="mv-sm">Ortografía 10 · Expedición: dic. 2026<br>Ver credencial</p></div>`, { app: "LinkedIn" }),
+    ] },
+  { id: "familia", cat: "dis", nuevo: true, pt: 7, por: "Padres contra hijos es un pique sano que los padres comparten encantados; además mete a los adultos en una app de colegio.", e: "", n: "Padres contra hijos", red: "WhatsApp / Facebook", tipo: "Reto",
+    desc: "Un duelo de la misma ronda para la familia, con un marcador de casa: «Esta semana en casa: Mamá 3 · Leo 4». La tarjeta final enseña quién ha ganado la semana.",
+    pasos: ["Creas la familia y entran los demás con un código.", "Cada uno juega la misma ronda del día.", "Domingo: tarjeta con el campeón de la semana."],
+    mq: () => [
+      m("El marcador de casa", `<p class="mv-k">Esta semana en casa</p><div class="mv-vs"><div><b>Mamá</b><div class="mv-big" style="font-size:40px">3</div></div><span>vs</span><div><b>Leo</b><div class="mv-big" style="font-size:40px">4</div></div></div>${[["Lunes", "Leo"], ["Martes", "Mamá"], ["Miércoles", "Leo"], ["Jueves", "Empate"]].map(([a, b]) => `<div class="mv-row"><span>${a}</span><b>${b}</b></div>`).join("")}<div class="mv-btn neg">Jugar la de hoy</div>`),
+    ] },
+  { id: "sello", cat: "dis", nuevo: true, pt: 6, por: "Un sello «Texto sin faltas» para webs y menús de restaurante se ve en sitios con mucho tráfico y da autoridad a la marca.", e: "", n: "Sello «Revisado sin faltas»", red: "Webs / comercios", tipo: "Marketing",
+    desc: "Un sello pequeño en blanco y negro que negocios y creadores ponen en su web, su carta o su perfil tras pasar su texto por la app: «Revisado sin faltas · Ortografía 10». Enlaza a la app.",
+    pasos: ["El negocio pega su texto y lo corrige.", "Si queda limpio, descarga el sello.", "Lo pone en su web, carta o escaparate."],
+    mq: () => [
+      m("En una carta", `<div class="mv-card" style="font-family:Georgia,serif"><div style="text-align:center;font-weight:700;font-size:15px">Casa Lola</div><div class="mv-row"><span>Croquetas caseras</span><b>8</b></div><div class="mv-row"><span>Berenjenas con miel</span><b>9</b></div><div class="mv-row"><span>Huevos rotos</span><b>10</b></div></div><div class="mv-stk" style="margin:14px auto 0;transform:rotate(-4deg)">REVISADO<br>SIN FALTAS<br><small style="font-size:9px">ortografía 10</small></div>`),
+    ] },
+  { id: "camiseta", cat: "dis", nuevo: true, pt: 5, por: "Las camisetas con chistes de ortografía se venden solas y son publicidad que camina; más marca que usuarios.", e: "", n: "Camisetas y bolsas con frases", red: "Tienda / Instagram", tipo: "Marketing",
+    desc: "Una pequeña colección en blanco y negro con la tipografía de la app: «A ver, no haber», «La coma salva vidas», «Sin tilde no es lo mismo». Para profes de Lengua y fans de la ortografía.",
+    pasos: ["Cinco diseños con la letra de la app.", "Venta bajo demanda, sin stock.", "Las fotos de quien la lleva se repostean."],
+    mq: () => [
+      m("La colección", `<div class="mv-sq"><b>A ver,<br>no haber.</b><small>ortografía 10</small></div><div class="mv-2"><span>La coma<br>salva vidas</span><span>Sin tilde no<br>es lo mismo</span></div>`),
     ] },
 ];
