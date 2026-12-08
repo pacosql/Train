@@ -417,7 +417,7 @@ function menu() {
       <blockquote>«${esc(fr)}»</blockquote>
       <figcaption>${esc(autor)} · <i>${esc(obra)}</i></figcaption>
     </figure>
-    <p class="lema">Ortografía 10 rinde homenaje a quienes escriben bien el español.</p>
+    <p class="lema">Ortografía 10 rinde homenaje a quienes escriben bien en español.</p>
     <p class="lema"><a href="../app/">Volver a la app 1</a> · <a href="../versiones/">Versiones anteriores</a></p>`;
   $main.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ({ retar: () => retar(), duelos: misDuelos, reto: retoIntro, ranking: () => ranking(), rival: rivales, practicar: () => practicar(), progreso, fichas: () => fichas() })[b.dataset.ir]());
   novedades($main.querySelector("#nov"));

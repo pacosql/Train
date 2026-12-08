@@ -411,7 +411,7 @@ function menu() {
       <blockquote>«${esc(fr)}»</blockquote>
       <figcaption>${esc(autor)} · <i>${esc(obra)}</i></figcaption>
     </figure>
-    <p class="lema">Ortografía 10 rinde homenaje a quienes escriben bien el español.</p>
+    <p class="lema">Ortografía 10 rinde homenaje a quienes escriben bien en español.</p>
     <p class="lema"><a href="../versiones/">Versiones anteriores</a></p>`;
   $main.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ({ reto: retoIntro, practicar: () => practicar(), progreso, fichas: () => fichas(), reels })[b.dataset.ir]());
 }
