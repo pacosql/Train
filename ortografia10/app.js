@@ -108,6 +108,72 @@ function aplicarServidor() {
   return antes !== JSON.stringify(v);
 }
 
+// ------------------------------------------------------------ comentarios por voz sobre un tipo de ejercicio
+// Dictado con el reconocimiento de voz del navegador (es-ES) a texto
+// editable; se guarda en Supabase (ortografia10_feedback) con el tipo y,
+// si se está probando, el ejemplo que había en pantalla.
+let FEEDBACK = null; // {tipo: [{texto, created_at}]}
+async function cargarFeedback() {
+  try {
+    const r = await fetch(`${CFG.url}/rest/v1/${T("feedback")}?select=tipo,texto,created_at,dispositivo&order=created_at.asc&limit=5000`, { headers: H });
+    if (!r.ok) return;
+    const f = {};
+    for (const x of await r.json()) if (!PRUEBAS.has(x.dispositivo)) (f[x.tipo] = f[x.tipo] || []).push(x);
+    FEEDBACK = f;
+  } catch {}
+}
+const escribiendo = () => !!document.querySelector(".fvcaja"); // no saltar de pantalla con un comentario a medias
+const misComentarios = (id) => (FEEDBACK && FEEDBACK[id]) || [];
+function feedbackHTML(id) {
+  const c = misComentarios(id);
+  return `<div class="fvoz" data-fv="${id}">
+    <button class="probar" data-fvgo>Comentar con voz</button>${c.length ? ` <button class="probar" data-fvver>${c.length} comentario${c.length > 1 ? "s" : ""}</button>` : ""}
+    <div class="fvlista" hidden>${c.map((x) => `<p class="fvc">«${esc(x.texto)}» <small>${new Date(x.created_at).toLocaleDateString("es-ES", { day: "numeric", month: "short" })}</small></p>`).join("")}</div>
+  </div>`;
+}
+function enganchaFeedback(root, contexto) {
+  root.querySelectorAll("[data-fv]").forEach((cont) => {
+    const id = cont.dataset.fv;
+    const ver = cont.querySelector("[data-fvver]");
+    if (ver) ver.onclick = () => { const l = cont.querySelector(".fvlista"); l.hidden = !l.hidden; };
+    cont.querySelector("[data-fvgo]").onclick = () => abrirDictado(cont, id, contexto);
+  });
+}
+let dictando = null;
+function abrirDictado(cont, id, contexto) {
+  if (dictando) dictando.stop();
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const caja = document.createElement("div"); caja.className = "fvcaja";
+  caja.innerHTML = `<p class="fvest">${SR ? "Escuchando… habla y para cuando quieras." : "Este navegador no permite dictar: escribe el comentario (o usa el micrófono del teclado del móvil)."}</p>
+    <textarea class="fvtxt" rows="3" placeholder="Tu comentario sobre este ejercicio"></textarea>
+    <div class="fila"><button class="btn" data-fvx>Cancelar</button>${SR ? `<button class="btn" data-fvmic>Parar</button>` : ""}<button class="btn neg" data-fvok>Guardar</button></div>`;
+  cont.querySelector(".fvcaja")?.remove(); cont.appendChild(caja);
+  const ta = caja.querySelector("textarea"), est = caja.querySelector(".fvest"), mic = caja.querySelector("[data-fvmic]");
+  let rec = null, base = "", oyendo = false;
+  const empezar = () => {
+    if (!SR) return;
+    rec = new SR(); rec.lang = "es-ES"; rec.continuous = true; rec.interimResults = true;
+    base = ta.value ? ta.value.replace(/\s*$/, " ") : "";
+    rec.onresult = (e) => { let fin = "", tmp = ""; for (let i = 0; i < e.results.length; i++) (e.results[i].isFinal ? (fin += e.results[i][0].transcript) : (tmp += e.results[i][0].transcript)); ta.value = (base + fin + tmp).replace(/^\s+/, ""); };
+    rec.onerror = (e) => { est.textContent = e.error === "not-allowed" ? "Sin permiso para el micrófono: escribe el comentario o da permiso y vuelve a pulsar." : "No te he oído bien: vuelve a pulsar o escríbelo."; };
+    rec.onend = () => { oyendo = false; if (mic) mic.textContent = "Seguir dictando"; if (dictando === ctl) dictando = null; if (!/permiso|oído/.test(est.textContent)) est.textContent = "Revisa el texto y guárdalo."; };
+    try { rec.start(); oyendo = true; dictando = ctl; if (mic) mic.textContent = "Parar"; est.textContent = "Escuchando… habla y para cuando quieras."; } catch {}
+  };
+  const ctl = { stop: () => { try { rec && rec.stop(); } catch {} } };
+  if (mic) mic.onclick = () => (oyendo ? ctl.stop() : empezar());
+  caja.querySelector("[data-fvx]").onclick = () => { ctl.stop(); caja.remove(); };
+  caja.querySelector("[data-fvok]").onclick = () => {
+    ctl.stop(); const texto = ta.value.trim(); if (!texto) return toast("Dicta o escribe algo primero");
+    const ctx = typeof contexto === "function" ? contexto() : contexto;
+    encolar("feedback", { tipo: id, texto, contexto: ctx ? String(ctx).slice(0, 500) : null, dispositivo: DISP });
+    FEEDBACK = FEEDBACK || {}; (FEEDBACK[id] = FEEDBACK[id] || []).push({ texto, created_at: new Date().toISOString() });
+    const tmp = document.createElement("div"); tmp.innerHTML = feedbackHTML(id); const el = tmp.firstElementChild;
+    cont.replaceWith(el); enganchaFeedback(el.parentNode, contexto);
+    toast("Comentario guardado");
+  };
+  empezar(); if (!SR) ta.focus();
+}
+
 // ------------------------------------------------------------ votos y estadísticas locales
 // Voto por tipo: -1 = no, -2 = ya he visto uno similar (repetido: tampoco sale), 1-5 = con sus estrellas (un recién dado
 // empieza en 3 ). En Supabase va igual en «valor» (0 = voto quitado).
@@ -2425,14 +2491,15 @@ async function turno() {
     $main.innerHTML = `
       <div class="barra"><button class="x" id="salir" aria-label="Salir">Salir</button>${R.forzado ? `<div class="prog"></div><b>Probando · ${votos()[R.forzado] ? "valorado" : "sin valorar"}</b>` : `<div class="prog"><i style="width:${(100 * R.n) / R.total}%"></i></div><b>${R.n + 1}/${R.total}</b>`}</div>
       <div class="tipo">${t.e} ${esc(t.n)}</div>
-      ${R.forzado ? `<div class="votar-ya"><span>¿Te gusta? Vota sin jugar:</span>${botonesVoto(t.id, votos()[t.id] || 0, true)}<button class="probar" id="saltatipo">Siguiente tipo →</button></div>` : ""}
+      ${R.forzado ? `<div class="votar-ya"><span>¿Te gusta? Vota sin jugar:</span>${botonesVoto(t.id, votos()[t.id] || 0, true)}<button class="probar" id="saltatipo">Siguiente tipo →</button></div>${feedbackHTML(t.id)}` : ""}
       <div id="ej"></div><div id="fb"></div>`;
     $main.querySelector("#salir").onclick = () => irA(R.forzado ? "valorar" : "jugar");
     if (R.forzado) {
       // Votar nada más ver el ejercicio, sin resolverlo: pasa al siguiente tipo sin valorar.
       const vy = $main.querySelector(".votar-ya"), tid = t.id;
-      enganchaVotos(vy, (acc, nuevo) => { if (nuevo !== 0) setTimeout(() => { if (ronda === R) irSinValorar(tid); }, 600); });
+      enganchaVotos(vy, (acc, nuevo) => { if (nuevo !== 0) setTimeout(() => { if (ronda === R && !escribiendo()) irSinValorar(tid); }, 600); });
       vy.querySelector("#saltatipo").onclick = () => irSinValorar(tid);
+      enganchaFeedback($main, () => "probando: " + ($main.querySelector("#ej")?.innerText || "").replace(/\s+/g, " ").trim());
     }
     cuerpo = $main.querySelector("#ej");
     compUsada = null;
@@ -2454,7 +2521,7 @@ async function turno() {
         ? `<div class="fila"><button class="btn" id="sig">Otro ejemplo</button><button class="btn neg" id="sigtipo">${sinVal() ? "Siguiente tipo sin valorar →" : "Volver a Ejercicios"}</button></div>`
         : `<button class="btn neg big" id="sig">${R.n >= R.total ? "Ver resultado" : "Siguiente"}</button>${sinVal() ? `<button class="btn" id="sigtipo" style="width:100%;margin-top:10px">Valorar un tipo que aún no has valorado →</button>` : ""}`}</div>`;
   // Votar mientras se prueba un tipo lleva solo al siguiente tipo sin valorar.
-  enganchaVotos(fb, (acc, nuevo) => { if (R.forzado && nuevo !== 0) setTimeout(() => { if (ronda === R) irSinValorar(t.id); }, 700); });
+  enganchaVotos(fb, (acc, nuevo) => { if (R.forzado && nuevo !== 0) setTimeout(() => { if (ronda === R && !escribiendo()) irSinValorar(t.id); }, 700); });
   fb.querySelector("#sig").onclick = () => turno();
   const st = fb.querySelector("#sigtipo"); if (st) st.onclick = () => irSinValorar(t.id);
   function sinVal() { return TIPOS.find((x) => !votos()[x.id] && x.id !== t.id); }
@@ -2548,15 +2615,17 @@ function valorar() {
       <h3><span>${t.e}</span>${esc(t.n)}</h3><div class="orig">${esc(t.orig)}</div>
       <p>${esc(t.desc)}</p><p class="ej">Ejemplo: ${esc(t.ej)}</p>${VA[t.id] ? `<p class="va"><span>Viral ${puntos(VA[t.id][0])}</span><span>Adictivo ${puntos(VA[t.id][1])}</span><br>${esc(VA[t.id][2])}</p>` : ""}
       <div class="pie"><button class="probar" data-probar="${t.id}">Probar${st ? ` · ${st[1]}/${st[0]}` : ""}</button>${botonesVoto(t.id, v[t.id] || 0, uno)}</div>
+      ${feedbackHTML(t.id)}
       ${uno ? `<div class="fila" style="margin-top:12px"><button class="btn" id="saltar">Saltar</button></div>` : ""}
     </article>`; }).join("") || (uno ? `<div class="tarjeta like"><h3>¡Ya los has valorado todos! </h3><p>Puedes cambiar cualquier voto en «Todos».</p><button class="btn neg" id="vertodos">Ver todos</button></div>` : `<p class="sub">Nada por aquí.</p>`)}
     <p class="nota">Solo votas tú: de cada tipo cuenta tu último voto (no, sí o del 1 al 5), lo des en el móvil o navegador que sea. Se guarda en Supabase (<code>ortografia10_votos</code>) y se aplica solo al abrir la app en cualquier sitio.</p>`;
   $main.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => { filtro = b.dataset.f; valorar(); });
   $main.querySelectorAll("[data-probar]").forEach((b) => b.onclick = () => empezar(b.dataset.probar));
-  const otra = (ms) => setTimeout(() => { if (tab === "valorar" && !ronda) { valorar(); scrollTo(0, 0); } }, ms);
+  const otra = (ms) => setTimeout(() => { if (tab === "valorar" && !ronda && !escribiendo()) { valorar(); scrollTo(0, 0); } }, ms);
   const salt = $main.querySelector("#saltar"), vt = $main.querySelector("#vertodos");
   if (salt) salt.onclick = () => { const id = lista[0].id; const i = saltados.indexOf(id); if (i >= 0) saltados.splice(i, 1); saltados.push(id); valorar(); };
   if (vt) vt.onclick = () => { filtro = "todos"; valorar(); };
+  enganchaFeedback($main, "valorando");
   enganchaVotos($main, (accion, nuevo) => {
     if (!uno) return otra(350);
     otra(accion === "down" ? 450 : 600);
@@ -2630,6 +2699,7 @@ cargar().then(() => {
   sembrarNota();
   inicio();
   vaciarCola();
+  cargarFeedback().then(() => { if (tab === "valorar" && !ronda && !escribiendo()) { const y = scrollY; valorar(); scrollTo(0, y); } });
   cargarTotales().then(() => {
     // ?yo=<código> (enlaces viejos): ya no hace falta, los votos son de un solo usuario.
     const q = new URLSearchParams(location.search);

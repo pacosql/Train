@@ -27,3 +27,15 @@ create policy "allow anon read" on public.ortografia10_votos for select to anon 
 create policy "allow anon insert" on public.ortografia10_votos for insert to anon with check (true);
 create policy "allow anon read" on public.ortografia10_respuestas for select to anon using (true);
 create policy "allow anon insert" on public.ortografia10_respuestas for insert to anon with check (true);
+-- Comentarios por voz (dictados) sobre cada tipo de ejercicio (2026-12-08):
+create table if not exists public.ortografia10_feedback (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  tipo text not null,          -- id del tipo de ejercicio
+  texto text not null,         -- comentario dictado (o escrito)
+  contexto text,               -- "valorando" o "probando: <ejemplo en pantalla>"
+  dispositivo text not null
+);
+alter table public.ortografia10_feedback enable row level security;
+create policy "allow anon read" on public.ortografia10_feedback for select to anon using (true);
+create policy "allow anon insert" on public.ortografia10_feedback for insert to anon with check (true);
