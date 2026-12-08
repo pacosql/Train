@@ -91,7 +91,7 @@ async function cargarGustos() {
 }
 // Formato de la app → tipo de ejercicio que se votó en «Ejercicios».
 const TIPO_DE = { elige: "elige", eligeM: "elige", bienmal: "bienmal", intruso: "intruso", porque: "porque", clase: "clase", tonica: "tonica", separa: "separa", diptongo: "diptongo", hueco: "hueco", frase: "puntua", caza: "caza", cartel: "cartel" };
-const pesoFormato = (fmt) => { const v = GUSTOS[TIPO_DE[fmt]]; return v > 0 ? PESO[v] : v === -1 ? 0.25 : 1; };
+const pesoFormato = (fmt) => { const v = GUSTOS[TIPO_DE[fmt]]; return v > 0 ? PESO[v] : v < 0 ? 0.25 : 1; };
 
 // ------------------------------------------------------------ material
 let D = null;
