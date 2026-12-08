@@ -1,0 +1,255 @@
+// Empleo Autofill — rellena el formulario de candidatura que tienes abierto.
+// 1) datos personales y CV: los que guardaste en la extensión (solo en tu Chrome);
+// 2) preguntas de la oferta: el "paquete" que preparó la app Empleo (por id de campo o por etiqueta).
+// Nunca pulsa Submit. Cuando envías tú, marca la oferta como aplicada en la app.
+(() => {
+  if (window.__empleoAutofill) return;
+  window.__empleoAutofill = true;
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const bg = (msg) => new Promise((ok) => { try { chrome.runtime.sendMessage(msg, (r) => ok(r || {})); } catch { ok({}); } });
+
+  // ---------- qué oferta es ----------
+  function clave() {
+    const u = location.href;
+    let m;
+    if (/greenhouse\.io/.test(location.hostname)) {
+      m = u.match(/\/jobs\/(\d+)/) || u.match(/[?&]token=(\d+)/) || u.match(/[?&]gh_jid=(\d+)/);
+      return m ? "gh:" + m[1] : null;
+    }
+    if (/ashbyhq\.com/.test(location.hostname)) { m = u.match(/\/([0-9a-f]{8}-[0-9a-f-]{27})/); return m ? "ash:" + m[1] : null; }
+    if (/lever\.co/.test(location.hostname)) { m = u.match(/\/([0-9a-f]{8}-[0-9a-f-]{27})/); return m ? "lev:" + m[1] : null; }
+    return null;
+  }
+
+  // ---------- escribir en campos (también React) ----------
+  function setValue(el, v) {
+    const proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : el.tagName === "SELECT" ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+    const setter = Object.getOwnPropertyDescriptor(proto, "value").set;
+    el.focus();
+    setter.call(el, v);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+    el.blur();
+  }
+  const DECLINA = "__declina__";   // preguntas demográficas: "prefiero no contestar"
+  const visible = (el) => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+  function mejor(opciones, respuesta, texto = (o) => o.textContent) {
+    if (respuesta === DECLINA) return opciones.find((o) => /declin|prefer not|not wish|don t wish|do not wish|not to (answer|say|disclose|identify)|no deseo|prefiero no/.test(norm(texto(o)))) || null;
+    const r = norm(respuesta);
+    if (!r) return null;
+    return opciones.find((o) => norm(texto(o)) === r) || opciones.find((o) => norm(texto(o)).startsWith(r)) ||
+      opciones.find((o) => r.startsWith(norm(texto(o))) && norm(texto(o)).length > 1) || opciones.find((o) => norm(texto(o)).includes(r)) || null;
+  }
+
+  // Etiqueta (pregunta) de un control.
+  function etiqueta(el) {
+    const t = [];
+    if (el.labels && el.labels[0]) t.push(el.labels[0].innerText);
+    if (el.getAttribute("aria-label")) t.push(el.getAttribute("aria-label"));
+    const lb = el.getAttribute("aria-labelledby");
+    if (lb) t.push(lb.split(/\s+/).map((i) => (document.getElementById(i) || {}).innerText || "").join(" "));
+    const caja = el.closest('.application-question, .application-field, [class*="fieldEntry"], [class*="field-wrapper"], .field, .select, fieldset, li');
+    if (caja) { const l = caja.querySelector('label, legend, .application-label, [class*="question-label"], [class*="label"]'); if (l) t.push(l.innerText); }
+    return (t.find((x) => x && x.trim()) || el.placeholder || el.name || "").replace(/\s+/g, " ").replace(/[*✱]/g, "").trim();
+  }
+
+  // ---------- respuestas ----------
+  let perfil = {}, cvs = {}, pack = null;
+  const LOCAL = [
+    [/^(legal )?first name|^nombre$|given name/, () => perfil.first],
+    [/last name|surname|family name|apellido/, () => perfil.last],
+    [/preferred (first )?name|nombre preferido/, () => perfil.preferred || perfil.first],
+    [/legal name|full legal/, () => perfil.legal || `${perfil.first} ${perfil.last}`],
+    [/^(full )?name$|^your name|nombre completo|nombre y apellidos/, () => `${perfil.first} ${perfil.last}`],
+    [/e ?mail|correo/, () => perfil.email],
+    [/phone|telefono|mobile|movil/, () => perfil.phone],
+    [/linkedin/, () => perfil.linkedin],
+    [/address line 2/, () => null],
+    [/address|direccion/, () => perfil.address],
+    [/postal|zip/, () => perfil.postal],
+    [/city county province|state|province|provincia|region/, () => perfil.region || perfil.city],
+    [/^city|ciudad|town/, () => perfil.city],
+    [/country|pais/, () => perfil.country],
+    [/current location|^location|where are you (based|located)|ubicacion/, () => [perfil.city, perfil.country].filter(Boolean).join(", ")],
+    [/current company|current employer|empresa actual|^company$|^org/, () => perfil.company],
+    [/current (job )?title|puesto actual/, () => perfil.title],
+    [/website|portfolio|other url|pagina web/, () => perfil.website],
+    [/salary|compensation|salario|sueldo|retribu/, () => perfil.salario],
+    [/gender|^sex$|sexo|race|ethnic|hispanic|latino|veteran|disabilit|discapacidad|sexual orientation|transgender/, () => DECLINA],
+  ];
+  function respuestaPara(el, lab) {
+    const rs = (pack && pack.respuestas) || [];
+    const ids = [el.id, el.name, el.getAttribute("data-field-path")].filter(Boolean);
+    let r = rs.find((x) => ids.includes(x.id) || ids.some((i) => i && x.id && i.includes(x.id)));
+    const nl = norm(lab);
+    if (!r && nl) r = rs.find((x) => norm(x.label) === nl) || rs.find((x) => norm(x.label).length > 12 && (nl.startsWith(norm(x.label).slice(0, 60)) || norm(x.label).startsWith(nl.slice(0, 60))));
+    if (r && r.respuesta != null && r.respuesta !== "") return String(r.respuesta).replace(/\{\{salario\}\}/g, perfil.salario || "");
+    if (r) return null;
+    for (const [re, f] of LOCAL) if (re.test(nl)) return f() || null;
+    return null;
+  }
+
+  // ---------- CV ----------
+  async function adjuntar(input) {
+    const cv = cvs[(pack && pack.cv) || "partner"] || cvs.partner;
+    if (!cv) return false;
+    const bin = await (await fetch(cv.data)).blob();
+    const dt = new DataTransfer();
+    dt.items.add(new File([bin], cv.name, { type: cv.type || "application/pdf" }));
+    input.files = dt.files;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    return true;
+  }
+
+  // ---------- desplegables tipo "combobox" (Greenhouse nuevo, Ashby) ----------
+  const raton = (el) => ["pointerdown", "mousedown", "pointerup", "mouseup", "click"].forEach((t) =>
+    el.dispatchEvent(new (t.startsWith("pointer") ? PointerEvent : MouseEvent)(t, { bubbles: true, cancelable: true, view: window, button: 0 })));
+  async function elegirCombo(input, respuesta) {
+    const ctl = input.closest('[class*="select__control"], [class*="control"]') || input;
+    const lista = () => [...document.querySelectorAll('[class*="select__option"], [role="listbox"] [role="option"]')].filter(visible);
+    input.focus(); raton(ctl);
+    await sleep(350);
+    for (let i = 0; i < 2 && !lista().length; i++) { raton(ctl); await sleep(400); }   // a veces el primer clic solo da el foco
+    if (!lista().length) { input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", code: "ArrowDown", keyCode: 40, bubbles: true })); await sleep(300); }
+    let op = mejor(lista(), respuesta);
+    if (!op) {                                   // listas largas o de búsqueda (país, ciudad): escribir para filtrar
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+      setter.call(input, String(respuesta).slice(0, 40)); input.dispatchEvent(new Event("input", { bubbles: true }));
+      await sleep(1100);
+      op = mejor(lista(), respuesta) || (lista().length && /location|city|ubicaci/i.test(etiqueta(input)) ? lista()[0] : null);
+    }
+    if (!op) { input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", keyCode: 27, bubbles: true })); input.blur(); return false; }
+    raton(op);
+    await sleep(200);
+    if (document.querySelector('[class*="select__menu"]')) { input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", keyCode: 27, bubbles: true })); input.blur(); }
+    return true;
+  }
+
+  // ---------- rellenar ----------
+  async function rellenar() {
+    const hechos = new Set(), faltan = [];
+    let n = 0;
+    const marca = (el, ok) => { const c = el.closest('.application-question, [class*="fieldEntry"], [class*="field-wrapper"], .field, fieldset, li') || el; c.style.outline = ok ? "" : "2px solid #f2b840"; c.style.outlineOffset = "3px"; };
+    const requerido = (el, lab) => el.required || el.getAttribute("aria-required") === "true" || /\*|✱|required/i.test((el.closest("label, fieldset, li, div") || el).innerText.slice(0, 300)) && !!lab;
+
+    // 1) archivos (CV)
+    for (const f of document.querySelectorAll('input[type="file"]')) {
+      const lab = etiqueta(f) + " " + (f.id || "") + " " + (f.name || "") + " " + ((f.closest('[class*="fieldEntry"], .application-question, .field, div') || {}).innerText || "").slice(0, 80);
+      if (/cover/i.test(lab) && !/resume|cv/i.test(f.id + f.name)) continue;
+      if (/resume|cv|curr[ií]cul/i.test(lab) && !f.files.length) { if (await adjuntar(f)) n++; else faltan.push("CV (súbelo en las opciones de la extensión)"); }
+    }
+
+    // 2) grupos de radio / checkbox y botones Sí/No
+    const grupos = new Map();
+    document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach((i) => {
+      const caja = i.closest('fieldset, .application-question, [class*="fieldEntry"], [class*="field-wrapper"], .field, li');
+      if (caja && visible(caja)) { if (!grupos.has(caja)) grupos.set(caja, []); grupos.get(caja).push(i); }
+    });
+    for (const [caja, ins] of grupos) {
+      const lab = ((caja.querySelector('legend, label, .application-label, [class*="label"]') || {}).innerText || "").replace(/\s+/g, " ").replace(/[*✱]/g, "").trim();
+      if (ins.some((i) => i.checked)) { ins.forEach((i) => hechos.add(i)); continue; }
+      if (ins.length === 1 && ins[0].type === "checkbox") {            // casilla suelta (consentimiento…)
+        const r = respuestaPara(ins[0], etiqueta(ins[0]) || lab);
+        if (r && /^(yes|si|true|i agree|acepto|x)/i.test(norm(r))) { ins[0].click(); n++; }
+        hechos.add(ins[0]); continue;
+      }
+      const r = respuestaPara(ins[0], lab);
+      ins.forEach((i) => hechos.add(i));
+      if (!r) { if (lab) { faltan.push(lab); marca(ins[0], false); } continue; }
+      const partes = ins[0].type === "checkbox" ? String(r).split(/\s*[;|]\s*/) : [r];
+      let ok = false;
+      for (const p of partes) { const op = mejor(ins, p, (i) => (i.labels && i.labels[0] ? i.labels[0].innerText : i.value)); if (op) { op.click(); ok = true; } }
+      if (ok) n++; else { faltan.push(lab); marca(ins[0], false); }
+    }
+    for (const caja of document.querySelectorAll('[class*="yesno"], [class*="_yesno_"]')) {   // Ashby: botones Yes / No
+      const bs = [...caja.querySelectorAll("button")];
+      const cont = caja.closest('[class*="fieldEntry"]') || caja.parentElement;
+      const lab = ((cont.querySelector("label") || {}).innerText || "").trim();
+      const r = respuestaPara(caja, lab);
+      const b = r && mejor(bs, /^(yes|si|true)/i.test(norm(r)) ? "Yes" : /^(no|false)/i.test(norm(r)) ? "No" : r);
+      if (b) { b.click(); n++; } else if (lab) { faltan.push(lab); marca(caja, false); }
+    }
+
+    // 3) texto, selects y desplegables
+    const campos = [...document.querySelectorAll('input:not([type=hidden]):not([type=file]):not([type=radio]):not([type=checkbox]):not([type=submit]):not([type=button]), textarea, select')]
+      .filter((e) => visible(e) && !e.disabled && !e.readOnly || e.getAttribute("role") === "combobox");
+    for (const el of campos) {
+      if (hechos.has(el) || el.closest("#empleo-autofill")) continue;
+      const lab = etiqueta(el);
+      if (!lab || /search|buscar|captcha/i.test(lab)) continue;
+      const combo = el.getAttribute("role") === "combobox" || el.getAttribute("aria-autocomplete") === "list";
+      const yaTiene = combo ? !!(el.closest('[class*="select__control"], [class*="control"]') || el.parentElement.parentElement || el.parentElement).querySelector('[class*="single-value"], [class*="multi-value"]') || !!el.value : !!el.value && el.tagName !== "SELECT" || el.tagName === "SELECT" && el.selectedIndex > 0;
+      if (yaTiene) continue;
+      const r = respuestaPara(el, lab);
+      if (!r) { if (requerido(el, lab)) { faltan.push(lab); marca(el, false); } continue; }
+      let ok = false;
+      if (el.tagName === "SELECT") {
+        const op = mejor([...el.options].filter((o) => o.value), r);
+        if (op) { setValue(el, op.value); ok = true; }
+      } else if (/location-input/.test(el.className + " " + el.id)) {     // Lever: ubicación con sugerencias
+        el.focus(); const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+        setter.call(el, perfil.city || r); el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new KeyboardEvent("keyup", { key: "a", bubbles: true }));
+        for (let i = 0; i < 8 && !document.querySelector(".dropdown-location"); i++) await sleep(300);
+        const d = document.querySelector(".dropdown-location"); if (d) { raton(d); ok = true; } else { setter.call(el, r); ok = !!el.value; }
+      } else if (combo) ok = await elegirCombo(el, r);
+      else if (r !== DECLINA) { setValue(el, r); ok = true; }
+      else continue;
+      if (ok) { n++; marca(el, true); } else { faltan.push(lab); marca(el, false); }
+    }
+    return { n, faltan: [...new Set(faltan.map((f) => f.slice(0, 70)))] };
+  }
+
+  // ---------- aviso en pantalla ----------
+  function aviso(html, color = "#43d391") {
+    if (window.top !== window && !document.querySelector("form")) return;
+    let b = document.getElementById("empleo-autofill");
+    if (!b) {
+      b = document.createElement("div"); b.id = "empleo-autofill";
+      b.style.cssText = "position:fixed;right:14px;bottom:14px;z-index:2147483647;max-width:340px;background:#12161c;color:#f4f5f7;font:13px/1.4 -apple-system,Segoe UI,Roboto,sans-serif;border-radius:12px;padding:11px 13px;box-shadow:0 8px 30px rgba(0,0,0,.45)";
+      document.documentElement.appendChild(b);
+    }
+    b.style.border = "2px solid " + color;
+    b.innerHTML = html;
+    const again = b.querySelector("[data-again]"); if (again) again.onclick = () => ejecutar(true);
+    const cerrar = b.querySelector("[data-x]"); if (cerrar) cerrar.onclick = () => b.remove();
+  }
+
+  let enviado = false;
+  function vigilarEnvio() {
+    const t = setInterval(() => {
+      if (enviado) return clearInterval(t);
+      const txt = (document.body.innerText || "").slice(0, 4000);
+      if (/thank you for applying|thanks for applying|application (has been|was) (submitted|received|sent)|we('ve| have) received your application|gracias por (tu|su) (candidatura|solicitud)|your application has been/i.test(txt) || /\/(confirmation|thanks)(\b|\/)/.test(location.pathname)) {
+        enviado = true; clearInterval(t);
+        if (pack && pack.oferta_id) bg({ type: "aplicada", oferta_id: pack.oferta_id }).then(() => aviso("✅ <b>Candidatura enviada.</b> Marcada como Aplicada en la app Empleo.<br><a data-x style='color:#9aa3ad;cursor:pointer'>cerrar</a>"));
+      }
+    }, 1500);
+  }
+
+  async function ejecutar(manual) {
+    const st = await chrome.storage.local.get(["perfil", "cvs"]);
+    perfil = st.perfil || {}; cvs = st.cvs || {};
+    if (!perfil.email) return aviso("💼 <b>Empleo Autofill:</b> faltan tus datos. Pulsa el icono de la extensión, rellénalos una vez y recarga esta página.", "#f2b840");
+    const k = clave();
+    if (k && !pack) pack = ((await bg({ type: "pack", clave: k })).pack) || null;
+    // esperar a que el formulario exista (las páginas cargan por partes)
+    for (let i = 0; i < 30 && !document.querySelector('input[type="email"], input[name="email"], input#email, input[name*="email" i]'); i++) await sleep(500);
+    if (!document.querySelector('input[type="email"], input[name="email"], input#email, input[name*="email" i]')) return;
+    await sleep(600);
+    let res = await rellenar();
+    await sleep(700);
+    const res2 = await rellenar();                       // segunda pasada: campos que aparecen al contestar otros
+    res = { n: res.n + res2.n, faltan: res2.faltan };
+    const listo = pack && pack.estado === "lista";
+    aviso(`💼 <b>Empleo Autofill</b> · ${res.n} campos rellenados${listo ? "" : "<br><span style='color:#f2b840'>Sin respuestas preparadas para esta oferta: solo he puesto tus datos y el CV.</span>"}` +
+      (res.faltan.length ? `<br><b style="color:#f2b840">Revisa ${res.faltan.length} en amarillo:</b><br>· ${res.faltan.slice(0, 6).map((f) => f.replace(/</g, "&lt;")).join("<br>· ")}` : "<br>Todo relleno.") +
+      (listo && pack.nota ? `<br><span style="color:#f2b840">⚠️ ${String(pack.nota).replace(/</g, "&lt;")}</span>` : "") +
+      `<br><b>Revisa y pulsa Submit tú.</b><br><a data-again style="color:#6ea8ff;cursor:pointer">Rellenar otra vez</a> · <a data-x style="color:#9aa3ad;cursor:pointer">cerrar</a>`,
+      res.faltan.length || (listo && pack.nota) ? "#f2b840" : "#43d391");
+    if (!manual) vigilarEnvio();
+  }
+  ejecutar(false);
+})();

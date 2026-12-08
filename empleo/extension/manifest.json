@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Empleo Autofill",
+  "version": "1.1.0",
+  "description": "Rellena los formularios de candidatura (Greenhouse, Ashby, Lever) con tus datos y con las respuestas preparadas en la app Empleo. Nunca envía: tú revisas y pulsas Submit.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://dzlhsdpgyxnjwudmrnul.supabase.co/*"
+  ],
+  "background": { "service_worker": "bg.js" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "action": { "default_title": "Empleo Autofill: tus datos y tu CV" },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://job-boards.greenhouse.io/*", "https://job-boards.eu.greenhouse.io/*",
+        "https://boards.greenhouse.io/*", "https://boards.eu.greenhouse.io/*",
+        "https://jobs.ashbyhq.com/*", "https://jobs.lever.co/*", "https://jobs.eu.lever.co/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    },
+    {
+      "matches": ["https://pacosql.github.io/Train/empleo/*", "http://localhost/*"],
+      "js": ["app.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

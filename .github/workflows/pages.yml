@@ -41,6 +41,12 @@ jobs:
           rm -rf mates10/fuentes mates10/tools
           # science/tools: scripts con los que se recortaron las imágenes.
           rm -rf science/tools
+      - name: Package the Empleo browser extension
+        run: |
+          # La extensión "Empleo Autofill" se descarga desde la app como zip
+          # (carpeta empleo-autofill/ dentro), ya con el build sellado.
+          cp -r empleo/extension empleo/empleo-autofill
+          (cd empleo && zip -qr empleo-autofill.zip empleo-autofill && rm -rf empleo-autofill)
       - name: App activity for the home page
         run: python3 .github/scripts/activity.py
       - name: Setup Pages

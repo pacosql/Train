@@ -103,6 +103,19 @@
     .res.rechazada { color: #fff; background: var(--bad); }
     .res.entrevista { color: #062014; background: var(--good); }
     .res.oferta { color: #241a00; background: var(--mid); }
+    .pk { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; vertical-align: middle; }
+    .pk.lista { background: rgba(60, 200, 120, 0.18); color: #4ad18a; }
+    .pk.prep { background: rgba(240, 190, 70, 0.16); color: #e6b84a; }
+    .pk.mano { background: rgba(150, 150, 160, 0.18); color: var(--muted, #9aa); }
+    .auto { border: 1px solid rgba(60, 200, 120, 0.45); border-radius: 12px; background: var(--panel); margin-bottom: 14px; padding: 10px 12px; }
+    .auto .l1 { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .auto .go { background: #2fb56f; color: #fff; border: 0; border-radius: 10px; padding: 9px 14px; font-weight: 800; font-size: 14px; cursor: pointer; }
+    .auto .go:disabled { opacity: 0.45; cursor: default; }
+    .auto .st { font-size: 13px; }
+    .auto details { margin-top: 8px; font-size: 13px; line-height: 1.55; }
+    .auto details summary { cursor: pointer; font-weight: 700; }
+    .auto ol { margin: 6px 0 6px 20px; padding: 0; }
+    .auto .lnk a { display: block; margin: 2px 0; }
     .cap { border: 1px dashed var(--line-strong); border-radius: 12px; background: var(--panel); margin-bottom: 14px; }
     .cap > summary { cursor: pointer; list-style: none; padding: 9px 12px; font-weight: 800; display: flex; gap: 8px; align-items: center; }
     .cap > summary::-webkit-details-marker { display: none; }
@@ -150,6 +163,27 @@
       <button class="oculta" id="oculta60" title="Quita de Pendientes, Aplicar, En detalle y High/Medium/Low las ofertas de empresas a las que has aplicado en los últimos 60 días">🙈 Ocultar empresas aplicadas (60 días)</button>
     </div>
     <p class="leyenda">🎯 Aplicar → grupo <b>Aplicar</b> · 🔍 Detalle → <b>En detalle</b> · ✅ Aplicado → <b>Aplicados</b> · ✕ Descartar → <b>👎 Descartadas</b> (abajo del todo; ↺ para recuperarla). Nada se mueve hasta que pulsas <b>Guardar</b>.</p>
+    <div class="auto" id="auto">
+      <div class="l1">
+        <b>🚀 Formularios rellenos</b>
+        <button class="go" id="auto-go" disabled>Abrir las listas</button>
+        <span class="st" id="auto-st">…</span>
+      </div>
+      <div class="st" id="auto-ext" style="margin-top:6px"></div>
+      <div class="lnk" id="auto-lnk"></div>
+      <details id="auto-help">
+        <summary>¿Cómo funciona y cómo se instala? (una sola vez, 3 minutos)</summary>
+        <ol>
+          <li><b>Descarga</b> <a href="empleo-autofill.zip" download>empleo-autofill.zip</a> y <b>descomprímelo</b> (botón derecho → «Extraer todo»). Deja la carpeta en un sitio fijo, p. ej. Documentos.</li>
+          <li>En Chrome escribe <b>chrome://extensions</b> en la barra de direcciones y activa <b>«Modo de desarrollador»</b> (arriba a la derecha).</li>
+          <li>Pulsa <b>«Cargar descomprimida»</b> y elige la carpeta <b>empleo-autofill</b>.</li>
+          <li>Se abre sola la página <b>«Mis datos»</b>: rellénala una vez (nombre, correo, teléfono, LinkedIn, sueldo esperado) y sube tu <b>CV en PDF</b>. Se guarda solo en tu Chrome, no sale de tu ordenador.</li>
+          <li>Vuelve aquí y recarga: arriba debe poner «✅ Extensión instalada».</li>
+        </ol>
+        <p><b>El día a día:</b> marca <b>🎯 Aplicar</b> y pulsa Guardar. Por la noche se preparan las respuestas de cada formulario y la oferta pasa a <span class="pk lista">✅ Lista</span>. Al día siguiente pulsa <b>Abrir las listas</b>: cada formulario se abre en una pestaña ya relleno y con el CV adjunto. Tú revisas y pulsas <b>Submit</b>; la extensión nunca envía nada por ti y al enviar marca la oferta como Aplicada.</p>
+        <p><span class="pk prep">⏳ esta noche</span> = aún sin preparar · <span class="pk mano">✋ a mano</span> = ese portal todavía no se rellena solo (hoy: Greenhouse, Ashby y Lever).</p>
+      </details>
+    </div>
     <details class="cap" id="li">
       <summary>🔗 Que no se escape nada: LinkedIn con tu sesión y enlaces sueltos <span class="n" id="li-n">0</span><span class="hint">un clic en LinkedIn manda a la app las ofertas que estás viendo; la rutina las revisa esa noche</span></summary>
       <div class="li-box">
@@ -205,6 +239,7 @@
     ];
 
     let ofertas = [], candidaturas = [];
+    const paquetes = new Map(); // oferta_id -> { estado, url_apply, nota }
     const marcas = new Map(); // id -> decisión nueva (sin guardar)
 
     // Remoto primero: 100% remoto > remoto > híbrido > sin confirmar > presencial; dentro de cada grupo, la fecha más reciente
@@ -252,13 +287,51 @@
       return `<div class="ofi"><span class="pend" title="${esc(o.url_empresa_nota || "Aún sin comprobar")}">⏳ buscando</span></div>`;
     }
 
+    // Estado del formulario preparado (solo en Aplicar y En detalle).
+    function paqueteEl(o, g) {
+      const p = paquetes.get(o.id);
+      if (g.id !== "aplicar" && g.id !== "aplicar_detalle")
+        return p && p.estado === "lista" && g.id !== "aplicada" ? ` <span class="pk lista" title="Su formulario ya está preparado: márcala 🎯 Aplicar y se rellenará solo">⚡ se rellena solo</span>` : "";
+      if (!p) return ` <span class="pk prep" title="La rutina de esta noche preparará las respuestas del formulario">⏳ esta noche</span>`;
+      if (p.estado === "lista") return ` <a class="pk lista" href="${esc(p.url_apply)}" target="_blank" rel="noopener" title="Formulario preparado: ábrelo y se rellena solo${p.nota ? " · " + esc(p.nota) : ""}">✅ Lista</a>`;
+      if (p.estado === "preguntas") return ` <span class="pk prep" title="Formulario leído; faltan las respuestas (se preparan esta noche)">⏳ esta noche</span>`;
+      return ` <span class="pk mano" title="${esc(p.nota || "Este portal todavía no se rellena solo")}">✋ a mano</span>`;
+    }
+    const listas = () => ofertas.filter((o) => ["aplicar", "aplicar_detalle"].includes(o.decision) && o.activa !== false && (paquetes.get(o.id) || {}).estado === "lista");
+    const LOTE = 8;
+    function pintarAuto() {
+      const L = listas(), d = document.documentElement.dataset, ext = d.empleoExt;
+      const marcadas = ofertas.filter((o) => ["aplicar", "aplicar_detalle"].includes(o.decision) && o.activa !== false).length;
+      $("auto-go").disabled = !L.length;
+      $("auto-go").textContent = L.length > LOTE ? `Abrir ${LOTE} de las ${L.length} listas` : L.length ? `Abrir las ${L.length} lista${L.length === 1 ? "" : "s"}` : "Abrir las listas";
+      $("auto-st").textContent = L.length ? `${L.length} de ${marcadas} marcadas ya tienen el formulario preparado.`
+        : marcadas ? `Tienes ${marcadas} marcada${marcadas === 1 ? "" : "s"}; ninguna preparada todavía (se preparan por la noche).`
+        : "Marca ofertas con 🎯 Aplicar y pulsa Guardar: por la noche se preparan sus formularios.";
+      $("auto-ext").innerHTML = !ext ? `⚠️ <b>Falta instalar la extensión</b> en este Chrome (despliega la ayuda de abajo).`
+        : d.empleoExtDatos !== "1" || d.empleoExtCv !== "1" ? `⚠️ Extensión instalada, pero falta ${d.empleoExtDatos !== "1" ? "rellenar tus datos" : "subir tu CV"}: <a href="#" id="auto-op">abrir «Mis datos»</a>.`
+        : `✅ Extensión instalada (v${esc(ext)}), con tus datos y tu CV. <a href="#" id="auto-op">Cambiar mis datos</a>`;
+      const op = $("auto-op"); if (op) op.onclick = (e) => { e.preventDefault(); window.postMessage({ empleo: "opciones" }, "*"); };
+      if (!ext) $("auto-help").open = true;
+    }
+    window.addEventListener("empleo-ext", pintarAuto);
+    $("auto-go").addEventListener("click", () => {
+      const L = listas().slice(0, LOTE);
+      if (document.documentElement.dataset.empleoExt) {
+        window.postMessage({ empleo: "abrir", urls: L.map((o) => paquetes.get(o.id).url_apply) }, "*");
+        $("auto-st").textContent = `Abriendo ${L.length} pestaña${L.length === 1 ? "" : "s"}… Revisa cada una y pulsa Submit. Al enviar se marcan solas como Aplicadas; luego recarga aquí (↻).`;
+      } else {
+        // Sin extensión no se rellenan; dejamos los enlaces para abrirlos a mano.
+        $("auto-lnk").innerHTML = L.map((o) => `<a href="${esc(paquetes.get(o.id).url_apply)}" target="_blank" rel="noopener">${esc(o.empresa)} · ${esc(o.puesto)} ↗</a>`).join("");
+      }
+    });
+
     function fila(o, g) {
       const m = marcas.get(o.id);
       // El puesto lleva a la oferta en la web de la empresa si la tenemos; si no, al enlace donde se encontró.
       const link = o.url_empresa || (o.enlaces && o.enlaces[0] && o.enlaces[0].url) || o.url;
       return `<div class="row${m ? " marked to-" + m : ""}" data-id="${o.id}" data-dest="${m ? "→ " + DESTINO[m] : ""}">
         <div class="emp" title="${esc(o.empresa)}">${esc(o.empresa)}</div>
-        <div class="pto" title="${esc(o.puesto)}${o.ubicacion ? " · " + esc(o.ubicacion) : ""}"><a href="${esc(link)}" target="_blank" rel="noopener">${esc(o.puesto)}</a>${resultado(o)}${o.ubicacion ? ` <span class="loc">· ${esc(o.ubicacion.length > 60 ? o.ubicacion.slice(0, 57).replace(/[ ,(]+[^ ,(]*$/, "") + "…" : o.ubicacion)}</span>` : ""}</div>
+        <div class="pto" title="${esc(o.puesto)}${o.ubicacion ? " · " + esc(o.ubicacion) : ""}"><a href="${esc(link)}" target="_blank" rel="noopener">${esc(o.puesto)}</a>${resultado(o)}${paqueteEl(o, g)}${o.ubicacion ? ` <span class="loc">· ${esc(o.ubicacion.length > 60 ? o.ubicacion.slice(0, 57).replace(/[ ,(]+[^ ,(]*$/, "") + "…" : o.ubicacion)}</span>` : ""}</div>
         ${oficialEl(o)}
         ${fechaEl(o)}
         <div class="pay${o.sueldo_estimado ? " est" : ""}"${o.sueldo_estimado ? ` title="${esc(o.sueldo_nota || "Estimación de mercado: la oferta no publica sueldo")}"` : ""}>${o.sueldo ? (o.sueldo_estimado ? "≈ " : "💶 ") + esc(o.sueldo) : ""}</div>
@@ -454,16 +527,19 @@
 
     async function load() {
       $("reload").textContent = "…";
-      const [of, ca] = await Promise.all([
+      const [of, ca, pq] = await Promise.all([
         EmpleoCand.todas((a, b) => client.from(T).select("id,empresa,puesto,ubicacion,modalidad,remoto_claro,sueldo,sueldo_estimado,sueldo_nota,url,enlaces,decision,activa,aplicada_en,encontrado_en,fecha_publicacion,resultado,resultado_en,resultado_nota,url_empresa,url_empresa_estado,url_empresa_nota").order("id").range(a, b)),
         client.from(tablePrefix + "candidaturas").select("empresa,fecha,puesto"),
+        client.from(tablePrefix + "paquetes").select("oferta_id,estado,url_apply,nota"),
       ]);
       $("reload").textContent = "↻";
       if (of.error) { $("groups").textContent = "Error cargando ofertas: " + of.error.message; return; }
       ofertas = of.data || [];
       candidaturas = ca.data || [];
+      paquetes.clear(); (pq.data || []).forEach((p) => paquetes.set(p.oferta_id, p));
       await promoverAplicadas();
       render();
+      pintarAuto();
     }
     load();
     cargarCapturas();

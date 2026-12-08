@@ -202,6 +202,19 @@ por partes. Trabajar en `/tmp/r/` (crear la carpeta).
    comprobar que es esa oferta y sigue abierta) y guardar
    `[{id, url_empresa (o null), nota}]` con `oficial.py aplicar <json>`. Si no
    está en la web de la empresa queda `no_encontrado` (la app lo avisa).
+7d. **Formularios listos** (extensión «Empleo Autofill», `empleo/extension/`):
+   `python3 empleo/tools/paquetes.py preguntas /tmp/r/paq.json 40` lee el
+   formulario real (Greenhouse, Ashby, Lever) de las ofertas marcadas
+   🎯 Aplicar / 🔍 En detalle y de las 40 pendientes más recientes, y deja en
+   el JSON las preguntas que no son datos de contacto. Responderlas con
+   `paquetes.py perfil` (perfil + reglas; opciones copiadas al pie de la
+   letra, `{{salario}}` para el sueldo, nada inventado) en
+   `[{oferta_id, cv, respuestas:[{id,label,respuesta}], nota}]` (subagentes,
+   ~10 ofertas cada uno) y guardarlas con `paquetes.py aplicar <json…>`. La
+   app marca esas ofertas «✅ Lista» y el botón «Abrir las listas» las abre
+   ya rellenas; el usuario revisa y pulsa Submit (la extensión nunca envía).
+   Los datos de contacto y el CV solo viven en el Chrome del usuario: nunca
+   en el repo ni en Supabase.
 8. **Aplicar la regla**: `python3 empleo/tools/guardar.py limpiar_regla` y
    `python3 empleo/tools/sueldo.py rellenar`.
 9. **Compañías nuevas** relevantes: upsert directo en `empleo_empresas`

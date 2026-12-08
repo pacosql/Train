@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><title>Empleo Autofill · tus datos</title>
+<style>
+  body { font: 15px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; background: #0b0d10; color: #f4f5f7; margin: 0; padding: 24px 16px 60px; }
+  .w { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 1.3rem; margin: 0 0 4px; } h2 { font-size: 1rem; margin: 22px 0 8px; color: #a9cbff; }
+  p { color: #9aa3ad; font-size: .9rem; margin: 4px 0 10px; }
+  .g { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  label { display: block; font-size: .8rem; color: #9aa3ad; }
+  input[type=text] { width: 100%; box-sizing: border-box; margin-top: 3px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16); color: #f4f5f7; border-radius: 9px; padding: 8px 10px; font-size: .95rem; }
+  .cv { border: 1px dashed rgba(255,255,255,.25); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .cv b { color: #f4f5f7; } .cv .st { color: #43d391; font-size: .85rem; }
+  button { background: #43d391; color: #062014; border: 0; border-radius: 10px; padding: 10px 18px; font-weight: 800; font-size: 1rem; cursor: pointer; margin-top: 16px; }
+  #ok { color: #43d391; margin-left: 10px; font-weight: 700; }
+</style></head><body><div class="w">
+  <h1>💼 Empleo Autofill · tus datos</h1>
+  <p>Se guardan <b>solo en este Chrome</b> (no se suben a ningún sitio). La extensión los pone en los formularios de Greenhouse, Ashby y Lever y adjunta tu CV. <b>Nunca pulsa Submit.</b></p>
+  <h2>Datos personales</h2>
+  <div class="g">
+    <label>Nombre (First name)<input type="text" id="first"></label>
+    <label>Apellido (Last name)<input type="text" id="last"></label>
+    <label>Nombre preferido<input type="text" id="preferred"></label>
+    <label>Nombre legal completo<input type="text" id="legal"></label>
+    <label>Email<input type="text" id="email"></label>
+    <label>Teléfono (con prefijo, +34…)<input type="text" id="phone"></label>
+    <label>LinkedIn (URL completa)<input type="text" id="linkedin"></label>
+    <label>Web / portfolio (opcional)<input type="text" id="website"></label>
+    <label>Dirección<input type="text" id="address"></label>
+    <label>Código postal<input type="text" id="postal"></label>
+    <label>Ciudad<input type="text" id="city"></label>
+    <label>Provincia / región<input type="text" id="region"></label>
+    <label>País (en inglés)<input type="text" id="country" placeholder="Spain"></label>
+    <label>Empresa actual o última<input type="text" id="company"></label>
+    <label>Puesto actual o último<input type="text" id="title"></label>
+    <label>Expectativa salarial (texto que se pondrá)<input type="text" id="salario" placeholder="p. ej. 120,000 EUR base + variable"></label>
+  </div>
+  <h2>Tus CV (PDF)</h2>
+  <p>El principal es obligatorio y es el que se adjunta por defecto. Mejor el de <b>una columna y solo texto</b> (tu página 2). Los otros dos son opcionales.</p>
+  <div class="cv"><b>CV principal (Partner / Alliances)</b><br><input type="file" id="cv_partner" accept=".pdf,.doc,.docx"> <span class="st" id="st_partner"></span></div>
+  <div class="cv"><b>CV preventa / Solutions</b> (opcional)<br><input type="file" id="cv_preventa" accept=".pdf,.doc,.docx"> <span class="st" id="st_preventa"></span></div>
+  <div class="cv"><b>CV dirección técnica</b> (opcional)<br><input type="file" id="cv_direccion" accept=".pdf,.doc,.docx"> <span class="st" id="st_direccion"></span></div>
+  <button id="save">Guardar</button><span id="ok"></span>
+</div><script src="options.js"></script></body></html>
