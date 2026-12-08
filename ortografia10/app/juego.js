@@ -294,7 +294,7 @@ const cursoObjetivo = (g) => Math.max(2, Math.min(11, Math.round(1 + (g ?? 2.5) 
 
 // ------------------------------------------------------------ cabecera
 function pintarYo() {
-  $yo.innerHTML = U ? `<button class="yo" id="cambiar" title="Cambiar de usuario">${esc(U.nombre)}</button>` : "";
+  $yo.innerHTML = U ? `<span class="yo">Hola, <button id="cambiar" title="Cambiar de usuario">${esc(U.nombre)}</button></span>` : "";
   const b = $yo.querySelector("#cambiar"); if (b) b.onclick = () => usuarios();
 }
 
@@ -378,42 +378,45 @@ function deHoy() {
   const ok = h.filter((r) => r.acierto).length;
   return { n: h.length, ok, nota: h.length ? (10 * ok) / h.length : null };
 }
-function scorecard() {
-  const { global, provisional } = notas(), nv = nivel(global), r = retoHecho(), hoy = deHoy(), ra = racha();
-  return `<section class="score">
-      <div class="score-n"><span class="k">Nota del día</span><b>${f2(hoy.nota)}</b><small>${hoy.n ? `${hoy.ok} de ${hoy.n} bien hoy` : "Aún no has jugado hoy"}</small></div>
+function scorecard(enlace = true) {
+  const { global, provisional } = notas(), r = retoHecho(), ra = racha();
+  const ok = RESP.filter((x) => x.acierto).length, pct = RESP.length ? Math.round((100 * ok) / RESP.length) : null;
+  const notaReto = r ? (10 * r.aciertos) / r.total : null;
+  return `<section class="score${enlace ? " link" : ""}" ${enlace ? 'id="score" role="button" tabindex="0"' : ""}>
+      <div class="score-n"><span class="k">Reto del día</span>
+        ${r ? `<b>${Number.isInteger(notaReto) ? notaReto : f2(notaReto)}<span class="sobre">/10</span></b><small>${r.aciertos} de ${r.total} · ${r.puntos} puntos</small>`
+            : `<b class="pend">Pendiente</b><small>(<a href="#" id="jugar-reto">jugar</a>)</small>`}</div>
       <div class="score-g">
-        <div><span class="k">Nota global</span><b>${f2(global)}</b><small>${global == null ? "sin datos" : provisional ? "provisional" : nv[1]}</small></div>
-        <div><span class="k">Reto de hoy</span><b>${r ? r.puntos : "—"}</b><small>${r ? `${r.aciertos}/${r.total} aciertos` : "pendiente"}</small></div>
-        <div><span class="k">Racha</span><b>${ra}</b><small>${ra === 1 ? "día" : "días"} seguidos</small></div>
-        <div><span class="k">Respuestas</span><b>${RESP.length}</b><small>en total</small></div>
+        <div><span class="k">Nota global</span><b>${f2(global)}<span class="sobre">/10</span></b>${provisional && global != null ? "<small>provisional</small>" : ""}</div>
+        <div><span class="k">Racha</span><b>${ra}</b><small>${ra === 1 ? "día seguido" : "días seguidos"}</small></div>
+        <div><span class="k">Respuestas</span><b>${RESP.length}</b><small>${pct == null ? "aún ninguna" : `${pct} % bien`}</small></div>
       </div>
+      ${enlace ? `<div class="score-mas">Ver tu progreso</div>` : ""}
     </section>`;
 }
 function menu() {
   pararReloj(); scrollTo(0, 0);
-  const r = retoHecho(), [fr, autor, obra] = fraseDelDia(), { filas } = notas();
-  const floja = filas.filter((f) => f.n >= MIN).sort((a, b) => a.nota - b.nota)[0];
-  const item = (ir, t, d) => `<button class="mi" data-ir="${ir}"><b>${t}</b><small>${d}</small></button>`;
+  const r = retoHecho(), [fr, autor, obra] = fraseDelDia();
+  const item = (ir, t, d, cls = "") => `<button class="mi ${cls}" data-ir="${ir}"><b>${t}</b><small>${d}</small></button>`;
   $main.innerHTML = `
-    <p class="fecha">${esc(fechaBonita(hoyISO()))}</p>
-    <h2 class="hola">Hola, ${esc(U.nombre)}</h2>
     ${scorecard()}
     <nav class="mnu">
-      ${item("reto", "Reto del día", r ? `Hecho: ${r.puntos} puntos. Puedes repetirlo, pero no cuenta.` : "Diez preguntas, dos minutos. El mismo para todos.")}
-      ${item("practicar", "Practicar", floja ? `Libre, con más peso en lo flojo. Ahora: ${esc(floja.nom.toLowerCase())}.` : "Libre, a tu ritmo. Si fallas, un reel de la regla.")}
-      ${item("progreso", "Progreso", "Tu nota por áreas, tus retos y tu evolución.")}
+      ${item("reto", "Reto del día", r ? `Hecho hoy. Puedes repetirlo, pero no cuenta.` : "Diez preguntas cronometradas. El mismo para todos.", r ? "hecho" : "")}
+      ${item("practicar", "Entrenar", "Método adaptativo: insiste en lo que fallas para llevarte al siguiente nivel.")}
       ${item("fichas", "Fichas", `${Object.keys(FICHAS).length} reglas con ejemplos y truco.`)}
-      ${item("reels", "Reels", "Vídeos cortos elegidos según tu nivel y tus fallos.")}
+      ${item("reels", "Vídeos cortos", "Para aprender sin esfuerzo, en un rato de descanso.")}
     </nav>
     <figure class="cita">
       <span class="k">Frase del día</span>
       <blockquote>«${esc(fr)}»</blockquote>
       <figcaption>${esc(autor)} · <i>${esc(obra)}</i></figcaption>
     </figure>
-    <p class="lema">Ortografía 10 rinde homenaje a quienes escriben bien en español.</p>
+    <p class="lema">Ortografía10 rinde homenaje a quienes escriben bien en español.</p>
     <p class="lema"><a href="../versiones/">Versiones anteriores</a></p>`;
-  $main.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ({ reto: retoIntro, practicar: () => practicar(), progreso, fichas: () => fichas(), reels })[b.dataset.ir]());
+  $main.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ({ reto: retoIntro, practicar: () => practicar(), fichas: () => fichas(), reels })[b.dataset.ir]());
+  const sc = $main.querySelector("#score");
+  sc.onclick = (e) => { if (e.target.id === "jugar-reto") { e.preventDefault(); return retoIntro(); } progreso(); };
+  sc.onkeydown = (e) => { if (e.key === "Enter") progreso(); };
 }
 
 // ------------------------------------------------------------ pantalla: progreso
@@ -423,9 +426,9 @@ function progreso() {
   const ord = [...filas].sort((a, b) => (b.n > 0) - (a.n > 0) || (a.nota ?? 0) - (b.nota ?? 0));
   const retos = Object.values(ls.get("retos." + U.id, {})).sort((a, b) => (a.fecha < b.fecha ? 1 : -1)).slice(0, 10);
   $main.innerHTML = `<button class="volver" id="vol">← Menú</button>
-    <h2>Progreso</h2>
-    ${scorecard()}
-    <p class="sub">Nivel: <b>${esc(nv[1])}</b>${provisional && global != null ? " (provisional)" : ""}. La nota global es la media de las áreas con al menos ${MIN} respuestas.</p>
+    <h2>Tu progreso</h2>
+    ${scorecard(false)}
+    <p class="sub">La nota global, sobre 10, es la media de tus áreas con al menos ${MIN} respuestas. El reto del día puntúa tus aciertos de hoy sobre 10. La racha cuenta los días seguidos que has jugado.</p>
     <h3>Tu nota por áreas</h3>
     <div class="areas">${ord.map((a) => `<div class="area" data-area="${a.id}"><span class="n">${esc(a.nom)}</span><span class="v ${a.n && a.n < MIN ? "prov" : ""}">${a.n ? f2(a.nota) : "—"}</span><div class="bar"><i style="width:${(a.nota ?? 0) * 10}%"></i></div></div>`).join("")}</div>
     <p class="sub" style="margin-top:12px">Toca un área para practicarla. Nota = aciertos de tus últimas ${ULTIMAS} respuestas de esa área (con menos de ${MIN}, provisional).</p>
@@ -498,7 +501,7 @@ function retoIntro() {
   pararReloj(); scrollTo(0, 0);
   const r = retoHecho(), fecha = hoyISO();
   $main.innerHTML = `<button class="volver" id="vol">← Menú</button>
-    <h2>Reto del día</h2><p class="sub">${esc(fechaBonita(fecha))}. ${RETO_N} preguntas, una de cada área, en ${RETO_S / 60} minutos. Es el mismo reto para todos los usuarios hoy: compara con Juan, Paco… y compártelo.</p>
+    <h2>Reto del día</h2><p class="sub">${esc(fechaBonita(fecha))}. ${RETO_N} preguntas, una de cada área, cronometradas. Es el mismo reto para todos los usuarios hoy: compara con Juan, Paco… y compártelo.</p>
     <p>Puntos: <b>100 por acierto</b> + <b>3 por cada segundo que sobre</b>. Solo cuenta el primer intento del día.</p>
     ${r ? `<div class="sube"><span>Ya lo has hecho hoy</span><b>${r.puntos} pts · ${r.aciertos}/${r.total}</b></div>` : ""}
     <button class="btn neg big" id="go">${r ? "Repetir (no cuenta)" : "¡Empezar!"}</button>
@@ -550,7 +553,7 @@ const cuadros = (hist) => hist.map((h) => (h.ok ? "■" : "□")).join("");
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 async function resultadoReto(res, recien = false) {
   pararReloj(); scrollTo(0, 0);
-  const txt = `Ortografía 10 · Reto del día ${res.fecha.slice(8, 10)}/${res.fecha.slice(5, 7)}\n${res.puntos} puntos · ${res.aciertos}/${res.total} · ${mmss(res.segundos)}\n${cuadros(res.hist)}\n¿Me superas? ${location.origin}${location.pathname}`;
+  const txt = `Ortografía10.com · Reto del día ${res.fecha.slice(8, 10)}/${res.fecha.slice(5, 7)}\n${res.puntos} puntos · ${res.aciertos}/${res.total} · ${mmss(res.segundos)}\n${cuadros(res.hist)}\n¿Me superas? ${location.origin}${location.pathname}`;
   $main.innerHTML = `<button class="volver" id="vol">← Menú</button>
     <p class="puntos">${res.puntos}</p><p class="sub" style="text-align:center;margin:0">puntos${res.oficial ? "" : " · repetición, no cuenta"}</p>
     <div class="cuadros">${cuadros(res.hist)}</div>
@@ -602,20 +605,20 @@ async function imagenReto(res) {
   const x = c.getContext("2d");
   x.fillStyle = "#fff"; x.fillRect(0, 0, W, Hh);
   x.fillStyle = "#000"; x.textBaseline = "alphabetic";
-  x.font = '800 92px "P10", Arial'; ["Orto-", "grafía", "10"].forEach((t, i) => x.fillText(t, 90, 210 + i * 96));
+  x.font = '800 92px "P10", Arial'; x.fillText("Ortografía10.com", 90, 400);
   x.fillRect(90, 450, W - 180, 8);
-  x.font = '800 44px "P10", Arial'; x.fillText("RETO DEL DÍA", 90, 560);
-  x.font = '600 40px "P10", Arial'; x.fillStyle = "#555"; x.fillText(fechaBonita(res.fecha), 90, 620);
+  x.font = '800 44px "P10", Arial'; x.fillText("Reto del día", 90, 560);
+  x.font = '600 40px "P10", Arial'; x.fillText(fechaBonita(res.fecha), 90, 620);
   x.fillStyle = "#000"; x.font = '800 300px "P10", Arial'; x.fillText(String(res.puntos), 80, 960);
   x.font = '800 56px "P10", Arial'; x.fillText("puntos", 96, 1040);
   const n = res.hist.length, lado = Math.min(70, (W - 180 - (n - 1) * 14) / n);
-  res.hist.forEach((h, i) => { x.fillStyle = h.ok ? "#000" : "#e0261b"; x.fillRect(90 + i * (lado + 14), 1110, lado, lado); });
+  res.hist.forEach((h, i) => { const X = 90 + i * (lado + 14); x.fillStyle = "#000"; if (h.ok) x.fillRect(X, 1110, lado, lado); else { x.lineWidth = 5; x.strokeRect(X + 2.5, 1112.5, lado - 5, lado - 5); } });
   x.fillStyle = "#000"; x.font = '600 52px "P10", Arial';
   x.fillText(`${res.aciertos}/${res.total} bien · ${mmss(res.segundos)}`, 90, 1300);
   x.fillText(`${U.nombre}`, 90, 1380);
   x.fillRect(90, 1560, W - 180, 230);
   x.fillStyle = "#fff"; x.font = '800 64px "P10", Arial'; x.fillText("¿Me superas?", 130, 1660);
-  x.font = '600 36px "P10", Arial'; x.fillText("pacosql.github.io/Train/ortografia10/app", 130, 1735);
+  x.font = '600 36px "P10", Arial'; x.fillText("Ortografía10.com", 130, 1735);
   return new Promise((r) => c.toBlob(r, "image/png"));
 }
 
@@ -752,8 +755,8 @@ function recomendados() {
 function reels() {
   sesion = null; pararReloj(); scrollTo(0, 0);
   const l = recomendados(), nv = nivel(notas().global);
-  $main.innerHTML = `<button class="volver" id="vol">← Menú</button><h2>Reels para ti</h2>
-    <p class="sub">Vídeos cortos (con voz: sube el volumen) de cada ficha. Primero los de tus fallos y tus áreas flojas, y los de tu nivel (${nv[2]} ${nv[1]}). Toca → para saltar, mantén pulsado para pausar.</p>
+  $main.innerHTML = `<button class="volver" id="vol">← Menú</button><h2>Vídeos cortos</h2>
+    <p class="sub">Vídeos cortos (con voz: sube el volumen) de cada ficha. Primero los de tus fallos y tus áreas flojas. Toca a la derecha para saltar, mantén pulsado para pausar.</p>
     <button class="btn neg big" id="todo">Ver seguidos</button>
     <div class="reels" style="margin-top:14px">${l.slice(0, 24).map(({ f, por, visto }) => `<button class="reel-c ${visto ? "visto" : ""}" data-r="${f.id}"><span class="por">${esc(por)}</span><span class="play">${visto ? "Visto" : "Ver"}</span><span class="gancho">${ganchoHTML(f, ctx())}</span><span><b>${esc(f.titulo)}</b><br><small>${esc(AREA[f.area].n)}</small></span></button>`).join("")}</div>`;
   $main.querySelector("#vol").onclick = menu;

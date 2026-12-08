@@ -1,0 +1,790 @@
+// Ortografía 10 · App: usuarios, nota por áreas, Reto del día, Practicar,
+// Fichas y Reels.
+//
+// · Usuarios por nombre (Paco, Juan…) en ortografia10_usuarios.
+// · Cada respuesta sube a ortografia10_app_respuestas con su área (las 13
+//   categorías de nota.js), su ficha (competencia de Orto) y su formato. La
+//   nota de cada área = 10 × aciertos / respuestas sobre las últimas 40 de esa
+//   área, igual que la pestaña Nota; la global es la media de las áreas con
+//   al menos 5 respuestas.
+// · Reto del día: 10 preguntas (una por área, iguales para todos ese día),
+//   120 s. El primer intento cuenta (ortografia10_app_retos) y se comparte
+//   como imagen 1080×1920 (Web Share API → Instagram) o se guarda.
+// · Practicar: libre, con más peso en las áreas y fichas flojas. Al fallar
+//   entra un reel corto de esa ficha (reels.js).
+// · Los formatos de ejercicio son los que el usuario marcó con en
+//   «Ejercicios» (bien o mal, ¿cómo se escribe?, el intruso, rellena el
+//   hueco, caza la falta, el cartel, ¿por qué se escribe así?, aguda/llana/
+//   esdrújula, sílaba fuerte, separa en sílabas, diptongo o hiato, comas y
+//   mayúsculas); y salen más cuantas más estrellas tienen.
+const V = new URL(import.meta.url).searchParams.get("v") || "0";
+const S = await import("../silabas.js");
+const { CATS, catDe } = await import("../nota.js?app=" + V);
+const { abrirReel, ganchoHTML } = await import("./reels.js?v=" + V);
+
+const CFG = window.ORTOGRAFIA10_CONFIG;
+const $main = document.getElementById("main");
+const $yo = document.getElementById("yo");
+
+// ------------------------------------------------------------ utilidades
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+let rng = Math.random;
+const rnd = (n) => Math.floor(rng() * n);
+const pick = (a) => a[rnd(a.length)];
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function semilla(str) {
+  let h = 2166136261;
+  for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return () => { h += 0x6d2b79f5; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function pesado(items, peso) {
+  const tot = items.reduce((s, x) => s + peso(x), 0);
+  let r = rng() * tot;
+  for (const x of items) { r -= peso(x); if (r <= 0) return x; }
+  return items[items.length - 1];
+}
+const ls = {
+  get(k, d) { try { const v = localStorage.getItem("o10app." + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("o10app." + k, JSON.stringify(v)); } catch {} },
+};
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2000); }
+const f2 = (x) => (x == null ? "—" : x.toFixed(2).replace(".", ","));
+const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const fechaBonita = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+const tokens = (s) => s.match(/[\p{L}\p{M}]+|[^\p{L}\p{M}]+/gu) || [];
+const esPal = (t) => /\p{L}/u.test(t);
+
+// ------------------------------------------------------------ Supabase (con cola)
+const H = { apikey: CFG.anonKey, Authorization: `Bearer ${CFG.anonKey}`, "Content-Type": "application/json" };
+const T = (n) => CFG.tablePrefix + n;
+async function leer(tabla, q) {
+  const r = await fetch(`${CFG.url}/rest/v1/${T(tabla)}?${q}`, { headers: H });
+  if (!r.ok) throw new Error(`${tabla}: ${r.status}`);
+  return r.json();
+}
+function encolar(tabla, fila) { const c = ls.get("cola", []); c.push({ tabla, fila }); ls.set("cola", c.slice(-2000)); vaciarCola(); }
+let vaciando = false;
+async function vaciarCola() {
+  if (vaciando) return; vaciando = true;
+  try {
+    let c = ls.get("cola", []);
+    while (c.length) {
+      const { tabla, fila } = c[0];
+      const r = await fetch(`${CFG.url}/rest/v1/${T(tabla)}`, { method: "POST", headers: { ...H, Prefer: "return=minimal" }, body: JSON.stringify(fila) });
+      if (!r.ok && r.status !== 409) break;
+      c.shift(); ls.set("cola", c);
+    }
+  } catch {} finally { vaciando = false; }
+}
+addEventListener("online", vaciarCola);
+
+// Votos de «Ejercicios» (un solo votante: cuenta el último voto de cada tipo).
+const PESO = { 1: 1.5, 2: 2, 3: 3, 4: 4.5, 5: 6 };
+let GUSTOS = {};
+async function cargarGustos() {
+  try {
+    const ult = {};
+    for (const v of await leer("votos", "select=tipo,valor,dispositivo&order=created_at.asc&limit=20000")) if (v.dispositivo !== "8qzg79on") ult[v.tipo] = v.valor;
+    GUSTOS = ult; ls.set("gustos", ult);
+  } catch { GUSTOS = ls.get("gustos", {}); }
+}
+// Formato de la app → tipo de ejercicio que se votó en «Ejercicios».
+const TIPO_DE = { elige: "elige", eligeM: "elige", bienmal: "bienmal", intruso: "intruso", porque: "porque", clase: "clase", tonica: "tonica", separa: "separa", diptongo: "diptongo", hueco: "hueco", frase: "puntua", caza: "caza", cartel: "cartel" };
+const pesoFormato = (fmt) => { const v = GUSTOS[TIPO_DE[fmt]]; return v > 0 ? PESO[v] : v === -1 ? 0.25 : 1; };
+
+// ------------------------------------------------------------ material
+let D = null;
+const FICHAS = {};
+const AREAS = CATS.map(([id, , n, d]) => ({ id, e: "", n, d, fichas: [] })); // sin iconos
+const AREA = Object.fromEntries(AREAS.map((a) => [a.id, a]));
+const HABILIDAD = { "ACE.SILABAS": "separa", "ACE.TONICA": "tonica", "ACE.CLASIFICA": "clase", "ACE.DIPTONGO": "diptongo" };
+const CLASIFICABLES = new Set(["ACE.AGUDA_NS", "ACE.AGUDA_VOCAL", "ACE.AGUDA_SIN", "ACE.LLANA_CON", "ACE.LLANA_SIN", "ACE.ESDRUJULA"]);
+let POOL_ACE = [];
+const pal = (i) => ({ i, w: D.P[i][0], alts: D.P[i][1] || [], g: D.P[i][2], op: D.P[i][3], c: D.P[i][4], fr: D.P[i][5] });
+
+async function cargarDatos() {
+  D = await (await fetch("../datos.json")).json();
+  const porComp = {};
+  D.P.forEach((p, i) => { (porComp[p[4]] = porComp[p[4]] || []).push(i); });
+  const man = {};
+  for (const m of D.M) {
+    const t = m.t === "hueco" && m.q && m.q.includes("___") && m.o ? "hueco"
+      : m.t === "elige" && m.o && m.o.length >= 2 ? "eligeM"
+      : m.t === "caza" && (m.mal == null || (!m.mal.includes(" ") && tokens(m.q).includes(m.mal))) ? "caza"
+      : m.t === "frase" && m.o ? "frase" : null;
+    if (!t) continue;
+    const g = (man[m.c] = man[m.c] || {}); (g[t] = g[t] || []).push(m);
+  }
+  for (const [id, c] of Object.entries(D.C)) {
+    const pals = (porComp[id] || []).filter((i) => (D.P[i][1] || []).length).sort((a, b) => D.P[a][5] - D.P[b][5] || a - b);
+    const f = {
+      id, titulo: c[0], regla: c[1], truco: c[2], ej: c[3] || [], exc: c[4] || [], bloque: c[5], curso: c[6] || 1,
+      cursoTxt: D.CU[c[6]] || "", area: catDe(id), pals, man: man[id] || {}, formatos: [],
+    };
+    if (HABILIDAD[id]) f.formatos.push(HABILIDAD[id]);
+    if (pals.length >= 4) {
+      f.formatos.push("elige", "bienmal", "intruso");
+      // «¿Por qué se escribe así?» quitado (2026-12-08): demasiado lioso.
+      if (CLASIFICABLES.has(id)) f.formatos.push("clase");
+    }
+    for (const t of ["hueco", "eligeM", "frase"]) if ((f.man[t] || []).length) f.formatos.push(t);
+    if ((f.man.caza || []).length) f.formatos.push("caza", "cartel");
+    FICHAS[id] = f;
+    if (AREA[f.area]) AREA[f.area].fichas.push(f);
+  }
+  POOL_ACE = D.P.map((p, i) => i).filter((i) => D.P[i][4].startsWith("ACE.") && D.P[i][5] === 1 && !/\s/.test(D.P[i][0]) && !/mente$/.test(D.P[i][0]));
+}
+const conFormatos = (a) => a.fichas.filter((f) => f.formatos.length);
+
+// ------------------------------------------------------------ generadores de preguntas
+// Cada pregunta: { f, area, formato, k: "op"|"toca"|"silaba", ... , bien, explic }
+function palDe(f) { const n = f.pals.length; return pal(f.pals[rnd(Math.max(4, Math.min(n, Math.ceil(n * 0.6))))] ?? f.pals[0]); }
+const marca = (p) => (p.g ? `${esc(p.w.slice(0, p.g[0]))}<mark>${esc(p.w.slice(p.g[0], p.g[1]))}</mark>${esc(p.w.slice(p.g[1]))}` : esc(p.w));
+const explicaPal = (p) => (p.c.startsWith("ACE.") ? S.explicarTilde(p.w) : `Se escribe «${p.w}».`);
+const GEN = {
+  elige(f) {
+    const p = palDe(f), ops = shuffle([p.w, ...p.alts.slice(0, 2)]);
+    return { k: "op", enun: "¿Cómo se escribe?", ops, ok: ops.indexOf(p.w), lay: ops.length === 2 ? "dos" : "", bien: p.w, explic: explicaPal(p), pal: p };
+  },
+  bienmal(f) {
+    const p = palDe(f), bien = rng() < 0.5, w = bien ? p.w : p.alts[0];
+    return { k: "op", enun: "¿Está bien escrita?", palabra: esc(w), ops: ["Bien", "Mal"], ok: bien ? 0 : 1, lay: "dos", bien: p.w, mal: bien ? null : w, explic: explicaPal(p), pal: p };
+  },
+  intruso(f) {
+    const vistos = new Set(), ps = [];
+    for (let k = 0; k < 40 && ps.length < 4; k++) { const p = palDe(f); if (!vistos.has(p.w)) { vistos.add(p.w); ps.push(p); } }
+    if (ps.length < 4) return null;
+    const m = rnd(4), ops = ps.map((p, i) => (i === m ? p.alts[0] : p.w));
+    return { k: "op", enun: "¿Cuál está mal escrita?", ops, ok: m, lay: "dos", bien: ps[m].w, mal: ops[m], explic: `«${ops[m]}» está mal: se escribe «${ps[m].w}». ${explicaPal(ps[m])}`, pal: ps[m] };
+  },
+  porque(f) {
+    const p = palDe(f);
+    const otras = shuffle(AREA[f.area].fichas.filter((x) => x.id !== f.id && x.pals.length && !/MEMORIA|FRECUENTES/.test(x.id)));
+    const resto = shuffle(Object.values(FICHAS).filter((x) => x.id !== f.id && x.pals.length && !/MEMORIA|FRECUENTES/.test(x.id) && x.area !== f.area));
+    const distr = [...otras, ...resto].slice(0, 2);
+    const ops = shuffle([f, ...distr]).map((x) => x.titulo);
+    return { k: "op", enun: "¿Por qué se escribe así?", palabra: marca(p), ops, ok: ops.indexOf(f.titulo), lay: "", bien: p.w, explic: `${f.regla}`, pal: p };
+  },
+  clase(f) {
+    for (let k = 0; k < 60; k++) {
+      const i = f.id === "ACE.CLASIFICA" || !f.pals.length ? pick(POOL_ACE) : palDe(f).i;
+      const w = D.P[i][0], a = S.analizar(w);
+      if (a.silabas.length < 2 || a.tipo === "sobresdrújula") continue;
+      const ops = ["Aguda", "Llana", "Esdrújula"];
+      return { k: "op", enun: "¿Aguda, llana o esdrújula?", palabra: esc(w), ops, ok: ops.map((x) => x.toLowerCase()).indexOf(a.tipo), lay: "tres", bien: `${w}: ${a.tipo}`, explic: S.explicarTilde(w), pal: pal(i) };
+    }
+    return null;
+  },
+  tonica(f) {
+    for (let k = 0; k < 60; k++) {
+      const w = D.P[pick(POOL_ACE)][0], a = S.analizar(w);
+      if (a.silabas.length < 2) continue;
+      return { k: "silaba", enun: "Toca la sílaba fuerte (tónica)", sils: a.silabas, ok: a.tonica, bien: S.marcarTonica(a), explic: S.explicarTilde(w) };
+    }
+    return null;
+  },
+  separa(f) {
+    for (let k = 0; k < 80; k++) {
+      const w = D.P[pick(POOL_ACE)][0], s = S.silabear(w);
+      if (s.length < 3) continue;
+      const bien = s.join("-"), malas = new Set();
+      for (let t = 0; t < 30 && malas.size < 2; t++) {
+        const b = 1 + rnd(s.length - 1), x = s.slice(), d = rng() < 0.5 ? -1 : 1;
+        if (d < 0 && x[b - 1].length > 1) { x[b] = x[b - 1].slice(-1) + x[b]; x[b - 1] = x[b - 1].slice(0, -1); }
+        else if (d > 0 && x[b].length > 1) { x[b - 1] = x[b - 1] + x[b][0]; x[b] = x[b].slice(1); }
+        const m = x.join("-"); if (m !== bien) malas.add(m);
+      }
+      if (malas.size < 2) continue;
+      const ops = shuffle([bien, ...malas]);
+      return { k: "op", enun: "¿Cómo se separa en sílabas?", ops, ok: ops.indexOf(bien), lay: "", bien, explic: `${bien}: ${s.length} sílabas. Cada sílaba tiene una vocal (o un diptongo); una consonante entre vocales va con la vocal de detrás.` };
+    }
+    return null;
+  },
+  diptongo(f) {
+    for (let k = 0; k < 120; k++) {
+      const w = D.P[pick(POOL_ACE)][0], g = S.gruposVocalicos(w);
+      if (g.length !== 1) continue;
+      const pos = w.toLowerCase().indexOf(g[0].grupo); if (pos < 0) continue;
+      const ops = ["Diptongo", "Hiato", "Triptongo"], cl = g[0].clase;
+      const sil = S.silabear(w).join("-");
+      return { k: "op", enun: `«${g[0].grupo}» en esta palabra es…`, palabra: `${esc(w.slice(0, pos))}<mark>${esc(w.slice(pos, pos + g[0].grupo.length))}</mark>${esc(w.slice(pos + g[0].grupo.length))}`, ops, ok: ops.indexOf(cl[0].toUpperCase() + cl.slice(1)), lay: "tres", bien: `${sil}: ${cl}`, explic: cl === "hiato" ? `${sil}: las dos vocales van en sílabas distintas → hiato.` : `${sil}: las vocales van en la misma sílaba → ${cl}.` };
+    }
+    return null;
+  },
+  hueco(f) {
+    const m = pick(f.man.hueco);
+    return { k: "op", enun: "Rellena el hueco", frase: esc(m.q).replace("___", '<b style="border-bottom:3px solid #000;padding:0 18px"> </b>'), ops: m.o, ok: m.a, lay: m.o.length === 2 ? "dos" : m.o.length === 3 ? "tres" : "", bien: m.q.replace("___", m.o[m.a]), explic: m.x || "" };
+  },
+  eligeM(f) {
+    const m = pick(f.man.eligeM);
+    return { k: "op", enun: m.q, ops: m.o, ok: m.a, lay: m.o.length === 2 ? "dos" : "", bien: m.o[m.a], explic: m.x || "" };
+  },
+  frase(f) {
+    const m = pick(f.man.frase);
+    return { k: "op", enun: m.q || "¿Cuál está bien escrita?", ops: m.o, ok: m.a, lay: "fr", bien: m.o[m.a], explic: m.x || "" };
+  },
+  caza(f, cartel = false) {
+    const lista = cartel ? f.man.caza.filter((m) => m.q.length < 90) : f.man.caza;
+    if (!lista.length) return null;
+    const m = pick(lista);
+    return { k: "toca", enun: cartel ? "¿Este cartel tiene una falta? Tócala" : "Caza la falta (o di que no hay)", texto: m.q, mal: m.mal, cartel, bien: m.mal ? m.bien : "No había ninguna falta", explic: m.x || "" };
+  },
+  cartel(f) { return GEN.caza(f, true); },
+};
+function generar(fid, { formato = null, uniforme = false } = {}) {
+  const f = FICHAS[fid];
+  const fmts = formato && f.formatos.includes(formato) ? [formato] : f.formatos;
+  for (let k = 0; k < 6; k++) {
+    const fmt = uniforme ? pick(fmts) : pesado(fmts, pesoFormato);
+    const q = GEN[fmt](f);
+    if (q) return Object.assign(q, { f: f.id, area: f.area, formato: fmt });
+  }
+  return null;
+}
+
+// ------------------------------------------------------------ usuario, respuestas y notas
+let U = ls.get("usuario", null);
+let USERS = ls.get("usuarios", []);
+let RESP = [];
+const inicial = (n) => (String(n || "?").trim()[0] || "?").toUpperCase();
+const AVATARES = ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""];
+async function cargarUsuarios() {
+  try { USERS = await leer("usuarios", "select=id,nombre,avatar,created_at&order=created_at.asc"); ls.set("usuarios", USERS); } catch {}
+  for (const { tabla, fila } of ls.get("cola", [])) if (tabla === "usuarios" && !USERS.some((u) => u.id === fila.id)) USERS.push(fila);
+  if (U && !USERS.some((u) => u.id === U.id)) USERS.push(U);
+  return USERS;
+}
+async function cargarRespuestas() {
+  const local = ls.get("resp." + U.id, []);
+  try {
+    const srv = await leer("app_respuestas", `usuario=eq.${encodeURIComponent(U.id)}&select=area,ficha,formato,acierto,modo,created_at&order=created_at.asc&limit=20000`);
+    const pend = ls.get("cola", []).filter((c) => c.tabla === "app_respuestas" && c.fila.usuario === U.id).map((c) => c.fila);
+    RESP = [...srv, ...pend];
+  } catch { RESP = local; }
+  ls.set("resp." + U.id, RESP.slice(-5000));
+}
+function registrar(q, ok, modo) {
+  const fila = { usuario: U.id, area: q.area, ficha: q.f, formato: q.formato, acierto: ok, modo };
+  RESP.push({ ...fila, created_at: new Date().toISOString() });
+  ls.set("resp." + U.id, RESP.slice(-5000));
+  encolar("app_respuestas", fila);
+}
+const ULTIMAS = 40, MIN = 5;
+function notaArea(id) {
+  const h = RESP.filter((r) => r.area === id).slice(-ULTIMAS);
+  const ok = h.filter((r) => r.acierto).length;
+  return { n: h.length, ok, nota: h.length ? (10 * ok) / h.length : null };
+}
+function notas() {
+  const filas = AREAS.map((a) => ({ ...a, nom: a.n, ...notaArea(a.id) }));
+  const firmes = filas.filter((f) => f.n >= MIN), algo = filas.filter((f) => f.n);
+  const base = firmes.length ? firmes : algo;
+  return { filas, global: base.length ? base.reduce((s, f) => s + f.nota, 0) / base.length : null, provisional: !firmes.length };
+}
+function statsFicha(id) {
+  const h = RESP.filter((r) => r.ficha === id);
+  const ult = h.slice(-20);
+  return { n: h.length, ok: h.filter((r) => r.acierto).length, fallosRec: ult.filter((r) => !r.acierto).length, nota: ult.length ? (10 * ult.filter((r) => r.acierto).length) / ult.length : null };
+}
+const NIVELES = [[0, "Aprendiz", ""], [3, "En marcha", ""], [5, "Aprobado", ""], [6.5, "Notable", ""], [8.5, "Sobresaliente", ""], [9.5, "Matrícula", ""]];
+function nivel(g) { let n = NIVELES[0]; for (const x of NIVELES) if ((g ?? 0) >= x[0]) n = x; return n; }
+// Curso de referencia para recomendar fichas: sube con la nota global.
+const cursoObjetivo = (g) => Math.max(2, Math.min(11, Math.round(1 + (g ?? 2.5) * 1.1)));
+
+// ------------------------------------------------------------ cabecera
+function pintarYo() {
+  $yo.innerHTML = U ? `<button class="yo" id="cambiar" title="Cambiar de usuario">${esc(U.nombre)}</button>` : "";
+  const b = $yo.querySelector("#cambiar"); if (b) b.onclick = () => usuarios();
+}
+
+// ------------------------------------------------------------ pantalla: usuarios
+async function usuarios() {
+  pararReloj();
+  $main.innerHTML = `<h2>¿Quién eres?</h2><p class="sub">Elige tu usuario o crea uno nuevo. Tu nota se guarda con tu nombre.</p><div class="usuarios" id="us"></div><div id="nuevo"></div>`;
+  const pinta = () => {
+    $main.querySelector("#us").innerHTML = USERS.map((u) => `<button class="usuario" data-u="${esc(u.id)}">${esc(u.nombre)}${U && U.id === u.id ? "<small>ahora</small>" : ""}</button>`).join("")
+      + `<button class="usuario nuevo" id="crear">Nuevo<small>usuario</small></button>`;
+    $main.querySelectorAll("[data-u]").forEach((b) => b.onclick = () => entrar(USERS.find((u) => u.id === b.dataset.u)));
+    $main.querySelector("#crear").onclick = formNuevo;
+  };
+  pinta();
+  if (!USERS.length) formNuevo();
+  await cargarUsuarios();
+  if ($main.querySelector("#us")) pinta();
+}
+function formNuevo() {
+  let av = "";
+  const n = $main.querySelector("#nuevo");
+  n.innerHTML = `<h3>Nuevo usuario</h3><input class="txt" id="nom" placeholder="Tu nombre (Paco, Juan…)" maxlength="24" autocomplete="off">
+    
+    <button class="btn neg big" id="ok">Crear y entrar</button>`;
+  n.querySelectorAll("[data-av]").forEach((b) => b.onclick = () => { av = b.dataset.av; n.querySelectorAll("[data-av]").forEach((x) => x.classList.toggle("on", x === b)); });
+  const inp = n.querySelector("#nom"); inp.focus();
+  const crear = () => {
+    const nombre = inp.value.trim().replace(/\s+/g, " ");
+    if (!nombre) return toast("Escribe un nombre");
+    const ya = USERS.find((u) => u.nombre.toLowerCase() === nombre.toLowerCase());
+    if (ya) { toast(`${ya.nombre} ya existe: entras con él`); return entrar(ya); }
+    const u = { id: Math.random().toString(36).slice(2, 10), nombre, avatar: av };
+    USERS.push(u); ls.set("usuarios", USERS);
+    encolar("usuarios", u);
+    entrar(u);
+  };
+  n.querySelector("#ok").onclick = crear;
+  inp.onkeydown = (e) => { if (e.key === "Enter") crear(); };
+  n.scrollIntoView({ behavior: "smooth" });
+}
+async function entrar(u) {
+  U = u; ls.set("usuario", u); pintarYo();
+  $main.innerHTML = `<p class="sub">Cargando tu nota…</p>`;
+  await cargarRespuestas();
+  menu();
+}
+
+// ------------------------------------------------------------ pantalla: menú
+function retoHecho(fecha = hoyISO()) { return (ls.get("retos." + U.id, {}))[fecha] || null; }
+// Frase del día: homenaje a quienes usan bien el español. Una por día, igual para todos.
+const FRASES = [
+  ["Despacito y buena letra: el hacer las cosas bien importa más que el hacerlas.", "Antonio Machado", "Proverbios y cantares"],
+  ["Intelijencia, dame el nombre exacto de las cosas.", "Juan Ramón Jiménez", "Eternidades (con su jota)"],
+  ["La pluma es lengua del alma.", "Miguel de Cervantes", "Don Quijote de la Mancha"],
+  ["El que lee mucho y anda mucho, ve mucho y sabe mucho.", "Miguel de Cervantes", "Don Quijote de la Mancha"],
+  ["Verde que te quiero verde. Verde viento. Verdes ramas.", "Federico García Lorca", "Romance sonámbulo"],
+  ["Caminante, no hay camino, se hace camino al andar.", "Antonio Machado", "Campos de Castilla"],
+  ["Hoy es siempre todavía.", "Antonio Machado", "Nuevas canciones"],
+  ["Lo bueno, si breve, dos veces bueno.", "Baltasar Gracián", "Oráculo manual y arte de prudencia"],
+  ["¿Qué es poesía?, dices mientras clavas en mi pupila tu pupila azul. ¿Qué es poesía? ¿Y tú me lo preguntas? Poesía… eres tú.", "Gustavo Adolfo Bécquer", "Rima XXI"],
+  ["Yo, que me figuraba el Paraíso bajo la especie de una biblioteca.", "Jorge Luis Borges", "Poema de los dones"],
+  ["La vida no es la que uno vivió, sino la que uno recuerda y cómo la recuerda para contarla.", "Gabriel García Márquez", "Vivir para contarla"],
+  ["Puedo escribir los versos más tristes esta noche.", "Pablo Neruda", "Veinte poemas de amor"],
+  ["Que toda la vida es sueño, y los sueños, sueños son.", "Pedro Calderón de la Barca", "La vida es sueño"],
+  ["Poderoso caballero es don Dinero.", "Francisco de Quevedo", "Letrilla satírica"],
+  ["Tristes guerras si no es amor la empresa.", "Miguel Hernández", "Cancionero y romancero de ausencias"],
+];
+function fraseDelDia(fecha = hoyISO()) { const r = semilla("ortografia10-frase-" + fecha); return FRASES[Math.floor(r() * FRASES.length)]; }
+
+// Racha: días seguidos con alguna respuesta, terminando hoy (o ayer, si hoy aún no ha jugado).
+const diaDe = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+function racha() {
+  const dias = new Set(RESP.map((r) => r.created_at && diaDe(r.created_at)));
+  const d = new Date(); let n = 0;
+  if (!dias.has(diaDe(d))) d.setDate(d.getDate() - 1);
+  while (dias.has(diaDe(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function deHoy() {
+  const h = RESP.filter((r) => r.created_at && diaDe(r.created_at) === hoyISO());
+  const ok = h.filter((r) => r.acierto).length;
+  return { n: h.length, ok, nota: h.length ? (10 * ok) / h.length : null };
+}
+function scorecard() {
+  const { global, provisional } = notas(), nv = nivel(global), r = retoHecho(), hoy = deHoy(), ra = racha();
+  return `<section class="score">
+      <div class="score-n"><span class="k">Nota del día</span><b>${f2(hoy.nota)}</b><small>${hoy.n ? `${hoy.ok} de ${hoy.n} bien hoy` : "Aún no has jugado hoy"}</small></div>
+      <div class="score-g">
+        <div><span class="k">Nota global</span><b>${f2(global)}</b><small>${global == null ? "sin datos" : provisional ? "provisional" : nv[1]}</small></div>
+        <div><span class="k">Reto de hoy</span><b>${r ? r.puntos : "—"}</b><small>${r ? `${r.aciertos}/${r.total} aciertos` : "pendiente"}</small></div>
+        <div><span class="k">Racha</span><b>${ra}</b><small>${ra === 1 ? "día" : "días"} seguidos</small></div>
+        <div><span class="k">Respuestas</span><b>${RESP.length}</b><small>en total</small></div>
+      </div>
+    </section>`;
+}
+function menu() {
+  pararReloj(); scrollTo(0, 0);
+  const r = retoHecho(), [fr, autor, obra] = fraseDelDia(), { filas } = notas();
+  const floja = filas.filter((f) => f.n >= MIN).sort((a, b) => a.nota - b.nota)[0];
+  const item = (ir, t, d) => `<button class="mi" data-ir="${ir}"><b>${t}</b><small>${d}</small></button>`;
+  $main.innerHTML = `
+    <p class="fecha">${esc(fechaBonita(hoyISO()))}</p>
+    <h2 class="hola">Hola, ${esc(U.nombre)}</h2>
+    ${scorecard()}
+    <nav class="mnu">
+      ${item("reto", "Reto del día", r ? `Hecho: ${r.puntos} puntos. Puedes repetirlo, pero no cuenta.` : "Diez preguntas, dos minutos. El mismo para todos.")}
+      ${item("practicar", "Practicar", floja ? `Libre, con más peso en lo flojo. Ahora: ${esc(floja.nom.toLowerCase())}.` : "Libre, a tu ritmo. Si fallas, un reel de la regla.")}
+      ${item("progreso", "Progreso", "Tu nota por áreas, tus retos y tu evolución.")}
+      ${item("fichas", "Fichas", `${Object.keys(FICHAS).length} reglas con ejemplos y truco.`)}
+      ${item("reels", "Reels", "Vídeos cortos elegidos según tu nivel y tus fallos.")}
+    </nav>
+    <figure class="cita">
+      <span class="k">Frase del día</span>
+      <blockquote>«${esc(fr)}»</blockquote>
+      <figcaption>${esc(autor)} · <i>${esc(obra)}</i></figcaption>
+    </figure>
+    <p class="lema">Ortografía 10 rinde homenaje a quienes escriben bien en español.</p>
+    <p class="lema"><a href="../../">Versiones anteriores</a></p>`;
+  $main.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ({ reto: retoIntro, practicar: () => practicar(), progreso, fichas: () => fichas(), reels })[b.dataset.ir]());
+}
+
+// ------------------------------------------------------------ pantalla: progreso
+function progreso() {
+  pararReloj(); scrollTo(0, 0);
+  const { filas, global, provisional } = notas(), nv = nivel(global);
+  const ord = [...filas].sort((a, b) => (b.n > 0) - (a.n > 0) || (a.nota ?? 0) - (b.nota ?? 0));
+  const retos = Object.values(ls.get("retos." + U.id, {})).sort((a, b) => (a.fecha < b.fecha ? 1 : -1)).slice(0, 10);
+  $main.innerHTML = `<button class="volver" id="vol">← Menú</button>
+    <h2>Progreso</h2>
+    ${scorecard()}
+    <p class="sub">Nivel: <b>${esc(nv[1])}</b>${provisional && global != null ? " (provisional)" : ""}. La nota global es la media de las áreas con al menos ${MIN} respuestas.</p>
+    <h3>Tu nota por áreas</h3>
+    <div class="areas">${ord.map((a) => `<div class="area" data-area="${a.id}"><span class="n">${esc(a.nom)}</span><span class="v ${a.n && a.n < MIN ? "prov" : ""}">${a.n ? f2(a.nota) : "—"}</span><div class="bar"><i style="width:${(a.nota ?? 0) * 10}%"></i></div></div>`).join("")}</div>
+    <p class="sub" style="margin-top:12px">Toca un área para practicarla. Nota = aciertos de tus últimas ${ULTIMAS} respuestas de esa área (con menos de ${MIN}, provisional).</p>
+    <h3>Tus últimos retos</h3>
+    ${retos.length ? `<div class="rank">${retos.map((x) => `<div><span>${esc(fechaBonita(x.fecha))}</span><b>${x.puntos} · ${x.aciertos}/${x.total}</b></div>`).join("")}</div>` : `<p class="sub">Aún no has hecho ningún reto del día.</p>`}`;
+  $main.querySelector("#vol").onclick = menu;
+  $main.querySelectorAll("[data-area]").forEach((b) => b.onclick = () => practicar({ area: b.dataset.area }));
+}
+
+// ------------------------------------------------------------ pintar una pregunta (devuelve {ok, elegido})
+function pintarPregunta(q, cont) {
+  return new Promise((res) => {
+    const cab = "";
+    if (q.k === "op") {
+      cont.innerHTML = `${cab}<p class="enun">${esc(q.enun)}</p>${q.palabra ? `<div class="palabra">${q.palabra}</div>` : ""}${q.frase ? `<p class="frase">${q.frase}</p>` : ""}
+        <div class="ops ${q.lay === "fr" ? "" : q.lay}">${q.ops.map((o, i) => `<button class="op ${q.lay === "fr" ? "fr" : ""}" data-i="${i}">${esc(o)}</button>`).join("")}</div>`;
+      cont.querySelectorAll(".op").forEach((b) => b.onclick = () => {
+        const i = +b.dataset.i, ok = i === q.ok;
+        cont.querySelectorAll(".op").forEach((x) => { x.disabled = true; if (+x.dataset.i === q.ok) x.classList.add("ok"); });
+        if (!ok) b.classList.add("mal");
+        res({ ok, elegido: q.ops[i] });
+      });
+    } else if (q.k === "silaba") {
+      cont.innerHTML = `${cab}<p class="enun">${esc(q.enun)}</p><div class="sils">${q.sils.map((s, i) => `<button data-i="${i}">${esc(s)}</button>`).join("")}</div>`;
+      cont.querySelectorAll(".sils button").forEach((b) => b.onclick = () => {
+        const i = +b.dataset.i, ok = i === q.ok;
+        cont.querySelectorAll(".sils button").forEach((x) => { x.disabled = true; if (+x.dataset.i === q.ok) x.classList.add("ok"); });
+        if (!ok) b.classList.add("mal");
+        res({ ok, elegido: q.sils[i] });
+      });
+    } else {
+      const toks = tokens(q.texto);
+      let malIdx = q.mal ? toks.indexOf(q.mal) : -1;
+      cont.innerHTML = `${cab}<p class="enun">${esc(q.enun)}</p><div class="${q.cartel ? "cartel" : "frase"}">${toks.map((t, i) => esPal(t) ? `<button class="tok" data-i="${i}">${esc(t)}</button>` : esc(t)).join("")}</div>
+        <button class="btn nohay" id="nohay">No hay ninguna falta</button>`;
+      const fin = (i) => {
+        const ok = i === malIdx;
+        cont.querySelectorAll(".tok").forEach((x) => { x.disabled = true; if (+x.dataset.i === malIdx) x.classList.add(ok ? "ok" : "era"); });
+        cont.querySelector("#nohay").disabled = true;
+        if (!ok && i >= 0) cont.querySelector(`.tok[data-i="${i}"]`).classList.add("mal");
+        if (malIdx < 0 && ok) cont.querySelector("#nohay").classList.add("neg");
+        res({ ok, elegido: i >= 0 ? toks[i] : "no hay falta" });
+      };
+      cont.querySelectorAll(".tok").forEach((b) => b.onclick = () => fin(+b.dataset.i));
+      cont.querySelector("#nohay").onclick = () => fin(-1);
+    }
+  });
+}
+function flash(ok) { const d = document.createElement("div"); d.className = "flash"; d.textContent = ok ? "Bien" : "Mal"; d.style.color = "#000"; document.body.appendChild(d); setTimeout(() => d.remove(), 600); }
+
+// ------------------------------------------------------------ Reto del día
+let reloj = null;
+function pararReloj() { if (reloj) { clearInterval(reloj); reloj = null; } }
+const RETO_N = 10, RETO_S = 120;
+function preguntasReto(fecha) {
+  rng = semilla("ortografia10-reto-" + fecha);
+  try {
+    const areas = shuffle(AREAS.filter((a) => conFormatos(a).length)).slice(0, RETO_N);
+    const qs = [];
+    for (const a of areas) {
+      const fs = conFormatos(a).filter((f) => f.curso <= 7);
+      let q = null;
+      for (let k = 0; k < 6 && !q; k++) q = generar(pick(fs.length ? fs : conFormatos(a)).id, { uniforme: true });
+      if (q) qs.push(q);
+    }
+    return qs;
+  } finally { rng = Math.random; }
+}
+function retoIntro() {
+  pararReloj(); scrollTo(0, 0);
+  const r = retoHecho(), fecha = hoyISO();
+  $main.innerHTML = `<button class="volver" id="vol">← Menú</button>
+    <h2>Reto del día</h2><p class="sub">${esc(fechaBonita(fecha))}. ${RETO_N} preguntas, una de cada área, en ${RETO_S / 60} minutos. Es el mismo reto para todos los usuarios hoy: compara con Juan, Paco… y compártelo.</p>
+    <p>Puntos: <b>100 por acierto</b> + <b>3 por cada segundo que sobre</b>. Solo cuenta el primer intento del día.</p>
+    ${r ? `<div class="sube"><span>Ya lo has hecho hoy</span><b>${r.puntos} pts · ${r.aciertos}/${r.total}</b></div>` : ""}
+    <button class="btn neg big" id="go">${r ? "Repetir (no cuenta)" : "¡Empezar!"}</button>
+    ${r ? `<button class="btn big" id="ver" style="margin-top:10px">Ver mi resultado y compartir</button>` : ""}
+    <div id="rk"></div>`;
+  $main.querySelector("#vol").onclick = menu;
+  $main.querySelector("#go").onclick = () => jugarReto(!r);
+  const v = $main.querySelector("#ver"); if (v) v.onclick = () => resultadoReto(r);
+  pintarRanking($main.querySelector("#rk"), fecha);
+}
+async function jugarReto(oficial) {
+  const fecha = hoyISO(), qs = preguntasReto(fecha);
+  const R = { fecha, qs, i: 0, hist: [], fin: false, t0: Date.now(), oficial };
+  const restante = () => Math.max(0, RETO_S - (Date.now() - R.t0) / 1000);
+  $main.innerHTML = `<div class="barra"><button class="x" id="salir">← Volver</button><div class="prog tiempo"><i id="pt" style="width:100%"></i></div><span class="reloj" id="rl">2:00</span></div>
+    <div class="etq" id="cont-n"></div><div id="q"></div>`;
+  $main.querySelector("#salir").onclick = () => { R.fin = true; pararReloj(); retoIntro(); };
+  const pt = $main.querySelector("#pt"), rl = $main.querySelector("#rl");
+  const terminar = () => {
+    if (R.fin) return; R.fin = true; pararReloj();
+    const aciertos = R.hist.filter((h) => h.ok).length, seg = Math.round(RETO_S - restante());
+    const puntos = aciertos * 100 + (aciertos ? Math.floor(restante()) * 3 : 0);
+    const res = { fecha, puntos, aciertos, total: qs.length, segundos: seg, hist: R.hist.map((h) => ({ ok: h.ok, f: h.q.f, area: h.q.area, bien: h.q.bien, elegido: h.elegido })), oficial };
+    if (oficial) {
+      const t = ls.get("retos." + U.id, {}); t[fecha] = res; ls.set("retos." + U.id, t);
+      encolar("app_retos", { usuario: U.id, fecha, puntos, aciertos, total: qs.length, segundos: seg });
+    }
+    resultadoReto(res, true);
+  };
+  reloj = setInterval(() => {
+    const r = restante();
+    pt.style.width = (100 * r) / RETO_S + "%"; pt.parentNode.classList.toggle("poco", r < 20);
+    rl.textContent = `${Math.floor(r / 60)}:${String(Math.floor(r % 60)).padStart(2, "0")}`;
+    if (r <= 0) terminar();
+  }, 250);
+  for (const q of qs) {
+    if (R.fin) return;
+    $main.querySelector("#cont-n").textContent = `Pregunta ${R.i + 1} de ${qs.length} · ${R.hist.filter((h) => h.ok).length} bien`;
+    const r = await pintarPregunta(q, $main.querySelector("#q"));
+    if (R.fin) return;
+    registrar(q, r.ok, "reto");
+    R.hist.push({ q, ok: r.ok, elegido: r.elegido }); R.i++;
+    flash(r.ok);
+    await espera(r.ok ? 550 : 1300);
+  }
+  terminar();
+}
+const cuadros = (hist) => hist.map((h) => (h.ok ? "■" : "□")).join("");
+const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+async function resultadoReto(res, recien = false) {
+  pararReloj(); scrollTo(0, 0);
+  const txt = `Ortografía 10 · Reto del día ${res.fecha.slice(8, 10)}/${res.fecha.slice(5, 7)}\n${res.puntos} puntos · ${res.aciertos}/${res.total} · ${mmss(res.segundos)}\n${cuadros(res.hist)}\n¿Me superas? ${location.origin}${location.pathname}`;
+  $main.innerHTML = `<button class="volver" id="vol">← Menú</button>
+    <p class="puntos">${res.puntos}</p><p class="sub" style="text-align:center;margin:0">puntos${res.oficial ? "" : " · repetición, no cuenta"}</p>
+    <div class="cuadros">${cuadros(res.hist)}</div>
+    <p style="text-align:center;margin:0 0 10px"><b>${res.aciertos}/${res.total}</b> bien en <b>${mmss(res.segundos)}</b></p>
+    <button class="btn neg big" id="comp">Compartir en Instagram</button>
+    <div class="fila" style="margin-top:10px"><button class="btn" id="guar">Guardar imagen</button><button class="btn" id="cop">Copiar texto</button></div>
+    <img class="preview" id="prev" alt="Imagen del resultado para compartir">
+    <p class="sub" style="text-align:center">Si tu móvil no deja compartir directo, guarda la imagen (o mantén pulsada) y súbela a tu historia, o haz captura de esta pantalla.</p>
+    <div id="rk"></div>
+    ${res.hist.some((h) => !h.ok) ? `<h3>Repasa tus fallos</h3>${res.hist.filter((h) => !h.ok).map((h) => `<div class="repaso"><span><b>${esc(h.bien)}</b><br><small>${esc(FICHAS[h.f]?.titulo || "")}${h.elegido ? ` · pusiste «${esc(h.elegido)}»` : " · sin tiempo"}</small></span><button class="mini" data-reel="${esc(h.f)}">Reel</button></div>`).join("")}` : ""}
+    <button class="btn big" id="prac" style="margin-top:12px">Practicar</button>`;
+  $main.querySelector("#vol").onclick = menu;
+  $main.querySelector("#prac").onclick = () => practicar();
+  $main.querySelectorAll("[data-reel]").forEach((b) => b.onclick = () => verReel(b.dataset.reel));
+  const blob = await imagenReto(res);
+  const url = URL.createObjectURL(blob);
+  $main.querySelector("#prev").src = url;
+  const file = new File([blob], `ortografia10-reto-${res.fecha}.png`, { type: "image/png" });
+  const guardar = () => { const a = document.createElement("a"); a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); toast("Imagen guardada"); };
+  $main.querySelector("#guar").onclick = guardar;
+  $main.querySelector("#cop").onclick = async () => { try { await navigator.clipboard.writeText(txt); toast("Texto copiado"); } catch { toast("No se ha podido copiar"); } };
+  $main.querySelector("#comp").onclick = async () => {
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: txt }); return; }
+      if (navigator.share) { await navigator.share({ text: txt }); return; }
+    } catch (e) { if (e && e.name === "AbortError") return; }
+    guardar();
+  };
+  pintarRanking($main.querySelector("#rk"), res.fecha);
+}
+async function pintarRanking(el, fecha) {
+  if (!el) return;
+  try {
+    if (!USERS.length) await cargarUsuarios();
+    await vaciarCola();
+    const filas = await leer("app_retos", `fecha=eq.${fecha}&select=usuario,puntos,aciertos,total,segundos,created_at&order=created_at.asc`);
+    const primero = {};
+    for (const f of filas) if (!primero[f.usuario]) primero[f.usuario] = f;
+    const mia = retoHecho(fecha); if (mia && !primero[U.id]) primero[U.id] = { usuario: U.id, ...mia };
+    const l = Object.values(primero).sort((a, b) => b.puntos - a.puntos || a.segundos - b.segundos);
+    if (!l.length) { el.innerHTML = `<p class="sub">Aún nadie ha hecho el reto de hoy.</p>`; return; }
+    const nom = (id) => { const u = USERS.find((x) => x.id === id); return u ? u.nombre : "?"; };
+    el.innerHTML = `<h3>Ranking de hoy</h3><div class="rank">${l.map((f, i) => `<div class="${f.usuario === U.id ? "me" : ""}"><span>${i + 1}. ${esc(nom(f.usuario))}</span><span>${f.puntos} pts · ${f.aciertos}/${f.total}</span></div>`).join("")}</div>`;
+  } catch { el.innerHTML = ""; }
+}
+async function imagenReto(res) {
+  try { await Promise.all([document.fonts.load('800 100px "P10"'), document.fonts.load('600 40px "P10"')]); } catch {}
+  const W = 1080, Hh = 1920, c = document.createElement("canvas"); c.width = W; c.height = Hh;
+  const x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0, 0, W, Hh);
+  x.fillStyle = "#000"; x.textBaseline = "alphabetic";
+  x.font = '800 92px "P10", Arial'; ["Orto-", "grafía", "10"].forEach((t, i) => x.fillText(t, 90, 210 + i * 96));
+  x.fillRect(90, 450, W - 180, 8);
+  x.font = '800 44px "P10", Arial'; x.fillText("RETO DEL DÍA", 90, 560);
+  x.font = '600 40px "P10", Arial'; x.fillStyle = "#555"; x.fillText(fechaBonita(res.fecha), 90, 620);
+  x.fillStyle = "#000"; x.font = '800 300px "P10", Arial'; x.fillText(String(res.puntos), 80, 960);
+  x.font = '800 56px "P10", Arial'; x.fillText("puntos", 96, 1040);
+  const n = res.hist.length, lado = Math.min(70, (W - 180 - (n - 1) * 14) / n);
+  res.hist.forEach((h, i) => { x.fillStyle = h.ok ? "#000" : "#e0261b"; x.fillRect(90 + i * (lado + 14), 1110, lado, lado); });
+  x.fillStyle = "#000"; x.font = '600 52px "P10", Arial';
+  x.fillText(`${res.aciertos}/${res.total} bien · ${mmss(res.segundos)}`, 90, 1300);
+  x.fillText(`${U.nombre}`, 90, 1380);
+  x.fillRect(90, 1560, W - 180, 230);
+  x.fillStyle = "#fff"; x.font = '800 64px "P10", Arial'; x.fillText("¿Me superas?", 130, 1660);
+  x.font = '600 36px "P10", Arial'; x.fillText("pacosql.github.io/Train/ortografia10/app", 130, 1735);
+  return new Promise((r) => c.toBlob(r, "image/png"));
+}
+
+// ------------------------------------------------------------ Practicar
+let sesion = null;
+function elegirFicha({ area, ficha }) {
+  if (ficha) return ficha;
+  const { global } = notas(), cur = cursoObjetivo(global);
+  const a = area ? AREA[area] : pesado(AREAS.filter((x) => conFormatos(x).length), (x) => { const n = notaArea(x.id); return n.n < MIN ? 2.2 : 1 + (10 - n.nota) / 2.5; });
+  const fs = conFormatos(a);
+  return pesado(fs, (f) => { const s = statsFicha(f.id); return (f.curso <= cur ? 1 : 0.35) + s.fallosRec * 1.5 + (s.n ? 0 : 0.5); }).id;
+}
+function practicar(o = {}) {
+  sesion = { area: o.area || null, ficha: o.ficha || null, formato: o.formato || null, n: 0, ok: 0, vistos: new Set(), id: Math.random() };
+  siguiente();
+}
+const PRACT_N = 10; // practicar va en partidas de 10 preguntas
+async function siguiente() {
+  const ses = sesion; if (!ses) return;
+  if (ses.n >= PRACT_N) return finSesion();
+  scrollTo(0, 0);
+  let q = null;
+  for (let k = 0; k < 8 && !q; k++) q = generar(elegirFicha(ses), { formato: ses.formato });
+  if (!q) { toast("No hay ejercicios para esto"); return menu(); }
+  const autoReel = ls.get("autoReel", true);
+  $main.innerHTML = `<div class="barra"><button class="x" id="salir">← Volver</button><div class="prog"><i style="width:${(100 * ses.n) / PRACT_N}%"></i></div><b>${ses.n + 1} de ${PRACT_N}</b></div>
+    <div id="q"></div><div id="fb"></div>`;
+  $main.querySelector("#salir").onclick = () => finSesion();
+  const antes = notaArea(q.area);
+  const r = await pintarPregunta(q, $main.querySelector("#q"));
+  if (sesion !== ses) return;
+  registrar(q, r.ok, "practica");
+  ses.n++; if (r.ok) ses.ok++;
+  const desp = notaArea(q.area), f = FICHAS[q.f], A = AREA[q.area];
+  const flecha = antes.nota == null ? "" : desp.nota > antes.nota + 1e-9 ? " ▲" : desp.nota < antes.nota - 1e-9 ? " ▼" : "";
+  const fb = $main.querySelector("#fb");
+  fb.innerHTML = `<div class="fb">
+    <h3 class="${r.ok ? "" : "mal"}">${r.ok ? pick(["¡Bien!", "¡Correcto!", "¡Eso es!", "¡Perfecto!"]) : "Casi…"}</h3>
+    ${r.ok ? "" : `<p>La buena: <b>${esc(q.bien)}</b></p>`}
+    ${q.explic ? `<p>${esc(q.explic)}</p>` : ""}
+    <button class="btn neg big" id="sig">${ses.n >= PRACT_N ? "Ver resultado" : "Siguiente"}</button>
+    <button class="volver" id="reel" style="margin-top:14px">Ver el reel de esta regla</button></div>`;
+  fb.querySelector("#sig").onclick = () => siguiente();
+  fb.querySelector("#reel").onclick = () => verReel(q.f, { corto: true, fallo: r.ok ? null : { mal: r.elegido, bien: q.bien } });
+  fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  if (!r.ok && autoReel && !ses.vistos.has(q.f)) {
+    ses.vistos.add(q.f);
+    setTimeout(() => { if (sesion === ses && !document.querySelector(".rp")) verReel(q.f, { corto: true, fallo: { mal: r.elegido, bien: q.bien } }); }, 1100);
+  }
+}
+function finSesion() {
+  const ses = sesion; sesion = null;
+  if (!ses || !ses.n) return menu();
+  scrollTo(0, 0);
+  $main.innerHTML = `<h2>Partida terminada</h2>
+    <div class="puntos">${ses.ok}/${ses.n}</div>
+    <p class="sub" style="text-align:center;margin-top:8px">${ses.ok === ses.n ? "Sin fallos." : ses.ok >= 7 ? "Muy bien." : "Cada fallo es una regla que ya conoces mejor."}</p>
+    <button class="btn neg big" id="otra">Otra partida de ${PRACT_N}</button>
+    <button class="btn big" id="m" style="margin-top:10px">Volver al menú</button>`;
+  $main.querySelector("#otra").onclick = () => practicar({ area: ses.area, ficha: ses.ficha, formato: ses.formato });
+  $main.querySelector("#m").onclick = menu;
+}
+
+// ------------------------------------------------------------ Fichas
+let fArea = "todas", fTexto = "";
+function fichas(abrir = null) {
+  sesion = null; pararReloj();
+  if (abrir) return ficha(abrir);
+  scrollTo(0, 0);
+  $main.innerHTML = `<button class="volver" id="vol">← Menú</button><h2>Fichas</h2>
+    <p class="sub">Cada ficha es una regla: qué dice, ejemplos, excepciones y un truco, con su reel y sus ejercicios. Tu acierto en cada una sale en la barra.</p>
+    <input class="txt" id="q" placeholder="Buscar: mb, esdrújula, porque, h…" value="${esc(fTexto)}" style="font-size:17px;font-weight:500">
+    <div class="chips"><button class="chip ${fArea === "todas" ? "on" : ""}" data-a="todas">Todas</button>${AREAS.map((a) => `<button class="chip ${fArea === a.id ? "on" : ""}" data-a="${a.id}">${esc(a.n)}</button>`).join("")}</div>
+    <div id="l"></div>`;
+  $main.querySelector("#vol").onclick = menu;
+  const sinT = (s) => S.quitarTildes(String(s).toLowerCase());
+  const pinta = () => {
+    const q = sinT(fTexto.trim());
+    const l = AREAS.filter((a) => fArea === "todas" || a.id === fArea).map((a) => {
+      const fs = a.fichas.filter((f) => !q || sinT(f.titulo + " " + f.regla + " " + f.ej.join(" ")).includes(q)).sort((x, y) => x.curso - y.curso);
+      if (!fs.length) return "";
+      return `<h3>${esc(a.n)}</h3>` + fs.map((f) => { const s = statsFicha(f.id); return `<button class="ficha-c" data-f="${f.id}"><b>${esc(f.titulo)}</b><small>${esc(f.cursoTxt)}${HABILIDAD[f.id] ? " · habilidad" : ""}${s.n ? ` · ${s.ok}/${s.n} bien` : ""}${f.formatos.length ? "" : " · solo teoría"}</small>${s.n ? `<div class="bar"><i style="width:${(s.nota ?? 0) * 10}%"></i></div>` : ""}</button>`; }).join("");
+    }).join("");
+    $main.querySelector("#l").innerHTML = l || `<p class="sub">No hay fichas con eso.</p>`;
+    $main.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => ficha(b.dataset.f));
+  };
+  $main.querySelector("#q").oninput = (e) => { fTexto = e.target.value; pinta(); };
+  $main.querySelectorAll("[data-a]").forEach((b) => b.onclick = () => { fArea = b.dataset.a; fichas(); });
+  pinta();
+}
+function ficha(id) {
+  scrollTo(0, 0);
+  const f = FICHAS[id], A = AREA[f.area], s = statsFicha(id);
+  const ejemplos = f.pals.length ? f.pals.slice(0, 10).map((i) => marca(pal(i))) : f.ej.map(esc);
+  const errores = f.pals.slice(0, 6).map((i) => pal(i)).filter((p) => p.alts[0]);
+  const frases = [...(f.man.hueco || []).slice(0, 2).map((m) => m.q.replace("___", `«${m.o[m.a]}»`)), ...(f.man.caza || []).filter((m) => m.mal).slice(0, 1).map((m) => `${m.q.replace(m.mal, m.bien)}`)];
+  const clasifica = f.formatos.includes("clase");
+  $main.innerHTML = `<button class="volver" id="vol">← Fichas</button>
+    <div class="ficha-d"><div class="etq">${esc(A.n)} · ${esc(f.cursoTxt)}</div><h2>${esc(f.titulo)}</h2>
+    <p class="lab">Regla</p><p>${esc(f.regla)}</p>
+    ${ejemplos.length ? `<p class="lab">Ejemplos</p><div class="ejs">${ejemplos.map((e) => `<span>${e}</span>`).join("")}</div>` : ""}
+    ${frases.length ? `<p class="lab">En frases</p>${frases.map((x) => `<p>${esc(x)}</p>`).join("")}` : ""}
+    ${f.exc.length ? `<p class="lab">Ojo</p>${f.exc.map((x) => `<p>${esc(x)}</p>`).join("")}` : ""}
+    ${errores.length ? `<p class="lab">Errores típicos</p><p>${errores.map((p) => `<s>${esc(p.alts[0])}</s> → <b>${esc(p.w)}</b>`).join(" · ")}</p>` : ""}
+    ${f.truco ? `<div class="truco">${esc(f.truco)}</div>` : ""}
+    ${s.n ? `<p class="lab">Tú</p><p>${s.ok} de ${s.n} bien${s.nota != null ? ` · nota reciente ${f2(s.nota)}` : ""}</p>` : ""}</div>
+    <button class="btn neg big" id="reel" style="margin-top:8px">Ver el reel</button>
+    ${f.formatos.length ? `<button class="btn big" id="prac" style="margin-top:10px">Practicar esta ficha</button>` : `<p class="sub" style="margin-top:10px">Esta ficha aún no tiene ejercicios propios: practica su área.</p><button class="btn big" id="praca">Practicar ${esc(A.n)}</button>`}
+    ${clasifica ? `<button class="btn big" id="clas" style="margin-top:10px">↔Clasifica: aguda, llana o esdrújula</button>` : ""}`;
+  $main.querySelector("#vol").onclick = () => fichas();
+  $main.querySelector("#reel").onclick = () => verReel(id);
+  const p = $main.querySelector("#prac"); if (p) p.onclick = () => practicar({ ficha: id });
+  const pa = $main.querySelector("#praca"); if (pa) pa.onclick = () => practicar({ area: f.area });
+  const c = $main.querySelector("#clas"); if (c) c.onclick = () => practicar({ ficha: id, formato: "clase" });
+}
+
+// ------------------------------------------------------------ Reels
+const vistos = () => ls.get("vistos." + (U && U.id), {});
+function recomendados() {
+  const { global } = notas(), cur = cursoObjetivo(global), v = vistos();
+  return Object.values(FICHAS).map((f) => {
+    const s = statsFicha(f.id), na = notaArea(f.area);
+    let p = 0, por = "";
+    if (s.fallosRec) { p += 6 + s.fallosRec * 2; por = `Fallaste ${s.fallosRec} hace poco`; }
+    if (na.n >= MIN && na.nota < 7) { p += (7 - na.nota) * 0.8; por = por || `${AREA[f.area].n}: ${f2(na.nota)}`; }
+    const dist = Math.abs(f.curso - cur);
+    p += Math.max(0, 4 - dist);
+    if (!por) por = f.curso <= cur ? `Tu nivel · ${f.cursoTxt}` : `Para subir · ${f.cursoTxt}`;
+    p -= (v[f.id] || 0) * 2.5;
+    if (HABILIDAD[f.id] && !v[f.id]) p += 1.5;
+    return { f, p, por, visto: v[f.id] || 0 };
+  }).sort((a, b) => b.p - a.p);
+}
+function reels() {
+  sesion = null; pararReloj(); scrollTo(0, 0);
+  const l = recomendados(), nv = nivel(notas().global);
+  $main.innerHTML = `<button class="volver" id="vol">← Menú</button><h2>Reels para ti</h2>
+    <p class="sub">Vídeos cortos (con voz: sube el volumen) de cada ficha. Primero los de tus fallos y tus áreas flojas, y los de tu nivel (${nv[2]} ${nv[1]}). Toca → para saltar, mantén pulsado para pausar.</p>
+    <button class="btn neg big" id="todo">Ver seguidos</button>
+    <div class="reels" style="margin-top:14px">${l.slice(0, 24).map(({ f, por, visto }) => `<button class="reel-c ${visto ? "visto" : ""}" data-r="${f.id}"><span class="por">${esc(por)}</span><span class="play">${visto ? "Visto" : "Ver"}</span><span class="gancho">${ganchoHTML(f, ctx())}</span><span><b>${esc(f.titulo)}</b><br><small>${esc(AREA[f.area].n)}</small></span></button>`).join("")}</div>`;
+  $main.querySelector("#vol").onclick = menu;
+  const lista = l.slice(0, 24).map((x) => x.f.id);
+  $main.querySelector("#todo").onclick = () => verReel(lista[0], { lista, idx: 0 });
+  $main.querySelectorAll("[data-r]").forEach((b) => b.onclick = () => verReel(b.dataset.r, { lista, idx: lista.indexOf(b.dataset.r) }));
+}
+function ctx() { return { D, FICHAS, AREA, S, esc, pal, shuffle: (a) => shuffle(a), pick: (a) => pick(a), GEN, generar }; }
+function verReel(id, o = {}) {
+  const v = vistos(); v[id] = (v[id] || 0) + 1; if (U) ls.set("vistos." + U.id, v);
+  abrirReel(FICHAS[id], ctx(), {
+    ...o,
+    voz: ls.get("voz", true),
+    onVoz: (x) => ls.set("voz", x),
+    onPracticar: (fid) => { if (sesion && sesion.ficha === fid) return; if (sesion) { sesion.ficha = fid; sesion.area = null; sesion.formato = null; siguiente(); } else practicar({ ficha: fid }); },
+    onFicha: (fid) => { sesion = null; ficha(fid); },
+    onOtro: (fid, o2) => verReel(fid, o2),
+  });
+}
+
+// ------------------------------------------------------------ arranque
+try {
+  await cargarDatos();
+  cargarGustos();
+  vaciarCola();
+  pintarYo();
+  const q = new URLSearchParams(location.search);
+  if (U) { await cargarRespuestas(); menu(); if (q.get("ir") === "reto") retoIntro(); } else usuarios();
+  cargarUsuarios();
+} catch (e) {
+  console.error(e);
+  $main.innerHTML = `<p>No se ha podido cargar la app. ${esc(e.message)}</p>`;
+}
+window.__o10app = { FICHAS, AREAS, generar, preguntasReto, notas, verReel, get RESP() { return RESP; } };
