@@ -382,16 +382,14 @@ function scorecard(enlace = true) {
   const { global, provisional } = notas(), r = retoHecho(), ra = racha();
   const ok = RESP.filter((x) => x.acierto).length, pct = RESP.length ? Math.round((100 * ok) / RESP.length) : null;
   const notaReto = r ? (10 * r.aciertos) / r.total : null;
+  const num = (x) => (Number.isInteger(x) ? String(x) : f2(x));
+  const celda = (k, v, s) => `<div class="sc"><span class="k">${k}</span><b>${v}</b><small>${s}</small></div>`;
   return `<section class="score${enlace ? " link" : ""}" ${enlace ? 'id="score" role="button" tabindex="0"' : ""}>
-      <div class="score-n"><span class="k">Reto del día</span>
-        ${r ? `<b>${Number.isInteger(notaReto) ? notaReto : f2(notaReto)}<span class="sobre">/10</span></b><small>${r.aciertos} de ${r.total} · ${r.puntos} puntos</small>`
-            : `<b class="pend">Pendiente</b><small>(<a href="#" id="jugar-reto">jugar</a>)</small>`}</div>
-      <div class="score-g">
-        <div><span class="k">Nota global</span><b>${f2(global)}<span class="sobre">/10</span></b>${provisional && global != null ? "<small>provisional</small>" : ""}</div>
-        <div><span class="k">Racha</span><b>${ra}</b><small>${ra === 1 ? "día seguido" : "días seguidos"}</small></div>
-        <div><span class="k">Respuestas</span><b>${RESP.length}</b><small>${pct == null ? "aún ninguna" : `${pct} % bien`}</small></div>
-      </div>
-      ${enlace ? `<div class="score-mas">Ver tu progreso</div>` : ""}
+      ${celda("Reto del día", r ? `${num(notaReto)}<span class="sobre"> / 10</span>` : "Pendiente", r ? `${r.aciertos} aciertos de ${r.total}` : `<a href="#" id="jugar-reto">Jugar ahora</a>`)}
+      ${celda("Nota media", global == null ? "—" : `${f2(global)}<span class="sobre"> / 10</span>`, global == null ? "Aún sin datos" : provisional ? "Provisional" : "De todas tus áreas")}
+      ${celda("Racha de días seguidos", String(ra), ra ? (ra === 1 ? "Un día jugando" : `${ra} días jugando`) : "Juega hoy para empezar")}
+      ${celda("Aciertos", pct == null ? "—" : `${pct} %`, RESP.length ? `En ${RESP.length} respuestas` : "Aún sin respuestas")}
+      ${enlace ? `<div class="score-mas"><span>Ver tu progreso</span></div>` : ""}
     </section>`;
 }
 function menu() {
@@ -402,8 +400,8 @@ function menu() {
     ${scorecard()}
     <nav class="mnu">
       ${item("reto", "Reto del día", r ? `Hecho hoy. Puedes repetirlo, pero no cuenta.` : "Diez preguntas cronometradas. El mismo para todos.", r ? "hecho" : "")}
-      ${item("practicar", "Entrenar", "Método adaptativo: insiste en lo que fallas para llevarte al siguiente nivel.")}
-      ${item("fichas", "Fichas", `${Object.keys(FICHAS).length} reglas con ejemplos y truco.`)}
+      ${item("practicar", "Entrenar", "Método adaptativo. Preguntas y explicaciones.")}
+      ${item("fichas", "Reglas", `${Object.keys(FICHAS).length} reglas con ejemplos y trucos.`)}
       ${item("reels", "Vídeos cortos", "Para aprender sin esfuerzo, en un rato de descanso.")}
     </nav>
     <figure class="cita">
@@ -411,7 +409,7 @@ function menu() {
       <blockquote>«${esc(fr)}»</blockquote>
       <figcaption>${esc(autor)} · <i>${esc(obra)}</i></figcaption>
     </figure>
-    <p class="lema">Ortografía10 rinde homenaje a quienes escriben bien en español.</p>
+    <p class="lema"><b>Ortografía10</b> rinde homenaje a quienes escriben bien en español.</p>
     <p class="lema"><a href="../versiones/">Versiones anteriores</a></p>`;
   $main.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ({ reto: retoIntro, practicar: () => practicar(), fichas: () => fichas(), reels })[b.dataset.ir]());
   const sc = $main.querySelector("#score");
@@ -422,18 +420,23 @@ function menu() {
 // ------------------------------------------------------------ pantalla: progreso
 function progreso() {
   pararReloj(); scrollTo(0, 0);
-  const { filas, global, provisional } = notas(), nv = nivel(global);
+  const { filas } = notas();
   const ord = [...filas].sort((a, b) => (b.n > 0) - (a.n > 0) || (a.nota ?? 0) - (b.nota ?? 0));
   const retos = Object.values(ls.get("retos." + U.id, {})).sort((a, b) => (a.fecha < b.fecha ? 1 : -1)).slice(0, 10);
   $main.innerHTML = `<button class="volver" id="vol">← Menú</button>
     <h2>Tu progreso</h2>
     ${scorecard(false)}
-    <p class="sub">La nota global, sobre 10, es la media de tus áreas con al menos ${MIN} respuestas. El reto del día puntúa tus aciertos de hoy sobre 10. La racha cuenta los días seguidos que has jugado.</p>
-    <h3>Tu nota por áreas</h3>
-    <div class="areas">${ord.map((a) => `<div class="area" data-area="${a.id}"><span class="n">${esc(a.nom)}</span><span class="v ${a.n && a.n < MIN ? "prov" : ""}">${a.n ? f2(a.nota) : "—"}</span><div class="bar"><i style="width:${(a.nota ?? 0) * 10}%"></i></div></div>`).join("")}</div>
-    <p class="sub" style="margin-top:12px">Toca un área para practicarla. Nota = aciertos de tus últimas ${ULTIMAS} respuestas de esa área (con menos de ${MIN}, provisional).</p>
+    <dl class="def">
+      <dt>Reto del día</dt><dd>Tus aciertos en el reto de hoy, sobre 10.</dd>
+      <dt>Nota media</dt><dd>La media de tus áreas con al menos ${MIN} respuestas, sobre 10.</dd>
+      <dt>Racha de días seguidos</dt><dd>Los días seguidos que has jugado, hasta hoy.</dd>
+      <dt>Aciertos</dt><dd>El porcentaje de respuestas correctas desde que empezaste.</dd>
+    </dl>
+    <h3>Nota por área</h3>
+    <p class="sub">Sobre tus últimas ${ULTIMAS} respuestas de cada área. Toca una para entrenarla.</p>
+    <div class="tabla">${ord.map((a) => `<button class="fila-a" data-area="${a.id}"><span class="n">${esc(a.nom)}</span><span class="v">${a.n ? f2(a.nota) : "—"}</span><span class="bar"><i style="width:${(a.nota ?? 0) * 10}%"></i></span></button>`).join("")}</div>
     <h3>Tus últimos retos</h3>
-    ${retos.length ? `<div class="rank">${retos.map((x) => `<div><span>${esc(fechaBonita(x.fecha))}</span><b>${x.puntos} · ${x.aciertos}/${x.total}</b></div>`).join("")}</div>` : `<p class="sub">Aún no has hecho ningún reto del día.</p>`}`;
+    ${retos.length ? `<div class="tabla">${retos.map((x) => `<div class="fila-a"><span class="n">${esc(fechaBonita(x.fecha))}</span><span class="v">${x.aciertos} / ${x.total}</span></div>`).join("")}</div>` : `<p class="sub">Aún no has hecho ningún reto del día.</p>`}`;
   $main.querySelector("#vol").onclick = menu;
   $main.querySelectorAll("[data-area]").forEach((b) => b.onclick = () => practicar({ area: b.dataset.area }));
 }

@@ -334,6 +334,33 @@
     .cita blockquote { font-style: normal; }
     .score + .mnu { border-top: 0; }
     .area { border-bottom: 0 !important; padding: 8px 0 4px; }
+    /* Scorecard v4 (2026-12-08): cuatro celdas iguales, mismos tamaños */
+    .score { display: grid !important; grid-template-columns: 1fr 1fr !important; border-top: 2px solid #000; border-bottom: 2px solid #000; margin: 14px 0 22px; }
+    .score .sc { padding: 12px 0; border-bottom: 1px solid #000; display: flex; flex-direction: column; gap: 4px; min-height: 104px; }
+    .score .sc:nth-child(odd) { padding-right: 12px; border-right: 1px solid #000; }
+    .score .sc:nth-child(even) { padding-left: 14px; }
+    .score .sc:nth-child(3), .score .sc:nth-child(4) { border-bottom: 0; }
+    .score.link .sc:nth-child(3), .score.link .sc:nth-child(4) { border-bottom: 1px solid #000; }
+    .score .sc .k { font-size: 13px !important; font-weight: 600 !important; line-height: 1.25; }
+    .score .sc b { font-family: var(--disp); font-weight: 800; font-size: 28px; line-height: 1.1; letter-spacing: -.01em; }
+    .score .sc b .sobre { font-size: 16px; font-weight: 600; letter-spacing: 0; }
+    .score .sc small { font-size: 13px; }
+    .score .sc small a { font-weight: 700; color: #000; text-underline-offset: 3px; }
+    .score-mas { grid-column: 1 / -1; padding: 10px 0; border-top: 0 !important; font-size: 15px; font-weight: 700; text-align: right; }
+    .score-mas span { text-decoration: underline; text-underline-offset: 3px; }
+    .def { margin: 0 0 8px; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14px; }
+    .def dt { font-weight: 700; }
+    .def dd { margin: 0; }
+    .tabla { border-top: 1px solid #000; margin-bottom: 8px; }
+    .fila-a { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 4px 12px; width: 100%; background: none; border: 0; border-bottom: 1px solid #000; padding: 10px 0; text-align: left; font-size: 15px; }
+    .fila-a .n { font-weight: 600; }
+    .fila-a .v { font-family: var(--disp); font-weight: 800; font-size: 17px; }
+    .fila-a .bar { grid-column: 1 / -1; height: 4px; border: 0 !important; background: #fff; display: block; }
+    .fila-a .bar i { display: block; height: 100%; background: #000; }
+    .lema b { font-family: var(--disp); font-weight: 800; }
+    h2 + .score { border-top: 0; margin-top: 0; }
+    .def { grid-template-columns: 1fr; gap: 0; margin-bottom: 14px; }
+    .def dt { margin-top: 10px; }
   </style>
 </head>
 <body>
