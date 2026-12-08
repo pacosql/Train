@@ -382,6 +382,14 @@
     .flash { font-size: 56px; text-transform: uppercase; letter-spacing: .08em; }
     .tarjeta h3 span:empty, .tipo:empty { display: none; }
     .rp-top button, .rp-pie button { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+    /* Sin abusar de mayúsculas (2026-12-08): todo en caja normal */
+    *, *::before, *::after { text-transform: none !important; }
+    .btn, .btn.big, .chip, .tabs button, .filtros button, .probar, .voto, .x, .volver, .yo, .k, .fecha, .lema, .toast, .racha, .rk, .etq, .flash { letter-spacing: normal !important; }
+    .yo { font-size: 15px !important; font-weight: 700; }
+    .k, .fecha { font-size: 12px !important; }
+    .lema { font-size: 13px !important; }
+    .btn { font-size: 16px !important; } .btn.big { font-size: 18px !important; }
+    .x, .volver { font-size: 14px !important; }
   </style>
 </head>
 <body>
