@@ -137,7 +137,7 @@ export function juegos2(K) {
     // ====================================================================== VERSIONES 2
     {
       id: "marcianos2", v2: "marcianos", nuevo: 2, n: "Marcianos 2", mec: "Oleadas por reglas, con escudos", tema: "Bien o mal escrita, regla a regla",
-      desc: "Los marcianos vuelven, pero ahora cada oleada es de una regla (la hache, b y v, g y j, las tildes…) y te lo avisa antes. Tienes dos escudos que paran bombas, un marciano de doble borde que vale triple, tres puntos extra si limpias la oleada sin fallar y una vida de regalo cada tres oleadas.",
+      desc: "Los marcianos vuelven, pero ahora cada oleada es de una regla (la hache, b y v, g y j, las tildes…) y te lo avisa antes. Tienes dos escudos que paran bombas, un marciano de doble borde que vale triple, tres puntos extra si limpias la oleada sin fallar y recuperas una vida cada tres oleadas (hasta tres). La nave enseña las vidas que te quedan: grande con tres, mediana con dos y pequeña con una.",
       ej: "«Oleada 2, b y v»: bajan «habrir», «volver», «tubo», «bever»… disparas a «habrir» y a «bever».",
       run(G) {
         const { W, H } = G, CY = H - 34; let ola = [], fx = 0, fy = 36, dir = 1, balas = [], bombas = [], n = 0, cx = W / 2, tx = W / 2, accB = 0, pausa = 0, f0 = 0, v0 = 0;
@@ -160,7 +160,7 @@ export function juegos2(K) {
           const ancho = () => Math.max(...ola.map((o) => o.s.ox + o.s.w)) - Math.min(...ola.map((o) => o.s.ox));
           if (ancho() > W - 30) ola.forEach((o, i) => { o.s.style.fontSize = "13px"; o.s.style.padding = "5px 6px 7px"; o.s.w = o.s.offsetWidth; o.s.ox = (i % cols) * cw + (cw - o.s.w) / 2; });
           const izq = Math.min(...ola.map((o) => o.s.ox)); const margen = Math.max(4, (W - ancho()) / 2); ola.forEach((o) => (o.s.ox += margen - izq));
-          if (n > 1 && (n - 1) % 3 === 0 && G.vidas < 5) { G.vidas++; G.hud(); G.texto("Vida extra", W / 2 - 44, H / 2); }
+          if (n > 1 && (n - 1) % 3 === 0 && G.vidas < 3) { G.vidas++; G.hud(); G.texto("Vida extra", W / 2 - 44, H / 2); }
           f0 = G.fallos.length; v0 = G.vidas;
           pausa = 1.3; G.texto(`Oleada ${n}`, W / 2 - 40, H / 2 - 40, "jtgrande"); G.regla(`Oleada ${n}, ${nom}: dispara a los mal escritos`);
         };
@@ -168,7 +168,7 @@ export function juegos2(K) {
         G.teclas({ ArrowLeft: () => (tx = clamp(cx - 50, 16, W - 16)), ArrowRight: () => (tx = clamp(cx + 50, 16, W - 16)) });
         oleada();
         G.loop((dt) => {
-          const dx = tx - cx; cx += Math.sign(dx) * Math.min(Math.abs(dx), 420 * dt); G.mueve(canon, cx - 16, CY);
+          const dx = tx - cx; cx += Math.sign(dx) * Math.min(Math.abs(dx), 420 * dt); const cw = G.vidas >= 3 ? 48 : G.vidas === 2 ? 32 : 20; if (canon.cw !== cw) { canon.cw = cw; canon.style.width = cw + "px"; canon.style.height = Math.round(cw * 0.69) + "px"; } G.mueve(canon, cx - cw / 2, CY + 22 - Math.round(cw * 0.69));
           if (pausa > 0) { pausa -= dt; ola.forEach((o) => G.mueve(o.s, o.s.ox + fx, o.s.oy + fy - pausa * 60)); return; }
           const v = (30 + n * 6) * G.vel() * 0.8; fx += dir * v * dt;
           const min = Math.min(...ola.map((o) => o.s.ox + fx)), max = Math.max(...ola.map((o) => o.s.ox + fx + o.s.w));
@@ -181,7 +181,7 @@ export function juegos2(K) {
             const quitaB = () => { bombas.splice(bombas.indexOf(b), 1); b.remove(); };
             const es = escudos.find((s) => s.hp > 0 && b.y + 12 > s.y && b.y < s.y + 10 && b.x > s.x - 4 && b.x < s.x + 64);
             if (es) { quitaB(); es.hp--; es.className = "jsp jescudo jhp" + es.hp; if (es.hp <= 0) es.remove(); sonido(220, 0.05, "square"); }
-            else if (b.y > CY - 6 && b.y < CY + 20 && Math.abs(b.x + 3 - cx) < 20) { quitaB(); G.golpe(cx - 20, CY - 30, "¡Tocado!"); canon.classList.add("jtocado"); setTimeout(() => canon.classList.remove("jtocado"), 500); }
+            else if (b.y > CY - 6 && b.y < CY + 20 && Math.abs(b.x + 3 - cx) < (canon.cw || 32) / 2 + 4) { quitaB(); G.golpe(cx - 20, CY - 30, "¡Tocado!"); canon.classList.add("jtocado"); setTimeout(() => canon.classList.remove("jtocado"), 500); }
             else if (b.y > H) quitaB();
           }
           for (const b of balas.slice()) {

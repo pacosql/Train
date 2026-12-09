@@ -191,7 +191,7 @@ export const JUEGOS = [
   // Marcianos (destacado)
   {
     id: "marcianos", n: "Marcianos", mec: "Oleadas de marcianos", tema: "Bien o mal escrita", destacado: true,
-    desc: "Una flota de marcianos con palabras baja de lado a lado. Toca los mal escritos y tu cañón dispara. Ellos te lanzan bombas: toca el suelo para mover el cañón y esquivarlas. De vez en cuando cruza la nave nodriza: si su palabra está mal escrita, vale cinco puntos. Las bien escritas que sobrevivan a la oleada se salvan y suman. Cada oleada es más rápida.",
+    desc: "Una flota de marcianos con palabras baja de lado a lado. Toca los mal escritos y tu cañón dispara. Ellos te lanzan bombas: toca el suelo para mover el cañón y esquivarlas. De vez en cuando cruza la nave nodriza: si su palabra está mal escrita, vale cinco puntos. Las bien escritas que sobrevivan a la oleada se salvan y suman. Cada oleada es más rápida. Tienes tres vidas y la nave las enseña: grande con tres, mediana con dos y pequeña con una.",
     ej: "Oleada 3: «haber», «aver», «bello», «exeso»… disparas a «aver» y a «exeso» y esquivas las bombas.",
     run(G) {
       const { W, H } = G, CY = H - 34; let ola = [], fx = 0, fy = 36, dir = 1, balas = [], bombas = [], n = 0, cx = W / 2, tx = W / 2, nodriza = null, accB = 0, accN = 0, pausa = 0;
@@ -219,7 +219,7 @@ export const JUEGOS = [
       oleada();
       G.loop((dt) => {
         // cañón
-        const dx = tx - cx; cx += Math.sign(dx) * Math.min(Math.abs(dx), 420 * dt); G.mueve(canon, cx - 16, CY);
+        const dx = tx - cx; cx += Math.sign(dx) * Math.min(Math.abs(dx), 420 * dt); const cw = G.vidas >= 3 ? 48 : G.vidas === 2 ? 32 : 20; if (canon.cw !== cw) { canon.cw = cw; canon.style.width = cw + "px"; canon.style.height = Math.round(cw * 0.69) + "px"; } G.mueve(canon, cx - cw / 2, CY + 22 - Math.round(cw * 0.69));
         if (pausa > 0) { pausa -= dt; ola.forEach((o) => G.mueve(o.s, o.s.ox + fx, o.s.oy + fy - pausa * 60)); return; }
         const v = (30 + n * 7) * G.vel() * 0.8;
         fx += dir * v * dt;
@@ -231,7 +231,7 @@ export const JUEGOS = [
         if (accB > Math.max(0.7, 2.4 - n * 0.2) && ola.length) { accB = 0; const o = pick(ola); const b = G.spr("", "jbomba-m", o.s.x + o.s.w / 2 - 3, o.s.y + o.s.h); bombas.push(b); }
         for (const b of bombas.slice()) {
           G.mueve(b, b.x, b.y + (150 + n * 12) * dt);
-          if (b.y > CY - 6 && b.y < CY + 20 && Math.abs(b.x + 3 - cx) < 20) { bombas.splice(bombas.indexOf(b), 1); b.remove(); G.golpe(cx - 20, CY - 30, "¡Tocado!"); canon.classList.add("jtocado"); setTimeout(() => canon.classList.remove("jtocado"), 500); }
+          if (b.y > CY - 6 && b.y < CY + 20 && Math.abs(b.x + 3 - cx) < (canon.cw || 32) / 2 + 4) { bombas.splice(bombas.indexOf(b), 1); b.remove(); G.golpe(cx - 20, CY - 30, "¡Tocado!"); canon.classList.add("jtocado"); setTimeout(() => canon.classList.remove("jtocado"), 500); }
           else if (b.y > H) { bombas.splice(bombas.indexOf(b), 1); b.remove(); }
         }
         // nave nodriza
