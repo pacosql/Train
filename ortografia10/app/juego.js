@@ -367,9 +367,9 @@ function retoHecho(fecha = hoyISO()) { return (ls.get("retos." + U.id, {}))[fech
 // Frase del día: homenaje a quienes usan bien el español. Una por día, igual para todos.
 const FRASES = [
   ["Despacito y buena letra: el hacer las cosas bien importa más que el hacerlas.", "Antonio Machado", "«Proverbios y cantares», en *Nuevas canciones*"],
-  ["Intelijencia, dame el nombre exacto de las cosas.", "Juan Ramón Jiménez", "*Eternidades* (Juan Ramón escribía «intelijencia» con jota)"],
+  ["¡Intelijencia, dame el nombre exacto de las cosas!", "Juan Ramón Jiménez", "*Eternidades* (Juan Ramón escribía «intelijencia» con jota)"],
   ["La pluma es lengua del alma.", "Miguel de Cervantes", "*Don Quijote de la Mancha*"],
-  ["El que lee mucho y anda mucho, ve mucho y sabe mucho.", "Miguel de Cervantes", "*Don Quijote de la Mancha*"],
+  ["El que lee mucho y anda mucho ve mucho y sabe mucho.", "Miguel de Cervantes", "*Don Quijote de la Mancha*"],
   ["Verde que te quiero verde. Verde viento. Verdes ramas.", "Federico García Lorca", "«Romance sonámbulo»"],
   ["Caminante, no hay camino, se hace camino al andar.", "Antonio Machado", "*Campos de Castilla*"],
   ["Hoy es siempre todavía.", "Antonio Machado", "*Nuevas canciones*"],
@@ -383,7 +383,7 @@ const FRASES = [
   ["Tristes guerras si no es amor la empresa.", "Miguel Hernández", "*Cancionero y romancero de ausencias*"],
 ];
 // Fija por decisión de Paco (2026-12-08) hasta que se decida cómo se eligen las frases.
-const FRASE_FIJA = ["El que lee mucho y anda mucho, ve mucho y sabe mucho.", "Miguel de Cervantes", "*Don Quijote de la Mancha*, segunda parte"];
+const FRASE_FIJA = ["El que lee mucho y anda mucho ve mucho y sabe mucho.", "Miguel de Cervantes", "*Don Quijote de la Mancha*, segunda parte"];
 // Atribución de una cita: «Autor, obra», con *cursiva* para libros y «comillas» para poemas.
 const refCita = (autor, obra) => `${esc(autor)}, ${esc(obra).replace(/\*([^*]+)\*/g, "<i>$1</i>")}`;
 function fraseDelDia(fecha = hoyISO()) { if (FRASE_FIJA) return FRASE_FIJA; const r = semilla("ortografia10-frase-" + fecha); return FRASES[Math.floor(r() * FRASES.length)]; }

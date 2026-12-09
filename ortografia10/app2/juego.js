@@ -350,9 +350,9 @@ function retoHecho(fecha = hoyISO()) { return (ls.get("retos." + U.id, {}))[fech
 // Frase del día: homenaje a quienes usan bien el español. Una por día, igual para todos.
 const FRASES = [
   ["Despacito y buena letra: el hacer las cosas bien importa más que el hacerlas.", "Antonio Machado", "«Proverbios y cantares», en *Nuevas canciones*"],
-  ["Intelijencia, dame el nombre exacto de las cosas.", "Juan Ramón Jiménez", "*Eternidades* (Juan Ramón escribía «intelijencia» con jota)"],
+  ["¡Intelijencia, dame el nombre exacto de las cosas!", "Juan Ramón Jiménez", "*Eternidades* (Juan Ramón escribía «intelijencia» con jota)"],
   ["La pluma es lengua del alma.", "Miguel de Cervantes", "*Don Quijote de la Mancha*"],
-  ["El que lee mucho y anda mucho, ve mucho y sabe mucho.", "Miguel de Cervantes", "*Don Quijote de la Mancha*"],
+  ["El que lee mucho y anda mucho ve mucho y sabe mucho.", "Miguel de Cervantes", "*Don Quijote de la Mancha*"],
   ["Verde que te quiero verde. Verde viento. Verdes ramas.", "Federico García Lorca", "«Romance sonámbulo»"],
   ["Caminante, no hay camino, se hace camino al andar.", "Antonio Machado", "*Campos de Castilla*"],
   ["Hoy es siempre todavía.", "Antonio Machado", "*Nuevas canciones*"],
@@ -982,7 +982,7 @@ function dueloCreado(d, fila) {
   const { txt, enlace } = textoDuelo(d, fila), nom = d.retado_nombre;
   $main.innerHTML = `<button class="volver" id="vol">Menú</button>
     <h2>${nom ? `Reto listo para ${esc(nom)}` : "Reto listo para el grupo"}</h2>
-    <p class="sub">${nom ? `${esc(nom)} verá «${esc(U.nombre)} te reta. Sacó ${fila.aciertos} de ${fila.total} en ${mmss(fila.segundos)}. ¿Le ganas?» con la primera pregunta ya en pantalla, sin registrarse.` : "Quien lo abra jugará tus mismas diez preguntas; al final sale un mini ranking con todos los del grupo que lo hayan hecho."}</p>
+    <p class="sub">${nom ? `${esc(nom)} verá «${esc(U.nombre)} te reta. Sacó ${fila.aciertos} de ${fila.total} en ${mmss(fila.segundos)}. ¿Le ganas?» con la primera pregunta ya en pantalla, sin registrarse.` : "Quien lo abra jugará tus mismas diez preguntas; al final sale una pequeña clasificación con todos los del grupo que lo hayan hecho."}</p>
     ${bloqueEnvio(txt, enlace)}
     <section class="prueba"><span class="k">Para probarlo tú en este móvil</span>
       <p>${nom ? `Toca abajo y juegas como ${esc(nom)}${USERS.some((u) => mismo(u.nombre, nom)) ? "" : " (al final te pide el nombre, ya relleno)"}. Si abres el enlace desde otro sitio, la app también sabrá que es ${esc(nom)} quien ha sido retado. Para volver a ser ${esc(U.nombre)}, toca el nombre de arriba.` : "Toca abajo para jugarlo como otra persona del grupo."}</p>
@@ -1294,7 +1294,7 @@ async function perfilForm(luego) {
   try { colegios = [...new Set((await leer("perfiles", "select=colegio&limit=2000")).map((x) => x.colegio).filter(Boolean))].sort(); } catch {}
   const [cur, letra] = pf.clase ? [pf.clase.replace(/ [A-F]$/, ""), (pf.clase.match(/ ([A-F])$/) || [])[1] || ""] : ["6.º", "A"];
   $main.innerHTML = `<button class="volver" id="vol">Menú</button><h2>Tu clase y tu colegio</h2>
-    <p class="sub">Solo para el ranking. Nunca pedimos dirección, teléfono ni ubicación, y en el ranking solo sale tu nombre y tus puntos de la semana, nunca tu nota.</p>
+    <p class="sub">Solo para el ranking. Nunca pedimos dirección, teléfono ni ubicación, y en el ranking solo salen tu nombre y tus puntos de la semana, nunca tu nota.</p>
     <span class="k">Municipio</span><select class="txt" id="mu">${MUNICIPIOS.map((m) => `<option ${m === (pf.municipio || "Murcia") ? "selected" : ""}>${esc(m)}</option>`).join("")}</select>
     <span class="k">Colegio</span><input class="txt" id="co" list="cols" maxlength="60" placeholder="Nombre del colegio o instituto" value="${esc(pf.colegio || "")}"><datalist id="cols">${colegios.map((c) => `<option value="${esc(c)}">`).join("")}</datalist>
     <span class="k">Clase</span><div class="fila"><select class="txt" id="cu">${CURSOS.map((c) => `<option ${c === cur ? "selected" : ""}>${esc(c)}</option>`).join("")}</select><select class="txt" id="le">${["", "A", "B", "C", "D", "E", "F"].map((l) => `<option ${l === letra ? "selected" : ""} value="${l}">${l || "Sin letra"}</option>`).join("")}</select></div>
@@ -1371,7 +1371,7 @@ async function ranking(tab = "clase") {
     <p class="veredicto" style="font-size:26px">${cab}</p>
     <div class="rank">${cuerpo || "<div><span>Aún no hay nadie.</span></div>"}</div>
     ${nota ? `<p class="sub">${nota}</p>` : ""}
-    <p class="sub">Puntos de la semana: los del reto del día más 300 por cada día que juegas. Ser constante cuenta más que acertar mucho un día. Solo se ve tu nombre y tus puntos, nunca tu nota por áreas.</p>
+    <p class="sub">Puntos de la semana: los del reto del día más 300 por cada día que juegas. Ser constante cuenta más que acertar mucho un día. Solo se ven tu nombre y tus puntos, nunca tu nota por áreas.</p>
     <p class="sub">${esc(pf.clase)} · ${esc(pf.colegio)} · ${esc(pf.municipio)} · <button class="volver" id="cam">Cambiar</button></p>
     <button class="btn neg big" id="retar">Retar a alguien de mi clase</button>`;
   $main.querySelector("#vol").onclick = menu;
