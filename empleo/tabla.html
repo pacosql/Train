@@ -310,10 +310,16 @@
       $("auto-ext").innerHTML = !ext ? `⚠️ <b>Falta instalar la extensión</b> en este Chrome (despliega la ayuda de abajo).`
         : d.empleoExtDatos !== "1" || d.empleoExtCv !== "1" ? `⚠️ Extensión instalada, pero falta ${d.empleoExtDatos !== "1" ? "rellenar tus datos" : "subir tu CV"}: <a href="#" id="auto-op">abrir «Mis datos»</a>.`
         : `✅ Extensión instalada (v${esc(ext)}), con tus datos y tu CV. <a href="#" id="auto-op">Cambiar mis datos</a>`;
+      if (ext && ultimaExt) $("auto-ext").innerHTML += ext === ultimaExt
+        ? ` · <b style="color:#4ad18a">v${esc(ext)} es la última ✓</b>`
+        : `<br>⚠️ <b>Tienes la v${esc(ext)} y la última es la v${esc(ultimaExt)}</b>: descarga <a href="empleo-autofill.zip" download>empleo-autofill.zip</a>, descomprímelo encima de la misma carpeta y pulsa ↻ en chrome://extensions.`;
       const op = $("auto-op"); if (op) op.onclick = (e) => { e.preventDefault(); window.postMessage({ empleo: "opciones" }, "*"); };
       if (!ext) $("auto-help").open = true;
     }
     window.addEventListener("empleo-ext", pintarAuto);
+    // Última versión publicada de la extensión (para avisar si la instalada es antigua).
+    let ultimaExt = null;
+    fetch("extension/manifest.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((m) => { ultimaExt = m.version; pintarAuto(); }).catch(() => {});
     $("auto-go").addEventListener("click", () => {
       const L = listas().slice(0, LOTE);
       if (document.documentElement.dataset.empleoExt) {

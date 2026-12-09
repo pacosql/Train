@@ -268,7 +268,7 @@
     const res2 = await rellenar();                       // segunda pasada: campos que aparecen al contestar otros
     res = { n: res.n + res2.n, faltan: res2.faltan };
     const listo = pack && pack.estado === "lista";
-    aviso(`💼 <b>Empleo Autofill</b> · ${res.n} campos rellenados${listo ? "" : "<br><span style='color:#f2b840'>Sin respuestas preparadas para esta oferta: solo he puesto tus datos y el CV.</span>"}` +
+    aviso(`💼 <b>Empleo Autofill</b> <span style="color:#9aa3ad">v${chrome.runtime.getManifest().version}</span> · ${res.n} campos rellenados${listo ? "" : "<br><span style='color:#f2b840'>Sin respuestas preparadas para esta oferta: solo he puesto tus datos y el CV.</span>"}` +
       (res.faltan.length ? `<br><b style="color:#f2b840">Revisa ${res.faltan.length} en amarillo:</b><br>· ${res.faltan.slice(0, 6).map((f) => f.replace(/</g, "&lt;")).join("<br>· ")}` : "<br>Todo relleno.") +
       (listo && pack.nota ? `<br><span style="color:#f2b840">⚠️ ${String(pack.nota).replace(/</g, "&lt;")}</span>` : "") +
       `<br><b>Revisa y pulsa Submit tú.</b><br><a data-again style="color:#6ea8ff;cursor:pointer">Rellenar otra vez</a> · <a data-x style="color:#9aa3ad;cursor:pointer">cerrar</a>`,
