@@ -179,7 +179,7 @@ export function abrirReel(f, c, o = {}) {
     <div class="rp-top"><span class="marca">Orto-<br>grafía<br>10</span><span><button data-b="x" aria-label="Cerrar">Cerrar</button></span></div>
     <div class="rp-esc"></div>
     <div class="rp-tap"><div data-t="-1"></div><div data-t="1"></div></div>
-    <div class="rp-pie"><span><b>${e(f.titulo)}</b>${e(A.n)}${o.corto ? " · reel corto" : ""}${o.lista ? ` · ${o.idx + 1}/${o.lista.length}` : ""}</span><span class="acc">${f.formatos.length ? `<button data-b="prac" aria-label="Practicar">Practicar</button>` : ""}<button data-b="sig" aria-label="Siguiente">Siguiente</button></span></div>
+    <div class="rp-pie"><span><b>${e(f.titulo)}</b>${e(A.n)}${o.corto ? " · vídeo corto" : ""}${o.lista ? ` · ${o.idx + 1}/${o.lista.length}` : ""}</span><span class="acc">${f.formatos.length ? `<button data-b="prac" aria-label="Practicar">Practicar</button>` : ""}<button data-b="sig" aria-label="Siguiente">Siguiente</button></span></div>
   </div>`;
   document.body.appendChild(root);
   document.body.style.overflow = "hidden";
@@ -202,7 +202,7 @@ export function abrirReel(f, c, o = {}) {
   };
   const finBotones = () => `<div class="fin-b" style="margin-top:10px">
       ${f.formatos.length ? `<button data-b="prac">Practicar esta ficha</button>` : ""}
-      ${sig ? `<button data-b="sig" class="sec">Siguiente reel →</button>` : ""}
+      ${sig ? `<button data-b="sig" class="sec">Siguiente vídeo →</button>` : ""}
       <button data-b="otra" class="sec">Verlo otra vez</button>
       ${o.corto || o.lista ? `<button data-b="ficha" class="sec">Ver la ficha completa</button>` : ""}
     </div>`;

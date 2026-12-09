@@ -408,9 +408,9 @@ function menu() {
       ${item("retar", "Retar a alguien", "Diez preguntas iguales para los dos. Le mandas un enlace por WhatsApp y no necesita cuenta.")}
       ${item("duelos", "Mis duelos", "Quién te ha retado, a quién esperas y tus revanchas.")}
       ${item("reto", `Reto del día n.º ${n}`, r ? `Hecho: ${r.aciertos} de ${r.total}. Mándalo al grupo sin destripar las respuestas.` : "Diez preguntas, dos minutos. El mismo para todos.")}
-      ${item("ranking", "Ranking", "Tu clase, tu colegio, tu municipio y la región, por puntos de la semana.")}
+      ${item("ranking", "Clasificación", "Tu clase, tu colegio, tu municipio y la región, por puntos de la semana.")}
       ${item("rival", "Rival de práctica", "Juega ya contra un rival que no es una persona, con su nivel a la vista.")}
-      ${item("practicar", "Practicar", "Libre, a tu ritmo. Si fallas, un reel de la regla.")}
+      ${item("practicar", "Practicar", "Libre, a tu ritmo. Si fallas, un vídeo de la regla.")}
       ${item("progreso", "Progreso", "Tu nota por áreas, tus retos y tu evolución.")}
       ${item("fichas", "Fichas", `${Object.keys(FICHAS).length} reglas con ejemplos y truco.`)}
     </nav>
@@ -575,7 +575,7 @@ async function resultadoReto(res, recien = false) {
     <button class="btn big" id="retar" style="margin-top:10px">Retar a alguien con este reto</button>
     <div id="tarj"></div>
     <div id="rk"></div>
-    ${res.hist.some((h) => !h.ok) ? `<h3>Repasa tus fallos</h3>${res.hist.filter((h) => !h.ok).map((h) => `<div class="repaso"><span><b>${esc(h.bien)}</b><br><small>${esc(FICHAS[h.f]?.titulo || "")}${h.elegido ? ` · pusiste «${esc(h.elegido)}»` : " · sin tiempo"}</small></span><button class="mini" data-reel="${esc(h.f)}">Reel</button></div>`).join("")}` : ""}
+    ${res.hist.some((h) => !h.ok) ? `<h3>Repasa tus fallos</h3>${res.hist.filter((h) => !h.ok).map((h) => `<div class="repaso"><span><b>${esc(h.bien)}</b><br><small>${esc(FICHAS[h.f]?.titulo || "")}${h.elegido ? ` · pusiste «${esc(h.elegido)}»` : " · sin tiempo"}</small></span><button class="mini" data-reel="${esc(h.f)}">Vídeo</button></div>`).join("")}` : ""}
     <h3>Imagen para historias</h3>
     <div class="fila"><button class="btn" id="comp">Compartir imagen</button><button class="btn" id="guar">Guardar imagen</button></div>
     <img class="preview" id="prev" alt="Imagen del resultado para compartir">`;
@@ -608,7 +608,7 @@ async function pintarRanking(el, fecha) {
     const l = Object.values(primero).sort((a, b) => b.puntos - a.puntos || a.segundos - b.segundos);
     if (!l.length) { el.innerHTML = `<p class="sub">Aún nadie ha hecho el reto de hoy.</p>`; return; }
     const nom = (id) => { const u = USERS.find((x) => x.id === id); return u ? u.nombre : "?"; };
-    el.innerHTML = `<h3>Ranking de hoy</h3><div class="rank">${l.map((f, i) => `<div class="${f.usuario === U.id ? "me" : ""}"><span>${i + 1}. ${esc(nom(f.usuario))}</span><span>${f.puntos} pts · ${f.aciertos}/${f.total}</span></div>`).join("")}</div>`;
+    el.innerHTML = `<h3>Clasificación de hoy</h3><div class="rank">${l.map((f, i) => `<div class="${f.usuario === U.id ? "me" : ""}"><span>${i + 1}. ${esc(nom(f.usuario))}</span><span>${f.puntos} pts · ${f.aciertos}/${f.total}</span></div>`).join("")}</div>`;
   } catch { el.innerHTML = ""; }
 }
 async function imagenReto(res) {
@@ -672,7 +672,7 @@ async function siguiente() {
     ${r.ok ? "" : `<p>La buena: <b>${esc(q.bien)}</b></p>`}
     ${q.explic ? `<p>${esc(q.explic)}</p>` : ""}
     <button class="btn neg big" id="sig">${ses.n >= PRACT_N ? "Ver resultado" : "Siguiente"}</button>
-    <button class="volver" id="reel" style="margin-top:14px">Ver el reel de esta regla</button></div>`;
+    <button class="volver" id="reel" style="margin-top:14px">Ver el vídeo de esta regla</button></div>`;
   fb.querySelector("#sig").onclick = () => siguiente();
   fb.querySelector("#reel").onclick = () => verReel(q.f, { corto: true, fallo: r.ok ? null : { mal: r.elegido, bien: q.bien } });
   fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -701,7 +701,7 @@ function fichas(abrir = null) {
   if (abrir) return ficha(abrir);
   scrollTo(0, 0);
   $main.innerHTML = `<button class="volver" id="vol">← Menú</button><h2>Fichas</h2>
-    <p class="sub">Cada ficha es una regla: qué dice, ejemplos, excepciones y un truco, con su reel y sus ejercicios. Tu acierto en cada una sale en la barra.</p>
+    <p class="sub">Cada ficha es una regla: qué dice, ejemplos, excepciones y un truco, con su vídeo y sus ejercicios. Tu acierto en cada una sale en la barra.</p>
     <input class="txt" id="q" placeholder="Buscar: mb, esdrújula, porque, h…" value="${esc(fTexto)}" style="font-size:17px;font-weight:500">
     <div class="chips"><button class="chip ${fArea === "todas" ? "on" : ""}" data-a="todas">Todas</button>${AREAS.map((a) => `<button class="chip ${fArea === a.id ? "on" : ""}" data-a="${a.id}">${esc(a.n)}</button>`).join("")}</div>
     <div id="l"></div>`;
@@ -737,7 +737,7 @@ function ficha(id) {
     ${errores.length ? `<p class="lab">Errores típicos</p><p>${errores.map((p) => `<s>${esc(p.alts[0])}</s> → <b>${esc(p.w)}</b>`).join(" · ")}</p>` : ""}
     ${f.truco ? `<div class="truco">${esc(f.truco)}</div>` : ""}
     ${s.n ? `<p class="lab">Tú</p><p>${s.ok} de ${s.n} bien${s.nota != null ? ` · nota reciente ${f2(s.nota)}` : ""}</p>` : ""}</div>
-    <button class="btn neg big" id="reel" style="margin-top:8px">Ver el reel</button>
+    <button class="btn neg big" id="reel" style="margin-top:8px">Ver el vídeo</button>
     ${f.formatos.length ? `<button class="btn big" id="prac" style="margin-top:10px">Practicar esta ficha</button>` : `<p class="sub" style="margin-top:10px">Esta ficha aún no tiene ejercicios propios: practica su área.</p><button class="btn big" id="praca">Practicar ${esc(A.n)}</button>`}
     ${clasifica ? `<button class="btn big" id="clas" style="margin-top:10px">↔Clasifica: aguda, llana o esdrújula</button>` : ""}`;
   $main.querySelector("#vol").onclick = () => fichas();
@@ -767,7 +767,7 @@ function recomendados() {
 function reels() {
   sesion = null; pararReloj(); scrollTo(0, 0);
   const l = recomendados(), nv = nivel(notas().global);
-  $main.innerHTML = `<button class="volver" id="vol">← Menú</button><h2>Reels para ti</h2>
+  $main.innerHTML = `<button class="volver" id="vol">← Menú</button><h2>Vídeos para ti</h2>
     <p class="sub">Vídeos cortos, sin sonido, de cada ficha. Primero los de tus fallos y tus áreas flojas, y los de tu nivel (${nv[2]} ${nv[1]}). Toca → para saltar, mantén pulsado para pausar.</p>
     <button class="btn neg big" id="todo">Ver seguidos</button>
     <div class="reels" style="margin-top:14px">${l.slice(0, 24).map(({ f, por, visto }) => `<button class="reel-c ${visto ? "visto" : ""}" data-r="${f.id}"><span class="por">${esc(por)}</span><span class="play">${visto ? "Visto" : "Ver"}</span><span class="gancho">${ganchoHTML(f, ctx())}</span><span><b>${esc(f.titulo)}</b><br><small>${esc(AREA[f.area].n)}</small></span></button>`).join("")}</div>`;
@@ -1085,7 +1085,7 @@ async function verDuelo(d, { partidas = null, res = null, previo = null, rivalP 
     <div class="fila" id="acc"></div>
     <div id="env"></div>
     <div id="tarj"></div>
-    ${falloI >= 0 ? `<h3>Las que te han pillado</h3>${qs.map((q, i) => (histStr(mia.hist)[i] === "0" ? `<div class="repaso"><span><b>${esc(q.bien)}</b><br><small>${esc(FICHAS[q.f]?.titulo || "")}</small></span><button class="mini" data-reel="${esc(q.f)}">Reel</button></div>` : "")).join("")}` : ""}`;
+    ${falloI >= 0 ? `<h3>Las que te han pillado</h3>${qs.map((q, i) => (histStr(mia.hist)[i] === "0" ? `<div class="repaso"><span><b>${esc(q.bien)}</b><br><small>${esc(FICHAS[q.f]?.titulo || "")}</small></span><button class="mini" data-reel="${esc(q.f)}">Vídeo</button></div>` : "")).join("")}` : ""}`;
   $main.querySelector("#vol").onclick = menu;
   $main.querySelectorAll("[data-reel]").forEach((b) => b.onclick = () => verReel(b.dataset.reel));
   const acc = $main.querySelector("#acc");
@@ -1294,7 +1294,7 @@ async function perfilForm(luego) {
   try { colegios = [...new Set((await leer("perfiles", "select=colegio&limit=2000")).map((x) => x.colegio).filter(Boolean))].sort(); } catch {}
   const [cur, letra] = pf.clase ? [pf.clase.replace(/ [A-F]$/, ""), (pf.clase.match(/ ([A-F])$/) || [])[1] || ""] : ["6.º", "A"];
   $main.innerHTML = `<button class="volver" id="vol">Menú</button><h2>Tu clase y tu colegio</h2>
-    <p class="sub">Solo para el ranking. Nunca pedimos dirección, teléfono ni ubicación, y en el ranking solo salen tu nombre y tus puntos de la semana, nunca tu nota.</p>
+    <p class="sub">Solo para la clasificación. Nunca pedimos dirección, teléfono ni ubicación, y en la clasificación solo salen tu nombre y tus puntos de la semana, nunca tu nota.</p>
     <span class="k">Municipio</span><select class="txt" id="mu">${MUNICIPIOS.map((m) => `<option ${m === (pf.municipio || "Murcia") ? "selected" : ""}>${esc(m)}</option>`).join("")}</select>
     <span class="k">Colegio</span><input class="txt" id="co" list="cols" maxlength="60" placeholder="Nombre del colegio o instituto" value="${esc(pf.colegio || "")}"><datalist id="cols">${colegios.map((c) => `<option value="${esc(c)}">`).join("")}</datalist>
     <span class="k">Clase</span><div class="fila"><select class="txt" id="cu">${CURSOS.map((c) => `<option ${c === cur ? "selected" : ""}>${esc(c)}</option>`).join("")}</select><select class="txt" id="le">${["", "A", "B", "C", "D", "E", "F"].map((l) => `<option ${l === letra ? "selected" : ""} value="${l}">${l || "Sin letra"}</option>`).join("")}</select></div>
@@ -1317,7 +1317,7 @@ async function ranking(tab = "clase") {
   pararReloj(); scrollTo(0, 0);
   if (!miPerfil()) { try { const [p] = await leer("perfiles", `usuario=eq.${encodeURIComponent(U.id)}&select=*&order=created_at.desc&limit=1`); if (p) ls.set("perfil." + U.id, p); } catch {} }
   const pf = miPerfil(); if (!pf) return perfilForm(() => ranking(tab));
-  $main.innerHTML = `<button class="volver" id="vol">Menú</button><h2>Ranking de la semana</h2><p class="sub">Cargando…</p>`;
+  $main.innerHTML = `<button class="volver" id="vol">Menú</button><h2>Clasificación de la semana</h2><p class="sub">Cargando…</p>`;
   $main.querySelector("#vol").onclick = menu;
   const lu = lunes(), semana = diaDe(lu), dias = Math.floor((Date.now() - lu) / 864e5) + 1;
   let perfiles = [], retos = [], resp = [];
@@ -1366,7 +1366,7 @@ async function ranking(tab = "clase") {
     nota = `${mm != null ? `Media de hoy en el reto: ${Math.round(mm)} puntos. ${mio ? `Tú: ${mio.puntos}.` : "Tú aún no lo has hecho."}` : "Hoy aún nadie ha hecho el reto."} ${fantasma ? `Tu fantasma de ayer: ${fantasma.puntos} puntos. ¿Le ganas hoy?` : ""}`;
   }
   const TABS = [["clase", "Mi clase"], ["colegio", "Mi colegio"], ["municipio", "Mi municipio"], ["region", "Región"]];
-  $main.innerHTML = `<button class="volver" id="vol">Menú</button><h2>Ranking de la semana</h2>
+  $main.innerHTML = `<button class="volver" id="vol">Menú</button><h2>Clasificación de la semana</h2>
     <div class="tabs">${TABS.map(([k, t]) => `<button class="${k === tab ? "on" : ""}" data-tab="${k}">${t}</button>`).join("")}</div>
     <p class="veredicto" style="font-size:26px">${cab}</p>
     <div class="rank">${cuerpo || "<div><span>Aún no hay nadie.</span></div>"}</div>

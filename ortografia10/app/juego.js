@@ -616,7 +616,7 @@ async function resultadoReto(res, recien = false) {
     <img class="preview" id="prev" alt="Imagen del resultado para compartir">
     <p class="sub" style="text-align:center">Si tu móvil no deja compartir directo, guarda la imagen (o mantén pulsada) y súbela a tu historia, o haz captura de esta pantalla.</p>
     <div id="rk"></div>
-    ${res.hist.some((h) => !h.ok) ? `<h3>Repasa tus fallos</h3>${res.hist.filter((h) => !h.ok).map((h) => `<div class="repaso"><span><b>${esc(h.bien)}</b><br><small>${esc(FICHAS[h.f]?.titulo || "")}${h.elegido ? `. Pusiste «${esc(h.elegido)}».` : ". Sin tiempo."}</small></span><button class="mini" data-reel="${esc(h.f)}">Reel</button></div>`).join("")}` : ""}
+    ${res.hist.some((h) => !h.ok) ? `<h3>Repasa tus fallos</h3>${res.hist.filter((h) => !h.ok).map((h) => `<div class="repaso"><span><b>${esc(h.bien)}</b><br><small>${esc(FICHAS[h.f]?.titulo || "")}${h.elegido ? `. Pusiste «${esc(h.elegido)}».` : ". Sin tiempo."}</small></span><button class="mini" data-reel="${esc(h.f)}">Vídeo</button></div>`).join("")}` : ""}
     <button class="btn big" id="prac" style="margin-top:12px">Entrenar</button>`;
   $main.querySelector("#vol").onclick = menu;
   $main.querySelector("#prac").onclick = () => practicar();
@@ -649,7 +649,7 @@ async function pintarRanking(el, fecha) {
     const l = Object.values(primero).sort((a, b) => b.puntos - a.puntos || a.segundos - b.segundos);
     if (!l.length) { el.innerHTML = `<p class="sub">Aún nadie ha hecho el reto de hoy.</p>`; return; }
     const nom = (id) => { const u = USERS.find((x) => x.id === id); return u ? u.nombre : "?"; };
-    el.innerHTML = `<h3>Ranking de hoy</h3><div class="rank">${l.map((f, i) => `<div class="${f.usuario === U.id ? "me" : ""}"><span>${i + 1}. ${esc(nom(f.usuario))}</span><span>${f.puntos} puntos (${f.aciertos}/${f.total})</span></div>`).join("")}</div>`;
+    el.innerHTML = `<h3>Clasificación de hoy</h3><div class="rank">${l.map((f, i) => `<div class="${f.usuario === U.id ? "me" : ""}"><span>${i + 1}. ${esc(nom(f.usuario))}</span><span>${f.puntos} puntos (${f.aciertos}/${f.total})</span></div>`).join("")}</div>`;
   } catch { el.innerHTML = ""; }
 }
 async function imagenReto(res) {

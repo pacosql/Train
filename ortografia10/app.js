@@ -1994,7 +1994,7 @@ const TIPOS = [
   },
   {
     id: "mismo", e: "", n: "¿Es lo mismo?", orig: "Ortografix (Instagram: «No es lo mismo… que…»)",
-    desc: "Dos frases casi iguales. ¿Significan lo mismo o una coma, una tilde o una palabra les cambia el sentido? Luego, compártelo como post.",
+    desc: "Dos frases casi iguales. ¿Significan lo mismo o una coma, una tilde o una palabra les cambia el sentido? Luego, compártelo como publicación.",
     ej: "«No me mires feo» / «No me mires, feo» → No es lo mismo.",
     async run(el) {
       let a, b, mismo, x, sa = "", sb = "";
@@ -2004,7 +2004,7 @@ const TIPOS = [
       el.innerHTML = `<div class="par"><p>«<b>${esc(sinPunto(a))}</b>».</p><p>«<b>${esc(sinPunto(b))}</b>».</p></div><div id="z"></div>`;
       const ok = await opciones(el.querySelector("#z"), ["Es lo mismo", "No es lo mismo"], mismo ? 0 : 1, { dos: true });
       return { ok, html: `<p><b>${mismo ? "Es lo mismo." : "No es lo mismo."}</b></p>${sa ? `<p>«${esc(sinPunto(a))}» → ${esc(sa)}</p><p>«${esc(sinPunto(b))}» → ${esc(sb)}</p>` : ""}<div class="regla"><b>Por qué</b>${esc(x)}</div>
-        <button class="btn" style="width:100%;margin-top:6px" data-par="${esc(JSON.stringify([a, b, mismo]))}">Compartir como post</button>` };
+        <button class="btn" style="width:100%;margin-top:6px" data-par="${esc(JSON.stringify([a, b, mismo]))}">Compartir como publicación</button>` };
     },
   },
   // ---------------------------------------------------------------- tanda 5 (olimpiadas y concursos de ortografía)
