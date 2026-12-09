@@ -77,9 +77,18 @@
     [/current (job )?title|puesto actual/, () => perfil.title],
     [/website|portfolio|other url|pagina web/, () => perfil.website],
     [/salary|compensation|salario|sueldo|retribu/, () => perfil.salario],
-    [/gender|^sex$|sexo|race|ethnic|hispanic|latino|veteran|disabilit|discapacidad|sexual orientation|transgender/, () => DECLINA],
+    [/gender|^sex$|sexo|race|ethnic|hispanic|latino|veteran|disabilit|discapacidad|sexual orientation|transgender|(^| )age( range| group)?$|^what is your age|edad/, () => DECLINA],
+  ];
+  // Siempre igual, en cualquier formulario (lo pidió el usuario): autorizado a trabajar = Sí, patrocinio/visado = No.
+  const SIEMPRE = [
+    [/sponsor|visa|immigration (case|status)|work permit sponsorship|patrocin/, "No"],
+    [/(authori[sz]ed|eligible|legally (able|permitted)|right) to work|work (lawfully|legally)|autorizad[oa] para trabajar|permiso de trabajo/, "Yes"],
   ];
   function respuestaPara(el, lab) {
+    const nl0 = norm(lab);
+    // Solo tienes permiso en la UE y EE. UU.: si la pregunta es de otro país (Reino Unido, Canadá…), decide el paquete.
+    if (!/\b(uk|united kingdom|britain|canada|australia|switzerland|swiss|israel|india|singapore|japan)\b/.test(nl0))
+      for (const [re, v] of SIEMPRE) if (re.test(nl0)) return v;
     const rs = (pack && pack.respuestas) || [];
     const ids = [el.id, el.name, el.getAttribute("data-field-path")].filter(Boolean);
     let r = rs.find((x) => ids.includes(x.id) || ids.some((i) => i && x.id && i.includes(x.id)));
@@ -145,32 +154,45 @@
     // 2) grupos de radio / checkbox y botones Sí/No
     const grupos = new Map();
     document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach((i) => {
-      const caja = i.closest('fieldset, .application-question, [class*="fieldEntry"], [class*="field-wrapper"], .field, li');
+      let caja = i.closest('fieldset, .application-question, [class*="fieldEntry"], [class*="field-wrapper"], .field, li');
+      if (i.type === "radio" && i.name && caja) {                       // radios sueltas (una por <li>): sube hasta que estén todas las del grupo
+        const todas = document.querySelectorAll(`input[type="radio"][name="${CSS.escape(i.name)}"]`);
+        while (caja.parentElement && [...todas].some((x) => !caja.contains(x))) caja = caja.parentElement;
+      }
       if (caja && visible(caja)) { if (!grupos.has(caja)) grupos.set(caja, []); grupos.get(caja).push(i); }
     });
     for (const [caja, ins] of grupos) {
-      const lab = ((caja.querySelector('legend, label, .application-label, [class*="label"]') || {}).innerText || "").replace(/\s+/g, " ").replace(/[*✱]/g, "").trim();
+      // Enunciado del grupo: el primer texto que no sea una de sus opciones.
+      const opc = new Set(ins.map((i) => ((i.closest("label") || {}).innerText || "").trim()));
+      const encab = [...caja.querySelectorAll('legend, label, .application-label, [class*="label"], [class*="question"], div, p')]
+        .find((e) => !e.querySelector("input") && e.innerText && e.innerText.trim() && !opc.has(e.innerText.trim()));
+      const lab = ((encab || {}).innerText || "").replace(/\s+/g, " ").replace(/[*✱]/g, "").trim();
       if (ins.some((i) => i.checked)) { ins.forEach((i) => hechos.add(i)); continue; }
       if (ins.length === 1 && ins[0].type === "checkbox") {            // casilla suelta (consentimiento…)
         const r = respuestaPara(ins[0], etiqueta(ins[0]) || lab);
         if (r && /^(yes|si|true|i agree|acepto|x)/i.test(norm(r))) { ins[0].click(); n++; }
         hechos.add(ins[0]); continue;
       }
-      const r = respuestaPara(ins[0], lab);
+      // Ashby: «¿aceptas SMS sobre tu candidatura?» (va pegado al teléfono): sí.
+      const r = ins[0].name === "communicationConsent" ? "Yes" : respuestaPara(ins[0], lab);
       ins.forEach((i) => hechos.add(i));
       if (!r) { if (lab) { faltan.push(lab); marca(ins[0], false); } continue; }
       const partes = ins[0].type === "checkbox" ? String(r).split(/\s*[;|]\s*/) : [r];
       let ok = false;
       for (const p of partes) { const op = mejor(ins, p, (i) => (i.labels && i.labels[0] ? i.labels[0].innerText : i.value)); if (op) { op.click(); ok = true; } }
-      if (ok) n++; else { faltan.push(lab); marca(ins[0], false); }
+      if (ok) { n++; marca(ins[0], true); } else { faltan.push(lab); marca(ins[0], false); }
     }
-    for (const caja of document.querySelectorAll('[class*="yesno"], [class*="_yesno_"]')) {   // Ashby: botones Yes / No
-      const bs = [...caja.querySelectorAll("button")];
+    for (const caja of document.querySelectorAll('[class*="yesno"]')) {   // Ashby: botones Yes / No
+      const bs = [...caja.querySelectorAll(":scope > button")];
+      if (bs.length < 2) continue;                                        // es uno de los botones, no la caja
       const cont = caja.closest('[class*="fieldEntry"]') || caja.parentElement;
       const lab = ((cont.querySelector("label") || {}).innerText || "").trim();
       const r = respuestaPara(caja, lab);
       const b = r && mejor(bs, /^(yes|si|true)/i.test(norm(r)) ? "Yes" : /^(no|false)/i.test(norm(r)) ? "No" : r);
-      if (b) { b.click(); n++; } else if (lab) { faltan.push(lab); marca(caja, false); }
+      const activo = (x) => x.getAttribute("aria-pressed") === "true" || /active|selected|checked/i.test(x.className);
+      if (b) { if (!activo(b)) { b.click(); n++; } marca(caja, true); }
+      else if (bs.some(activo)) marca(caja, true);
+      else if (lab) { faltan.push(lab); marca(caja, false); }
     }
 
     // 3) texto, selects y desplegables
@@ -187,7 +209,9 @@
       if (!r) { if (requerido(el, lab)) { faltan.push(lab); marca(el, false); } continue; }
       let ok = false;
       if (el.tagName === "SELECT") {
-        const op = mejor([...el.options].filter((o) => o.value), r);
+        const ops = [...el.options].filter((o) => o.value);
+        // «What is your location?» con una lista de países: vale el país.
+        const op = mejor(ops, r) || (/location|country|based|reside|pais|ubicacion/.test(norm(lab)) && perfil.country ? mejor(ops, perfil.country) : null);
         if (op) { setValue(el, op.value); ok = true; }
       } else if (/location-input/.test(el.className + " " + el.id)) {     // Lever: ubicación con sugerencias
         el.focus(); const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
