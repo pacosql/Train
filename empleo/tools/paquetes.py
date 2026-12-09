@@ -236,6 +236,29 @@ def web(path, pendientes=0):
     print(json.dumps(c))
 
 
+def sin_responder(path, trozo=12):
+    """Vuelca en <path>_<n>.json (trozos de `trozo` ofertas) los formularios ya leídos que siguen sin respuestas."""
+    ps = g.api("GET", "empleo_paquetes?select=oferta_id,preguntas&estado=eq.preguntas&order=oferta_id")
+    ofs = {}
+    ids = [p["oferta_id"] for p in ps]
+    for i in range(0, len(ids), 80):
+        for o in g.api("GET", "empleo_ofertas?select=id,empresa,puesto,ubicacion,resumen,actividad2,activa&id=in.(" + ",".join(ids[i:i + 80]) + ")"):
+            ofs[o["id"]] = o
+    out = []
+    for p in ps:
+        o = ofs.get(p["oferta_id"])
+        if not o or not o["activa"]:
+            continue
+        out.append({"oferta_id": o["id"], "empresa": o["empresa"], "que_hace": o.get("actividad2"), "puesto": o["puesto"],
+                    "ubicacion": o["ubicacion"], "resumen": o["resumen"],
+                    "preguntas": [q for q in p["preguntas"] or [] if not q.get("local")]})
+    n = 0
+    for i in range(0, len(out), trozo):
+        json.dump(out[i:i + trozo], open(f"{path}_{n}.json", "w"), ensure_ascii=False, indent=1)
+        n += 1
+    print(json.dumps({"ofertas": len(out), "archivos": n, "preguntas": sum(len(x["preguntas"]) for x in out)}))
+
+
 def aplicar(*paths):
     n = 0
     for p in paths:
@@ -263,6 +286,8 @@ if __name__ == "__main__":
         preguntas(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 0)
     elif cmd == "web":
         web(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 0)
+    elif cmd == "sin_responder":
+        sin_responder(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 12)
     elif cmd == "aplicar":
         aplicar(*sys.argv[2:])
     elif cmd == "perfil":
