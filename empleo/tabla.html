@@ -307,7 +307,7 @@
       return !p || p.estado === "preguntas" ? "prep" : p.estado === "lista" ? "auto" : p.estado === "enviada" ? "env" : "mano";
     }
     // Cuánto te queda por hacer a mano en una preparada (según el ensayo); sin ensayar va al final.
-    const porHacer = (o) => { const p = paquetes.get(o.id), t = p && p.prueba; return t && t.ok ? (t.faltan || []).length + (p.nota ? 0.5 : 0) : 50; };
+    const porHacer = (o) => { const p = paquetes.get(o.id), t = p && p.prueba; return t && t.ok ? (t.faltan || []).length + (p.nota ? 0.5 : 0) : t ? 30 : 50; };
     const ORDEN_CLASE = { auto: 0, prep: 1, mano: 2, env: 3 };
     const SUB = {
       auto: [`⚡ Preparadas`, `el formulario se abre ya relleno y con tu CV: pulsa «⚡ Abrir rellena», revisa y dale a Submit`],
@@ -322,7 +322,8 @@
       if (g.id === "aplicada" || !p || p.estado !== "lista") return "";
       // Resultado del ensayo (se abrió el formulario con datos de prueba, sin enviar): qué quedará por completar a mano.
       const t = p.prueba, n = t && t.ok ? (t.faltan || []).length : null;
-      const ens = n === null ? "" : n === 0 ? ` <span class="pk lista" title="Ensayado: se rellena entero y adjunta el CV">✓ entera</span>`
+      const ens = t && t.ok === false ? ` <span class="pk prep" title="Ensayado: el formulario no aparece solo. Al abrir la oferta, pulsa «Apply» en la web y la extensión lo rellenará">👆 pulsa Apply</span>`
+        : n === null ? "" : n === 0 ? ` <span class="pk lista" title="Ensayado: se rellena entero y adjunta el CV">✓ entera</span>`
         : ` <span class="pk prep" title="Ensayado: quedan por completar a mano:\n· ${esc((t.faltan || []).join("\n· "))}">✍️ ${n} a mano</span>`;
       const av = p.nota ? ` <span class="pk prep" title="${esc(p.nota)}">⚠️ lee el aviso</span>` : "";
       if (enAplicar(g)) return ens + av;
