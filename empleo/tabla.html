@@ -70,7 +70,10 @@
     .row.marked.to-no_gusta { background: var(--bad-soft); }
     .row.marked.to-aplicada { background: var(--good-soft); }
     .emp { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .pto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pto { overflow: hidden; min-width: 0; }
+    .pto .t1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pto .pks { margin-top: 3px; white-space: nowrap; overflow: hidden; }
+    .pto .pks .pk { margin-left: 0; margin-right: 5px; }
     .pto a { color: var(--text); text-decoration: none; }
     .pto a:hover { text-decoration: underline; color: var(--accent); }
     .pto .loc { color: var(--text-2); font-size: 0.78rem; }
@@ -148,7 +151,7 @@
     @media (max-width: 860px) {
       .row.head, .hint { display: none; }
       .row { grid-template-columns: 1fr auto; grid-template-areas: "emp rem" "pto pto" "ofi fecha" "pay ap" "acts acts"; gap: 3px 8px; padding: 8px 12px; }
-      .emp { grid-area: emp; } .pto { grid-area: pto; white-space: normal; } .pay { grid-area: pay; } .fecha { grid-area: fecha; text-align: right; } .ofi { grid-area: ofi; }
+      .emp { grid-area: emp; } .pto { grid-area: pto; } .pto .t1 { white-space: normal; } .pay { grid-area: pay; } .fecha { grid-area: fecha; text-align: right; } .ofi { grid-area: ofi; }
       .rem { grid-area: rem; text-align: right; } .ap { grid-area: ap; text-align: right; } .acts { grid-area: acts; margin-top: 3px; }
       .acts button { padding: 7px 4px; font-size: 0.82rem; }
       .row.marked::after { right: auto; left: 50%; top: 0; transform: translate(-50%, -1px); border-radius: 0 0 6px 6px; }
@@ -325,7 +328,7 @@
       const ens = t && t.ok === false ? ` <span class="pk prep" title="Ensayado: el formulario no aparece solo. Al abrir la oferta, pulsa «Apply» en la web y la extensión lo rellenará">👆 pulsa Apply</span>`
         : n === null ? "" : n === 0 ? ` <span class="pk lista" title="Ensayado: se rellena entero y adjunta el CV">✓ entera</span>`
         : ` <span class="pk prep" title="Ensayado: quedan por completar a mano:\n· ${esc((t.faltan || []).join("\n· "))}">✍️ ${n} a mano</span>`;
-      const av = p.nota ? ` <span class="pk prep" title="${esc(p.nota)}">⚠️ lee el aviso</span>` : "";
+      const av = p.nota ? ` <span class="pk prep" title="${esc(p.nota)}">⚠️ aviso</span>` : "";
       if (enAplicar(g)) return ens + av;
       return ` <span class="pk lista" title="Su formulario ya está preparado: márcala 🎯 Aplicar y podrás abrirlo ya relleno">⚡ preparada</span>` + ens + av;
     }
@@ -371,7 +374,7 @@
       const link = o.url_empresa || (o.enlaces && o.enlaces[0] && o.enlaces[0].url) || o.url;
       return `<div class="row${m ? " marked to-" + m : ""}" data-id="${o.id}" data-dest="${m ? "→ " + DESTINO[m] : ""}">
         <div class="emp" title="${esc(o.empresa)}">${esc(o.empresa)}</div>
-        <div class="pto" title="${esc(o.puesto)}${o.ubicacion ? " · " + esc(o.ubicacion) : ""}"><a href="${esc(link)}" target="_blank" rel="noopener">${esc(o.puesto)}</a>${resultado(o)}${paqueteEl(o, g)}${o.ubicacion ? ` <span class="loc">· ${esc(o.ubicacion.length > 60 ? o.ubicacion.slice(0, 57).replace(/[ ,(]+[^ ,(]*$/, "") + "…" : o.ubicacion)}</span>` : ""}</div>
+        <div class="pto" title="${esc(o.puesto)}${o.ubicacion ? " · " + esc(o.ubicacion) : ""}"><div class="t1"><a href="${esc(link)}" target="_blank" rel="noopener">${esc(o.puesto)}</a>${resultado(o)}${o.ubicacion ? ` <span class="loc">· ${esc(o.ubicacion.length > 60 ? o.ubicacion.slice(0, 57).replace(/[ ,(]+[^ ,(]*$/, "") + "…" : o.ubicacion)}</span>` : ""}</div>${paqueteEl(o, g) ? `<div class="pks">${paqueteEl(o, g)}</div>` : ""}</div>
         ${oficialEl(o)}
         ${fechaEl(o)}
         <div class="pay${o.sueldo_estimado ? " est" : ""}"${o.sueldo_estimado ? ` title="${esc(o.sueldo_nota || "Estimación de mercado: la oferta no publica sueldo")}"` : ""}>${o.sueldo ? (o.sueldo_estimado ? "≈ " : "💶 ") + esc(o.sueldo) : ""}</div>
