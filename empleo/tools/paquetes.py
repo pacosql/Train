@@ -70,7 +70,17 @@ def portal(url):
 def _q(i, label, tipo, req, opciones=None):
     label = _txt(label, 400)
     return {"id": i, "label": label, "tipo": tipo, "requerido": bool(req), "opciones": opciones or [],
-            "local": bool(LOCAL.search(label)) or tipo == "file"}
+            "local": es_local(label, tipo)}
+
+
+def es_local(label, tipo):
+    """Dato de contacto que pone la extensión. Las preguntas de opciones o con frase larga
+    («Please confirm that your resume/CV is in English») NO lo son: hay que responderlas."""
+    if tipo == "file":
+        return True
+    if tipo in ("select", "multi", "bool", "radio", "checkbox") or len(label.split()) > 6:
+        return False
+    return bool(LOCAL.search(label))
 
 
 def leer_greenhouse(org, jid):
