@@ -479,7 +479,7 @@ export function juegos2(K) {
       },
     },
     {
-      id: "diana2", v2: "diana", nuevo: 2, n: "Diana tónica 2", mec: "Tiro a blanco móvil con remate", tema: "Sílaba tónica y tipo de palabra",
+      id: "diana2", v2: "diana", nuevo: 2, n: "Diana tónica 2", mec: "Tiro al blanco móvil con remate", tema: "Sílaba tónica y tipo de palabra",
       desc: "Como la diana tónica, con remate: después de acertar la sílaba fuerte tienes tres segundos para decir si la palabra es aguda, llana o esdrújula. Si rematas bien, dos puntos más; si rematas mal, es un fallo; si no rematas, no pasa nada.",
       ej: "Cruza «te-lé-fo-no» → tocas «lé» y rematas con «Esdrújula».",
       run(G) {
