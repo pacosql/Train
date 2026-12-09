@@ -95,6 +95,13 @@
     .acts { display: flex; gap: 4px; justify-content: flex-end; }
     .acts button { flex: 1; min-width: 0; border: 1px solid var(--line-strong); background: rgba(255, 255, 255, 0.04); color: var(--text);
       border-radius: 8px; padding: 5px 4px; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
+    .acts a.abrir { flex: 1.5; min-width: 0; display: flex; align-items: center; justify-content: center; text-decoration: none; border-radius: 8px; padding: 6px 4px; font-size: 0.78rem; font-weight: 800; white-space: nowrap; border: 1px solid var(--line-strong); color: var(--text); }
+    .acts a.abrir.auto { background: #2fb56f; border-color: #2fb56f; color: #fff; }
+    .sub { padding: 7px 12px; font-size: 0.82rem; font-weight: 800; border-top: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); }
+    .sub small { font-weight: 500; color: var(--text-2); margin-left: 6px; }
+    .sub.s-auto { color: #4ad18a; } .sub.s-prep { color: #e6b84a; }
+    .auto .pasos { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; }
+    .auto .pasos span { background: rgba(255, 255, 255, 0.05); border-radius: 8px; padding: 5px 9px; }
     .acts button:hover { border-color: var(--accent); }
     .acts button.on { background: var(--accent); border-color: var(--accent); color: #06111f; font-weight: 800; }
     .acts button.on[data-to="no_gusta"] { background: var(--bad); border-color: var(--bad); color: #fff; }
@@ -166,9 +173,9 @@
     <div class="auto" id="auto">
       <div class="l1">
         <b>🚀 Formularios rellenos</b>
-        <button class="go" id="auto-go" disabled>Abrir las preparadas</button>
         <span class="st" id="auto-st">…</span>
       </div>
+      <div class="pasos"><span><b>1.</b> En Pendientes marca <b>🎯 Aplicar</b> y pulsa Guardar</span><span><b>2.</b> Baja al grupo <b>🎯 Aplicar</b>: arriba salen las <b style="color:#4ad18a">⚡ Preparadas</b></span><span><b>3.</b> Pulsa <b>⚡ Abrir rellena</b> en la que quieras, revisa y dale a Submit</span></div>
       <div class="st" id="auto-ext" style="margin-top:6px"></div>
       <div class="lnk" id="auto-lnk"></div>
       <details id="auto-help">
@@ -180,8 +187,8 @@
           <li>Se abre sola la página <b>«Mis datos»</b>: rellénala una vez (nombre, correo, teléfono, LinkedIn, sueldo esperado) y sube tu <b>CV en PDF</b>. Se guarda solo en tu Chrome, no sale de tu ordenador.</li>
           <li>Vuelve aquí y recarga: arriba debe poner «✅ Extensión instalada».</li>
         </ol>
-        <p><b>El día a día:</b> marca <b>🎯 Aplicar</b> y pulsa Guardar. Por la noche se preparan las respuestas de cada formulario y la oferta pasa a <span class="pk lista">✅ Preparada</span>. Al día siguiente pulsa <b>Abrir las preparadas</b>: cada formulario se abre en una pestaña ya relleno y con el CV adjunto. Tú revisas y pulsas <b>Submit</b>; la extensión nunca envía nada por ti y al enviar marca la oferta como Aplicada.</p>
-        <p><span class="pk prep">⏳ esta noche</span> = aún sin preparar · <span class="pk mano">✋ a mano</span> = ese portal todavía no se rellena solo (hoy: Greenhouse, Ashby y Lever).</p>
+        <p><b>El día a día:</b> marca <b>🎯 Aplicar</b> y pulsa Guardar. Dentro del grupo Aplicar las ofertas se ordenan en tres bloques: <b style="color:#4ad18a">⚡ Preparadas</b> (pulsa «⚡ Abrir rellena» en la que quieras: el formulario se abre ya relleno y con el CV adjunto), <b style="color:#e6b84a">⏳ Preparándose</b> (la rutina de esta noche les prepara las respuestas) y <b>✋ A mano</b> (portales que aún no se rellenan solos: se abre la oferta y la rellenas tú). Tú revisas y pulsas <b>Submit</b>; la extensión nunca envía nada por ti y al enviar marca la oferta como Aplicada.</p>
+        
       </details>
     </div>
     <details class="cap" id="li">
@@ -233,7 +240,7 @@
       { id: "pendiente", t: "🕐 Pendientes", match: (o) => o.decision === "pendiente", acts: ["aplicar", "aplicar_detalle", "aplicada", "no_gusta"], open: true,
         hint: "marca 🎯 Aplicar, 🔍 Detalle, ✅ Aplicado o ✕ y pulsa Guardar" },
       { id: "aplicar", t: "🎯 Aplicar", match: (o) => o.decision === "aplicar", acts: ["aplicada", "aplicar_detalle", "no_gusta"], open: true,
-        hint: "marca ✅ Aplicado cuando hayas enviado la candidatura" },
+        hint: "arriba las ⚡ preparadas (se abren rellenas), luego las que se preparan esta noche y las de a mano" },
       { id: "aplicar_detalle", t: "🔍 En detalle", match: (o) => o.decision === "aplicar_detalle", acts: ["aplicada", "aplicar", "no_gusta"], open: true,
         hint: "aplicar con calma" },
       { id: "aplicada", t: "✅ Aplicados", match: (o) => o.decision === "aplicada", todas: true, acts: ["pendiente"], open: false,
@@ -293,26 +300,39 @@
       return `<div class="ofi"><span class="pend" title="${esc(o.url_empresa_nota || "Aún sin comprobar")}">⏳ buscando</span></div>`;
     }
 
-    // Estado del formulario preparado (solo en Aplicar y En detalle).
+    // Cómo se aplica a cada oferta: "auto" (formulario preparado), "prep" (se prepara esta noche) o "mano".
+    function clase(o) {
+      const p = paquetes.get(o.id);
+      return !p || p.estado === "preguntas" ? "prep" : p.estado === "lista" ? "auto" : "mano";
+    }
+    const ORDEN_CLASE = { auto: 0, prep: 1, mano: 2 };
+    const SUB = {
+      auto: [`⚡ Preparadas`, `el formulario se abre ya relleno y con tu CV: pulsa «⚡ Abrir rellena», revisa y dale a Submit`],
+      prep: [`⏳ Preparándose`, `la rutina de esta noche lee su formulario y prepara las respuestas; mañana estarán arriba`],
+      mano: [`✋ A mano`, `su portal todavía no se rellena solo: se abre la oferta y la rellenas tú; al acabar marca ✅ Aplicado`],
+    };
+    const enAplicar = (g) => g.id === "aplicar" || g.id === "aplicar_detalle";
+    // En Pendientes y demás grupos, solo un aviso de que esa oferta ya tiene el formulario preparado.
     function paqueteEl(o, g) {
       const p = paquetes.get(o.id);
-      if (g.id !== "aplicar" && g.id !== "aplicar_detalle")
-        return p && p.estado === "lista" && g.id !== "aplicada" ? ` <span class="pk lista" title="Su formulario ya está preparado: márcala 🎯 Aplicar y se rellenará solo">⚡ se rellena solo</span>` : "";
-      if (!p) return ` <span class="pk prep" title="La rutina de esta noche preparará las respuestas del formulario">⏳ esta noche</span>`;
-      if (p.estado === "lista") return ` <a class="pk lista" href="${esc(p.url_apply)}" target="_blank" rel="noopener" title="Formulario preparado: ábrelo y se rellena solo${p.nota ? " · " + esc(p.nota) : ""}">✅ Preparada</a>`;
-      if (p.estado === "preguntas") return ` <span class="pk prep" title="Formulario leído; faltan las respuestas (se preparan esta noche)">⏳ esta noche</span>`;
-      return ` <span class="pk mano" title="${esc(p.nota || "Este portal todavía no se rellena solo")}">✋ a mano</span>`;
+      if (enAplicar(g) || g.id === "aplicada") return p && p.nota && p.estado === "lista" ? ` <span class="pk prep" title="${esc(p.nota)}">⚠️ revisa</span>` : "";
+      return p && p.estado === "lista" ? ` <span class="pk lista" title="Su formulario ya está preparado: márcala 🎯 Aplicar y podrás abrirlo ya relleno">⚡ preparada</span>` : "";
+    }
+    function abrirEl(o, g, link) {
+      if (!enAplicar(g)) return "";
+      const c = clase(o), p = paquetes.get(o.id);
+      if (c === "auto") return `<a class="abrir auto" href="${esc(p.url_apply)}" target="_blank" rel="noopener" title="Abre el formulario ya relleno (necesita la extensión)${p.nota ? " · " + esc(p.nota) : ""}">⚡ Abrir rellena</a>`;
+      return `<a class="abrir" href="${esc(link)}" target="_blank" rel="noopener" title="${c === "prep" ? "Aún sin preparar: si la abres ahora, la extensión solo pone tus datos y el CV" : esc((p && p.nota) || "Se rellena a mano")}">${c === "prep" ? "⏳ Abrir" : "✋ Abrir"}</a>`;
     }
     const listas = () => ofertas.filter((o) => ["aplicar", "aplicar_detalle"].includes(o.decision) && o.activa !== false && (paquetes.get(o.id) || {}).estado === "lista");
-    const LOTE = 8;
     function pintarAuto() {
       const L = listas(), d = document.documentElement.dataset, ext = d.empleoExt;
       const marcadas = ofertas.filter((o) => ["aplicar", "aplicar_detalle"].includes(o.decision) && o.activa !== false).length;
-      $("auto-go").disabled = !L.length;
-      $("auto-go").textContent = L.length > LOTE ? `Abrir ${LOTE} de las ${L.length} preparadas` : L.length ? `Abrir la${L.length === 1 ? "" : "s"} ${L.length} preparada${L.length === 1 ? "" : "s"}` : "Abrir las preparadas";
-      $("auto-st").textContent = L.length ? `${L.length} de ${marcadas} marcadas ya tienen el formulario preparado.`
-        : marcadas ? `Tienes ${marcadas} marcada${marcadas === 1 ? "" : "s"}; ninguna preparada todavía (se preparan por la noche).`
-        : "Marca ofertas con 🎯 Aplicar y pulsa Guardar: por la noche se preparan sus formularios.";
+      const M = ofertas.filter((o) => ["aplicar", "aplicar_detalle"].includes(o.decision) && o.activa !== false);
+      const n = { auto: 0, prep: 0, mano: 0 }; M.forEach((o) => n[clase(o)]++);
+      const pend = ofertas.filter((o) => o.decision === "pendiente" && o.activa !== false && clase(o) === "auto").length;
+      $("auto-st").innerHTML = M.length ? `De tus ${M.length} marcadas para aplicar: <b style="color:#4ad18a">⚡ ${n.auto} preparadas</b> · <b style="color:#e6b84a">⏳ ${n.prep} preparándose</b> · ✋ ${n.mano} a mano.` + (pend ? ` En Pendientes hay otras ${pend} con ⚡.` : "")
+        : `Aún no has marcado ninguna. En Pendientes hay ${pend} con <b style="color:#4ad18a">⚡ preparada</b>: márcalas 🎯 Aplicar y podrás abrirlas ya rellenas.`;
       $("auto-ext").innerHTML = !ext ? `⚠️ <b>Falta instalar la extensión</b> en este Chrome (despliega la ayuda de abajo).`
         : d.empleoExtDatos !== "1" || d.empleoExtCv !== "1" ? `⚠️ Extensión instalada, pero falta ${d.empleoExtDatos !== "1" ? "rellenar tus datos" : "subir tu CV"}: <a href="#" id="auto-op">abrir «Mis datos»</a>.`
         : `✅ Extensión instalada (v${esc(ext)}), con tus datos y tu CV. <a href="#" id="auto-op">Cambiar mis datos</a>`;
@@ -326,17 +346,6 @@
     // Última versión publicada de la extensión (para avisar si la instalada es antigua).
     let ultimaExt = null;
     fetch("extension/manifest.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((m) => { ultimaExt = m.version; pintarAuto(); }).catch(() => {});
-    $("auto-go").addEventListener("click", () => {
-      const L = listas().slice(0, LOTE);
-      if (document.documentElement.dataset.empleoExt) {
-        window.postMessage({ empleo: "abrir", urls: L.map((o) => paquetes.get(o.id).url_apply) }, "*");
-        $("auto-st").textContent = `Abriendo ${L.length} pestaña${L.length === 1 ? "" : "s"}… Revisa cada una y pulsa Submit. Al enviar se marcan solas como Aplicadas; luego recarga aquí (↻).`;
-      } else {
-        // Sin extensión no se rellenan; dejamos los enlaces para abrirlos a mano.
-        $("auto-lnk").innerHTML = L.map((o) => `<a href="${esc(paquetes.get(o.id).url_apply)}" target="_blank" rel="noopener">${esc(o.empresa)} · ${esc(o.puesto)} ↗</a>`).join("");
-      }
-    });
-
     function fila(o, g) {
       const m = marcas.get(o.id);
       // El puesto lleva a la oferta en la web de la empresa si la tenemos; si no, al enlace donde se encontró.
@@ -349,7 +358,7 @@
         <div class="pay${o.sueldo_estimado ? " est" : ""}"${o.sueldo_estimado ? ` title="${esc(o.sueldo_nota || "Estimación de mercado: la oferta no publica sueldo")}"` : ""}>${o.sueldo ? (o.sueldo_estimado ? "≈ " : "💶 ") + esc(o.sueldo) : ""}</div>
         ${remoto(o)}
         ${g.id === "aplicada" ? aplicadoEl(o) : aplicaste(o)}
-        <div class="acts">${g.acts.map((a) => `<button data-to="${a}" class="${m === a ? "on" : ""}">${B[a]}</button>`).join("")}</div>
+        <div class="acts">${abrirEl(o, g, link)}${g.acts.map((a) => `<button data-to="${a}" class="${m === a ? "on" : ""}">${B[a]}</button>`).join("")}</div>
       </div>`;
     }
 
@@ -365,12 +374,13 @@
         if (oculta60 && g.id !== "aplicada") { const n = list.length; list = list.filter((o) => !aplicadaEmpresa60(o)); ocultas += n - list.length; }
         if (q) list = list.filter((o) => (o.empresa + " " + o.puesto).toLowerCase().includes(q));
         if (g.id === "aplicada") list.sort((a, b) => (b.aplicada_en || "").localeCompare(a.aplicada_en || ""));
-        else list.sort((a, b) => RANGO(a) - RANGO(b) || fechaOf(b).localeCompare(fechaOf(a)) || (b.encontrado_en || "").localeCompare(a.encontrado_en || "") || a.empresa.localeCompare(b.empresa));
+        else list.sort((a, b) => (enAplicar(g) ? ORDEN_CLASE[clase(a)] - ORDEN_CLASE[clase(b)] : 0) || RANGO(a) - RANGO(b) || fechaOf(b).localeCompare(fechaOf(a)) || (b.encontrado_en || "").localeCompare(a.encontrado_en || "") || a.empresa.localeCompare(b.empresa));
         const open = primera ? g.open : abiertos.has(g.id);
         return `<details class="g" data-g="${g.id}"${open ? " open" : ""}>
           <summary>${g.t} <span class="n">${list.length}</span><span class="hint">${g.hint}</span></summary>
           <div class="row head"><div>Empresa</div><div>Oferta</div><div>Web empresa</div><div>Fecha</div><div>Sueldo</div><div>Remoto</div><div>${g.id === "aplicada" ? "Aplicaste el" : "Ya aplicaste"}</div><div></div></div>
-          ${list.length ? list.map((o) => fila(o, g)).join("") : `<div class="empty">Nada por aquí.</div>`}
+          ${list.length ? list.map((o, i) => (enAplicar(g) && (i === 0 || clase(o) !== clase(list[i - 1]))
+            ? `<div class="sub s-${clase(o)}">${SUB[clase(o)][0]} · ${list.filter((x) => clase(x) === clase(o)).length}<small>${SUB[clase(o)][1]}</small></div>` : "") + fila(o, g)).join("") : `<div class="empty">Nada por aquí.</div>`}
         </details>`;
       }).join("");
       $("oculta60").textContent = oculta60 ? `🙈 Ocultando ${ocultas} de empresas aplicadas (60 días) · mostrar` : "🙈 Ocultar empresas aplicadas (60 días)";
