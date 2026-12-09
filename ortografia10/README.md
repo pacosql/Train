@@ -177,7 +177,7 @@ hay red, lo reintenta al abrir.
 
 Contenido nuevo en archivos aparte, para no tocar los originales:
 
-- `juegos2.js`: diez «versiones 2» de los juegos con Sí (campo `v2` = id del
+- `juegos2.js`: diez «versiones 2» de los juegos con Sí y «La pluma», otra versión del tirachinas (campo `v2` = id del
   original) y ocho juegos nuevos (`nuevo: 2`): Teletipo, Chat en directo,
   Escalada, Corredor, Túnel de mayúsculas, Doble o nada, La soga y Coma o no
   coma. `juegos.js` los añade a `JUEGOS` pasándoles las utilidades del motor.

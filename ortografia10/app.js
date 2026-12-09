@@ -2574,13 +2574,13 @@ function juegosVista() {
   const lista = grupos[filtroJ] || JUEGOS;
   const tarjeta = (j) => `<div class="tarjeta ${voto(j) > 0 ? "like" : voto(j) === -1 ? "dislike" : ""}">
       <h3>${esc(j.n)}${j.v2 ? ` <span class="jdest">versión 2</span>` : j.nuevo === 2 ? ` <span class="jdest">nuevo</span>` : ""}</h3>
-      ${j.v2 ? `<div class="orig">Mejora de «${esc((JUEGOS.find((x) => x.id === j.v2) || {}).n || "")}», que marcaste con Sí. El original sigue en la lista para comparar.</div>` : ""}
+      ${j.v2 ? `<div class="orig">${j.id === "pluma" ? "Otra versión" : "Mejora"} de «${esc((JUEGOS.find((x) => x.id === j.v2) || {}).n || "")}», que marcaste con Sí. El original sigue en la lista para comparar.</div>` : ""}
       <div class="orig">${esc(j.mec)}. Practica: ${esc(j.tema)}</div>
       <p>${esc(j.desc)}</p><p class="ej">Ejemplo: ${esc(j.ej)}</p>
       <div class="pie"><button class="probar" data-jj="${j.id}">Jugar</button>${recJ(j.id) ? `<small>Récord: ${recJ(j.id)}</small>` : ""}${botonesVoto("juego:" + j.id, voto(j))}</div></div>`;
   $main.innerHTML = `
     <h2>Juegos</h2>
-    <p class="sub">${JUEGOS.length} juegos arcade con palabras en movimiento: caen, suben, vuelan, nadan y se disparan. Todos tienen vidas o reloj, combo (a partir de cinco aciertos seguidos, puntos dobles; de diez, triples), niveles que aceleran y récord. El 9 de diciembre entraron ${grupos.nuevos.length} juegos nuevos y ${grupos.v2.length} versiones 2 de los que marcaste con Sí (filtros «Nuevos» y «Versiones 2»). Juega y di Sí o No; con Sí puntúas de 1 a 5. Llevas ${grupos.si.length + grupos.no.length} de ${JUEGOS.length} valorados.</p>
+    <p class="sub">${JUEGOS.length} juegos arcade con palabras en movimiento: caen, suben, vuelan, nadan y se disparan. Todos tienen vidas o reloj, combo (a partir de cinco aciertos seguidos, puntos dobles; de diez, triples), niveles que aceleran y récord. El 9 de diciembre entraron ${grupos.nuevos.length} juegos nuevos y ${grupos.v2.length} versiones de los que marcaste con Sí (filtros «Nuevos» y «Versiones 2»). Juega y di Sí o No; con Sí puntúas de 1 a 5. Llevas ${grupos.si.length + grupos.no.length} de ${JUEGOS.length} valorados.</p>
     <div class="filtros">${[["todos", "Todos"], ["nuevos", "Nuevos"], ["v2", "Versiones 2"], ["sin", "Sin valorar"], ["si", "Sí"], ["no", "No"]].map(([k, n]) => `<button data-fj="${k}" class="${filtroJ === k ? "on" : ""}">${n} ${grupos[k].length}</button>`).join("")}</div>
     <p class="quedan"><button class="jsonido" id="jsnd">${sonidoActivo() ? "Sonido activado: quitar" : "Sonido desactivado: poner"}</button></p>
     ${lista.length ? lista.map(tarjeta).join("") : `<p class="sub">Ninguno todavía.</p>`}`;

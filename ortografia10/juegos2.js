@@ -27,6 +27,12 @@ const CSS = `
 .jequipo { width: 44px; height: 44px; border: 2px solid #000; background: #fff; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
 .jequipo.jtu { background: #000; color: #fff; }
 .jfrasebl { font-size: 16px !important; }
+.jpluma { width: 40px; height: 12px; background: #000; clip-path: polygon(0 50%, 22% 0, 100% 18%, 78% 50%, 100% 82%, 22% 100%); z-index: 4; transform-origin: 50% 50%; }
+.jdiana { width: 84px; text-align: center; border: 2px solid #000; background: #fff; padding: 7px 2px; font-weight: 700; font-size: 15px; z-index: 2; transition: transform .5s ease-in, opacity .5s; }
+.jdiana.jcorr { background: #000; color: #fff; } .jdiana.jcae2 { opacity: 0; }
+.jrepisa { height: 4px; background: #000; } .jpilar { width: 8px; background: repeating-linear-gradient(#000 0 6px, #fff 6px 8px); border-left: 1px solid #000; border-right: 1px solid #000; }
+.jleccion { white-space: normal !important; left: 6px !important; right: 6px; font-size: 13px; line-height: 1.3; font-weight: 600; border-bottom: 1px solid #000; background: #fff; padding: 4px 6px; pointer-events: none; z-index: 1; }
+.jleccion b { font-family: "P10", var(--sans); font-size: 15px; }
 .jviento { font-size: 13px; font-weight: 700; border-bottom: 1px solid #000; }
 `;
 
@@ -114,7 +120,7 @@ const MONOS = [
 const NOMBRES = ["Ana", "Leo", "Marta", "Dani", "Lucía", "Hugo", "Sofía", "Mateo", "Valeria", "Nico", "Camila", "Santi"];
 
 export function juegos2(K) {
-  const { banco, bm, par, tp, fr, regla, llena, xTipo, fBM, fFr, sinTildeMarcada, sonido, swipe, rnd, pick, shuffle, clamp, escH, TIPOS3, PLURAL } = K;
+  const { banco, reglaLarga, bm, par, tp, fr, regla, llena, xTipo, fBM, fFr, sinTildeMarcada, sonido, swipe, rnd, pick, shuffle, clamp, escH, TIPOS3, PLURAL } = K;
   if (typeof document !== "undefined" && !document.getElementById("j2css")) { const st = document.createElement("style"); st.id = "j2css"; st.textContent = CSS; document.head.appendChild(st); }
 
   const corta = (fam, max = 9) => { let d = bm(fam); for (let q = 0; q < 20 && d.txt.length > max; q++) d = bm(fam); return d; };
@@ -256,6 +262,74 @@ export function juegos2(K) {
             if (k >= 0 || ny <= banda) return juzga(k >= 0 ? k : -2);
           }
           if (ny > H + 40 || cx < -60 || cx > W + 60) juzga(-2);
+        });
+      },
+    },
+    {
+      id: "pluma", v2: "tildesling", nuevo: 2, n: "La pluma", mec: "Tirachinas en arco que corrige palabras", tema: "Bien o mal escrita, con su regla",
+      desc: "Un tirachinas de los de apuntar en arco, pero lo que lanzas es una pluma de escribir. En las repisas hay tres palabras de una misma regla: derriba con la pluma las que están mal escritas y deja en pie las que están bien. Cuando aciertas, la pluma corrige la palabra y arriba aparece la regla que explica por qué. Tienes cuatro plumas por ronda y cada pluma que te sobra es un punto extra.",
+      ej: "Regla de la hache: en las repisas, «aver», «hacer» y «hoja». Lanzas la pluma a «aver», que se corrige en «haber», y lees la regla.",
+      run(G) {
+        const { W, H } = G, ox = Math.max(44, W * 0.12), oy = H - 110, g = 900, Kf = 7.2, SUE = H - 6;
+        const FAMS = [["H", "la hache"], ["BV", "b y v"], ["ACE", "las tildes"], ["GJ", "g y j"], ["LLY", "ll e y"], ["LET", "c, z, s y x"]];
+        G.spr("", "jposte", ox - 14, oy); G.spr("", "jposte", ox + 10, oy); const suelo = G.spr("", "jlinea-h", 0, SUE); suelo.style.width = W + "px";
+        const goma = G.spr("", "jgoma", 0, 0); const leccion = G.spr("", "jleccion", 6, 6, true); leccion.style.width = W - 26 + "px";
+        const cont = G.spr("", "jinfo", 8, H - 30);
+        let proj = null, vuela = false, vx = 0, vy = 0, p0 = null, puntos = [], dianas = [], deco = [], plumas = 0, ronda = 0, espera = false;
+        const lec = (html) => { leccion.innerHTML = html; };
+        const porque = (c) => { const l = reglaLarga(c); return l && l.length <= 190 ? l : regla(c); };
+        const carga = () => { if (proj) proj.remove(); proj = null; vuela = false; cont.textContent = `Plumas: ${plumas}`; if (plumas > 0) { proj = G.spr("", "jpluma", ox - 20, oy - 12); proj.rot = -25; G.mueve(proj, ox - 20, oy - 12); } };
+        const nuevaRonda = () => {
+          dianas.forEach((d) => d.s.remove()); deco.forEach((s) => s.remove()); dianas = []; deco = []; ronda++; espera = false;
+          const [fam, nom] = FAMS[(ronda - 1) % FAMS.length]; let ds;
+          for (let k = 0; k < 40; k++) { ds = [0, 1, 2].map(() => corta(fam, 8)); const m = ds.filter((d) => !d.bien).length; if (m >= 1 && m <= 2 && new Set(ds.map((d) => d.w)).size === 3) break; }
+          const alturas = shuffle([0.2, 0.42, 0.62]);
+          ds.forEach((d, i) => {
+            const cx = W * (0.4 + i * 0.215), top = SUE - H * alturas[i];
+            const pil = G.spr("", "jpilar", cx - 4, top); pil.style.height = SUE - top + "px"; const rw = W < 420 ? 78 : 88; const rep = G.spr("", "jrepisa", cx - rw / 2, top); rep.style.width = rw + "px"; deco.push(pil, rep);
+            const s = G.spr(d.txt, "jdiana"); if (W < 420) { s.style.width = "74px"; s.style.fontSize = "13px"; } s.w = s.offsetWidth; s.h = s.offsetHeight; G.mueve(s, cx - s.w / 2, top - s.h);
+            dianas.push({ s, d, pil: { x: cx - 4, y: top, w: 8, h: SUE - top } });
+          });
+          plumas = 4; carga(); G.regla(`Ronda ${ronda}, ${nom}: derriba las mal escritas`);
+          lec(`Tres palabras de ${escH(nom)}. Lanza la pluma solo a las que están mal escritas.`);
+        };
+        const pendientes = () => dianas.filter((o) => !o.hecho && !o.d.bien);
+        const cierra = () => {
+          if (G.acabado || espera) return; const pen = pendientes();
+          if (!pen.length) { espera = true; if (plumas > 0) { G.puntos += plumas; G.hud(); G.texto(`+${plumas} por plumas sin usar`, W / 2 - 80, H / 2); } G.nivel++; G.tras(1700, nuevaRonda); }
+          else if (plumas <= 0) { espera = true; const o = pen[0]; lec(`Te quedaste sin plumas. <b>${escH(o.d.txt)}</b> se escribe <b>${escH(o.d.w)}</b>. ${escH(porque(o.d.c))}`); o.s.textContent = o.d.w; o.s.classList.add("jcorr"); G.mal(fBM(o.d), o.s.x, o.s.y - 20); if (!G.acabado) G.tras(2600, nuevaRonda); }
+          else carga();
+        };
+        const dibujaGoma = (x, y) => { goma.style.width = Math.hypot(x - ox, y - oy) + "px"; goma.rot = (Math.atan2(y - oy, x - ox) * 180) / Math.PI; G.mueve(goma, ox, oy); };
+        const borra = () => { puntos.forEach((p) => p.remove()); puntos = []; };
+        G.z.addEventListener("pointerdown", (e) => { if (vuela || G.acabado || !proj || espera) return; p0 = G.xy(e); try { G.z.setPointerCapture(e.pointerId); } catch {} });
+        G.z.addEventListener("pointermove", (e) => {
+          if (!p0 || !proj) return; const p = G.xy(e); let dx = p.x - p0.x, dy = p.y - p0.y; const L = Math.hypot(dx, dy); if (L > 100) { dx *= 100 / L; dy *= 100 / L; }
+          proj.rot = (Math.atan2(-dy, -dx) * 180) / Math.PI; G.mueve(proj, ox + dx - 20, oy + dy - 6); dibujaGoma(ox + dx, oy + dy); borra();
+          for (let k = 1; k <= 12; k++) { const t = k * 0.07; puntos.push(G.spr("", "jpunto", ox - dx * Kf * t, oy - dy * Kf * t + (g * t * t) / 2)); }
+        });
+        G.z.addEventListener("pointerup", (e) => {
+          if (!p0 || !proj) return (p0 = null); const p = G.xy(e); let dx = p.x - p0.x, dy = p.y - p0.y; const L = Math.hypot(dx, dy); p0 = null; borra(); goma.style.width = "0px";
+          if (L < 18) { proj.rot = -25; G.mueve(proj, ox - 20, oy - 12); return; } if (L > 100) { dx *= 100 / L; dy *= 100 / L; }
+          vx = -dx * Kf; vy = -dy * Kf; vuela = true; plumas--; cont.textContent = `Plumas: ${plumas}`; sonido(300, 0.08);
+        });
+        G.ctl.innerHTML = ""; nuevaRonda();
+        G.loop((dt) => {
+          if (!vuela || !proj) return;
+          vy += g * dt; proj.rot = (Math.atan2(vy, vx) * 180) / Math.PI; G.mueve(proj, proj.x + vx * dt, proj.y + vy * dt);
+          const px = proj.x + 20 + Math.cos((proj.rot * Math.PI) / 180) * 18, py = proj.y + 6 + Math.sin((proj.rot * Math.PI) / 180) * 18;
+          const fin = () => { G.quita(proj); proj = null; vuela = false; G.tras(350, cierra); };
+          const o = dianas.find((o) => !o.hecho && px >= o.s.x && px <= o.s.x + o.s.w && py >= o.s.y && py <= o.s.y + o.s.h);
+          if (o) {
+            o.hecho = true; const d = o.d;
+            if (!d.bien) {
+              G.bien(2, o.s.x, o.s.y - 10); o.s.textContent = d.w; o.s.classList.add("jcorr");
+              lec(`<b>${escH(d.txt)}</b> se escribe <b>${escH(d.w)}</b>. ${escH(porque(d.c))}`);
+              setTimeout(() => { o.s.classList.add("jcae2"); o.s.style.transform = `translate(${o.s.x + 30}px,${SUE}px) rotate(70deg)`; }, 1300);
+            } else { lec(`<b>${escH(d.w)}</b> estaba bien escrita. ${escH(porque(d.c))}`); G.mal(fBM(d), o.s.x, o.s.y - 10); o.s.classList.add("jtenue"); }
+            return fin();
+          }
+          if (dianas.some((o) => px >= o.pil.x && px <= o.pil.x + o.pil.w && py >= o.pil.y) || py > SUE || px > W + 50 || px < -50) { sonido(180, 0.05, "square"); return fin(); }
         });
       },
     },
