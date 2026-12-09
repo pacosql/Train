@@ -24,6 +24,18 @@ chrome.runtime.onMessage.addListener((msg, _s, reply) => {
         const ok = (msg.urls || []).filter((u) => /^https:\/\/((job-)?boards(\.eu)?\.greenhouse\.io|jobs\.ashbyhq\.com|jobs(\.eu)?\.lever\.co)\//.test(u)).slice(0, 15);
         for (const url of ok) await chrome.tabs.create({ url, active: false });
         reply({ ok: true, n: ok.length });
+      } else if (msg.type === "abrir1") {
+        // Abre UNA oferta desde la app y recuerda qué oferta es esa pestaña: así se puede rellenar en cualquier portal.
+        if (!/^https:\/\//.test(msg.url || "")) return reply({ ok: false });
+        const tab = await chrome.tabs.create({ url: msg.url, active: true });
+        await chrome.storage.session.set({ ["t" + tab.id]: msg.oferta_id });
+        reply({ ok: true });
+      } else if (msg.type === "packTab") {
+        const id = _s.tab && (await chrome.storage.session.get("t" + _s.tab.id))["t" + _s.tab.id];
+        if (!id) return reply({ ok: true, pack: null });
+        const r = await fetch(SB + "empleo_paquetes?select=oferta_id,estado,respuestas,preguntas,cv,nota&oferta_id=eq." + encodeURIComponent(id), { headers: H });
+        const d = await r.json();
+        reply({ ok: true, oferta_id: id, pack: d[0] || null });
       } else if (msg.type === "opciones") {
         chrome.runtime.openOptionsPage(); reply({ ok: true });
       } else reply({ ok: false });
@@ -31,3 +43,17 @@ chrome.runtime.onMessage.addListener((msg, _s, reply) => {
   })();
   return true; // respuesta asíncrona
 });
+
+// Pestañas abiertas desde la app (y las que estas abran: «Apply» suele abrir otra): al cargar, se les inyecta el rellenador.
+chrome.tabs.onCreated.addListener(async (tab) => {
+  if (tab.openerTabId == null) return;
+  const k = "t" + tab.openerTabId, v = (await chrome.storage.session.get(k))[k];
+  if (v) await chrome.storage.session.set({ ["t" + tab.id]: v });
+});
+chrome.tabs.onUpdated.addListener(async (tabId, info) => {
+  if (info.status !== "complete") return;
+  const k = "t" + tabId;
+  if (!(await chrome.storage.session.get(k))[k]) return;
+  try { await chrome.scripting.executeScript({ target: { tabId, allFrames: true }, files: ["content.js"] }); } catch (e) {}
+});
+chrome.tabs.onRemoved.addListener((tabId) => chrome.storage.session.remove("t" + tabId));

@@ -217,7 +217,19 @@ por partes. Trabajar en `/tmp/r/` (crear la carpeta).
    comprobar que es esa oferta y sigue abierta) y guardar
    `[{id, url_empresa (o null), nota}]` con `oficial.py aplicar <json>`. Si no
    está en la web de la empresa queda `no_encontrado` (la app lo avisa).
-7d. **Formularios listos** (extensión «Empleo Autofill», `empleo/extension/`):
+7d. **Formularios preparados** (extensión «Empleo Autofill», `empleo/extension/`).
+   Tres órdenes, y las tres generan un JSON de preguntas que se responde y se
+   guarda igual (ver abajo): (1) `python3 empleo/tools/destapar.py` descubre
+   el Greenhouse / Lever / Ashby que hay detrás de las ofertas en la web
+   propia de la empresa (`url_ats`); (2) `paquetes.py preguntas /tmp/r/paq.json 40`;
+   (3) `paquetes.py web /tmp/r/paqw.json 30` abre con un navegador (Playwright,
+   `formulario.js`) la candidatura de los demás portales (Personio,
+   Teamtailor, Recruitee, BambooHR, Rippling, webs propias) y lee sus
+   preguntas; las que piden cuenta o sesión (Workday, LinkedIn…) quedan
+   «A mano (con ayuda)». Responder también `/tmp/r/paqw.json` (en esas, las
+   preguntas vienen leídas de la página: lo que sea ruido —cookies, buscadores,
+   boletines— se deja en blanco) y guardarlo con `paquetes.py aplicar`.
+   Detalle de (2):
    `python3 empleo/tools/paquetes.py preguntas /tmp/r/paq.json 40` lee el
    formulario real (Greenhouse, Ashby, Lever) de las ofertas marcadas
    🎯 Aplicar / 🔍 En detalle y de las 40 pendientes más recientes, y deja en

@@ -310,7 +310,7 @@
       auto: [`⚡ Preparadas`, `el formulario se abre ya relleno y con tu CV: pulsa «⚡ Abrir rellena», revisa y dale a Submit`],
       prep: [`⏳ Preparándose`, `la rutina de esta noche lee su formulario y prepara las respuestas; mañana estarán arriba`],
       env: [`📨 Enviadas · esperando el correo`, `ya enviaste el formulario; pasará a ✅ Aplicados cuando subas la captura del correo de confirmación (o márcala tú ✅ Aplicado)`],
-      mano: [`✋ A mano`, `su portal todavía no se rellena solo: se abre la oferta y la rellenas tú; al acabar marca ✅ Aplicado`],
+      mano: [`✋ A mano (con ayuda)`, `no se pudo leer su formulario por adelantado (pide cuenta o sesión): al abrirla, la extensión pone tus datos, el CV y las respuestas típicas; el resto lo completas tú`],
     };
     const enAplicar = (g) => g.id === "aplicar" || g.id === "aplicar_detalle";
     // En Pendientes y demás grupos, solo un aviso de que esa oferta ya tiene el formulario preparado.
@@ -322,9 +322,9 @@
     function abrirEl(o, g, link) {
       if (!enAplicar(g)) return "";
       const c = clase(o), p = paquetes.get(o.id);
-      if (c === "env") return `<a class="abrir" href="${esc(p.url_apply || link)}" target="_blank" rel="noopener" title="Enviada el ${esc((p.enviada_en || "").slice(0, 10))}">📨 Enviada</a>`;
-      if (c === "auto") return `<a class="abrir auto" href="${esc(p.url_apply)}" target="_blank" rel="noopener" title="Abre el formulario ya relleno (necesita la extensión)${p.nota ? " · " + esc(p.nota) : ""}">⚡ Abrir rellena</a>`;
-      return `<a class="abrir" href="${esc(link)}" target="_blank" rel="noopener" title="${c === "prep" ? "Aún sin preparar: si la abres ahora, la extensión solo pone tus datos y el CV" : esc((p && p.nota) || "Se rellena a mano")}">${c === "prep" ? "⏳ Abrir" : "✋ Abrir"}</a>`;
+      if (c === "env") return `<a class="abrir" data-oid="${o.id}" href="${esc(p.url_apply || link)}" target="_blank" rel="noopener" title="Enviada el ${esc((p.enviada_en || "").slice(0, 10))}">📨 Enviada</a>`;
+      if (c === "auto") return `<a class="abrir auto" data-oid="${o.id}" href="${esc(p.url_apply)}" target="_blank" rel="noopener" title="Abre el formulario ya relleno (necesita la extensión)${p.nota ? " · " + esc(p.nota) : ""}">⚡ Abrir rellena</a>`;
+      return `<a class="abrir" data-oid="${o.id}" href="${esc((p && p.url_apply) || link)}" target="_blank" rel="noopener" title="${c === "prep" ? "Aún sin preparar: si la abres ahora, la extensión solo pone tus datos y el CV" : esc((p && p.nota) || "Se rellena a mano")}">${c === "prep" ? "⏳ Abrir" : "✋ Abrir"}</a>`;
     }
     const listas = () => ofertas.filter((o) => ["aplicar", "aplicar_detalle"].includes(o.decision) && o.activa !== false && (paquetes.get(o.id) || {}).estado === "lista");
     function pintarAuto() {
@@ -345,6 +345,13 @@
       if (!ext) $("auto-help").open = true;
     }
     window.addEventListener("empleo-ext", pintarAuto);
+    // Con la extensión instalada, «Abrir» pasa por ella: así sabe qué oferta es y puede rellenarla en cualquier portal.
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest("a.abrir[data-oid]");
+      if (!a || !document.documentElement.dataset.empleoExt) return;
+      e.preventDefault();
+      window.postMessage({ empleo: "abrir1", url: a.href, oferta_id: a.dataset.oid }, "*");
+    });
     // Última versión publicada de la extensión (para avisar si la instalada es antigua).
     let ultimaExt = null;
     fetch("extension/manifest.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((m) => { ultimaExt = m.version; pintarAuto(); }).catch(() => {});

@@ -50,8 +50,8 @@
     if (el.getAttribute("aria-label")) t.push(el.getAttribute("aria-label"));
     const lb = el.getAttribute("aria-labelledby");
     if (lb) t.push(lb.split(/\s+/).map((i) => (document.getElementById(i) || {}).innerText || "").join(" "));
-    const caja = el.closest('.application-question, .application-field, [class*="fieldEntry"], [class*="field-wrapper"], .field, .select, fieldset, li');
-    if (caja) { const l = caja.querySelector('label, legend, .application-label, [class*="question-label"], [class*="label"]'); if (l) t.push(l.innerText); }
+    const caja = el.closest('.application-question, .application-field, [class*="fieldEntry"], [class*="field-wrapper"], .field, .select, fieldset, li, [class*="form-group"], [class*="FormItem"], [class*="question"], [class*="field"]');
+    if (caja) { const l = caja.querySelector('label, legend, .application-label, [class*="question-label"], [class*="label"], [class*="Label"]'); if (l) t.push(l.innerText); }
     return (t.find((x) => x && x.trim()) || el.placeholder || el.name || "").replace(/\s+/g, " ").replace(/[*✱]/g, "").trim();
   }
 
@@ -146,7 +146,10 @@
     const requerido = (el, lab) => el.required || el.getAttribute("aria-required") === "true" || /\*|✱|required/i.test((el.closest("label, fieldset, li, div") || el).innerText.slice(0, 300)) && !!lab;
 
     // 1) archivos (CV)
+    let nf = 0;
     for (const f of document.querySelectorAll('input[type="file"]')) {
+      // En otros portales el campo del CV no siempre dice «resume»: el primer archivo que no sea carta/foto es el CV.
+      if (!clave() && nf++ === 0 && !f.files.length && !/cover|carta|letter|photo|foto|picture|avatar|anschreiben/i.test(etiqueta(f) + f.id + f.name)) { if (await adjuntar(f)) n++; continue; }
       const lab = etiqueta(f) + " " + (f.id || "") + " " + (f.name || "") + " " + ((f.closest('[class*="fieldEntry"], .application-question, .field, div') || {}).innerText || "").slice(0, 80);
       if (/cover/i.test(lab) && !/resume|cv/i.test(f.id + f.name)) continue;
       if (/resume|cv|curr[ií]cul/i.test(lab) && !f.files.length) { if (await adjuntar(f)) n++; else faltan.push("CV (súbelo en las opciones de la extensión)"); }
@@ -269,11 +272,20 @@
     if (!perfil.email) return aviso("💼 <b>Empleo Autofill:</b> faltan tus datos. Pulsa el icono de la extensión, rellénalos una vez y recarga esta página.", "#f2b840");
     const k = clave();
     if (k && !pack) pack = ((await bg({ type: "pack", clave: k })).pack) || null;
+    if (!k && !pack) {                                   // otro portal: solo si la pestaña se abrió desde la app
+      const r = await bg({ type: "packTab" });
+      if (!r.oferta_id) return;
+      pack = r.pack && r.pack.oferta_id ? r.pack : { oferta_id: r.oferta_id, estado: "sin", respuestas: [] };
+    }
     if (pack && pack.oferta_id) { try { sessionStorage.setItem("empleoAutofill", pack.oferta_id); } catch {} }
     if (!manual && (pack || recordada())) vigilarEnvio();
     // esperar a que el formulario exista (las páginas cargan por partes)
-    for (let i = 0; i < 30 && !document.querySelector('input[type="email"], input[name="email"], input#email, input[name*="email" i]'); i++) await sleep(500);
-    if (!document.querySelector('input[type="email"], input[name="email"], input#email, input[name*="email" i]')) return;
+    const generico = !k;
+    const SEL = generico ? 'input[type="email"], input[type="tel"], input[type="file"], textarea, input[name*="email" i], input[name*="name" i]'
+      : 'input[type="email"], input[name="email"], input#email, input[name*="email" i]';
+    // En otros portales el formulario puede tardar (hay que pulsar «Apply», crear cuenta, pasar de página…): se espera hasta 10 min.
+    for (let i = 0; i < (generico ? 1200 : 30) && !document.querySelector(SEL); i++) await sleep(500);
+    if (!document.querySelector(SEL)) return;
     await sleep(600);
     let res = await rellenar();
     await sleep(700);
@@ -286,6 +298,13 @@
       `<br><b>Revisa y pulsa Submit tú.</b><br><a data-again style="color:#6ea8ff;cursor:pointer">Rellenar otra vez</a> · <a data-x style="color:#9aa3ad;cursor:pointer">cerrar</a>`,
       res.faltan.length || (listo && pack.nota) ? "#f2b840" : "#43d391");
     if (!manual) vigilarEnvio();
+    // Formularios por pasos (Workday y similares): cuando aparecen campos nuevos, se rellenan también.
+    if (generico && !manual && !window.__empleoPasos) {
+      window.__empleoPasos = true;
+      const cuenta = () => document.querySelectorAll("input:not([type=hidden]), textarea, select").length;
+      let antes = cuenta();
+      setInterval(() => { const n = cuenta(); if (n !== antes && !enviado) { antes = n; setTimeout(() => ejecutar(true), 800); } }, 3000);
+    }
   }
   ejecutar(false);
 })();

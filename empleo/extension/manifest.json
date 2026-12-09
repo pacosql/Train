@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
   "name": "Empleo Autofill",
-  "version": "1.4.0",
-  "description": "Rellena los formularios de candidatura (Greenhouse, Ashby, Lever) con tus datos y con las respuestas preparadas en la app Empleo. Nunca envía: tú revisas y pulsas Submit.",
-  "permissions": ["storage"],
+  "version": "1.5.0",
+  "description": "Rellena los formularios de candidatura (Greenhouse, Ashby, Lever y, abriéndolas desde la app, cualquier otro portal) con tus datos y con las respuestas preparadas en la app Empleo. Nunca envía: tú revisas y pulsas Submit.",
+  "permissions": ["storage", "scripting"],
   "host_permissions": [
-    "https://dzlhsdpgyxnjwudmrnul.supabase.co/*"
+    "<all_urls>"
   ],
   "background": { "service_worker": "bg.js" },
   "options_ui": { "page": "options.html", "open_in_tab": true },

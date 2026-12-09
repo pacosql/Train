@@ -6,6 +6,7 @@ el usuario revisa y pulsa Submit.
 
     python3 empleo/tools/paquetes.py preguntas /tmp/r/paq.json [N] # lee los formularios → para responder
                                                                   # (N = además, las N pendientes más nuevas)
+    python3 empleo/tools/paquetes.py web /tmp/r/paqw.json [N]      # lo mismo en otros portales, con un navegador
     python3 empleo/tools/paquetes.py aplicar /tmp/r/paq_out*.json # [{oferta_id, respuestas:[{id,respuesta}], nota}]
     python3 empleo/tools/paquetes.py perfil                       # el perfil profesional con el que responder
     python3 empleo/tools/paquetes.py estado
@@ -146,15 +147,15 @@ def leer_lever(url_apply):
 def preguntas(path, pendientes=0):
     """Marcadas (aplicar / en detalle) siempre. Con pendientes=N, además las N pendientes más recientes de
     portales soportados: así, cuando el usuario marque una, su formulario ya está listo al momento."""
-    campos = "select=id,empresa,puesto,ubicacion,resumen,url_empresa,url,actividad2,decision,encontrado_en&activa=eq.true"
+    campos = "select=id,empresa,puesto,ubicacion,resumen,url_empresa,url,actividad2,decision,encontrado_en,url_ats&activa=eq.true"
     ofs = g.api("GET", f"empleo_ofertas?{campos}&decision=in.(aplicar,aplicar_detalle)")
     if pendientes:
         pend = [o for o in g.api("GET", f"empleo_ofertas?{campos}&decision=eq.pendiente&encaje=eq.completo")
-                if portal(o["url_empresa"]) or portal(o["url"])]
+                if portal(o.get("url_ats")) or portal(o["url_empresa"]) or portal(o["url"])]
         ya_ = {p["oferta_id"] for p in g.api("GET", "empleo_paquetes?select=oferta_id&estado=eq.lista&order=oferta_id")}
         pend = [o for o in pend if o["id"] not in ya_]
-        ofs += sorted(pend, key=lambda o: o.get("encontrado_en") or "", reverse=True)[:pendientes]
-    ya = {p["oferta_id"]: p for p in g.api("GET", "empleo_paquetes?select=oferta_id,estado&order=oferta_id")}
+        ofs += sorted(pend, key=lambda o: (bool(portal(o.get("url_ats"))), o.get("encontrado_en") or ""), reverse=True)[:pendientes]
+    ya = {p["oferta_id"]: p for p in g.api("GET", "empleo_paquetes?select=oferta_id,estado,ats&order=oferta_id")}
     out, c = [], {"para_responder": 0, "sin_soporte": 0, "ya_listas": 0, "error": 0}
     for o in ofs:
         if ya.get(o["id"], {}).get("estado") in ("lista", "enviada"):
@@ -162,8 +163,10 @@ def preguntas(path, pendientes=0):
             continue
         if len(out) >= TOPE:
             break
-        p = portal(o["url_empresa"]) or portal(o["url"])
+        p = portal(o.get("url_ats")) or portal(o["url_empresa"]) or portal(o["url"])
         base = {"oferta_id": o["id"]}
+        if not p and ya.get(o["id"], {}).get("ats") == "web":
+            continue                                   # otro portal: lo lleva `paquetes.py web`
         if not p:
             g.api("POST", "empleo_paquetes?on_conflict=oferta_id", dict(base, clave="-", ats="otro", estado="sin_soporte",
                   nota="Portal no soportado todavía: usar Simplify o a mano"), "resolution=merge-duplicates,return=minimal")
@@ -183,6 +186,52 @@ def preguntas(path, pendientes=0):
                     "preguntas": [q for q in qs if not q["local"]]})
         c["para_responder"] += 1
         time.sleep(0.3)
+    json.dump(out, open(path, "w"), ensure_ascii=False, indent=1)
+    print(json.dumps(c))
+
+
+NO_WEB = re.compile(r"linkedin\.|myworkday|workable\.com|smartrecruiters|google\.com|amazon\.|ibm\.com|oraclecloud|successfactors|icims|"
+                    r"weworkremotely|himalayas|arbeitnow|builtin\.com|indeed\.|glassdoor|infojobs|tecnoempleo")
+
+
+def web(path, pendientes=0):
+    """Otros portales (Personio, Teamtailor, Recruitee, BambooHR, Rippling, webs propias…): un navegador abre la
+    página de candidatura y lee las preguntas (empleo/tools/formulario.js). Marcadas siempre; con pendientes=N,
+    además las N pendientes más recientes. Cada oferta se mira una sola vez (queda ats='web')."""
+    campos = "select=id,empresa,puesto,ubicacion,resumen,url_empresa,url,url_ats,actividad2,decision,encontrado_en&activa=eq.true"
+    ya = {p["oferta_id"]: p for p in g.api("GET", "empleo_paquetes?select=oferta_id,estado,ats&order=oferta_id")}
+    vale = lambda o: not (portal(o.get("url_ats")) or portal(o["url_empresa"]) or portal(o["url"])) \
+        and ya.get(o["id"], {}).get("ats") != "web" and not NO_WEB.search(o["url_empresa"] or o["url"] or "")
+    ofs = [o for o in g.api("GET", f"empleo_ofertas?{campos}&decision=in.(aplicar,aplicar_detalle)") if vale(o)]
+    if pendientes:
+        pend = [o for o in g.api("GET", f"empleo_ofertas?{campos}&decision=eq.pendiente&encaje=eq.completo") if vale(o)]
+        ofs += sorted(pend, key=lambda o: o.get("encontrado_en") or "", reverse=True)[:pendientes]
+    ofs = ofs[:TOPE]
+    aqui = os.path.dirname(os.path.abspath(__file__))
+    pw = os.environ.get("PW") or subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip() + "/playwright"
+    out, c = [], {"para_responder": 0, "sin_formulario": 0}
+    for i in range(0, len(ofs), 16):                    # tandas cortas: cada una tarda pocos minutos
+        lote = ofs[i:i + 16]
+        fin, fout = f"{path}.in{i}.json", f"{path}.out{i}.json"
+        json.dump([{"oferta_id": o["id"], "url": o["url_empresa"] or o["url"]} for o in lote], open(fin, "w"))
+        subprocess.run(["node", os.path.join(aqui, "formulario.js"), fin, fout], env=dict(os.environ, PW=pw), timeout=540, capture_output=True)
+        res = {r["oferta_id"]: r for r in (json.load(open(fout)) if os.path.exists(fout) else [])}
+        for o in lote:
+            r = res.get(o["id"]) or {"estado": "error"}
+            base = {"oferta_id": o["id"], "clave": "web:" + o["id"], "ats": "web", "url_apply": r.get("url_form") or o["url_empresa"] or o["url"]}
+            if r["estado"] != "ok":
+                g.api("POST", "empleo_paquetes?on_conflict=oferta_id", dict(base, estado="sin_soporte",
+                      nota="No se pudo leer el formulario por adelantado" + (f" ({r['nota']})" if r.get("nota") else "")),
+                      "resolution=merge-duplicates,return=minimal")
+                c["sin_formulario"] += 1
+                continue
+            qs = [_q(q["id"], q["label"], q["tipo"], q["requerido"], q["opciones"]) for q in r["campos"]]
+            g.api("POST", "empleo_paquetes?on_conflict=oferta_id", dict(base, preguntas=qs, estado="preguntas", nota=None),
+                  "resolution=merge-duplicates,return=minimal")
+            out.append({"oferta_id": o["id"], "empresa": o["empresa"], "que_hace": o.get("actividad2"), "puesto": o["puesto"],
+                        "ubicacion": o["ubicacion"], "resumen": o["resumen"], "descripcion": "",
+                        "preguntas": [q for q in qs if not q["local"]]})
+            c["para_responder"] += 1
     json.dump(out, open(path, "w"), ensure_ascii=False, indent=1)
     print(json.dumps(c))
 
@@ -212,6 +261,8 @@ if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "preguntas":
         preguntas(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 0)
+    elif cmd == "web":
+        web(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 0)
     elif cmd == "aplicar":
         aplicar(*sys.argv[2:])
     elif cmd == "perfil":
