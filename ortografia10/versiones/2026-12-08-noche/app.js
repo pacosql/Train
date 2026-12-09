@@ -147,7 +147,7 @@ function apuntar(tipo, ok) {
   const r = racha(s.dias), pr = ls.get("protector", { n: 0, dado: 0 });
   if (r >= 7 && r % 7 === 0 && pr.dado !== r) { pr.n = Math.min(2, pr.n + 1); pr.dado = r; ls.set("protector", pr); toast("¡Ganas un protector de racha!"); }
 }
-const UNA_PALABRA = new Set(["bienmal", "elige", "letra", "tilde", "intruso", "autocor", "corrige", "dictado", "repaso", "superviv", "rapido"]);
+const UNA_PALABRA = new Set(["bienmal", "elige", "letra", "tilde", "intruso", "autocor", "corrige", "repaso", "superviv", "rapido"]);
 // Si ayer no jugaste pero tienes protector, se gasta y la racha sigue.
 function usarProtector() {
   const s = ls.get("stats", { dias: [] }), pr = ls.get("protector", { n: 0, dado: 0 }), cub = ls.get("protegidos", []);
@@ -196,13 +196,6 @@ function marcarToks(cont, tocado, correcto) {
   });
 }
 const reglaDe = (c) => { if (c) compUsada = c; const [n, r, t] = COMP(c); return r ? `<div class="regla"><b>${esc(n)}</b>${esc(r)}${t ? `<br><i>Truco: ${esc(t)}</i>` : ""}</div>` : ""; };
-function hablar(t) {
-  if (!("speechSynthesis" in window)) return false;
-  const u = new SpeechSynthesisUtterance(t); u.lang = "es-ES"; u.rate = 0.85;
-  const v = speechSynthesis.getVoices().find((v) => /^es(-ES)?/i.test(v.lang) && /es-ES/i.test(v.lang)) || speechSynthesis.getVoices().find((v) => /^es/i.test(v.lang));
-  if (v) u.voice = v;
-  speechSynthesis.cancel(); speechSynthesis.speak(u); return true;
-}
 
 // ------------------------------------------------------------ refranes (hechos a mano)
 const REFRANES = [
@@ -727,23 +720,6 @@ const TIPOS = [
       const t = await new Promise((res) => el.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => res(+b.dataset.i)));
       el.querySelectorAll("[data-i]").forEach((b) => { b.disabled = true; const i = +b.dataset.i; if (i === correcta && i >= 0) b.classList.add("ok"); if (i === t && t !== correcta) b.classList.add("mal"); });
       return { ok: t === correcta, html: `<p>Se escribe <b>${esc(p.w)}</b>.</p><div class="regla"><b>Por qué</b>${esc(explicarTilde(p.w))}</div>` };
-    },
-  },
-  {
-    id: "dictado", e: "", n: "Dictado", orig: "Orto (dictado)",
-    desc: "Escucha la palabra y escríbela. Puedes repetirla las veces que quieras.",
-    ej: "«exhausto» → escribes «exhausto».",
-    async run(el) {
-      if (!("speechSynthesis" in window)) return null;
-      const p = palAzar((p) => p.w.length >= 5 && p.d <= 3);
-      el.innerHTML = `<p class="enun">Escucha y escribe</p><div class="fila" style="margin:14px 0"><button class="btn neg" id="oir">Oír otra vez</button></div>
-        <input class="esc" id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe aquí"><button class="btn" style="width:100%" id="ok">Comprobar</button>`;
-      el.querySelector("#oir").onclick = () => hablar(p.w); setTimeout(() => hablar(p.w), 250);
-      const inp = el.querySelector("#in"); inp.focus();
-      await new Promise((res) => { el.querySelector("#ok").onclick = res; inp.onkeydown = (e) => { if (e.key === "Enter") res(); }; });
-      inp.disabled = true; el.querySelector("#ok").disabled = true;
-      const ok = norm(inp.value) === norm(p.w);
-      return { ok, html: `<p>${ok ? "" : `Has escrito «${esc(inp.value)}». `}Era <b>${esc(p.w)}</b>.</p>${reglaDe(p.c)}` };
     },
   },
   {
@@ -1315,37 +1291,6 @@ const TIPOS = [
       });
       preguntas = -1; el.querySelector("#q").innerHTML = "";
       return { ok, html: `<p>${ok ? `¡Abierta! El código era <b>${codigo.join(" ")}</b>, con ${Math.ceil((fin - Date.now()) / 1000)} s de sobra.` : `Se acabó el tiempo con ${abiertos} de 4 cierres abiertos.`}</p>` };
-    },
-  },
-  {
-    id: "duo", e: "", n: "Escribe lo que oyes", orig: "Duolingo (banco de palabras)",
-    desc: "Oyes una frase y la montas tocando las fichas en orden. Entre las fichas hay trampas: la misma palabra con falta.",
-    ej: "«El equipo estuvo a punto…» → fichas: estuvo · estubo · …",
-    async run(el) {
-      if (!("speechSynthesis" in window)) return null;
-      let s, pi; for (let k = 0; k < 80; k++) { [s, pi] = pick(D.F); if (s.split(" ").length <= 11) break; }
-      const pals = s.match(/[\p{L}\p{M}]+/gu); const p = P(pi);
-      const trampas = [pick(p.alts)];
-      const otra = pals.find((w) => w !== p.w && w.length > 3 && byWord.has(w)); if (otra) trampas.push(pick(P(byWord.get(otra)).alts));
-      const fichas = shuffle([...pals.map((w) => ({ w, ok: true })), ...trampas.map((w) => ({ w, ok: false }))]);
-      const puesto = [];
-      el.innerHTML = `<p class="enun">Escucha y monta la frase</p><div class="fila" style="margin:8px 0 12px"><button class="btn neg" id="oir">Oír</button><button class="btn" id="lento">Despacio</button></div>
-        <div class="banco-r" id="r"></div><div class="banco" id="b">${fichas.map((f, k) => `<button data-k="${k}">${esc(f.w)}</button>`).join("")}</div>
-        <button class="btn" style="width:100%;margin-top:12px" id="ok">Comprobar</button>`;
-      const di = (rate) => { const u = new SpeechSynthesisUtterance(s); u.lang = "es-ES"; u.rate = rate; const v = speechSynthesis.getVoices().find((v) => /^es/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); };
-      el.querySelector("#oir").onclick = () => di(0.9); el.querySelector("#lento").onclick = () => di(0.6); setTimeout(() => di(0.9), 250);
-      const pinta = () => {
-        el.querySelector("#r").innerHTML = puesto.map((k, i) => `<button data-i="${i}">${esc(fichas[k].w)}</button>`).join("") || "<span class='sub'>Toca las fichas en orden</span>";
-        el.querySelectorAll("#b button").forEach((b) => b.style.visibility = puesto.includes(+b.dataset.k) ? "hidden" : "");
-      };
-      pinta();
-      el.querySelector("#b").onclick = (e) => { const b = e.target.closest("[data-k]"); if (b) { puesto.push(+b.dataset.k); pinta(); } };
-      el.querySelector("#r").onclick = (e) => { const b = e.target.closest("[data-i]"); if (b) { puesto.splice(+b.dataset.i, 1); pinta(); } };
-      await new Promise((res) => el.querySelector("#ok").onclick = res);
-      el.querySelectorAll("button").forEach((b) => b.disabled = true);
-      const dicho = puesto.map((k) => fichas[k].w).join(" ");
-      const ok = dicho === pals.join(" ");
-      return { ok, html: `<p>${esc(s)}</p>${ok ? "" : `<p>Tú: ${esc(dicho || "(nada)")}</p>`}<p>Las trampas eran: ${trampas.map((t) => `<s>${esc(t)}</s>`).join(" · ")}</p>${reglaDe(p.c)}` };
     },
   },
   {
@@ -2219,7 +2164,6 @@ const VA = {
   elige: [3, 2, "El quiz A/B/C que más se comparte en Instagram."],
   letra: [1, 2, "Útil para practicar, poco vistoso para compartir."],
   tilde: [2, 2, "Funciona como reto «¿dónde va la tilde?»."],
-  dictado: [2, 2, "«Dictado imposible» da vídeos virales; en la app es más lento."],
   hueco: [2, 2, "«¿Tú o tu?» genera debate en comentarios."],
   junto: [3, 2, "porque/por qué/porqué: todo el mundo duda y lo comenta."],
   intruso: [3, 3, "Muy compartible: «solo el 10 % la encuentra»."],
@@ -2249,7 +2193,6 @@ const VA = {
   conexiones: [3, 3, "Como Connections del NYT: reto de inteligencia diario muy compartido."],
   sopa: [2, 3, "Pasatiempo de siempre con giro: buscas la forma correcta de una palabra mal escrita."],
   caja: [2, 3, "Escape room exprés: código, candados y cuenta atrás."],
-  duo: [2, 2, "Formato Duolingo, con fichas trampa mal escritas."],
   rosco: [3, 3, "El rosco de Pasapalabra: todo el mundo lo conoce y quiere completarlo."],
   panal: [2, 3, "Como Spelling Bee: «solo una más» hasta encontrarlas todas."],
   memoria: [2, 3, "Memoria de toda la vida, pero cada pareja es una falta típica."],
@@ -2311,7 +2254,6 @@ document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => irA(b
 function irA(t) {
   tab = t; ronda = null; if (t !== "ideas") ideaAbierta = null;
   document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
-  if ("speechSynthesis" in window) speechSynthesis.cancel();
   t === "jugar" ? inicio() : t === "ideas" ? ideas() : t === "citas" ? citas() : t === "fichas" ? fichas() : t === "nota" ? pintarNota($main, { COMP, esc, empezar }) : valorar();
   scrollTo(0, 0);
 }
@@ -2462,7 +2404,6 @@ async function turno() {
 
 function irSinValorar(actual) {
   const n = TIPOS.find((x) => !votos()[x.id] && x.id !== actual);
-  if ("speechSynthesis" in window) speechSynthesis.cancel();
   if (n) { empezar(n.id); scrollTo(0, 0); toast(`Siguiente sin valorar: ${n.e} ${n.n}`); }
   else { filtro = "todos"; irA("valorar"); toast("¡Ya has valorado todos los tipos!"); }
 }

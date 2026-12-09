@@ -45,7 +45,7 @@ Solo vota Paco: de cada tipo cuenta el último voto en `ortografia10_votos`, ven
 - **Jugar**: rondas de 10 ejercicios de tipos variados. Los tipos con 👍
   salen el triple y los 👎 no salen. Cada respuesta enseña la regla
   (competencia de Orto, con su truco) y deja votar ese tipo ahí mismo.
-- **Ejercicios** (antes «Valorar»; el id interno sigue siendo `valorar`): los 72 tipos con descripción, ejemplo, de dónde sale la
+- **Ejercicios** (antes «Valorar»; el id interno sigue siendo `valorar`): los 76 tipos con descripción, ejemplo, de dónde sale la
   idea, ▶ Probar (3 seguidos de ese tipo) y 👍/👎 con el total de todos los
   dispositivos. Tras un 👍 se eligen de 1 a 5 ★ (un 👍 empieza en 3 ★);
   al jugar, cuantas más estrellas, más sale (1★ ×1,5 … 5★ ×6). En
@@ -94,7 +94,6 @@ XP (capa tipo Duolingo): 10 por acierto en Jugar, ×2 desde 3 seguidas y ×3 des
 | `reloj` | ⏱️ Contrarreloj 20 s | Orto (semáforo) |
 | `letra` | 🔤 Falta la letra | Orto |
 | `tilde` | ´ Pon la tilde | Orto |
-| `dictado` | 🎧 Dictado (voz del navegador) | Orto |
 | `junto` | 🔗 ¿Junto o separado? | Orto |
 | `tonica` | 🔊 La sílaba fuerte | Orto |
 | `clase` | 🏷️ Aguda, llana o esdrújula | Orto |
@@ -116,7 +115,6 @@ XP (capa tipo Duolingo): 10 por acierto en Jugar, ×2 desde 3 seguidas y ×3 des
 | `conexiones` | 🧩 Conexiones (4 grupos de 4 por regla) | Connections del NYT |
 | `sopa` | 🔎 Sopa de letras (buscas la forma correcta) | pasatiempo |
 | `caja` | 🔐 La caja fuerte (4 cierres, 60 s) | escape room de Projet Voltaire |
-| `duo` | 🦉 Escribe lo que oyes (banco de fichas con trampas) | Duolingo |
 | `rosco` | ⭕ El rosco (A-Z, pasapalabra, 150 s, récord) | Pasapalabra |
 | `panal` | 🐝 El panal (7 letras, la del centro obligatoria) | Spelling Bee del NYT |
 | `memoria` | 🃏 Memoria de parejas (bien ↔ con falta) | juego de memoria |
