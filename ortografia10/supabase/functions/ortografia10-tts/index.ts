@@ -9,7 +9,7 @@
 // Cerrada: solo responde a quien manda la cabecera x-o10-token con el token
 // correcto. Aquí solo está su huella SHA-256; el token no está en el repo ni en
 // la app (los audios se generan una vez, fuera de la app, y se suben como MP3).
-const TOKEN_SHA256 = "6e5182f563039af81e05f9e4d8d52f9bbe20246112a16104ce444db0b2556c36";
+const TOKEN_SHA256 = "e2f61129df6ccd52c0ac8e0924ff6df4c755cf1103ed2ebcb278965ed230d9f6";
 async function sha256(t: string) {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
   return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");

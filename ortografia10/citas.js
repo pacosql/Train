@@ -19,7 +19,7 @@ const LISTA = [
   ["En una noche oscura, con ansias, en amores inflamada, ¡oh dichosa ventura!", "San Juan de la Cruz", "«Noche oscura»"],
   ["En un lugar de la Mancha, de cuyo nombre no quiero acordarme…", "Miguel de Cervantes", "*Don Quijote de la Mancha*"],
   ["La pluma es lengua del alma.", "Miguel de Cervantes", "*Don Quijote de la Mancha*"],
-  ["El que lee mucho y anda mucho, ve mucho y sabe mucho.", "Miguel de Cervantes", "*Don Quijote de la Mancha*"],
+  ["El que lee mucho y anda mucho ve mucho y sabe mucho.", "Miguel de Cervantes", "*Don Quijote de la Mancha*"],
   ["La libertad, Sancho, es uno de los más preciosos dones que a los hombres dieron los cielos.", "Miguel de Cervantes", "*Don Quijote de la Mancha*"],
   ["Cada uno es artífice de su ventura.", "Miguel de Cervantes", "*Don Quijote de la Mancha*"],
   ["La diligencia es madre de la buena ventura.", "Miguel de Cervantes", "*Don Quijote de la Mancha*"],

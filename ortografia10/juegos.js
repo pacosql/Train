@@ -531,7 +531,7 @@ export const JUEGOS = [
   {
     id: "vuelo", n: "Vuelo", mec: "Pájaro entre columnas", tema: "Bien o mal escrita",
     desc: "Toca la pantalla para aletear. Cada columna tiene dos huecos con dos versiones de una palabra: pasa por el de la bien escrita. Chocar con la columna, el suelo o el techo también cuesta una vida.",
-    ej: "Hueco de arriba «vaca», de abajo «baca» (con la frase «La ___ da leche»… no: aquí, solo la bien escrita).",
+    ej: "Hueco de arriba «hierba», hueco de abajo «ierba» → pasas por el de arriba.",
     run(G) {
       const { W, H } = G, GH = 96, CW = 70, bx = W * 0.2;
       const ave = G.spr("", "jave", bx, H / 2); let vy = 0, empezado = false, cols = [], dist = 0;
@@ -771,7 +771,7 @@ export const JUEGOS = [
   },
   // 14
   {
-    id: "diana", n: "Diana tónica", mec: "Tiro a blanco móvil", tema: "Sílaba tónica",
+    id: "diana", n: "Diana tónica", mec: "Tiro al blanco móvil", tema: "Sílaba tónica",
     desc: "Las palabras cruzan la pantalla partidas en sílabas. Dispara (toca) a la sílaba que suena más fuerte antes de que salgan.",
     ej: "Cruza «te-lé-fo-no» → tocas «lé».",
     run(G) {
