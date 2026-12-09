@@ -166,7 +166,7 @@
     <div class="auto" id="auto">
       <div class="l1">
         <b>🚀 Formularios rellenos</b>
-        <button class="go" id="auto-go" disabled>Abrir las listas</button>
+        <button class="go" id="auto-go" disabled>Abrir las preparadas</button>
         <span class="st" id="auto-st">…</span>
       </div>
       <div class="st" id="auto-ext" style="margin-top:6px"></div>
@@ -180,7 +180,7 @@
           <li>Se abre sola la página <b>«Mis datos»</b>: rellénala una vez (nombre, correo, teléfono, LinkedIn, sueldo esperado) y sube tu <b>CV en PDF</b>. Se guarda solo en tu Chrome, no sale de tu ordenador.</li>
           <li>Vuelve aquí y recarga: arriba debe poner «✅ Extensión instalada».</li>
         </ol>
-        <p><b>El día a día:</b> marca <b>🎯 Aplicar</b> y pulsa Guardar. Por la noche se preparan las respuestas de cada formulario y la oferta pasa a <span class="pk lista">✅ Lista</span>. Al día siguiente pulsa <b>Abrir las listas</b>: cada formulario se abre en una pestaña ya relleno y con el CV adjunto. Tú revisas y pulsas <b>Submit</b>; la extensión nunca envía nada por ti y al enviar marca la oferta como Aplicada.</p>
+        <p><b>El día a día:</b> marca <b>🎯 Aplicar</b> y pulsa Guardar. Por la noche se preparan las respuestas de cada formulario y la oferta pasa a <span class="pk lista">✅ Preparada</span>. Al día siguiente pulsa <b>Abrir las preparadas</b>: cada formulario se abre en una pestaña ya relleno y con el CV adjunto. Tú revisas y pulsas <b>Submit</b>; la extensión nunca envía nada por ti y al enviar marca la oferta como Aplicada.</p>
         <p><span class="pk prep">⏳ esta noche</span> = aún sin preparar · <span class="pk mano">✋ a mano</span> = ese portal todavía no se rellena solo (hoy: Greenhouse, Ashby y Lever).</p>
       </details>
     </div>
@@ -299,7 +299,7 @@
       if (g.id !== "aplicar" && g.id !== "aplicar_detalle")
         return p && p.estado === "lista" && g.id !== "aplicada" ? ` <span class="pk lista" title="Su formulario ya está preparado: márcala 🎯 Aplicar y se rellenará solo">⚡ se rellena solo</span>` : "";
       if (!p) return ` <span class="pk prep" title="La rutina de esta noche preparará las respuestas del formulario">⏳ esta noche</span>`;
-      if (p.estado === "lista") return ` <a class="pk lista" href="${esc(p.url_apply)}" target="_blank" rel="noopener" title="Formulario preparado: ábrelo y se rellena solo${p.nota ? " · " + esc(p.nota) : ""}">✅ Lista</a>`;
+      if (p.estado === "lista") return ` <a class="pk lista" href="${esc(p.url_apply)}" target="_blank" rel="noopener" title="Formulario preparado: ábrelo y se rellena solo${p.nota ? " · " + esc(p.nota) : ""}">✅ Preparada</a>`;
       if (p.estado === "preguntas") return ` <span class="pk prep" title="Formulario leído; faltan las respuestas (se preparan esta noche)">⏳ esta noche</span>`;
       return ` <span class="pk mano" title="${esc(p.nota || "Este portal todavía no se rellena solo")}">✋ a mano</span>`;
     }
@@ -309,7 +309,7 @@
       const L = listas(), d = document.documentElement.dataset, ext = d.empleoExt;
       const marcadas = ofertas.filter((o) => ["aplicar", "aplicar_detalle"].includes(o.decision) && o.activa !== false).length;
       $("auto-go").disabled = !L.length;
-      $("auto-go").textContent = L.length > LOTE ? `Abrir ${LOTE} de las ${L.length} listas` : L.length ? `Abrir las ${L.length} lista${L.length === 1 ? "" : "s"}` : "Abrir las listas";
+      $("auto-go").textContent = L.length > LOTE ? `Abrir ${LOTE} de las ${L.length} preparadas` : L.length ? `Abrir la${L.length === 1 ? "" : "s"} ${L.length} preparada${L.length === 1 ? "" : "s"}` : "Abrir las preparadas";
       $("auto-st").textContent = L.length ? `${L.length} de ${marcadas} marcadas ya tienen el formulario preparado.`
         : marcadas ? `Tienes ${marcadas} marcada${marcadas === 1 ? "" : "s"}; ninguna preparada todavía (se preparan por la noche).`
         : "Marca ofertas con 🎯 Aplicar y pulsa Guardar: por la noche se preparan sus formularios.";
