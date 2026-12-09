@@ -167,6 +167,7 @@
       <button class="undo" id="undo" disabled>Deshacer marcas</button>
       <input id="q" type="search" placeholder="Buscar empresa o puesto…" autocomplete="off" />
       <label class="chk"><input type="checkbox" id="solo-remoto" /> Solo remoto</label>
+      <label class="chk" title="Muestra solo las ofertas cuyo formulario ya está preparado (se abren rellenas)"><input type="checkbox" id="solo-prep" /> Solo ⚡ preparadas</label>
       <button class="oculta" id="oculta60" title="Quita de Pendientes, Aplicar, En detalle y High/Medium/Low las ofertas de empresas a las que has aplicado en los últimos 60 días">🙈 Ocultar empresas aplicadas (60 días)</button>
     </div>
     <p class="leyenda">🎯 Aplicar → grupo <b>Aplicar</b> · 🔍 Detalle → <b>En detalle</b> · ✅ Aplicado → <b>Aplicados</b> · ✕ Descartar → <b>👎 Descartadas</b> (abajo del todo; ↺ para recuperarla). Nada se mueve hasta que pulsas <b>Guardar</b>.</p>
@@ -305,6 +306,8 @@
       const p = paquetes.get(o.id);
       return !p || p.estado === "preguntas" ? "prep" : p.estado === "lista" ? "auto" : p.estado === "enviada" ? "env" : "mano";
     }
+    // Cuánto te queda por hacer a mano en una preparada (según el ensayo); sin ensayar va al final.
+    const porHacer = (o) => { const p = paquetes.get(o.id), t = p && p.prueba; return t && t.ok ? (t.faltan || []).length + (p.nota ? 0.5 : 0) : 50; };
     const ORDEN_CLASE = { auto: 0, prep: 1, mano: 2, env: 3 };
     const SUB = {
       auto: [`⚡ Preparadas`, `el formulario se abre ya relleno y con tu CV: pulsa «⚡ Abrir rellena», revisa y dale a Submit`],
@@ -316,8 +319,14 @@
     // En Pendientes y demás grupos, solo un aviso de que esa oferta ya tiene el formulario preparado.
     function paqueteEl(o, g) {
       const p = paquetes.get(o.id);
-      if (enAplicar(g) || g.id === "aplicada") return p && p.nota && p.estado === "lista" ? ` <span class="pk prep" title="${esc(p.nota)}">⚠️ revisa</span>` : "";
-      return p && p.estado === "lista" ? ` <span class="pk lista" title="Su formulario ya está preparado: márcala 🎯 Aplicar y podrás abrirlo ya relleno">⚡ preparada</span>` : "";
+      if (g.id === "aplicada" || !p || p.estado !== "lista") return "";
+      // Resultado del ensayo (se abrió el formulario con datos de prueba, sin enviar): qué quedará por completar a mano.
+      const t = p.prueba, n = t && t.ok ? (t.faltan || []).length : null;
+      const ens = n === null ? "" : n === 0 ? ` <span class="pk lista" title="Ensayado: se rellena entero y adjunta el CV">✓ entera</span>`
+        : ` <span class="pk prep" title="Ensayado: quedan por completar a mano:\n· ${esc((t.faltan || []).join("\n· "))}">✍️ ${n} a mano</span>`;
+      const av = p.nota ? ` <span class="pk prep" title="${esc(p.nota)}">⚠️ lee el aviso</span>` : "";
+      if (enAplicar(g)) return ens + av;
+      return ` <span class="pk lista" title="Su formulario ya está preparado: márcala 🎯 Aplicar y podrás abrirlo ya relleno">⚡ preparada</span>` + ens + av;
     }
     function abrirEl(o, g, link) {
       if (!enAplicar(g)) return "";
@@ -380,10 +389,11 @@
       $("groups").innerHTML = GRUPOS.map((g) => {
         let list = ofertas.filter((o) => (g.todas || o.activa !== false) && g.match(o));
         if (soloRem) list = list.filter((o) => o.modalidad === "remoto");
+        if ($("solo-prep").checked && g.id !== "aplicada") list = list.filter((o) => (paquetes.get(o.id) || {}).estado === "lista");
         if (oculta60 && g.id !== "aplicada") { const n = list.length; list = list.filter((o) => !aplicadaEmpresa60(o)); ocultas += n - list.length; }
         if (q) list = list.filter((o) => (o.empresa + " " + o.puesto).toLowerCase().includes(q));
         if (g.id === "aplicada") list.sort((a, b) => (b.aplicada_en || "").localeCompare(a.aplicada_en || ""));
-        else list.sort((a, b) => (enAplicar(g) ? ORDEN_CLASE[clase(a)] - ORDEN_CLASE[clase(b)] : 0) || RANGO(a) - RANGO(b) || fechaOf(b).localeCompare(fechaOf(a)) || (b.encontrado_en || "").localeCompare(a.encontrado_en || "") || a.empresa.localeCompare(b.empresa));
+        else list.sort((a, b) => (enAplicar(g) ? ORDEN_CLASE[clase(a)] - ORDEN_CLASE[clase(b)] || porHacer(a) - porHacer(b) : 0) || RANGO(a) - RANGO(b) || fechaOf(b).localeCompare(fechaOf(a)) || (b.encontrado_en || "").localeCompare(a.encontrado_en || "") || a.empresa.localeCompare(b.empresa));
         const open = primera ? g.open : abiertos.has(g.id);
         return `<details class="g" data-g="${g.id}"${open ? " open" : ""}>
           <summary>${g.t} <span class="n">${list.length}</span><span class="hint">${g.hint}</span></summary>
@@ -543,6 +553,7 @@
     $("undo").addEventListener("click", () => { marcas.clear(); render(); });
     $("q").addEventListener("input", render);
     $("solo-remoto").addEventListener("change", render);
+    $("solo-prep").addEventListener("change", render);
 
     // 🙈 Ocultar ofertas de empresas a las que ya he aplicado en los últimos 60 días (se recuerda en este navegador).
     let oculta60 = (() => { try { return localStorage.getItem("empleo.tabla.oculta60") === "1"; } catch { return false; } })();
@@ -606,7 +617,7 @@
       const [of, ca, pq] = await Promise.all([
         EmpleoCand.todas((a, b) => client.from(T).select("id,empresa,puesto,ubicacion,modalidad,remoto_claro,sueldo,sueldo_estimado,sueldo_nota,url,enlaces,decision,activa,aplicada_en,encontrado_en,fecha_publicacion,resultado,resultado_en,resultado_nota,url_empresa,url_empresa_estado,url_empresa_nota").order("id").range(a, b)),
         client.from(tablePrefix + "candidaturas").select("empresa,fecha,puesto"),
-        client.from(tablePrefix + "paquetes").select("oferta_id,estado,url_apply,nota,enviada_en"),
+        client.from(tablePrefix + "paquetes").select("oferta_id,estado,url_apply,nota,enviada_en,prueba"),
       ]);
       $("reload").textContent = "↻";
       if (of.error) { $("groups").textContent = "Error cargando ofertas: " + of.error.message; return; }
