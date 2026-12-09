@@ -15,6 +15,7 @@ import { catDe, registrarNota, sembrarNota, pintarNota } from "./nota.js?v=__BUI
 import { IDEAS, CATS_IDEAS } from "./ideas.js?v=__BUILD_ID__";
 import { CITAS } from "./citas.js?v=__BUILD_ID__";
 import { JUEGOS, jugar, prepararJuegos, sonidoActivo } from "./juegos.js?v=__BUILD_ID__";
+import { tipos2 } from "./ejercicios2.js?v=__BUILD_ID__";
 
 const CFG = window.ORTOGRAFIA10_CONFIG;
 const $main = document.getElementById("main");
@@ -2278,12 +2279,20 @@ const TIPOS = [
     },
   },
 ];
+// Tanda del 9 de diciembre (ejercicios2.js): titular, grupo, raehoy, orillas, mito y unatilde.
+TIPOS.push(...tipos2({ esc, pick, shuffle, rnd, opciones, tocable, marcarToks, tokens, setComp: (c) => (compUsada = c), palabras: () => D.P }));
 const TIPO = Object.fromEntries(TIPOS.map((t) => [t.id, t]));
 
 // Valoración a ojo (mía, no medida): viral = cuánto se compartiría como
 // post o reel; adictivo = cuántas veces seguidas apetece jugarlo. 1-3.
 const VA = {
   caza: [2, 3, "El clásico de Voltaire: rápido, y el «no hay falta» engancha."],
+  titular: [3, 2, "Las erratas de prensa se comparten solas; el formato de titular se reconoce al instante."],
+  grupo: [3, 3, "Todo el mundo tiene un grupo así: da para captura y para reenviar al propio grupo."],
+  raehoy: [3, 2, "Solo o sólo, guion o guión: cada pregunta abre un debate en comentarios."],
+  orillas: [3, 2, "Une España y América: la gente comenta cómo lo dice en su país."],
+  mito: [3, 2, "«Las mayúsculas no llevan tilde»: desmentir mitos es de lo más compartido."],
+  unatilde: [1, 3, "Muy rápido y sin fin: perfecto para rachas."],
   bienmal: [3, 3, "Formato de encuesta de historias: un toque y comentas."],
   elige: [3, 2, "El quiz A/B/C que más se comparte en Instagram."],
   letra: [1, 2, "Útil para practicar, poco vistoso para compartir."],
@@ -2464,15 +2473,16 @@ function ideas() {
   const rank = [...IDEAS].sort((x, y) => y.pt - x.pt || IDEAS.indexOf(x) - IDEAS.indexOf(y));
   const puesto = (i) => rank.indexOf(i) + 1;
   const tarjeta = (i) => { const x = v["idea:" + i.id] || 0; const c = CATS_IDEAS.find((q) => q[0] === i.cat); return `<div class="tarjeta ${x > 0 ? "like" : x === -1 ? "dislike" : ""}">
-      <h3><span class="rk">#${puesto(i)}</span><span>${i.e}</span>${esc(i.n)}${i.hecho ? " <small>ya está</small>" : ""}${i.nuevo ? " <small>nueva</small>" : ""}</h3>
+      <h3><span class="rk">#${puesto(i)}</span><span>${i.e}</span>${esc(i.n)}${i.hecho ? " <small>ya está</small>" : ""}${i.v2 ? " <small>versión 2</small>" : i.tanda === 2 || i.nuevo ? " <small>nueva</small>" : ""}</h3>
+      ${i.v2 ? `<div class="orig">Mejora de «${esc((IDEAS.find((q) => q.id === i.v2) || {}).n || "")}», que marcaste con Sí.</div>` : ""}
       <div class="orig">${c[1]} ${esc(c[2])} · ${esc(i.red)}</div>
       <div class="pot"><b>${i.pt}/10</b><i style="width:${i.pt * 10}%"></i></div><p>${esc(i.desc)}</p><p class="ej">${esc(i.por)}</p>
       <div class="pie"><button class="probar" data-idea="${i.id}">Ver cómo sería</button>${botonesVoto("idea:" + i.id, x)}</div></div>`; };
   $main.innerHTML = `
     <h2>Ideas de lanzamiento</h2>
     <p class="sub">${IDEAS.length} ideas de lanzamiento, viralidad, marketing y juegos, con un ranking de potencial (de 1 a 10) pensando en que la app aún no ha salido: arriba, lo que más usuarios traería en el lanzamiento. Es mi estimación, no un dato medido. Toca una para ver maquetas. Llevas ${n} de ${IDEAS.length} valoradas.</p>
-    <div class="filtros"><button data-fi="rank" class="${filtroIdeas === "rank" ? "on" : ""}">Ranking</button><button data-fi="nuevas" class="${filtroIdeas === "nuevas" ? "on" : ""}">Nuevas (${IDEAS.filter((i) => i.nuevo).length})</button>${CATS_IDEAS.map(([k, e, nom]) => `<button data-fi="${k}" class="${filtroIdeas === k ? "on" : ""}">${e} ${nom}</button>`).join("")}</div>
-    ${filtroIdeas === "rank" ? rank.map(tarjeta).join("") : filtroIdeas === "nuevas" ? `<p class="sub">Ideas añadidas el 8 de diciembre (diseño viral y enganche), de más a menos potencial.</p>${rank.filter((i) => i.nuevo).map(tarjeta).join("")}` : CATS_IDEAS.filter((c) => c[0] === filtroIdeas).map(([k, e, nom, d]) => `<p class="sub">${esc(d)}</p>${rank.filter((i) => i.cat === k).map(tarjeta).join("")}`).join("")}`;
+    <div class="filtros"><button data-fi="rank" class="${filtroIdeas === "rank" ? "on" : ""}">Ranking</button><button data-fi="hoy" class="${filtroIdeas === "hoy" ? "on" : ""}">Nuevas del 9 de diciembre (${IDEAS.filter((i) => i.tanda === 2 && !i.v2).length})</button><button data-fi="v2" class="${filtroIdeas === "v2" ? "on" : ""}">Versiones 2 (${IDEAS.filter((i) => i.v2).length})</button><button data-fi="nuevas" class="${filtroIdeas === "nuevas" ? "on" : ""}">Nuevas del 8 (${IDEAS.filter((i) => i.nuevo).length})</button>${CATS_IDEAS.map(([k, e, nom]) => `<button data-fi="${k}" class="${filtroIdeas === k ? "on" : ""}">${e} ${nom}</button>`).join("")}</div>
+    ${filtroIdeas === "rank" ? rank.map(tarjeta).join("") : filtroIdeas === "hoy" ? `<p class="sub">Ideas virales añadidas el 9 de diciembre, varias pensadas para España y América a la vez.</p>${rank.filter((i) => i.tanda === 2 && !i.v2).map(tarjeta).join("")}` : filtroIdeas === "v2" ? `<p class="sub">Versiones mejoradas de las ideas que marcaste con Sí. La original sigue en la lista.</p>${rank.filter((i) => i.v2).map(tarjeta).join("")}` : filtroIdeas === "nuevas" ? `<p class="sub">Ideas añadidas el 8 de diciembre (diseño viral y enganche), de más a menos potencial.</p>${rank.filter((i) => i.nuevo).map(tarjeta).join("")}` : CATS_IDEAS.filter((c) => c[0] === filtroIdeas).map(([k, e, nom, d]) => `<p class="sub">${esc(d)}</p>${rank.filter((i) => i.cat === k).map(tarjeta).join("")}`).join("")}`;
   $main.querySelectorAll("[data-fi]").forEach((b) => b.onclick = () => { filtroIdeas = b.dataset.fi; ideas(); });
   $main.querySelectorAll("[data-idea]").forEach((b) => b.onclick = () => { ideaAbierta = b.dataset.idea; ideas(); scrollTo(0, 0); });
   enganchaVotos($main, () => setTimeout(() => { if (tab === "ideas" && !ideaAbierta) { const y = scrollY; ideas(); scrollTo(0, y); } }, 400));
@@ -2560,17 +2570,18 @@ let filtroJ = "todos", jAbierto = null;
 const recJ = (id) => ls.get("jrec." + id, 0);
 function juegosVista() {
   const v = votos(), voto = (j) => v["juego:" + j.id] || 0;
-  const grupos = { todos: JUEGOS, sin: JUEGOS.filter((j) => !voto(j)), si: JUEGOS.filter((j) => voto(j) > 0), no: JUEGOS.filter((j) => voto(j) === -1) };
+  const grupos = { todos: JUEGOS, v2: JUEGOS.filter((j) => j.v2), nuevos: JUEGOS.filter((j) => j.nuevo === 2 && !j.v2), sin: JUEGOS.filter((j) => !voto(j)), si: JUEGOS.filter((j) => voto(j) > 0), no: JUEGOS.filter((j) => voto(j) === -1) };
   const lista = grupos[filtroJ] || JUEGOS;
   const tarjeta = (j) => `<div class="tarjeta ${voto(j) > 0 ? "like" : voto(j) === -1 ? "dislike" : ""}">
-      <h3>${esc(j.n)}${j.destacado ? ` <span class="jdest">nuevo</span>` : ""}</h3>
+      <h3>${esc(j.n)}${j.v2 ? ` <span class="jdest">versión 2</span>` : j.nuevo === 2 ? ` <span class="jdest">nuevo</span>` : ""}</h3>
+      ${j.v2 ? `<div class="orig">Mejora de «${esc((JUEGOS.find((x) => x.id === j.v2) || {}).n || "")}», que marcaste con Sí. El original sigue en la lista para comparar.</div>` : ""}
       <div class="orig">${esc(j.mec)}. Practica: ${esc(j.tema)}</div>
       <p>${esc(j.desc)}</p><p class="ej">Ejemplo: ${esc(j.ej)}</p>
       <div class="pie"><button class="probar" data-jj="${j.id}">Jugar</button>${recJ(j.id) ? `<small>Récord: ${recJ(j.id)}</small>` : ""}${botonesVoto("juego:" + j.id, voto(j))}</div></div>`;
   $main.innerHTML = `
     <h2>Juegos</h2>
-    <p class="sub">${JUEGOS.length} juegos arcade con palabras en movimiento: caen, suben, vuelan, nadan y se disparan. Todos tienen vidas o reloj, combo (a partir de cinco aciertos seguidos, puntos dobles; de diez, triples), niveles que aceleran y récord. Juega y di Sí o No; con Sí puntúas de 1 a 5. Llevas ${grupos.si.length + grupos.no.length} de ${JUEGOS.length} valorados.</p>
-    <div class="filtros">${[["todos", "Todos"], ["sin", "Sin valorar"], ["si", "Sí"], ["no", "No"]].map(([k, n]) => `<button data-fj="${k}" class="${filtroJ === k ? "on" : ""}">${n} ${grupos[k].length}</button>`).join("")}</div>
+    <p class="sub">${JUEGOS.length} juegos arcade con palabras en movimiento: caen, suben, vuelan, nadan y se disparan. Todos tienen vidas o reloj, combo (a partir de cinco aciertos seguidos, puntos dobles; de diez, triples), niveles que aceleran y récord. El 9 de diciembre entraron ${grupos.nuevos.length} juegos nuevos y ${grupos.v2.length} versiones 2 de los que marcaste con Sí (filtros «Nuevos» y «Versiones 2»). Juega y di Sí o No; con Sí puntúas de 1 a 5. Llevas ${grupos.si.length + grupos.no.length} de ${JUEGOS.length} valorados.</p>
+    <div class="filtros">${[["todos", "Todos"], ["nuevos", "Nuevos"], ["v2", "Versiones 2"], ["sin", "Sin valorar"], ["si", "Sí"], ["no", "No"]].map(([k, n]) => `<button data-fj="${k}" class="${filtroJ === k ? "on" : ""}">${n} ${grupos[k].length}</button>`).join("")}</div>
     <p class="quedan"><button class="jsonido" id="jsnd">${sonidoActivo() ? "Sonido activado: quitar" : "Sonido desactivado: poner"}</button></p>
     ${lista.length ? lista.map(tarjeta).join("") : `<p class="sub">Ninguno todavía.</p>`}`;
   $main.querySelectorAll("[data-fj]").forEach((b) => b.onclick = () => { filtroJ = b.dataset.fj; juegosVista(); });
@@ -2613,17 +2624,17 @@ let filtroCitas = null;
 function citas() {
   const v = votos(), voto = (c) => v["cita:" + c.id] || 0;
   const sin = CITAS.filter((c) => !voto(c)), si = CITAS.filter((c) => voto(c) > 0), no = CITAS.filter((c) => voto(c) === -1);
-  const nuevas = CITAS.filter((c) => c.nueva);
-  if (!filtroCitas) filtroCitas = nuevas.some((c) => !voto(c)) ? "nuevas" : sin.length ? "sin" : "si";
-  const lista = { sin, nuevas, si, no, todas: CITAS }[filtroCitas];
+  const nuevas = CITAS.filter((c) => c.nueva), hoy = CITAS.filter((c) => c.hoy);
+  if (!filtroCitas) filtroCitas = hoy.some((c) => !voto(c)) ? "hoy" : nuevas.some((c) => !voto(c)) ? "nuevas" : sin.length ? "sin" : "si";
+  const lista = { sin, hoy, nuevas, si, no, todas: CITAS }[filtroCitas];
   const tarjeta = (c) => `<div class="tarjeta ${voto(c) > 0 ? "like" : voto(c) === -1 ? "dislike" : ""}">
       <p style="font-family:Georgia,serif;font-size:19px;line-height:1.35;margin:0 0 8px">«${esc(c.t)}»</p>
-      <div class="orig">${esc(c.autor)}${c.obra === "atribuida" ? " (atribuida)" : ", " + esc(c.obra).replace(/\*([^*]+)\*/g, "<i>$1</i>")}${c.nueva ? " <small>nueva</small>" : ""}</div>
+      <div class="orig">${esc(c.autor)}${c.obra === "atribuida" ? " (atribuida)" : ", " + esc(c.obra).replace(/\*([^*]+)\*/g, "<i>$1</i>")}${c.nueva || c.hoy ? " <small>nueva</small>" : ""}</div>
       <div class="pie">${botonesVoto("cita:" + c.id, voto(c))}</div></div>`;
   $main.innerHTML = `
     <h2>Citas</h2>
     <p class="sub">Frases de quienes mejor han escrito en español, para elegir las que saldrán como «Frase del día» en la app. Di Sí o No a cada una. Llevas ${si.length} elegidas y ${no.length} descartadas de ${CITAS.length}.</p>
-    <div class="filtros">${[["sin", "Sin valorar", sin], ["nuevas", "Nuevas para compartir", nuevas], ["si", "Elegidas", si], ["no", "Descartadas", no], ["todas", "Todas", CITAS]].map(([k, n, l]) => `<button data-fc="${k}" class="${filtroCitas === k ? "on" : ""}">${n} (${l.length})</button>`).join("")}</div>
+    <div class="filtros">${[["hoy", "Nuevas del 9 de diciembre", hoy], ["sin", "Sin valorar", sin], ["nuevas", "Nuevas del 8", nuevas], ["si", "Elegidas", si], ["no", "Descartadas", no], ["todas", "Todas", CITAS]].map(([k, n, l]) => `<button data-fc="${k}" class="${filtroCitas === k ? "on" : ""}">${n} (${l.length})</button>`).join("")}</div>
     ${lista.length ? lista.map(tarjeta).join("") : `<p class="sub">${filtroCitas === "sin" ? "Ya las has valorado todas." : "Ninguna todavía."}</p>`}`;
   $main.querySelectorAll("[data-fc]").forEach((b) => b.onclick = () => { filtroCitas = b.dataset.fc; citas(); });
   enganchaVotos($main, () => setTimeout(() => { if (tab === "citas") { const y = scrollY; citas(); scrollTo(0, y); } }, 400));
@@ -2654,7 +2665,7 @@ function valorar() {
   const sinValorar = TIPOS.filter((t) => !v[t.id]).sort((a, b) => saltados.indexOf(a.id) - saltados.indexOf(b.id));
   if (!filtro) filtro = sinValorar.length ? "sin" : "todos";
   const uno = filtro === "sin";
-  const lista = uno ? sinValorar.slice(0, 1) : TIPOS.filter((t) => filtro === "todos" || (filtro === "up" && v[t.id] > 0) || (filtro === "down" && v[t.id] === -1) || (filtro === "similar" && v[t.id] === -2));
+  const lista = uno ? sinValorar.slice(0, 1) : TIPOS.filter((t) => filtro === "todos" || (filtro === "up" && v[t.id] > 0) || (filtro === "down" && v[t.id] === -1) || (filtro === "similar" && v[t.id] === -2) || (filtro === "nuevos" && t.nuevo === 2));
   const n = (f) => TIPOS.filter(f).length;
   $main.innerHTML = `
     <h2>¿Qué ejercicios te gustan?</h2>
@@ -2662,13 +2673,14 @@ function valorar() {
     <div class="filtros">
       <button data-f="todos" class="${filtro === "todos" ? "on" : ""}">Todos ${TIPOS.length}</button>
       <button data-f="sin" class="${filtro === "sin" ? "on" : ""}">Sin valorar ${n((t) => !v[t.id])}</button>
+      <button data-f="nuevos" class="${filtro === "nuevos" ? "on" : ""}">Nuevos ${n((t) => t.nuevo === 2)}</button>
       <button data-f="up" class="${filtro === "up" ? "on" : ""}">Sí ${n((t) => v[t.id] > 0)}</button>
       <button data-f="down" class="${filtro === "down" ? "on" : ""}">No ${n((t) => v[t.id] === -1)}</button>
       <button data-f="similar" class="${filtro === "similar" ? "on" : ""}">Repetidos ${n((t) => v[t.id] === -2)}</button>
     </div>
     ${uno && lista.length ? `<p class="quedan">Quedan <b>${sinValorar.length}</b> sin valorar. Toca No, Sí (un 3), un número del 1 al 5 o «Ya he visto uno similar» si se repite con otro: pasa solo al siguiente.</p>` : ""}
     ${lista.map((t) => { const st = (s.tipos || {})[t.id]; return `<article class="tarjeta ${v[t.id] > 0 ? "like" : v[t.id] < 0 ? "dislike" : ""}">
-      <h3><span>${t.e}</span>${esc(t.n)}</h3><div class="orig">${esc(t.orig)}</div>
+      <h3><span>${t.e}</span>${esc(t.n)}${t.nuevo === 2 ? " <small>nuevo</small>" : ""}</h3><div class="orig">${esc(t.orig)}</div>
       <p>${esc(t.desc)}</p><p class="ej">Ejemplo: ${esc(t.ej)}</p>${VA[t.id] ? `<p class="va"><span>Viral ${puntos(VA[t.id][0])}</span><span>Adictivo ${puntos(VA[t.id][1])}</span><br>${esc(VA[t.id][2])}</p>` : ""}
       <div class="pie"><button class="probar" data-probar="${t.id}">Probar${st ? ` · ${st[1]}/${st[0]}` : ""}</button>${botonesVoto(t.id, v[t.id] || 0, uno)}</div>
       ${feedbackHTML(t.id)}

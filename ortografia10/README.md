@@ -172,3 +172,20 @@ sílabas de Orto.
 y `ortografia10_respuestas` (`tipo`, `acierto`, `dispositivo`, `categoria`, `comp`). La app
 guarda todo en `localStorage` y lo sube en cola: si la tabla no existe o no
 hay red, lo reintenta al abrir.
+
+## Tanda del 9 de diciembre de 2026
+
+Contenido nuevo en archivos aparte, para no tocar los originales:
+
+- `juegos2.js`: diez «versiones 2» de los juegos con Sí (campo `v2` = id del
+  original) y ocho juegos nuevos (`nuevo: 2`): Teletipo, Chat en directo,
+  Escalada, Corredor, Túnel de mayúsculas, Doble o nada, La soga y Coma o no
+  coma. `juegos.js` los añade a `JUEGOS` pasándoles las utilidades del motor.
+  Sus estilos se inyectan desde el propio archivo.
+- `ideas2.js`: catorce versiones 2 de las ideas con Sí (`v2`) y doce ideas
+  virales nuevas (`tanda: 2`).
+- `citas2.js`: 52 citas (43 de autores de América), marcadas con `2`.
+- `ejercicios2.js`: seis tipos de ejercicio (`titular`, `grupo`, `raehoy`,
+  `orillas`, `mito`, `unatilde`), que `app.js` añade a `TIPOS`.
+
+Cada pestaña tiene filtros «Nuevos» y «Versiones 2» para verlos aparte.

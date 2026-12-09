@@ -391,3 +391,7 @@ export const IDEAS = [
     pasos: ["El profe crea la clase y comparte un código.", "Cada partida suma para la clase.", "El viernes, la clase ganadora sale en la portada."],
     mq: () => [m("Esta semana", `<p class="mv-k">Colegio San Pablo</p>${[["1.º ESO B", "8.420"], ["6.º A", "7.990"], ["1.º ESO A", "6.120"]].map(([a, b], i) => `<div class="mv-row ${i === 1 ? "me" : ""}"><span>${a}</span><b>${b}</b></div>`).join("")}<p class="mv-sm">Tu clase: 6.º A. A 430 puntos del primero.</p>`)] },
 ];
+
+// Tanda del 9 de diciembre (ideas2.js): versiones 2 de las ideas con «Sí» e ideas virales nuevas.
+import { ideas2 } from "./ideas2.js";
+IDEAS.push(...ideas2({ m, logo, chat }));

@@ -8,6 +8,7 @@
 // relativa) y un bucle requestAnimationFrame. Sin canvas ni librerías.
 // El voto de cada juego va a ortografia10_votos con tipo = "juego:<id>".
 import { quitarTildes, silabear, analizar, marcarTonica, explicarTilde } from "./silabas.js";
+import { juegos2 } from "./juegos2.js";
 
 let D = null;
 const rnd = (n) => Math.floor(Math.random() * n);
@@ -1286,6 +1287,9 @@ export const JUEGOS = [
     },
   },
 ];
+
+// Tanda del 9 de diciembre (juegos2.js): versiones 2 de los juegos con «Sí» y juegos nuevos.
+JUEGOS.push(...juegos2({ banco: () => banco(), bm, par, tp, hu, fr, regla, llena, xTipo, fBM, fFr, sinTildeMarcada, sonido, swipe, rnd, pick, shuffle, clamp, escH, TIPOS3, PLURAL }));
 
 // ------------------------------------------------------------ API
 export function prepararJuegos(datos) { D = datos; banco(); }

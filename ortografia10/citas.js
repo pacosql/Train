@@ -6,6 +6,8 @@
 
 const h = (s) => { let x = 5381; for (const c of s) x = ((x * 33) ^ c.charCodeAt(0)) >>> 0; return x.toString(36); };
 
+import { LISTA2 } from "./citas2.js";
+
 const LISTA = [
   // Edad Media y Siglo de Oro
   ["Nuestras vidas son los ríos que van a dar en la mar, que es el morir.", "Jorge Manrique", "*Coplas por la muerte de su padre*"],
@@ -101,4 +103,5 @@ const LISTA = [
   ["Cuando creíamos que teníamos todas las respuestas, de pronto, cambiaron todas las preguntas.", "Mario Benedetti", "atribuida", 1],
 ];
 
-export const CITAS = LISTA.map(([t, autor, obra, nueva]) => ({ id: h(t), t, autor, obra, nueva: !!nueva }));
+// nueva = tanda del 8 de diciembre; hoy = tanda del 9 de diciembre (citas2.js, con mayoría de autores de América).
+export const CITAS = [...LISTA, ...LISTA2].map(([t, autor, obra, nueva]) => ({ id: h(t), t, autor, obra, nueva: nueva === 1, hoy: nueva === 2 }));
