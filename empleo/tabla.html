@@ -187,7 +187,7 @@
           <li>Se abre sola la página <b>«Mis datos»</b>: rellénala una vez (nombre, correo, teléfono, LinkedIn, sueldo esperado) y sube tu <b>CV en PDF</b>. Se guarda solo en tu Chrome, no sale de tu ordenador.</li>
           <li>Vuelve aquí y recarga: arriba debe poner «✅ Extensión instalada».</li>
         </ol>
-        <p><b>El día a día:</b> marca <b>🎯 Aplicar</b> y pulsa Guardar. Dentro del grupo Aplicar las ofertas se ordenan en tres bloques: <b style="color:#4ad18a">⚡ Preparadas</b> (pulsa «⚡ Abrir rellena» en la que quieras: el formulario se abre ya relleno y con el CV adjunto), <b style="color:#e6b84a">⏳ Preparándose</b> (la rutina de esta noche les prepara las respuestas) y <b>✋ A mano</b> (portales que aún no se rellenan solos: se abre la oferta y la rellenas tú). Tú revisas y pulsas <b>Submit</b>; la extensión nunca envía nada por ti y al enviar marca la oferta como Aplicada.</p>
+        <p><b>El día a día:</b> marca <b>🎯 Aplicar</b> y pulsa Guardar. Dentro del grupo Aplicar las ofertas se ordenan en tres bloques: <b style="color:#4ad18a">⚡ Preparadas</b> (pulsa «⚡ Abrir rellena» en la que quieras: el formulario se abre ya relleno y con el CV adjunto), <b style="color:#e6b84a">⏳ Preparándose</b> (la rutina de esta noche les prepara las respuestas) y <b>✋ A mano</b> (portales que aún no se rellenan solos: se abre la oferta y la rellenas tú). Tú revisas y pulsas <b>Submit</b>; la extensión nunca envía nada por ti. Al enviar, la oferta baja a <b>📨 Enviadas</b>; pasa a ✅ Aplicados cuando subes la captura del correo de confirmación.</p>
         
       </details>
     </div>
@@ -303,12 +303,13 @@
     // Cómo se aplica a cada oferta: "auto" (formulario preparado), "prep" (se prepara esta noche) o "mano".
     function clase(o) {
       const p = paquetes.get(o.id);
-      return !p || p.estado === "preguntas" ? "prep" : p.estado === "lista" ? "auto" : "mano";
+      return !p || p.estado === "preguntas" ? "prep" : p.estado === "lista" ? "auto" : p.estado === "enviada" ? "env" : "mano";
     }
-    const ORDEN_CLASE = { auto: 0, prep: 1, mano: 2 };
+    const ORDEN_CLASE = { auto: 0, prep: 1, mano: 2, env: 3 };
     const SUB = {
       auto: [`⚡ Preparadas`, `el formulario se abre ya relleno y con tu CV: pulsa «⚡ Abrir rellena», revisa y dale a Submit`],
       prep: [`⏳ Preparándose`, `la rutina de esta noche lee su formulario y prepara las respuestas; mañana estarán arriba`],
+      env: [`📨 Enviadas · esperando el correo`, `ya enviaste el formulario; pasará a ✅ Aplicados cuando subas la captura del correo de confirmación (o márcala tú ✅ Aplicado)`],
       mano: [`✋ A mano`, `su portal todavía no se rellena solo: se abre la oferta y la rellenas tú; al acabar marca ✅ Aplicado`],
     };
     const enAplicar = (g) => g.id === "aplicar" || g.id === "aplicar_detalle";
@@ -321,6 +322,7 @@
     function abrirEl(o, g, link) {
       if (!enAplicar(g)) return "";
       const c = clase(o), p = paquetes.get(o.id);
+      if (c === "env") return `<a class="abrir" href="${esc(p.url_apply || link)}" target="_blank" rel="noopener" title="Enviada el ${esc((p.enviada_en || "").slice(0, 10))}">📨 Enviada</a>`;
       if (c === "auto") return `<a class="abrir auto" href="${esc(p.url_apply)}" target="_blank" rel="noopener" title="Abre el formulario ya relleno (necesita la extensión)${p.nota ? " · " + esc(p.nota) : ""}">⚡ Abrir rellena</a>`;
       return `<a class="abrir" href="${esc(link)}" target="_blank" rel="noopener" title="${c === "prep" ? "Aún sin preparar: si la abres ahora, la extensión solo pone tus datos y el CV" : esc((p && p.nota) || "Se rellena a mano")}">${c === "prep" ? "⏳ Abrir" : "✋ Abrir"}</a>`;
     }
@@ -329,9 +331,9 @@
       const L = listas(), d = document.documentElement.dataset, ext = d.empleoExt;
       const marcadas = ofertas.filter((o) => ["aplicar", "aplicar_detalle"].includes(o.decision) && o.activa !== false).length;
       const M = ofertas.filter((o) => ["aplicar", "aplicar_detalle"].includes(o.decision) && o.activa !== false);
-      const n = { auto: 0, prep: 0, mano: 0 }; M.forEach((o) => n[clase(o)]++);
+      const n = { auto: 0, prep: 0, mano: 0, env: 0 }; M.forEach((o) => n[clase(o)]++);
       const pend = ofertas.filter((o) => o.decision === "pendiente" && o.activa !== false && clase(o) === "auto").length;
-      $("auto-st").innerHTML = M.length ? `De tus ${M.length} marcadas para aplicar: <b style="color:#4ad18a">⚡ ${n.auto} preparadas</b> · <b style="color:#e6b84a">⏳ ${n.prep} preparándose</b> · ✋ ${n.mano} a mano.` + (pend ? ` En Pendientes hay otras ${pend} con ⚡.` : "")
+      $("auto-st").innerHTML = M.length ? `De tus ${M.length} marcadas para aplicar: <b style="color:#4ad18a">⚡ ${n.auto} preparadas</b> · <b style="color:#e6b84a">⏳ ${n.prep} preparándose</b> · ✋ ${n.mano} a mano${n.env ? ` · 📨 ${n.env} enviadas, esperando el correo` : ""}.` + (pend ? ` En Pendientes hay otras ${pend} con ⚡.` : "")
         : `Aún no has marcado ninguna. En Pendientes hay ${pend} con <b style="color:#4ad18a">⚡ preparada</b>: márcalas 🎯 Aplicar y podrás abrirlas ya rellenas.`;
       $("auto-ext").innerHTML = !ext ? `⚠️ <b>Falta instalar la extensión</b> en este Chrome (despliega la ayuda de abajo).`
         : d.empleoExtDatos !== "1" || d.empleoExtCv !== "1" ? `⚠️ Extensión instalada, pero falta ${d.empleoExtDatos !== "1" ? "rellenar tus datos" : "subir tu CV"}: <a href="#" id="auto-op">abrir «Mis datos»</a>.`
@@ -597,7 +599,7 @@
       const [of, ca, pq] = await Promise.all([
         EmpleoCand.todas((a, b) => client.from(T).select("id,empresa,puesto,ubicacion,modalidad,remoto_claro,sueldo,sueldo_estimado,sueldo_nota,url,enlaces,decision,activa,aplicada_en,encontrado_en,fecha_publicacion,resultado,resultado_en,resultado_nota,url_empresa,url_empresa_estado,url_empresa_nota").order("id").range(a, b)),
         client.from(tablePrefix + "candidaturas").select("empresa,fecha,puesto"),
-        client.from(tablePrefix + "paquetes").select("oferta_id,estado,url_apply,nota"),
+        client.from(tablePrefix + "paquetes").select("oferta_id,estado,url_apply,nota,enviada_en"),
       ]);
       $("reload").textContent = "↻";
       if (of.error) { $("groups").textContent = "Error cargando ofertas: " + of.error.message; return; }

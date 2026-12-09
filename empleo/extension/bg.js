@@ -15,8 +15,9 @@ chrome.runtime.onMessage.addListener((msg, _s, reply) => {
         reply({ ok: true, pack: d[0] || null });
       } else if (msg.type === "aplicada") {
         const now = new Date().toISOString();
-        await fetch(SB + "empleo_ofertas?id=eq." + msg.oferta_id + "&decision=neq.aplicada", { method: "PATCH", headers: { ...H, Prefer: "return=minimal" },
-          body: JSON.stringify({ decision: "aplicada", aplicada_en: now, decidido_en: now }) });
+        // Solo anota que el formulario se envió. «Aplicada» la pone la captura del correo de confirmación.
+        await fetch(SB + "empleo_paquetes?oferta_id=eq." + msg.oferta_id, { method: "PATCH", headers: { ...H, Prefer: "return=minimal" },
+          body: JSON.stringify({ estado: "enviada", enviada_en: now }) });
         reply({ ok: true });
       } else if (msg.type === "abrir") {
         // Solo formularios de los portales que sabemos rellenar; en segundo plano para no robar el foco.

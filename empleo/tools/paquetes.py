@@ -157,7 +157,7 @@ def preguntas(path, pendientes=0):
     ya = {p["oferta_id"]: p for p in g.api("GET", "empleo_paquetes?select=oferta_id,estado&order=oferta_id")}
     out, c = [], {"para_responder": 0, "sin_soporte": 0, "ya_listas": 0, "error": 0}
     for o in ofs:
-        if ya.get(o["id"], {}).get("estado") == "lista":
+        if ya.get(o["id"], {}).get("estado") in ("lista", "enviada"):
             c["ya_listas"] += 1
             continue
         if len(out) >= TOPE:

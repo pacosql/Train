@@ -58,6 +58,7 @@
   // ---------- respuestas ----------
   let perfil = {}, cvs = {}, pack = null;
   const LOCAL = [
+    [/first and last name|first last name|^full name|name and surname/, () => `${perfil.first} ${perfil.last}`],
     [/^(legal )?first name|^nombre$|given name/, () => perfil.first],
     [/last name|surname|family name|apellido/, () => perfil.last],
     [/preferred (first )?name|nombre preferido/, () => perfil.preferred || perfil.first],
@@ -95,7 +96,7 @@
     const nl = norm(lab);
     if (!r && nl) r = rs.find((x) => norm(x.label) === nl) || rs.find((x) => norm(x.label).length > 12 && (nl.startsWith(norm(x.label).slice(0, 60)) || norm(x.label).startsWith(nl.slice(0, 60))));
     if (r && r.respuesta != null && r.respuesta !== "") return String(r.respuesta).replace(/\{\{salario\}\}/g, perfil.salario || "");
-    if (r) return null;
+    // Sin respuesta preparada (o en blanco): prueba con tus datos locales.
     for (const [re, f] of LOCAL) if (re.test(nl)) return f() || null;
     return null;
   }
@@ -241,14 +242,23 @@
     const cerrar = b.querySelector("[data-x]"); if (cerrar) cerrar.onclick = () => b.remove();
   }
 
-  let enviado = false;
+  // Detecta la pantalla de «candidatura enviada». La oferta se recuerda en la pestaña (sessionStorage)
+  // porque Greenhouse y Lever cambian de página al enviar y ahí ya no hay formulario.
+  let enviado = false, vigilando = false;
+  const CONF = /thank you for (applying|your application)|thanks for (applying|your application)|application (has been |was )?(successfully )?(submitted|received|sent)|(we('ve| have)|hemos) (received|recibido) (your|tu|su) (application|candidatura|solicitud)|gracias por (tu|su) (candidatura|solicitud)|your application has been|successfully (applied|submitted)/i;
+  const recordada = () => { try { return sessionStorage.getItem("empleoAutofill"); } catch { return null; } };
   function vigilarEnvio() {
+    if (vigilando) return; vigilando = true;
     const t = setInterval(() => {
       if (enviado) return clearInterval(t);
+      const id = (pack && pack.oferta_id) || recordada();
+      if (!id) return;
+      const hayForm = !!document.querySelector('input[type="email"], input[name="email"], input#email');
       const txt = (document.body.innerText || "").slice(0, 4000);
-      if (/thank you for applying|thanks for applying|application (has been|was) (submitted|received|sent)|we('ve| have) received your application|gracias por (tu|su) (candidatura|solicitud)|your application has been/i.test(txt) || /\/(confirmation|thanks)(\b|\/)/.test(location.pathname)) {
+      if ((CONF.test(txt) && !hayForm) || /\/(confirmation|thanks)(\b|\/)/.test(location.pathname)) {
         enviado = true; clearInterval(t);
-        if (pack && pack.oferta_id) bg({ type: "aplicada", oferta_id: pack.oferta_id }).then(() => aviso("✅ <b>Candidatura enviada.</b> Marcada como Aplicada en la app Empleo.<br><a data-x style='color:#9aa3ad;cursor:pointer'>cerrar</a>"));
+        try { sessionStorage.removeItem("empleoAutofill"); } catch {}
+        bg({ type: "aplicada", oferta_id: id }).then(() => aviso("📨 <b>Candidatura enviada.</b> En la app queda como «Enviada»; pasará a Aplicada cuando subas la captura del correo de confirmación.<br><a data-x style='color:#9aa3ad;cursor:pointer'>cerrar</a>"));
       }
     }, 1500);
   }
@@ -259,6 +269,8 @@
     if (!perfil.email) return aviso("💼 <b>Empleo Autofill:</b> faltan tus datos. Pulsa el icono de la extensión, rellénalos una vez y recarga esta página.", "#f2b840");
     const k = clave();
     if (k && !pack) pack = ((await bg({ type: "pack", clave: k })).pack) || null;
+    if (pack && pack.oferta_id) { try { sessionStorage.setItem("empleoAutofill", pack.oferta_id); } catch {} }
+    if (!manual && (pack || recordada())) vigilarEnvio();
     // esperar a que el formulario exista (las páginas cargan por partes)
     for (let i = 0; i < 30 && !document.querySelector('input[type="email"], input[name="email"], input#email, input[name*="email" i]'); i++) await sleep(500);
     if (!document.querySelector('input[type="email"], input[name="email"], input#email, input[name*="email" i]')) return;
