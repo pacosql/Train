@@ -23,6 +23,8 @@ const RONDA = 10;
 
 // ------------------------------------------------------------ utilidades
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const temaFrase = (t) => { const s = String(t).replace(/^[A-ZÁÉÍÓÚ](?=[a-záéíóú ])/, (c) => c.toLowerCase()); return /[.?!…]$/.test(s) ? s : s + "."; };
+const sinPunto = (t) => String(t).replace(/([^.])\.$/, "$1"); // el punto va después de las comillas de cierre
 const rnd = (n) => Math.floor(Math.random() * n);
 const pick = (a) => { const x = a[rnd(a.length)]; if (x && typeof x.c === "string") compUsada = x.c; return x; }; // la competencia va a la Nota
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -509,7 +511,7 @@ function lienzoPar(a, b, mismo) {
   const c = document.createElement("canvas"); c.width = 1080; c.height = 1350; const x = c.getContext("2d");
   x.fillStyle = "#fff"; x.fillRect(0, 0, 1080, 1350); x.fillStyle = "#000"; x.textBaseline = "alphabetic";
   const fam = "P10, Helvetica, Arial, sans-serif";
-  const segs = [[mismo ? "Es lo mismo" : "No es lo mismo", 0], ["«" + a + "»", 1], ["que", 0], ["«" + b + "».", 1]];
+  const segs = [[mismo ? "Es lo mismo" : "No es lo mismo", 0], ["«" + sinPunto(a) + "»", 1], ["que", 0], ["«" + sinPunto(b) + "».", 1]];
   const palabras = []; segs.forEach(([t, bold]) => t.split(" ").forEach((w) => palabras.push([w, bold])));
   let size = 58, lineas;
   for (; size >= 34; size -= 4) {
@@ -532,7 +534,7 @@ function lienzoPar(a, b, mismo) {
   return c;
 }
 async function compartirPar(a, b, mismo) {
-  const msg = `${mismo ? "Es lo mismo" : "No es lo mismo"} «${a}» que «${b}». ¿Sabrías decir por qué?\n${URL_APP}`;
+  const msg = `${mismo ? "Es lo mismo" : "No es lo mismo"} «${sinPunto(a)}» que «${sinPunto(b)}». ¿Sabrías decir por qué?\n${URL_APP}`;
   try { await document.fonts.load('800 60px "P10"'); await document.fonts.load('600 60px "P10"'); } catch {}
   const blob = await new Promise((res) => lienzoPar(a, b, mismo).toBlob(res, "image/png"));
   const file = blob && new File([blob], "ortografia10-par.png", { type: "image/png" });
@@ -1698,7 +1700,7 @@ const TIPOS = [
       const lista = shuffle([[a, 0], [b, 1]]);
       el.innerHTML = `<p class="enun">Quieres decir esto:</p><div class="sentido">${esc(quiere ? sb : sa)}</div><p class="enun">¿Qué frase lo dice?</p><div id="z"></div>`;
       const ok = await opciones(el.querySelector("#z"), lista.map((q) => q[0]), lista.findIndex((q) => q[1] === quiere), { fr: true });
-      return { ok, html: `<p>«${esc(a)}» → ${esc(sa)}</p><p>«${esc(b)}» → ${esc(sb)}</p><div class="regla"><b>Por qué</b>${esc(x)}</div>` };
+      return { ok, html: `<p>«${esc(sinPunto(a))}» → ${esc(sa)}</p><p>«${esc(sinPunto(b))}» → ${esc(sb)}</p><div class="regla"><b>Por qué</b>${esc(x)}</div>` };
     },
   },
   {
@@ -2054,9 +2056,9 @@ const TIPOS = [
       if (Math.random() < 0.35) { [a, b, sa, sb, x] = pick(COMAS); mismo = false; } else [a, b, mismo, x] = pick(MISMO);
       if (Math.random() < 0.5) { [a, b] = [b, a]; [sa, sb] = [sb, sa]; }
       [a, b] = [a, b].map((f) => f.replace(/\.$/, "")); // como en el post: «no me mires feo», sin punto dentro de las comillas
-      el.innerHTML = `<div class="par"><p>«<b>${esc(a)}</b>»</p><p>«<b>${esc(b)}</b>»</p></div><div id="z"></div>`;
+      el.innerHTML = `<div class="par"><p>«<b>${esc(sinPunto(a))}</b>».</p><p>«<b>${esc(sinPunto(b))}</b>».</p></div><div id="z"></div>`;
       const ok = await opciones(el.querySelector("#z"), ["Es lo mismo", "No es lo mismo"], mismo ? 0 : 1, { dos: true });
-      return { ok, html: `<p><b>${mismo ? "Es lo mismo." : "No es lo mismo."}</b></p>${sa ? `<p>«${esc(a)}» → ${esc(sa)}</p><p>«${esc(b)}» → ${esc(sb)}</p>` : ""}<div class="regla"><b>Por qué</b>${esc(x)}</div>
+      return { ok, html: `<p><b>${mismo ? "Es lo mismo." : "No es lo mismo."}</b></p>${sa ? `<p>«${esc(sinPunto(a))}» → ${esc(sa)}</p><p>«${esc(sinPunto(b))}» → ${esc(sb)}</p>` : ""}<div class="regla"><b>Por qué</b>${esc(x)}</div>
         <button class="btn" style="width:100%;margin-top:6px" data-par="${esc(JSON.stringify([a, b, mismo]))}">Compartir como post</button>` };
     },
   },
@@ -2070,7 +2072,7 @@ const TIPOS = [
       const o = shuffle(fr.map((f, i) => [f, i === 0]));
       el.innerHTML = `<p class="enun">Solo una oración está bien escrita. ¿Cuál?</p><div id="z"></div>`;
       const ok = await opciones(el.querySelector("#z"), o.map((q) => q[0]), o.findIndex((q) => q[1]), { fr: true });
-      return { ok, html: `<p>La buena: «<b>${esc(fr[0])}</b>»</p><div class="regla"><b>Por qué</b>${esc(x)}</div>` };
+      return { ok, html: `<p>La buena: «<b>${esc(sinPunto(fr[0]))}</b>».</p><div class="regla"><b>Por qué</b>${esc(x)}</div>` };
     },
   },
   {
@@ -2159,7 +2161,7 @@ const TIPOS = [
       const o = shuffle(fr.map((f, i) => [f, i === 0]));
       el.innerHTML = `<p class="enun">¿En qué frase está bien usada?</p><div class="palabra">${esc(w)}</div><div id="z"></div>`;
       const ok = await opciones(el.querySelector("#z"), o.map((q) => q[0]), o.findIndex((q) => q[1]), { fr: true });
-      return { ok, html: `<p>Bien usada: «<b>${esc(fr[0])}</b>»</p><div class="regla"><b>Por qué</b>${esc(x)}</div>` };
+      return { ok, html: `<p>Bien usada: «<b>${esc(sinPunto(fr[0]))}</b>».</p><div class="regla"><b>Por qué</b>${esc(x)}</div>` };
     },
   },
   {
@@ -2575,7 +2577,7 @@ function juegosVista() {
   const tarjeta = (j) => `<div class="tarjeta ${voto(j) > 0 ? "like" : voto(j) === -1 ? "dislike" : ""}">
       <h3>${esc(j.n)}${j.v2 ? ` <span class="jdest">versión 2</span>` : j.nuevo === 2 ? ` <span class="jdest">nuevo</span>` : ""}</h3>
       ${j.v2 ? `<div class="orig">${j.id === "pluma" ? "Otra versión" : "Mejora"} de «${esc((JUEGOS.find((x) => x.id === j.v2) || {}).n || "")}», que marcaste con Sí. El original sigue en la lista para comparar.</div>` : ""}
-      <div class="orig">${esc(j.mec)}. Practica: ${esc(j.tema)}</div>
+      <div class="orig">${esc(j.mec)}. Practica: ${esc(temaFrase(j.tema))}</div>
       <p>${esc(j.desc)}</p><p class="ej">Ejemplo: ${esc(j.ej)}</p>
       <div class="pie"><button class="probar" data-jj="${j.id}">Jugar</button>${recJ(j.id) ? `<small>Récord: ${recJ(j.id)}</small>` : ""}${botonesVoto("juego:" + j.id, voto(j))}</div></div>`;
   $main.innerHTML = `
@@ -2592,7 +2594,7 @@ function juegosVista() {
 function abrirJuego(id) {
   const j = JUEGOS.find((x) => x.id === id); jAbierto = id;
   $main.innerHTML = `<div class="barra"><button class="x" id="jx">Volver</button><b style="flex:1;font-family:'P10',var(--sans);font-size:20px">${esc(j.n)}</b><span>Récord: ${recJ(id)}</span></div>
-    <div id="jesc" class="jescena"><p class="orig" style="font-size:13px;font-weight:700;margin:0 0 6px">${esc(j.mec)}. Practica: ${esc(j.tema)}</p><p>${esc(j.desc)}</p><button class="btn neg big" id="jgo">Empezar</button></div>`;
+    <div id="jesc" class="jescena"><p class="orig" style="font-size:13px;font-weight:700;margin:0 0 6px">${esc(j.mec)}. Practica: ${esc(temaFrase(j.tema))}</p><p>${esc(j.desc)}</p><button class="btn neg big" id="jgo">Empezar</button></div>`;
   $main.querySelector("#jx").onclick = () => { jAbierto = null; juegosVista(); scrollTo(0, 0); };
   const el = $main.querySelector("#jesc");
   $main.querySelector("#jgo").onclick = async () => {
@@ -2628,7 +2630,7 @@ function citas() {
   if (!filtroCitas) filtroCitas = hoy.some((c) => !voto(c)) ? "hoy" : nuevas.some((c) => !voto(c)) ? "nuevas" : sin.length ? "sin" : "si";
   const lista = { sin, hoy, nuevas, si, no, todas: CITAS }[filtroCitas];
   const tarjeta = (c) => `<div class="tarjeta ${voto(c) > 0 ? "like" : voto(c) === -1 ? "dislike" : ""}">
-      <p style="font-family:Georgia,serif;font-size:19px;line-height:1.35;margin:0 0 8px">«${esc(c.t)}»</p>
+      <p style="font-family:Georgia,serif;font-size:19px;line-height:1.35;margin:0 0 8px">«${esc(sinPunto(c.t))}».</p>
       <div class="orig">${esc(c.autor)}${c.obra === "atribuida" ? " (atribuida)" : ", " + esc(c.obra).replace(/\*([^*]+)\*/g, "<i>$1</i>")}${c.nueva || c.hoy ? " <small>nueva</small>" : ""}</div>
       <div class="pie">${botonesVoto("cita:" + c.id, voto(c))}</div></div>`;
   $main.innerHTML = `

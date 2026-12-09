@@ -800,7 +800,7 @@ export function juegos2(K) {
     {
       id: "coma", nuevo: 2, n: "Coma o no coma", mec: "Bloques que caen", tema: "La coma", vidas: 5,
       desc: "Cae una frase con un hueco marcado. ¿Ahí va coma o no? Mándala a «Lleva coma» o a «No lleva» antes de que toque el suelo. Vocativos («Hola, Ana»), enumeraciones, el «pero»… y el error más repetido: la coma entre el sujeto y el verbo.",
-      ej: "Cae «Hola _ Ana.» → «Lleva coma». Cae «Mi hermano _ vive en Lima.» → «No lleva».",
+      ej: "Cae «Hola _ Ana» → «Lleva coma». Cae «Mi hermano _ vive en Lima» → «No lleva».",
       run(G) {
         const { W, H } = G; let cae = null;
         ["Lleva coma", "No lleva"].forEach((t, i) => { const s = G.spr(t, "jetq"); G.mueve(s, i ? W - s.w - 6 : 6, 6); });

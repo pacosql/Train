@@ -105,7 +105,7 @@ export const IDEAS = [
       m("El titular", `<div class="mv-post"><b>Titular de la semana</b><div class="mv-news">El Gobierno <u>a</u> aprobado hoy la nueva ley de vivienda</div><p>¿Dónde está la falta? </p><small>1.204 · 5.320</small></div>`, { app: "X" }),
     ] },
   { id: "pegatinas", cat: "vir", pt: 6, por: "Se reenvían solas, pero cuesta que lleven a la app.", e: "", n: "Pegatinas y memes descargables", red: "WhatsApp / Telegram", tipo: "Marketing",
-    desc: "Pegatinas de WhatsApp tipo «Haber si nos vemos » o «La coma salva vidas». Se reenvían solas en los grupos.",
+    desc: "Pegatinas de WhatsApp tipo «Haber si nos vemos» o «La coma salva vidas». Se reenvían solas en los grupos.",
     pasos: ["Pack de pegatinas en blanco y negro.", "Se añaden a WhatsApp con un toque.", "Cada pegatina lleva el logo pequeñito."],
     mq: () => [
       m("En un grupo", `${chat("Cena viernes ", [[0, "Haber si nos vemos el viernes"]])}<div class="mv-stk">«A VER»,<br>no «haber» </div><div class="mv-b">jajaja ya está el de la ortografía</div><div class="mv-stk">LA COMA<br>SALVA VIDAS</div>`, { app: "WhatsApp" }),

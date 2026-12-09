@@ -28,6 +28,8 @@ const $yo = document.getElementById("yo");
 
 // ------------------------------------------------------------ utilidades
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const mayus = (t) => String(t).replace(/^./, (c) => c.toUpperCase());
+const sinPunto = (t) => String(t).replace(/([^.])\.$/, "$1"); // el punto va después de las comillas de cierre
 let rng = Math.random;
 const rnd = (n) => Math.floor(rng() * n);
 const pick = (a) => a[rnd(a.length)];
@@ -456,7 +458,7 @@ function menu() {
     </nav>
     <figure class="cita">
       <span class="k">Frase del día</span>
-      <blockquote>«${esc(fr)}»</blockquote>
+      <blockquote>«${esc(sinPunto(fr))}».</blockquote>
       <figcaption>${refCita(autor, obra)}</figcaption>
     </figure>
     <p class="lema"><b>Ortografía10</b> rinde homenaje a quienes escriben bien en español.</p>`;
@@ -552,7 +554,7 @@ function retoIntro() {
   pararReloj(); scrollTo(0, 0);
   const r = retoHecho(), fecha = hoyISO();
   $main.innerHTML = `<button class="volver" id="vol">← Menú</button>
-    <h2>Reto del día</h2><p class="sub">${esc(fechaBonita(fecha))}. ${RETO_N} preguntas, una de cada área, cronometradas. Es el mismo reto para todos los usuarios hoy: compara con Juan, Paco… y compártelo.</p>
+    <h2>Reto del día</h2><p class="sub">${esc(mayus(fechaBonita(fecha)))}. ${RETO_N} preguntas, una de cada área, cronometradas. Es el mismo reto para todos los usuarios hoy: compara con Juan, Paco… y compártelo.</p>
     <p>Puntos: <b>100 por acierto</b> + <b>3 por cada segundo que sobre</b>. Solo cuenta el primer intento del día.</p>
     ${r ? `<div class="sube"><span>Ya lo has hecho hoy</span><b>${r.puntos} puntos (${r.aciertos}/${r.total})</b></div>` : ""}
     <button class="btn neg big" id="go">${r ? "Repetir (no cuenta)" : "¡Empezar!"}</button>
@@ -788,7 +790,7 @@ function ficha(id) {
     ${f.exc.length ? `<p class="lab">Ojo</p>${f.exc.map((x) => `<p>${esc(x)}</p>`).join("")}` : ""}
     ${errores.length ? `<p class="lab">Errores típicos</p><p>${errores.map((p) => `<s>${esc(p.alts[0])}</s> → <b>${esc(p.w)}</b>`).join(", ")}</p>` : ""}
     ${f.truco ? `<div class="truco">${esc(f.truco)}</div>` : ""}
-    ${s.n ? `<p class="lab">Tú</p><p>${s.ok} de ${s.n} bien${s.nota != null ? `. Nota reciente: ${f2(s.nota)}` : ""}</p>` : ""}</div>
+    ${s.n ? `<p class="lab">Tú</p><p>${s.ok} de ${s.n} bien${s.nota != null ? `. Nota reciente: ${f2(s.nota)}` : ""}.</p>` : ""}</div>
     <button class="btn neg big" id="reel" style="margin-top:8px">Ver los vídeos de esta regla</button>
     ${f.formatos.length ? `<button class="btn big" id="prac" style="margin-top:10px">Entrenar esta regla</button>` : `<p class="sub" style="margin-top:10px">Esta regla aún no tiene ejercicios propios: entrena su área.</p><button class="btn big" id="praca">Entrenar ${esc(A.n)}</button>`}
     ${clasifica ? `<button class="btn big" id="clas" style="margin-top:10px">Clasifica: aguda, llana o esdrújula</button>` : ""}`;

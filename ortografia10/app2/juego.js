@@ -29,6 +29,8 @@ const $yo = document.getElementById("yo");
 
 // ------------------------------------------------------------ utilidades
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const mayus = (t) => String(t).replace(/^./, (c) => c.toUpperCase());
+const sinPunto = (t) => String(t).replace(/([^.])\.$/, "$1"); // el punto va después de las comillas de cierre
 let rng = Math.random;
 const rnd = (n) => Math.floor(rng() * n);
 const pick = (a) => a[rnd(a.length)];
@@ -414,7 +416,7 @@ function menu() {
     </nav>
     <figure class="cita">
       <span class="k">Frase del día</span>
-      <blockquote>«${esc(fr)}»</blockquote>
+      <blockquote>«${esc(sinPunto(fr))}».</blockquote>
       <figcaption>${esc(autor)}, ${esc(obra).replace(/\*([^*]+)\*/g, "<i>$1</i>")}</figcaption>
     </figure>
     <p class="lema">Ortografía 10 rinde homenaje a quienes escriben bien en español.</p>
@@ -505,7 +507,7 @@ function retoIntro() {
   pararReloj(); scrollTo(0, 0);
   const r = retoHecho(), fecha = hoyISO();
   $main.innerHTML = `<button class="volver" id="vol">← Menú</button>
-    <h2>Reto del día</h2><p class="sub">${esc(fechaBonita(fecha))}. ${RETO_N} preguntas, una de cada área, en ${RETO_S / 60} minutos. Es el mismo reto para todos los usuarios hoy: compara con Juan, Paco… y compártelo.</p>
+    <h2>Reto del día</h2><p class="sub">${esc(mayus(fechaBonita(fecha)))}. ${RETO_N} preguntas, una de cada área, en ${RETO_S / 60} minutos. Es el mismo reto para todos los usuarios hoy: compara con Juan, Paco… y compártelo.</p>
     <p>Puntos: <b>100 por acierto</b> + <b>3 por cada segundo que sobre</b>. Solo cuenta el primer intento del día.</p>
     ${r ? `<div class="sube"><span>Ya lo has hecho hoy</span><b>${r.puntos} pts · ${r.aciertos}/${r.total}</b></div>` : ""}
     <button class="btn neg big" id="go">${r ? "Repetir (no cuenta)" : "¡Empezar!"}</button>
@@ -833,8 +835,8 @@ function enunciadoCorto(q) {
   if (!q) return "";
   if (q.k === "op" && !q.palabra && !q.frase && q.ops.length >= 2 && q.ops.length <= 3 && q.ops.every((o) => o.length <= 22)) return `¿${q.ops.slice(0, -1).join(", ")} o ${q.ops[q.ops.length - 1]}?`;
   if (q.palabra) return `${q.enun.replace(/[?:]$/, "")}: «${sinTags(q.palabra)}»?`.replace(/^¿?/, "¿").replace(/\?»\?$/, "»?");
-  if (q.frase) return `${q.enun}: «${sinTags(q.frase)}»`;
-  if (q.texto) return `${q.enun.replace(/ \(.*\)$/, "")}: «${q.texto}»`;
+  if (q.frase) return `${q.enun}: «${sinPunto(sinTags(q.frase))}»`;
+  if (q.texto) return `${q.enun.replace(/ \(.*\)$/, "")}: «${sinPunto(q.texto)}»`;
   return q.enun;
 }
 
