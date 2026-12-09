@@ -15,17 +15,24 @@ const { chromium } = require(process.env.PW || "playwright"); const fs = require
   await sw.evaluate(async (pdf) => chrome.storage.local.set({ perfil: { first: "Testo", last: "Pruebas", preferred: "Testo", legal: "Testo Pruebas", email: "testo.pruebas@example.com", phone: "+34 600 000 000",
     linkedin: "https://www.linkedin.com/in/testo", website: "https://example.com", address: "Calle Falsa 1", postal: "30001", city: "Murcia", region: "Murcia", country: "Spain", company: "Acme", title: "Tester", salario: "100000" },
     cvs: { partner: { name: "CV-prueba.pdf", type: "application/pdf", data: pdf } } }), pdf);
-  const items = JSON.parse(fs.readFileSync(process.argv[2])); const out = []; let i = 0;
+  const items = JSON.parse(fs.readFileSync(process.argv[2])); const out = []; let i = 0; const usadas = new Set();
   const una = async (it) => {
     const r = { oferta_id: it.oferta_id, ok: false, n: 0, faltan: [], cv: false };
     let p;
     try {
-      if (it.ats === "web") {            // otros portales: como el botón «Abrir» de la app (la extensión recuerda la pestaña)
-        const id = await sw.evaluate(async ([url, oid]) => { const t = await chrome.tabs.create({ url: "about:blank" }); await chrome.storage.session.set({ ["t" + t.id]: oid }); await chrome.tabs.update(t.id, { url }); return t.id; }, [it.url, it.oferta_id]);
-        for (let k = 0; k < 40 && !p; k++) { p = ctx.pages().find((x) => x.url().split("#")[0].startsWith(it.url.split("#")[0].slice(0, 40))); if (!p) await new Promise((s) => setTimeout(s, 500)); }
-        if (!p) throw new Error("no se abrió la pestaña");
-      } else { p = await ctx.newPage(); await p.goto(it.url, { waitUntil: "domcontentloaded", timeout: 60000 }); }
-      await p.waitForSelector("#empleo-autofill", { timeout: 45000 });
+      // Igual que el botón «Abrir» de la app: la extensión abre la pestaña y recuerda de qué oferta es.
+      const antes = new Set(ctx.pages());
+      await sw.evaluate(async ([url, oid]) => { const t = await chrome.tabs.create({ url: "about:blank" }); await chrome.storage.session.set({ ["t" + t.id]: oid }); await chrome.tabs.update(t.id, { url }); }, [it.url, it.oferta_id]);
+      const host = (u) => { try { return new URL(u).host; } catch { return ""; } };
+      for (let k = 0; k < 60 && !p; k++) { p = ctx.pages().find((x) => !antes.has(x) && !usadas.has(x) && x.url() !== "about:blank"); if (!p) await new Promise((s) => setTimeout(s, 500)); }
+      if (!p) throw new Error("no se abrió la pestaña");
+      usadas.add(p);
+      // el aviso puede estar en la página o dentro de un iframe (Greenhouse incrustado en la web de la empresa)
+      let marco = null;
+      for (let k = 0; k < 90 && !marco; k++) { for (const f of p.frames()) { if (await f.locator("#empleo-autofill").count().catch(() => 0)) { marco = f; break; } } if (!marco) await p.waitForTimeout(500); }
+      if (!marco) throw new Error("no apareció el aviso de la extensión");
+      r.url_final = p.url();
+      const P0 = p; p = marco; p.close = () => P0.close();
       await p.waitForTimeout(7000);
       const t = await p.locator("#empleo-autofill").innerText();
       r.n = +((t.match(/(\d+) campos rellenados/) || [])[1] || 0);

@@ -78,7 +78,8 @@
     [/current (job )?title|puesto actual/, () => perfil.title],
     [/website|portfolio|other url|pagina web/, () => perfil.website],
     [/salary|compensation|salario|sueldo|retribu/, () => perfil.salario],
-    [/gender|^sex$|sexo|race|ethnic|hispanic|latino|veteran|disabilit|discapacidad|sexual orientation|transgender|(^| )age( range| group)?$|^what is your age|edad/, () => DECLINA],
+    [/pronoun|pronombre/, () => "He/Him"],
+    [/gender|^sex$|sexo|race|ethnic|hispanic|latino|veteran|disabilit|discapacidad|sexual orientation|transgender|communit(y|ies) do you belong|lgbt|(^| )age( range| group)?$|^what is your age|edad/, () => DECLINA],
   ];
   // Siempre igual, en cualquier formulario (lo pidió el usuario): autorizado a trabajar = Sí, patrocinio/visado = No.
   const SIEMPRE = [
@@ -129,7 +130,13 @@
       const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
       setter.call(input, String(respuesta).slice(0, 40)); input.dispatchEvent(new Event("input", { bubbles: true }));
       await sleep(1100);
-      op = mejor(lista(), respuesta) || (lista().length && /location|city|ubicaci/i.test(etiqueta(input)) ? lista()[0] : null);
+      const esLugar = /locat|city|ubicaci|based|where (are|will) you/i.test(etiqueta(input));
+      op = mejor(lista(), respuesta) || (lista().length && esLugar ? lista()[0] : null);
+      if (!op && esLugar && perfil.city) {       // buscador de ciudades: «Murcia, Spain (remote)» no da resultados; la ciudad sola sí
+        setter.call(input, perfil.city); input.dispatchEvent(new Event("input", { bubbles: true }));
+        await sleep(1500);
+        op = mejor(lista(), perfil.city) || lista()[0] || null;
+      }
     }
     if (!op) { input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", keyCode: 27, bubbles: true })); input.blur(); return false; }
     raton(op);
