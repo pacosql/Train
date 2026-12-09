@@ -1186,7 +1186,7 @@ function partidaRival(r, seed) {
 function rivales() {
   pararReloj(); scrollTo(0, 0);
   $main.innerHTML = `<button class="volver" id="vol">Menú</button><h2>Rival de práctica</h2>
-    <p class="sub">No son personas: son rivales de práctica con un nivel fijo, para que siempre tengas a alguien a quien ganar. En los rankings salen marcados como tales.</p>
+    <p class="sub">No son personas: son rivales de práctica con un nivel fijo, para que siempre tengas a alguien a quien ganar. En las clasificaciones salen marcados como tales.</p>
     <nav class="mnu">${RIVALES.map((r, i) => `<button class="mi" data-i="${i}"><b>${esc(r.n)}</b><small>${esc(r.d)}</small></button>`).join("")}</nav>`;
   $main.querySelector("#vol").onclick = menu;
   $main.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => jugarRival(RIVALES[+b.dataset.i]));
