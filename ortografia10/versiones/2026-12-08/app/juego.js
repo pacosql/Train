@@ -753,7 +753,7 @@ function reels() {
   sesion = null; pararReloj(); scrollTo(0, 0);
   const l = recomendados(), nv = nivel(notas().global);
   $main.innerHTML = `<button class="volver" id="vol">← Menú</button><h2>Reels para ti</h2>
-    <p class="sub">Vídeos cortos (con voz: sube el volumen) de cada ficha. Primero los de tus fallos y tus áreas flojas, y los de tu nivel (${nv[2]} ${nv[1]}). Toca → para saltar, mantén pulsado para pausar.</p>
+    <p class="sub">Vídeos cortos de cada ficha. Primero los de tus fallos y tus áreas flojas, y los de tu nivel (${nv[2]} ${nv[1]}). Toca → para saltar, mantén pulsado para pausar.</p>
     <button class="btn neg big" id="todo">Ver seguidos</button>
     <div class="reels" style="margin-top:14px">${l.slice(0, 24).map(({ f, por, visto }) => `<button class="reel-c ${visto ? "visto" : ""}" data-r="${f.id}"><span class="por">${esc(por)}</span><span class="play">${visto ? "Visto" : "Ver"}</span><span class="gancho">${ganchoHTML(f, ctx())}</span><span><b>${esc(f.titulo)}</b><br><small>${esc(AREA[f.area].n)}</small></span></button>`).join("")}</div>`;
   $main.querySelector("#vol").onclick = menu;
@@ -766,8 +766,6 @@ function verReel(id, o = {}) {
   const v = vistos(); v[id] = (v[id] || 0) + 1; if (U) ls.set("vistos." + U.id, v);
   abrirReel(FICHAS[id], ctx(), {
     ...o,
-    voz: ls.get("voz", true),
-    onVoz: (x) => ls.set("voz", x),
     onPracticar: (fid) => { if (sesion && sesion.ficha === fid) return; if (sesion) { sesion.ficha = fid; sesion.area = null; sesion.formato = null; siguiente(); } else practicar({ ficha: fid }); },
     onFicha: (fid) => { sesion = null; ficha(fid); },
     onOtro: (fid, o2) => verReel(fid, o2),

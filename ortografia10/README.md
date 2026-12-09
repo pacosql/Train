@@ -14,7 +14,7 @@ https://pacosql.github.io/Train/ortografia10/app/ — enlazada arriba del todo e
 - **Reto del día**: 10 preguntas (una por área, misma semilla para todos ese día), 120 s; 100 por acierto + 3 por segundo sobrante. Solo cuenta el primer intento (`ortografia10_app_retos`), ranking del día entre usuarios, imagen 1080×1920 para Instagram con Web Share API (o guardar / copiar texto).
 - **Practicar**: libre, mezcla con más peso en áreas y fichas flojas, o un área / una ficha. Al fallar se abre solo un reel corto de esa ficha (desactivable). Enseña cómo cambia la nota del área.
 - **Fichas**: las 86 competencias agrupadas por área, con regla, ejemplos marcados, frases, excepciones, errores típicos, truco y tu acierto; botones para su reel, practicarla y (acentuación) clasificar aguda/llana/esdrújula.
-- **Reels**: «vídeos» 9:16 en HTML/CSS/JS con voz del navegador, generados para cada ficha (gancho ¿cuál está bien? → regla → la letra que cambia / sílaba a sílaba → ejemplos → ojo → truco → tu turno → practicar). Recomendados según fallos recientes, áreas flojas y curso cercano a tu nivel.
+- **Reels**: «vídeos» 9:16 en HTML/CSS/JS, sin sonido (Ortografía 10 no tiene audio), generados para cada ficha (gancho ¿cuál está bien? → regla → la letra que cambia / sílaba a sílaba → ejemplos → ojo → truco → tu turno → practicar). Recomendados según fallos recientes, áreas flojas y curso cercano a tu nivel.
 - Formatos: solo los que tienen 👍 en «Ejercicios» (elige, bien o mal, intruso, hueco, caza, cartel, ¿por qué?, aguda/llana/esdrújula, sílaba fuerte, separa, diptongo, frases), con más peso cuantas más ★.
 
 ## App 2 (`app2/`): retos entre usuarios

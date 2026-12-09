@@ -825,7 +825,7 @@ function reels() {
   const porArea = AREAS.map((a) => ({ a, fs: l.filter((x) => x.f.area === a.id) })).filter((x) => x.fs.length);
   const etq = (x) => (x.f && statsFicha(x.f.id).fallosRec ? `<span class="tag">${esc(x.por)}</span>` : "");
   $main.innerHTML = `<button class="volver" id="vol">← Menú</button><h2>Vídeos cortos</h2>
-    <p class="sub">Con voz: sube el volumen. Desliza hacia arriba para pasar al siguiente; también avanzan solos.</p>
+    <p class="sub">Sin sonido. Desliza hacia arriba para pasar al siguiente; también avanzan solos.</p>
     <button class="btn neg big" id="todo">Empezar a ver para tu nivel</button>
     <p class="sub" style="margin-top:8px">Adaptativo: primero las reglas que has fallado hace poco y las de tu nivel.</p>
     <h3>Por regla</h3>
@@ -870,8 +870,6 @@ function verReel(id, o = {}) {
   const v = vistos(); v[id] = (v[id] || 0) + 1; if (U) ls.set("vistos." + U.id, v);
   abrirReel(FICHAS[id], ctx(), {
     ...o,
-    voz: ls.get("voz", true),
-    onVoz: (x) => ls.set("voz", x),
     onPracticar: (fid) => { if (sesion && sesion.ficha === fid) return; if (sesion) { sesion.ficha = fid; sesion.area = null; sesion.formato = null; siguiente(); } else practicar({ ficha: fid }); },
     onFicha: (fid) => { sesion = null; ficha(fid); },
     onOtro: (fid, o2) => verReel(fid, o2),
