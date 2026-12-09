@@ -156,6 +156,21 @@ por partes. Trabajar en `/tmp/r/` (crear la carpeta).
    uno, añadir la oferta a mano si encaja (JSON de candidata + `insertar`) y
    `vistas.py hecha <id> "<qué pasó>"`. Estas ofertas tienen prioridad: el
    usuario las ha visto y no quiere que se escapen.
+2d. **Listas de ofertas del usuario** (caja 📋 de la tabla, tabla
+   `empleo_listas`: capturas de LinkedIn u otras webs, textos pegados o
+   .txt con una oferta por línea «Empresa | Puesto | Ubicación | …»). Con
+   PRIORIDAD, como las vistas: `python3 empleo/tools/listas.py descargar
+   /tmp/r/listas`. Las imágenes: ábrelas con Read y pásalas a un .txt con
+   ese formato. Luego `listas.py cruzar <txt>` → `ya_estan` (nada que
+   hacer), `reactivables` (comprobar con `guardar.estado` el enlace oficial
+   y, si sigue viva, `activa=true` sin tocar la decisión) y `nuevas`: decidir
+   si encajan (el usuario las eligió él: generoso con tecnología / software /
+   cloud / datos / IA / ciberseguridad en partner, canal, alianzas, ventas,
+   desarrollo de negocio, preventa o dirección; fuera lo claramente ajeno),
+   buscar la oferta real (ATS de `empleo_empresas`, web de empleo de la
+   empresa, WebSearch; LinkedIn solo si no hay otra), verificar que sigue
+   abierta e insertar con `guardar.py insertar`. Al final
+   `listas.py hecha <id> "<N nuevas, N reactivadas, N descartadas>"`.
 3. **Limpiar cerradas**: `python3 empleo/tools/guardar.py revalidar`
    (verifica cada enlace con la API de su portal; puede tardar ~8 min).
 4. **Buscar** (cada orden < 10 min):

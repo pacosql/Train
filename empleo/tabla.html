@@ -197,6 +197,12 @@
         <div class="hechas" id="li-hechas" style="padding:0"></div>
       </div>
     </details>
+    <details class="cap" id="lst">
+      <summary>📋 Listas de ofertas, de donde sea <span class="n" id="lst-n">0</span><span class="hint">pega una captura de LinkedIn (o de cualquier web), un texto o sube un .txt: la rutina busca cada oferta, mete las que encajan y les prepara el formulario</span></summary>
+      <div class="zona" id="lst-zona" tabindex="0">Haz clic aquí y pega con <b>Ctrl+V</b> una <b>captura</b> o un <b>texto</b> (una oferta por línea, p. ej. «Empresa | Puesto | Ubicación»), o arrastra / <label style="color:var(--accent);cursor:pointer;text-decoration:underline">elige archivos<input type="file" id="lst-file" accept="image/*,.txt,.csv,.md,text/plain" multiple hidden /></label> (imágenes o .txt).</div>
+      <div class="lista" id="lst-lista"></div>
+      <div class="hechas" id="lst-hechas"></div>
+    </details>
     <details class="cap" id="cap">
       <summary>📥 Capturas del correo <span class="n" id="cap-n">0</span><span class="hint">pega aquí tus correos de "Thank you for applying"; la rutina de la noche las lee y marca Aplicados, rechazos y entrevistas</span></summary>
       <div class="zona" id="cap-zona" tabindex="0">Haz clic aquí y pega la captura con <b>Ctrl+V</b> (o arrástrala, o <label style="color:var(--accent);cursor:pointer;text-decoration:underline">elige archivo<input type="file" id="cap-file" accept="image/*" multiple hidden /></label>). Puedes pegar varias.</div>
@@ -427,7 +433,8 @@
       cargarCapturas();
     }
     $("cap-zona").addEventListener("paste", (e) => { e.preventDefault(); subirCapturas([...e.clipboardData.items].filter((i) => i.kind === "file").map((i) => i.getAsFile())); });
-    document.addEventListener("paste", (e) => { if ($("cap").open && !e.target.closest("input, textarea, #cap-zona")) { e.preventDefault(); subirCapturas([...e.clipboardData.items].filter((i) => i.kind === "file").map((i) => i.getAsFile())); } });
+    document.addEventListener("paste", (e) => { if ($("lst").open && !$("cap").open && !e.target.closest("input, textarea, #lst-zona, #cap-zona")) { e.preventDefault(); subirListas(pegado(e)); return; }
+      if ($("cap").open && !e.target.closest("input, textarea, #cap-zona")) { e.preventDefault(); subirCapturas([...e.clipboardData.items].filter((i) => i.kind === "file").map((i) => i.getAsFile())); } });
     $("cap-file").addEventListener("change", (e) => { subirCapturas(e.target.files); e.target.value = ""; });
     ["dragenter", "dragover"].forEach((t) => $("cap-zona").addEventListener(t, (e) => { e.preventDefault(); $("cap-zona").classList.add("drag"); }));
     ["dragleave", "drop"].forEach((t) => $("cap-zona").addEventListener(t, (e) => { e.preventDefault(); $("cap-zona").classList.remove("drag"); }));
@@ -448,6 +455,50 @@
         + (ps.length ? `<div class="it" style="align-self:center">⏳ La rutina de esta noche las leerá.</div>` : "");
       $("cap-hechas").innerHTML = (hechas.data || []).length ? "<b>Ya procesadas:</b>" + hechas.data.map((c) =>
         `<div>${new Date(c.procesada_en).toLocaleDateString("es-ES", { day: "numeric", month: "short" })} · ${esc(c.resultado || "")}</div>`).join("") : "";
+    }
+
+    // ---------- 📋 Listas de ofertas (capturas, textos o .txt; las procesa la rutina) ----------
+    const TL = tablePrefix + "listas";
+    async function subirListas(items) {
+      let ok = 0;
+      for (const it of items) {
+        try {
+          let fila;
+          if (typeof it === "string") fila = { tipo: "texto", nombre: "texto pegado", contenido: it };
+          else if (it.type.startsWith("image/")) fila = { tipo: "imagen", nombre: it.name || "captura", contenido: await aJpeg(it) };
+          else fila = { tipo: "texto", nombre: it.name || "archivo", contenido: await it.text() };
+          if (!fila.contenido || !fila.contenido.trim()) continue;
+          const { error } = await client.from(TL).insert(fila);
+          if (error) throw error; ok++;
+        } catch (err) { toast("No se pudo subir: " + err.message); }
+      }
+      $("lst-zona").innerHTML = ok ? `✅ ${ok} lista${ok === 1 ? "" : "s"} guardada${ok === 1 ? "" : "s"}. La rutina de esta noche las procesa. Puedes pegar más.` : "No he encontrado nada que guardar. Pega una captura, un texto o sube un .txt.";
+      cargarListas();
+    }
+    const pegado = (e) => { const fs = [...e.clipboardData.items].filter((i) => i.kind === "file").map((i) => i.getAsFile());
+      const t = e.clipboardData.getData("text/plain"); return fs.length ? fs : t && t.trim() ? [t] : []; };
+    $("lst-zona").addEventListener("paste", (e) => { e.preventDefault(); subirListas(pegado(e)); });
+    $("lst-file").addEventListener("change", (e) => { subirListas([...e.target.files]); e.target.value = ""; });
+    ["dragenter", "dragover"].forEach((t) => $("lst-zona").addEventListener(t, (e) => { e.preventDefault(); $("lst-zona").classList.add("drag"); }));
+    ["dragleave", "drop"].forEach((t) => $("lst-zona").addEventListener(t, (e) => { e.preventDefault(); $("lst-zona").classList.remove("drag"); }));
+    $("lst-zona").addEventListener("drop", (e) => subirListas([...e.dataTransfer.files]));
+    $("lst-lista").addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-borrar]"); if (!b) return;
+      await client.from(TL).delete().eq("id", b.dataset.borrar); cargarListas();
+    });
+    async function cargarListas() {
+      const [pend, hechas] = await Promise.all([
+        client.from(TL).select("id,created_at,tipo,nombre,contenido").eq("procesada", false).order("created_at"),
+        client.from(TL).select("id,procesada_en,nombre,resultado").eq("procesada", true).order("procesada_en", { ascending: false }).limit(5),
+      ]);
+      const ps = pend.data || [];
+      $("lst-n").textContent = ps.length ? `${ps.length} pendiente${ps.length === 1 ? "" : "s"}` : "0";
+      $("lst-lista").innerHTML = ps.map((c) => `<div class="it">${c.tipo === "imagen" ? `<img src="${c.contenido}" alt="captura" />`
+          : `📄 <b>${esc(c.nombre)}</b> · ${c.contenido.split("\n").filter((l) => l.trim()).length} líneas<br>`}
+        ${new Date(c.created_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })} · <button data-borrar="${c.id}">quitar</button></div>`).join("")
+        + (ps.length ? `<div class="it" style="align-self:center">⏳ La rutina de esta noche las procesa.</div>` : "");
+      $("lst-hechas").innerHTML = (hechas.data || []).length ? "<b>Ya procesadas:</b>" + hechas.data.map((c) =>
+        `<div>${new Date(c.procesada_en).toLocaleDateString("es-ES", { day: "numeric", month: "short" })} · ${esc(c.nombre || "")}: ${esc(c.resultado || "")}</div>`).join("") : "";
     }
 
     // ---------- 🔗 Ofertas vistas por el usuario (marcador de LinkedIn / enlaces pegados) ----------
@@ -549,6 +600,7 @@
     }
     load();
     cargarCapturas();
+    cargarListas();
     cargarVistas();
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
   </script>
