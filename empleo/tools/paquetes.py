@@ -150,7 +150,7 @@ def preguntas(path, pendientes=0):
     campos = "select=id,empresa,puesto,ubicacion,resumen,url_empresa,url,actividad2,decision,encontrado_en,url_ats&activa=eq.true"
     ofs = g.api("GET", f"empleo_ofertas?{campos}&decision=in.(aplicar,aplicar_detalle)")
     if pendientes:
-        pend = [o for o in g.api("GET", f"empleo_ofertas?{campos}&decision=eq.pendiente&encaje=eq.completo")
+        pend = [o for o in g.api("GET", f"empleo_ofertas?{campos}&decision=eq.pendiente")
                 if portal(o.get("url_ats")) or portal(o["url_empresa"]) or portal(o["url"])]
         ya_ = {p["oferta_id"] for p in g.api("GET", "empleo_paquetes?select=oferta_id&estado=eq.lista&order=oferta_id")}
         pend = [o for o in pend if o["id"] not in ya_]
@@ -204,7 +204,7 @@ def web(path, pendientes=0):
         and ya.get(o["id"], {}).get("ats") != "web" and not NO_WEB.search(o["url_empresa"] or o["url"] or "")
     ofs = [o for o in g.api("GET", f"empleo_ofertas?{campos}&decision=in.(aplicar,aplicar_detalle)") if vale(o)]
     if pendientes:
-        pend = [o for o in g.api("GET", f"empleo_ofertas?{campos}&decision=eq.pendiente&encaje=eq.completo") if vale(o)]
+        pend = [o for o in g.api("GET", f"empleo_ofertas?{campos}&decision=eq.pendiente") if vale(o)]
         ofs += sorted(pend, key=lambda o: o.get("encontrado_en") or "", reverse=True)[:pendientes]
     ofs = ofs[:TOPE]
     aqui = os.path.dirname(os.path.abspath(__file__))
