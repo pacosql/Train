@@ -3,7 +3,7 @@
 export const POSTS = [
   {
     id: "p-animales", n: "Animales que acaban de leer una falta", tec: "Carrusel de fotos con rótulo", serie: "hum", v: 10,
-    vt: "Es la fórmula del ciervo de la Electroteca convertida en serie: animal con cara de espanto y una falta que todos hemos visto. En carrusel se comparte todavía más, porque cada persona elige «su» animal y lo envía.",
+    vt: "Es la fórmula del ciervo de la Letroteca convertida en serie: animal con cara de espanto y una falta que todos hemos visto. En carrusel se comparte todavía más, porque cada persona elige «su» animal y lo envía.",
     s: [
       { k: "Animales que acaban de leer", h: "«Haber si quedamos»", foto: "Ciervo inmóvil, con los ojos muy abiertos" },
       { h: "«Te hecho de menos»", foto: "Búho con la cabeza girada" },
