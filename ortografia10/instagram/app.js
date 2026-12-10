@@ -4,6 +4,7 @@
 import { REELS } from "./reels.js?v=__BUILD_ID__";
 import { STORIES } from "./stories.js?v=__BUILD_ID__";
 import { POSTS } from "./posts.js?v=__BUILD_ID__";
+import { R2, S2, P2 } from "./tanda2.js?v=__BUILD_ID__";
 import { REFS } from "./refs.js?v=__BUILD_ID__";
 
 const CFG = window.ORTOGRAFIA10_CONFIG;
@@ -19,13 +20,13 @@ let DISP = ls.get("dev", null);
 if (!DISP) { DISP = Math.random().toString(36).slice(2, 10); ls.set("dev", DISP); }
 
 const SECC = {
-  reels: { n: "Reels", lista: REELS, v: true, uno: "Escena", formato: "Vídeo vertical de 1080 × 1920 píxeles, de entre siete y treinta segundos. Todos están pensados para entenderse sin sonido: la mayoría de la gente los ve en silencio. Toca cada maqueta para pasar de escena." },
-  stories: { n: "Stories", lista: STORIES, v: true, uno: "Historia", formato: "Imagen o vídeo vertical de 1080 × 1920 píxeles que dura veinticuatro horas. Las historias solo las ven los seguidores, así que aquí «viral» quiere decir que provocan respuestas, menciones y que la gente las comparta en las suyas. Toca cada maqueta para ver la siguiente." },
-  posts: { n: "Post", lista: POSTS, v: false, uno: "Lámina", formato: "Imagen de 1080 × 1350 píxeles. La cuadrícula del perfil la recorta un poco por los lados, así que lo importante va centrado. Un carrusel admite hasta veinte láminas. Toca cada maqueta para pasar de lámina." },
+  reels: { n: "Reels", lista: [...REELS, ...R2], v: true, video: true, uno: "Escena", formato: "Vídeo vertical de 1080 × 1920 píxeles, de entre siete y treinta segundos. Todos están pensados para entenderse sin sonido: la mayoría de la gente los ve en silencio. Toca «Ver el vídeo» para verlo en movimiento, o la maqueta para pasar de escena a mano." },
+  stories: { n: "Stories", lista: [...STORIES, ...S2], v: true, uno: "Historia", formato: "Imagen o vídeo vertical de 1080 × 1920 píxeles que dura veinticuatro horas. Las historias solo las ven los seguidores, así que aquí «viral» quiere decir que provocan respuestas, menciones y que la gente las comparta en las suyas. Toca cada maqueta para ver la siguiente." },
+  posts: { n: "Post", lista: [...POSTS, ...P2], v: false, uno: "Lámina", formato: "Imagen de 1080 × 1350 píxeles. La cuadrícula del perfil la recorta un poco por los lados, así que lo importante va centrado. Un carrusel admite hasta veinte láminas. Toca cada maqueta para pasar de lámina." },
   refs: { n: "Imitar", lista: REFS, v: false, uno: "Lámina", ref: true, formato: "Cuentas conocidas cuya fórmula podemos imitar. De cada una te cuento qué hace, por qué funciona y cómo la adaptaríamos. La maqueta enseña siempre nuestra versión, no una captura suya: sus imágenes tienen derechos y esta dirección web es pública. El enlace abre la cuenta en Instagram para que la veas tú. Marca «Me gusta» en las fórmulas que quieras que desarrollemos." },
 };
-const SERIES = [["", "Todas las series"], ["hum", "Humor"], ["reg", "Reglas"], ["ret", "Retos"], ["com", "Comunidad"], ["csh", "Cómo se hizo"]];
-const IDEAS = [...REELS, ...STORIES, ...POSTS];
+const SERIES = [["", "Todas las series"], ["hum", "Humor"], ["reg", "Reglas"], ["ret", "Retos"], ["com", "Comunidad"], ["dia", "Reto del día"], ["app", "Conseguir descargas"], ["csh", "Cómo se hizo"]];
+const IDEAS = [...REELS, ...R2, ...STORIES, ...S2, ...POSTS, ...P2];
 const TODAS = [...IDEAS, ...REFS];
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -79,8 +80,9 @@ function lamina(s, vertical) {
   if (s.k) p.push(`<div class="lk">${fmt(s.k)}</div>`);
   if (s.foto) p.push(`<div class="lfoto"${s.cartel ? ' style="justify-content:flex-start"' : ""}><b>Foto</b><span>${fmt(s.foto)}</span></div>`);
   if (s.logo) p.push(s.giro != null
-    ? `<div class="lplano"><span class="lcota a">Giro: ${Math.abs(s.giro)}°</span><span class="lcota b">Poppins 800</span><div style="transform:rotate(${s.giro}deg)">${LOGO}</div></div>`
+    ? `<div class="lplano">${s.herr ? HERR : ""}<span class="lcota a">Giro: ${Math.abs(s.giro)}°</span><span class="lcota b">Poppins 800</span><div style="transform:rotate(${s.giro}deg)">${LOGO}</div></div>`
     : LOGO);
+  if (s.pop) p.push(`<div class="lpop">${[0, 1, 1, 0].map((n) => `<div class="${n ? "n" : ""}">${LOGO}</div>`).join("")}</div>`);
   if (s.chip) p.push(`<div class="lchip"><i></i><div>${esc(s.chip)}<small>${esc(s.cod || "")}</small></div></div>`);
   if (s.cartel) p.push(`<div class="lcartel">${fmt(s.cartel)}</div>`);
   if (s.g) { const n = s.g.length; p.push(`<div class="lg ${n <= 4 ? "" : n <= 8 ? "m" : n <= 12 ? "s" : "xs"}">${fmt(s.g)}</div>`); }
@@ -96,10 +98,18 @@ function lamina(s, vertical) {
   if (s.caja) p.push(`<div class="lcaja">${fmt(s.caja)}</div>`);
   return `<div class="lam ${vertical ? "v" : ""} ${s.neg ? "neg" : ""}"><div class="lin">${p.join("")}</div><div class="lmarca">@ortografia10app</div></div>`;
 }
+const HERR = `<svg class="lherr" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="4,96 4,52 48,96" fill="rgba(255,255,255,.75)" stroke="currentColor" stroke-width=".8"/><polygon points="10,90 10,68 32,90" fill="none" stroke="currentColor" stroke-width=".5"/><polygon points="96,96 96,30 58,96" fill="rgba(255,255,255,.75)" stroke="currentColor" stroke-width=".8"/><polygon points="90,90 90,56 70,90" fill="none" stroke="currentColor" stroke-width=".5"/><line x1="0" y1="20" x2="100" y2="20" stroke="currentColor" stroke-width=".3" stroke-dasharray="2 1.5"/><line x1="22" y1="0" x2="22" y2="100" stroke="currentColor" stroke-width=".3" stroke-dasharray="2 1.5"/></svg>`;
 const pos = {}; // lámina visible de cada idea
-function maqueta(idea, sec) {
+const dur = (s) => Math.min(6000, Math.round(1300 + 34 * JSON.stringify(s).replace(/"[a-z]+":/g, "").length)); // milisegundos por escena
+function maqueta(idea, sec, play) {
   const n = idea.s.length, i = Math.min(pos[idea.id] || 0, n - 1);
+  if (play) return `<div class="maq v play" data-maq="${idea.id}">
+    <div class="lprog">${idea.s.map((s, k) => `<i><b ${k < i ? 'style="width:100%"' : k === i ? `class="va" style="animation-duration:${dur(s)}ms"` : ""}></b></i>`).join("")}</div>
+    ${lamina(idea.s[i], true)}
+    <div class="nav"><button data-video="0">Parar</button><span>${sec.uno} ${i + 1} de ${n}</span><span></span></div>
+  </div>`;
   return `<div class="maq ${sec.v ? "v" : ""}" data-maq="${idea.id}">
+    ${sec.video ? `<button class="vervideo" data-video="1">Ver el vídeo</button>` : ""}
     ${lamina(idea.s[i], sec.v)}
     ${n > 1 ? `<div class="puntos">${idea.s.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div>
     <div class="nav"><button data-paso="-1" ${i === 0 ? "disabled" : ""}>Anterior</button><span>${sec.uno} ${i + 1} de ${n}</span><button data-paso="1" ${i === n - 1 ? "disabled" : ""}>Siguiente</button></div>` : `<div class="nav"><span>${sec.uno} única</span></div>`}
@@ -169,9 +179,9 @@ const LEGAL = `<details class="legal"><summary>Antes de publicar: once normas pa
 
 function pintar() {
   const v = votos(), sec = SECC[tab];
-  const de = (l) => ({ sin: l.filter((i) => !v[i.id]), si: l.filter((i) => v[i.id] > 0), no: l.filter((i) => v[i.id] < 0), todas: l });
+  const de = (l) => ({ sin: l.filter((i) => !v[i.id]), nuevas: l.filter((i) => i.t2), si: l.filter((i) => v[i.id] > 0), no: l.filter((i) => v[i.id] < 0), todas: l });
   const g = de(sec.lista);
-  if (!filtro) filtro = g.sin.length ? "sin" : "si";
+  if (!filtro || !g[filtro]) filtro = g.sin.length ? "sin" : "si";
   const total = de(TODAS);
   const lista = g[filtro].filter((i) => !serie || i.serie === serie).sort((a, b) => b.v - a.v);
   const y = scrollY;
@@ -181,11 +191,12 @@ function pintar() {
     ${LEGAL}
     <nav class="tabs">${Object.entries(SECC).map(([k, s]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${s.n}<small>${de(s.lista).sin.length} por clasificar</small></button>`).join("")}</nav>
     <div class="pegado">
-      <div class="filtros">${[["sin", "Por clasificar"], ["si", "Me gustan"], ["no", "No me gustan"], ["todas", "Todas"]].map(([k, n]) => `<button data-f="${k}" class="${filtro === k ? "on" : ""}">${n} (${g[k].length})</button>`).join("")}</div>
+      <div class="filtros">${[["sin", "Por clasificar"], ["nuevas", "Nuevas del 10 de diciembre"], ["si", "Me gustan"], ["no", "No me gustan"], ["todas", "Todas"]].filter(([k]) => k !== "nuevas" || g.nuevas.length).map(([k, n]) => `<button data-f="${k}" class="${filtro === k ? "on" : ""}">${n} (${g[k].length})</button>`).join("")}</div>
       <div class="filtros fino">${SERIES.map(([k, n]) => { const c = g[filtro].filter((i) => !k || i.serie === k).length; return `<button data-s="${k}" class="${serie === k ? "on" : ""}">${n} (${c})</button>`; }).join("")}</div>
     </div>
     <p class="formato">${sec.formato}</p>
     ${lista.length ? lista.map((i) => tarjeta(i, sec)).join("") : `<p class="vacio">${filtro === "sin" ? (serie ? "No queda ninguna por clasificar en esta serie." : "Ya las has clasificado todas.") : filtro === "si" ? "Todavía no has marcado ninguna con «Me gusta»." : filtro === "no" ? "Todavía no has descartado ninguna." : "No hay ninguna en esta serie."}</p>`}`;
+  for (const id in relojes) clearTimeout(relojes[id]);
   scrollTo(0, y);
 }
 
@@ -202,6 +213,8 @@ $main.addEventListener("click", (e) => {
     if (sale) { art.classList.add("fuera"); setTimeout(pintar, 450); } else setTimeout(pintar, 450);
     return;
   }
+  if (b && b.dataset.video) { const id = maq.dataset.maq; if (b.dataset.video === "1") { pos[id] = 0; reproducir(id); } else parar(id); return; }
+  if (maq && maq.classList.contains("play")) { parar(maq.dataset.maq); return; }
   if (maq) {
     const id = maq.dataset.maq, idea = TODAS.find((i) => i.id === id), n = idea.s.length;
     if (n < 2) return;
@@ -213,6 +226,28 @@ $main.addEventListener("click", (e) => {
   }
 });
 
+// Reproducción de un Reel: las escenas pasan solas, con los elementos entrando uno a uno.
+const relojes = {};
+function reproducir(id) {
+  const maq = $main.querySelector(`[data-maq="${id}"]`), idea = TODAS.find((x) => x.id === id);
+  if (!maq) return;
+  clearTimeout(relojes[id]);
+  maq.outerHTML = maqueta(idea, SECC.reels, true);
+  const el = $main.querySelector(`[data-maq="${id}"]`);
+  el.querySelectorAll(".lin > *").forEach((x, k) => x.style.setProperty("--i", k));
+  const i = pos[id] || 0;
+  relojes[id] = setTimeout(() => {
+    if (!$main.querySelector(`[data-maq="${id}"].play`)) return;
+    if (i + 1 < idea.s.length) { pos[id] = i + 1; reproducir(id); } else parar(id, true);
+  }, dur(idea.s[i]));
+}
+function parar(id, fin) {
+  clearTimeout(relojes[id]);
+  const maq = $main.querySelector(`[data-maq="${id}"]`), idea = TODAS.find((x) => x.id === id);
+  if (fin) pos[id] = idea.s.length - 1;
+  if (maq) maq.outerHTML = maqueta(idea, SECC.reels);
+}
+
 pintar();
 vaciarCola();
-cargarServidor().then((cambia) => { if (cambia) pintar(); });
+cargarServidor().then((cambia) => { if (cambia && !$main.querySelector(".maq.play")) pintar(); });

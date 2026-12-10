@@ -64,7 +64,7 @@
     .lin { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 3.5cqw; padding: 9cqw 8cqw 12cqw; }
     .lam.v .lin { padding: 16cqw 9cqw 20cqw; gap: 5cqw; }
     .lk { font-size: 4cqw; font-weight: 700; border-bottom: 1px solid currentColor; padding-bottom: 1.5cqw; align-self: flex-start; }
-    .lh { font-family: "P10", var(--sans); font-weight: 800; font-size: 8cqw; line-height: 1.12; letter-spacing: -.01em; }
+    .lh { overflow-wrap: anywhere; font-family: "P10", var(--sans); font-weight: 800; font-size: 8cqw; line-height: 1.12; letter-spacing: -.01em; }
     .lh.largo { font-family: var(--sans); font-weight: 600; font-size: 5.4cqw; line-height: 1.35; letter-spacing: 0; }
     .lg { font-family: "P10", var(--sans); font-weight: 800; line-height: 1; letter-spacing: -.02em; font-size: 26cqw; overflow-wrap: anywhere; }
     .lg.m { font-size: 17cqw; } .lg.s { font-size: 12.5cqw; } .lg.xs { font-size: 9.5cqw; }
@@ -119,6 +119,23 @@
     .cuenta { margin: -4px 0 12px; font-size: 15px; font-weight: 700; }
     .tabs button { font-size: 16px; padding: 10px 2px; }
     .tabs button small { font-size: 11px; }
+    .lherr { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .lpop { align-self: center; width: 100%; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #000; }
+    .lpop > div { aspect-ratio: 1; display: grid; place-items: center; background: #fff; color: #000; }
+    .lpop > div.n { background: #000; color: #fff; }
+    .lpop .llogo { font-size: 8.4cqw; padding: 0; }
+    .vervideo { width: 100%; border: 1px solid #000; background: #000; color: #fff; font-weight: 700; font-size: 15px; padding: 9px; margin-bottom: 6px; }
+    .maq.play { position: relative; }
+    .lprog { display: flex; gap: 3px; margin-bottom: 6px; }
+    .lprog i { flex: 1; height: 4px; border: 1px solid #000; }
+    .lprog b { display: block; height: 100%; width: 0; background: #000; }
+    .lprog b.va { animation: llena linear forwards; }
+    @keyframes llena { from { width: 0; } to { width: 100%; } }
+    .maq.play .lin > * { opacity: 0; animation: entra .45s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: calc(var(--i, 0) * .38s + .1s); }
+    .maq.play .lin > .lg { animation-name: entrag; }
+    .maq.play .lin > .lbien { animation-delay: calc(var(--i, 0) * .38s + .6s); }
+    @keyframes entra { from { opacity: 0; transform: translateY(5cqw); } to { opacity: 1; transform: none; } }
+    @keyframes entrag { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
     .viral { border: 1px solid #000; padding: 8px 10px; margin: 0 0 10px; font-size: 14.5px; }
     .viral b.nota { font-family: "P10", var(--sans); font-weight: 800; font-size: 17px; display: block; margin-bottom: 2px; }
     .viral .barra { display: flex; gap: 2px; margin: 4px 0 6px; }
