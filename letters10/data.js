@@ -732,3 +732,52 @@ export const TRICKS = [
   ["special", "The CIA have special agents: spe-cia-l."],
   ["knowledge", "You “know” the “ledge”: know-ledge."],
 ];
+
+// Short forms: [full, short, wrong, wrong]
+export const SHORT = [
+  ["will not", "won't", "willn't", "wo'nt"], ["do not", "don't", "do'nt", "dont"], ["cannot", "can't", "ca'nt", "cant"], ["I am", "I'm", "Im", "I'am"], ["they are", "they're", "theyr'e", "there"], ["you are", "you're", "your", "youre"],
+  ["it is", "it's", "its", "its'"], ["should have", "should've", "should of", "shouldv'e"], ["would not", "wouldn't", "would'nt", "wouldnt"], ["let us", "let's", "lets", "lets'"], ["who is", "who's", "whose", "whos"], ["we have", "we've", "weve", "we'have"],
+  ["she will", "she'll", "shell", "she'l"], ["is not", "isn't", "is'nt", "isnt"], ["they have", "they've", "theyve", "they'have"], ["does not", "doesn't", "does'nt", "dosen't"], ["I would", "I'd", "Id", "I'ld"], ["shall not", "shan't", "sha'nt", "shalln't"],
+];
+// Irregular past forms: [verb, past, wrong, wrong]
+export const PAST = [
+  ["pay", "paid", "payed", "paied"], ["say", "said", "sayed", "sed"], ["lay", "laid", "layed", "lade"], ["lead", "led", "lead", "leaded"], ["choose", "chose", "choosed", "choze"], ["catch", "caught", "catched", "cought"],
+  ["teach", "taught", "teached", "tought"], ["buy", "bought", "buyed", "baught"], ["bring", "brought", "brang", "braught"], ["think", "thought", "thinked", "thort"], ["write", "wrote", "writed", "wroat"], ["lose", "lost", "losed", "loosed"],
+  ["mean", "meant", "ment", "meaned"], ["hear", "heard", "heared", "herd"], ["build", "built", "builded", "bilt"], ["feel", "felt", "feeled", "fealt"], ["fly", "flew", "flied", "flue"], ["throw", "threw", "throwed", "through"],
+  ["know", "knew", "knowed", "new"], ["grow", "grew", "growed", "grue"], ["fight", "fought", "fighted", "faught"], ["seek", "sought", "seeked", "saught"], ["sleep", "slept", "sleeped", "sleept"], ["keep", "kept", "keeped", "keept"],
+  ["break", "broke", "breaked", "brake"], ["begin", "began", "beginned", "begun"], ["swim", "swam", "swimmed", "swum"], ["read", "read", "red", "readed"],
+];
+// True or false? [statement, true?, why, rule]
+export const TRUEFALSE = [
+  ["“It's” can mean “belonging to it”.", false, "It's only ever means it is or it has. The possessive is its.", "hom.its"],
+  ["“A lot” is always two words.", true, "A lot, like a little.", "one.two"],
+  ["Every English word follows “i before e, except after c”.", false, "Weird, seize, science and many others do not.", "ie.exc"],
+  ["Only three common words end in -ceed.", true, "Succeed, proceed and exceed.", "end.cede"],
+  ["The plural of “photo” is “photoes”.", false, "It is photos. Potatoes and tomatoes take -es, but photos does not.", "plu.o"],
+  ["“Could of” is correct in informal writing.", false, "It is always could have, or could've.", "hom.have"],
+  ["“Separate” has two a's.", true, "Sep-a-r-a-te: there is “a rat” in it.", "trk.words"],
+  ["Seasons are written with a capital letter.", false, "Spring, summer, autumn and winter take no capital.", "cap.not"],
+  ["“Accommodate” has two c's and two m's.", true, "It has room for two of each.", "dbl.words"],
+  ["The ending -full has two l's, as in “carefull”.", false, "The ending is -ful, with one l: careful.", "end.ful"],
+  ["“Cannot” is normally written as one word.", true, "Cannot is the usual form.", "one.one"],
+  ["“Definately” is an accepted spelling.", false, "It is definitely, from definite.", "end.ly"],
+  ["Languages take a capital letter even as school subjects.", true, "English, French and Spanish always take a capital.", "cap.proper"],
+  ["“Whose” is short for “who is”.", false, "Who's is short for who is. Whose shows possession.", "hom.whose"],
+  ["“Truly” keeps the e of “true”.", false, "Truly drops the e.", "end.ly"],
+  ["The plural of “child” is “childs”.", false, "It is children.", "plu.irr"],
+  ["A comma on its own can join two complete sentences.", false, "That is a comma splice. Use a full stop, a semicolon or a joining word.", "pun.splice"],
+  ["“Until” has one l.", true, "Until has one l, although till has two.", "dbl.single"],
+  ["“Grammar” ends in -ar.", true, "Bad grammar will mar your writing.", "end.er"],
+  ["“Tomorrow” has two m's.", false, "One m, two r's: tom-or-row.", "dbl.words"],
+];
+// Definition first, then the spelling: [definition, word, wrong, wrong]
+export const DEFINE = [
+  ["A place where the dead are buried", "cemetery", "cemetary", "cematery"], ["A table of the days and months of the year", "calendar", "calender", "calandar"], ["Feeling awkward and ashamed", "embarrassed", "embarassed", "embarrased"],
+  ["A regular repeated pattern of beats", "rhythm", "rythm", "rhythym"], ["A person who works with you", "colleague", "collegue", "colleauge"], ["A line of people waiting", "queue", "que", "queu"],
+  ["A place where you pay to eat", "restaurant", "restaraunt", "resturant"], ["A special right that few people have", "privilege", "priviledge", "privelege"], ["The inner sense of right and wrong", "conscience", "concience", "conscence"],
+  ["Awake and aware", "conscious", "concious", "consious"], ["A flash of light in a storm", "lightning", "lightening", "lightnin"], ["Something that annoys you", "nuisance", "nusance", "nuisence"],
+  ["To convince someone", "persuade", "pursuade", "perswade"], ["A list of questions for a survey", "questionnaire", "questionaire", "questionnair"], ["A plan of times and events", "schedule", "shedule", "scedule"],
+  ["The opposite of professional", "amateur", "amature", "amatuer"], ["Very strange", "bizarre", "bizzare", "bizare"], ["The people who rule a country", "government", "goverment", "govenment"],
+  ["Something you keep to remember a place", "souvenir", "souvenier", "suvenir"], ["A person who starts a business", "entrepreneur", "entrepeneur", "enterpreneur"], ["Happening now and then", "occasional", "occassional", "ocasional"],
+  ["Not needed", "unnecessary", "unecessary", "unneccessary"], ["The second month of the year", "February", "Febuary", "Feburary"], ["A room where scientists work", "laboratory", "labratory", "laboratery"],
+];

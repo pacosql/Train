@@ -1,5 +1,6 @@
 // Letters10 — arcade games. Each game: start(el, end) → returns a cleanup function; end(score) finishes it.
 import { esc, item, duo, sorter, GEN, rnd, pick, shuffle, WORDS, setLevel } from "./engine.js";
+import { GAPS } from "./data.js";
 
 const hearts = (n) => "●".repeat(Math.max(0, n)) + "○".repeat(Math.max(0, 3 - n));
 function shell(el, extra = "") { el.innerHTML = `<div class="hud"><span id="g-l"></span><span id="g-s">0</span><span id="g-t"></span></div><div class="fuse"><i id="g-f"></i></div><div id="g-a" class="arena">${extra}</div>`; return { a: el.querySelector("#g-a"), set(k, v) { el.querySelector("#g-" + k).textContent = v; }, fuse(sec) { const f = el.querySelector("#g-f"); f.style.transition = "none"; f.style.width = "100%"; void f.offsetWidth; f.style.transition = `width ${sec}s linear`; f.style.width = "0%"; } }; }
@@ -93,5 +94,20 @@ export const GAMES = [
       const turn = (i) => { if (dead) return; board(true); const d = duo(3); renderDuo(ui.a.querySelector("#q"), d, (ok) => { if (ok) b[i] = "X"; if (check()) return; bot(); if (check()) return; board(); }); };
       board(); return () => (dead = true);
     } },
+  { id: "theirs", name: "Their, there, they're", desc: "Sentences with a gap, against the clock. Three lives.", from: "The internet's favourite mistake",
+    start: (el, end) => loop(el, end, { time: (n) => Math.max(2.5, 7 - n * 0.2), next: () => { const g = pick(GAPS.filter((x) => x.r.startsWith("hom"))); const o = shuffle([g.ok, ...g.bad]); return { g, o }; }, render: (a, q, answer) => { a.innerHTML = `<p class="sentence">${esc(q.g.s).replace("___", '<span class="gap"></span>')}</p><div class="ops c${q.o.length} big">${q.o.map((x) => `<button class="op">${esc(x)}</button>`).join("")}</div>`; two(a, 0, (i) => answer(q.o[i] === q.g.ok)); } }) },
+  { id: "spotone", name: "Find the one", desc: "Nine words, exactly one misspelled. Find as many as you can in forty seconds.", from: "Hidden-object games",
+    start: (el, end) => loop(el, end, { lives: Infinity, total: 40, next: () => { const ws = shuffle(WORDS).slice(0, 9); const k = rnd(9); return { ws, k, bad: pick(ws[k].alts) }; }, render: (a, q, answer) => { a.innerHTML = `<div class="grid">${q.ws.map((w, i) => `<button class="cell">${esc(i === q.k ? q.bad : w.w)}</button>`).join("")}</div>`; two(a, 0, (i) => answer(i === q.k)); } }) },
+  { id: "perfect", name: "Perfect ten", desc: "Ten in a row with no mistakes. Your score is the time you have left.", from: "Speed runs",
+    start(el, end) { const ui = shell(el); let n = 0, left = 40, dead = false; ui.set("l", ""); ui.fuse(40); const tm = setInterval(() => { left--; ui.set("t", left + " s"); if (left <= 0) fin(0); }, 1000); const fin = (s) => { if (dead) return; dead = true; clearInterval(tm); end(s); };
+      const step = () => { ui.set("s", `${n} of 10`); renderDuo(ui.a, duo(n < 4 ? 2 : 3), (ok) => { if (dead) return; if (!ok) { flash(ui.a, false); return setTimeout(() => fin(0), 400); } n++; if (n === 10) return fin(left); step(); }); };
+      step(); return () => { dead = true; clearInterval(tm); }; } },
+  { id: "doubleup", name: "Double or nothing", desc: "Every right answer doubles your points. Bank them whenever you like; one mistake loses what is not banked.", from: "Game shows",
+    start(el, end) { const ui = shell(el); let pot = 0, bank = 0, turns = 12, dead = false; ui.set("l", "");
+      const step = () => { if (dead) return; if (turns <= 0) { dead = true; return end(bank + pot); } ui.set("s", bank); ui.set("t", `${turns} left`); const d = duo(pot >= 80 ? 3 : 2);
+        ui.a.innerHTML = `<p class="note">At stake: ${pot}. Banked: ${bank}.</p><div id="q"></div>${pot ? `<button class="btn wide" id="bank">Bank ${pot} points</button>` : ""}`;
+        renderDuo(ui.a.querySelector("#q"), d, (ok) => { if (dead) return; turns--; if (ok) { pot = pot ? pot * 2 : 10; flash(ui.a, true); } else { pot = 0; flash(ui.a, false); } setTimeout(step, ok ? 150 : 500); });
+        const b = ui.a.querySelector("#bank"); if (b) b.onclick = () => { bank += pot; pot = 0; step(); }; };
+      step(); return () => (dead = true); } },
 ];
 export const GAME = Object.fromEntries(GAMES.map((g) => [g.id, g]));

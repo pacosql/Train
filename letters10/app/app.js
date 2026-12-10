@@ -5,6 +5,7 @@ import { QUOTES, cite } from "../content.js";
 
 const $ = document.getElementById("main"), $who = document.getElementById("who");
 let user = ls.get("app.user", null), stop = null;
+const V2 = !!window.L10_V2; // app2/: the same app plus duels by link and the weekly ranking
 const fmt = (g, d = 1) => (g == null ? "—" : g.toFixed(d));
 const DAY0 = Date.UTC(2026, 11, 10); // challenge No. 1
 const dayNo = () => { const d = new Date(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - DAY0) / 864e5) + 1; };
@@ -43,10 +44,11 @@ function home() {
       <button id="m-train"><h3>Train</h3><p>Adaptive method. Questions and explanations.</p></button>
       <button id="m-rules"><h3>Rules</h3><p>${Object.keys(RULES).length} rules with examples and tricks.</p></button>
       <button id="m-videos"><h3>Short videos</h3><p>To learn without effort, while you rest.</p></button>
+      ${V2 ? `<button id="m-duel"><h3>Challenge a friend</h3><p>Ten questions and a link. Your friend plays without signing up.</p></button><button id="m-week"><h3>Ranking of the week</h3><p>Points from the daily challenge, plus 300 for each day played.</p></button>` : ""}
     </div>
     <div class="daily"><div><small>Quote of the day</small><blockquote>“${esc(q.q)}”</blockquote>${cite(q)}<p style="margin-top:14px"><b>Letters10</b> honours those who write English well.</p></div></div>`;
   const on = (id, f) => { const b = $.querySelector(id); if (b) b.onclick = f; };
-  on("#m-daily", () => (d ? dailyResult(d) : daily())); on("#dl", daily); on("#sh", () => share(d)); on("#m-train", () => train()); on("#m-rules", () => rules()); on("#m-videos", videos); on("#prog", progress);
+  on("#m-daily", () => (d ? dailyResult(d) : daily())); on("#dl", daily); on("#sh", () => share(d)); on("#m-train", () => train()); on("#m-rules", () => rules()); on("#m-videos", videos); on("#prog", progress); on("#m-duel", () => duelMenu()); on("#m-week", week);
 }
 
 // ---------- daily challenge: ten questions, the same for everyone, 120 seconds
@@ -160,4 +162,49 @@ function reel(list, idx) {
   stop = close; t0 = performance.now(); draw(); raf = requestAnimationFrame(frame);
 }
 
-home(); flush(); loadVotes();
+// ---------- App 2: duels by link
+const code6 = () => Array.from({ length: 6 }, () => "abcdefghjkmnpqrstuvwxyz23456789"[Math.floor(Math.random() * 31)]).join("");
+const duelUrl = (c) => location.href.split("?")[0] + "?d=" + c;
+const myDuels = () => ls.get("app.duels", {});
+function duelQuestions(sd) { seed(sd); const qs = DAILY_TYPES.map((t) => make(t)); unseed(); return qs; }
+function duelMenu() {
+  clean(); const mine = Object.entries(myDuels()).sort((a, b) => b[1].t - a[1].t).slice(0, 15);
+  $.innerHTML = `<div class="bar"><button class="link" id="quit">Back</button></div><h2>Challenge a friend</h2><p class="sub">Play ten questions. Then send the link: your friend gets the same ten and sees your score first.</p><button class="btn neg wide" id="new">Start a duel</button>${mine.length ? `<h3 style="margin-top:24px">Your duels</h3><div class="menu">${mine.map(([c, d]) => `<button data-c="${c}"><b>${d.right} out of 10</b> <span class="meta">${new Date(d.t).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}${d.vs ? `, against ${esc(d.vs)}` : ""}</span></button>`).join("")}</div>` : ""}`;
+  $.querySelector("#quit").onclick = home; $.querySelector("#new").onclick = () => { if (!user) return askName(); const c = code6(), sd = Math.floor(Math.random() * 2e9); enqueue("duels", { code: c, seed: sd, creator: user }); playDuel({ code: c, seed: sd, creator: user }, []); };
+  $.querySelectorAll("[data-c]").forEach((b) => (b.onclick = () => openDuel(b.dataset.c)));
+}
+function playDuel(duel, plays) {
+  clean(); const qs = duelQuestions(duel.seed); let i = 0, right = 0; const marks = [], t0 = Date.now(); const rival = plays.slice().sort((a, b) => b.right_answers - a.right_answers)[0];
+  const finish = (name) => { const secs = Math.round((Date.now() - t0) / 1000), m = marks.map((x) => (x ? 1 : 0)).join(""); const all = myDuels(); all[duel.code] = { right, t: Date.now(), vs: rival ? rival.username : null }; ls.set("app.duels", all);
+    dbPost("duel_plays", { code: duel.code, username: name, device: DEVICE, right_answers: right, seconds: secs, marks: m }).catch(() => enqueue("duel_plays", { code: duel.code, username: name, device: DEVICE, right_answers: right, seconds: secs, marks: m })).finally(() => openDuel(duel.code)); };
+  const end = () => { if (user) return finish(user); $.innerHTML = `<h2>${right} out of 10</h2><p class="sub">Your name for the scoreboard.</p><div class="tryname"><input id="nm" maxlength="20" placeholder="Your name"><button class="btn neg" id="ok">See who won</button></div>`; const go = () => { const n = $.querySelector("#nm").value.trim(); if (!n) return; user = n; ls.set("app.user", n); enqueue("users", { name: n, device: DEVICE }); header(); finish(n); }; $.querySelector("#ok").onclick = go; $.querySelector("#nm").onkeydown = (e) => e.key === "Enter" && go(); };
+  const turn = () => { if (i >= 10) return end(); const q = qs[i];
+    $.innerHTML = `${i === 0 && rival ? `<h2>${esc(rival.username)} challenges you</h2><p class="sub">${esc(rival.username)} scored ${rival.right_answers} out of 10. Same ten questions. The first one is below.</p>` : ""}<div class="bar"><div class="prog"><i style="width:${i * 10}%"></i></div><span>${i + 1} of 10</span></div>${rival && i ? `<p class="meta">${esc(rival.username)}: <span class="squares" style="font-size:16px">${squares(rival.marks.slice(0, i))}</span></p>` : ""}<div id="q"></div>`;
+    ask($.querySelector("#q"), q, (ok) => { record(q, ok, "duel", user); marks.push(ok); if (ok) right++; i++; setTimeout(turn, ok ? 600 : 1800); }); };
+  turn();
+}
+async function openDuel(c) {
+  clean(); $.innerHTML = `<p class="meta">Loading the duel</p>`;
+  let duel, plays; try { [duel] = await dbGet("duels", `select=code,seed,creator&code=eq.${c}&limit=1`); plays = await dbGet("duel_plays", `select=username,right_answers,seconds,marks,created_at&code=eq.${c}&order=created_at.asc&limit=200`); } catch (e) { $.innerHTML = `<h2>No connection</h2><p class="sub">A duel needs the internet.</p><button class="btn" id="b">Back</button>`; $.querySelector("#b").onclick = home; return; }
+  if (!duel) { $.innerHTML = `<h2>This duel does not exist</h2><button class="btn" id="b">Back</button>`; $.querySelector("#b").onclick = home; return; }
+  if (!myDuels()[c]) return playDuel(duel, plays);
+  const rank = plays.slice().sort((a, b) => b.right_answers - a.right_answers || a.seconds - b.seconds); const me = rank.find((r) => r.username === user), top = rank[0];
+  const title = rank.length < 2 ? "Your duel is ready" : top && me && top.username === me.username ? "You are winning" : `${esc(top.username)} is winning`;
+  $.innerHTML = `<h2>${title}</h2><table class="tbl">${rank.map((r, k) => `<tr><td>${k + 1}. ${r.username === user ? `<b>${esc(r.username)}</b>` : esc(r.username)} <span class="squares" style="font-size:14px;letter-spacing:1px">${squares(r.marks || "")}</span></td><td>${r.right_answers} of 10, ${r.seconds} s</td></tr>`).join("")}</table><p class="sub">${rank.length < 2 ? "Nobody else has played yet. Send the link." : "Anyone with the link joins this scoreboard."}</p><div class="fila"><button class="btn neg" id="send">Send the link</button><button class="btn" id="re">Rematch with ten new questions</button><button class="btn" id="b">Back</button></div>`;
+  $.querySelector("#b").onclick = home;
+  $.querySelector("#send").onclick = async () => { const text = `${user} scored ${me ? me.right_answers : "?"} out of 10 on Letters10. Can you do better? ${duelUrl(c)}`; try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast("Link copied"); } } catch (e) {} };
+  $.querySelector("#re").onclick = () => { const n = code6(), sd = Math.floor(Math.random() * 2e9); enqueue("duels", { code: n, seed: sd, creator: user }); playDuel({ code: n, seed: sd, creator: user }, []); };
+}
+// ---------- App 2: ranking of the week
+async function week() {
+  clean(); const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); const mon = today(d);
+  $.innerHTML = `<div class="bar"><button class="link" id="quit">Back</button></div><h2>Ranking of the week</h2><p class="sub">Points from each day's challenge, plus 300 for every day played. It starts again on Monday.</p><div id="rank"><p class="meta">Loading</p></div>`; $.querySelector("#quit").onclick = home;
+  try { const rows = await dbGet("daily", `select=username,day,points,created_at&day=gte.${mon}&order=created_at.asc&limit=2000`); const seen = new Set(), tot = {};
+    for (const r of rows) { const k = r.username + "|" + r.day; if (seen.has(k)) continue; seen.add(k); (tot[r.username] ||= { p: 0, n: 0 }); tot[r.username].p += r.points + 300; tot[r.username].n++; }
+    const list = Object.entries(tot).sort((a, b) => b[1].p - a[1].p); const box = document.getElementById("rank"); if (box) box.innerHTML = list.length ? `<table class="tbl">${list.slice(0, 50).map(([n, v], k) => `<tr><td>${k + 1}. ${n === user ? `<b>${esc(n)}</b>` : esc(n)} (${v.n} day${v.n === 1 ? "" : "s"})</td><td>${v.p}</td></tr>`).join("")}</table>` : '<p class="sub">Nobody has played this week yet.</p>';
+  } catch (e) { const box = document.getElementById("rank"); if (box) box.innerHTML = '<p class="meta">The ranking needs a connection.</p>'; }
+}
+
+const D = new URLSearchParams(location.search).get("d");
+if (V2 && D && /^[a-z0-9]{6}$/.test(D)) { header(); openDuel(D); } else home();
+flush(); loadVotes();
