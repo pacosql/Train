@@ -60,6 +60,7 @@ reglas para no interferir con las demás:
 | 🧠 GIA | [`gia/`](./gia) | `/Train/gia/` | `gia_` |
 | 🏆 Logros | [`logros/`](./logros) | `/Train/logros/` | `logros_` |
 | 🔟 Ortografía 10 | [`ortografia10/`](./ortografia10) | `/Train/ortografia10/` | `ortografia10_` |
+| 🔠 Letters10 (Ortografía10 en inglés) | [`letters10/`](./letters10) | `/Train/letters10/` | `letters10_` |
 | 🏆 SHS Ranking | [`shs/`](./shs) | `/Train/shs/` | `shs_` |
 | 💬 Interview Coach | [`interview/`](./interview) | `/Train/interview/` | `interview_` |
 | 📡 Radar de negocios | [`radar/`](./radar) (rutina diaria: [`radar/RUTINA.md`](./radar/RUTINA.md)) | `/Train/radar/` | `radar_` |

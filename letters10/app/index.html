@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Letters10</title>
+  <meta name="description" content="English spelling. Ten a day. Ten out of ten.">
+  <meta name="theme-color" content="#000000">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <script>try { if (JSON.parse(localStorage.getItem("l10.app.mode")) === "dark") document.documentElement.classList.add("dark"); } catch (e) {}</script>
+  <link rel="stylesheet" href="../style.css?v=__BUILD_ID__">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top"><a class="logo" href="./">Letters10</a><span class="right" id="who"></span></header>
+    <main id="main"></main>
+    <footer>app, build __BUILD_ID__</footer>
+  </div>
+  <script src="../config.js"></script>
+  <script type="module" src="app.js?v=__BUILD_ID__"></script>
+  <script>
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js").catch(() => {});
+  </script>
+</body>
+</html>
