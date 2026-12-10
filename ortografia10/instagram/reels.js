@@ -6,7 +6,7 @@
 export const REELS = [
   {
     id: "r-cara", n: "La cara que se te queda", tec: "Reacción con animal", serie: "hum", v: 10,
-    vt: "Una emoción que todo el mundo reconoce, un animal y una sola idea. Se entiende sin sonido en dos segundos y se envía «a ese amigo». Es el formato del ciervo que tanto se compartió en la Electroteca.",
+    vt: "Una emoción que todo el mundo reconoce, un animal y una sola idea. Se entiende sin sonido en dos segundos y se envía «a ese amigo». Es el formato del ciervo que tanto se compartió en la Letroteca.",
     s: [
       { k: "Cuando lees", h: "«Haber si nos vemos»" },
       { foto: "Ciervo quieto, mirando fijamente a la cámara", h: "Yo." },
