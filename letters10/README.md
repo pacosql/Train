@@ -14,13 +14,14 @@ real one.
 | File | What it holds |
 |---|---|
 | `data.js` | Content: 12 areas, 51 rules, about 1,100 words with their usual misspellings, 190 gap sentences, signs, messages, plurals, endings, capitals, homophone meanings, arguments, tricks |
-| `engine.js` | Storage, Supabase queue, votes, grade, the 30 question generators (`GEN`), the renderer (`ask`) and the device voice (`speak`) |
-| `games.js` | 12 arcade games |
+| `engine.js` | Storage, Supabase queue, votes, grade, the 35 question generators (`GEN`), the renderer (`ask`) and the device voice (`speak`) |
+| `games.js` | 16 arcade games |
 | `content.js` | 32 ideas and 50 quotes with their sources |
 | `names.js`, `names-data.js` | «Buscar nombre»: candidates, scoring criterion and the .com check |
 | `hub.js`, `index.html` | The workbench: Play, Exercises, Games, Rules, Grade, Ideas, Quotes, Buscar nombre |
 | `app/` | The app: daily challenge, Train, Rules, Short videos, settings |
-| `tables.sql` | `letters10_votes`, `letters10_answers`, `letters10_users`, `letters10_daily`, `letters10_names` |
+| `app2/` | The same `app/app.js` with `window.L10_V2`: duels by link (`?d=<code>`, tables `letters10_duels` and `letters10_duel_plays`) and the ranking of the week |
+| `tables.sql` | `letters10_votes`, `letters10_answers`, `letters10_users`, `letters10_daily`, `letters10_names`, `letters10_duels`, `letters10_duel_plays` |
 
 ## Content rules
 
@@ -52,6 +53,6 @@ web searches, not a search of the trademark offices.
 
 ## Not ported yet from Ortografía10
 
-Duels by link and the weekly ranking (`ortografia10/app2/`), recording a short
-video to share, the idea mock-ups, and the exercise types and arcades that got
+Recording a short video to share, the idea mock-ups, practice rivals and the
+class, school and town rankings of `ortografia10/app2/`, and the exercise types and arcades that got
 a thumbs-down in Spanish (guess-the-word puzzles, typing, slow puzzles).

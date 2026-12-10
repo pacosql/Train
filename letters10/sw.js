@@ -3,7 +3,7 @@
 // carries the "letters10-" prefix and the cleanup only touches that prefix.
 const CACHE_PREFIX = "letters10-shell-";
 const CACHE_NAME = `${CACHE_PREFIX}__BUILD_ID__`;
-const SHELL = ["./", "./index.html", "./app/", "./app/index.html", "./app/app.js", "./style.css", "./config.js", "./data.js", "./engine.js", "./games.js", "./content.js", "./names.js", "./names-data.js", "./hub.js", "./manifest.json", "./fonts/poppins-800.woff2", "./fonts/poppins-600.woff2", "./icons/icon-192.png"];
+const SHELL = ["./", "./index.html", "./app/", "./app/index.html", "./app/app.js", "./app2/", "./app2/index.html", "./style.css", "./config.js", "./data.js", "./engine.js", "./games.js", "./content.js", "./names.js", "./names-data.js", "./hub.js", "./manifest.json", "./fonts/poppins-800.woff2", "./fonts/poppins-600.woff2", "./icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL)).catch(() => {}));

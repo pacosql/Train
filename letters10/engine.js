@@ -1,5 +1,5 @@
 // Letters10 — shared engine: storage, sync, question generators and renderer.
-import { AREAS, RULES, WORDS, GAPS, SIGNS, BOTH, UKUS, COMMAS, SAME, PLURALS, SUFFIX, CAPS, SILENT, MEANING, MESSAGES, ARGUE, TRIPLE, TRICKS } from "./data.js";
+import { AREAS, RULES, WORDS, GAPS, SIGNS, BOTH, UKUS, COMMAS, SAME, PLURALS, SUFFIX, CAPS, SILENT, MEANING, MESSAGES, ARGUE, TRIPLE, TRICKS, SHORT, PAST, TRUEFALSE, DEFINE } from "./data.js";
 export { AREAS, RULES, WORDS };
 
 export const CFG = window.LETTERS10_CONFIG;
@@ -161,6 +161,11 @@ export const GEN = {
   argue() { const a = pick(ARGUE); return { type: "argue", rule: a[5] || null, kind: "ops", prompt: "Who is right?", note: a[0], ops: [a[1], a[2]], ok: a[3], long: true, chat: true, why: a[4] }; },
   trick() { const t = pick(TRICKS.filter((x) => byWord.has(x[0]))); const w = byWord.get(t[0]); return ops("trick", w.r, "Use the trick. Which spelling is right?", [w.w, ...w.alts.slice(0, 2)], w.w, { note: t[1].replace(new RegExp(t[0], "gi"), "this word"), word: w.w, why: `${t[1]}`, big: true }); },
   quick() { const w = word((x) => x.d >= 2); return ops("quick", w.r, "Quick. Which one is right?", [w.w, pick(w.alts)], w.w, { cols: 2, time: 6, word: w.w, why: says(w.w), big: true }); },
+  shortform() { const s = pick(SHORT); return ops("shortform", "apo.contr", "What is the short form?", s.slice(1), s[1], { show: s[0], why: `${cap(s[0])} becomes ${s[1]}.`, big: true }); },
+  past() { const p = pick(PAST); return ops("past", null, "Yesterday I…", p.slice(1), p[1], { show: "to " + p[0], why: `The past of ${p[0]} is ${p[1]}.`, big: true }); },
+  double() { const s = pick(SUFFIX.filter((x) => x.r === "suf.double")); const doubled = s.ok.length > s.b.length + s.e.length; return { type: "double", rule: "suf.double", kind: "ops", prompt: "Do you double the last letter?", show: `${s.b} + ${s.e}`, ops: ["Double it", "Do not double it"], ok: doubled ? 0 : 1, cols: 2, word: s.ok, why: `${s.b} + ${s.e} = ${s.ok}.` }; },
+  truefalse() { const t = pick(pool(TRUEFALSE, (x) => x[3])); return { type: "truefalse", rule: t[3], kind: "ops", prompt: "True or false?", note: t[0], ops: ["True", "False"], ok: t[1] ? 0 : 1, cols: 2, why: t[2] }; },
+  define() { const d = pick(DEFINE); return ops("define", "trk.words", "Which word is it, and how is it spelled?", d.slice(1), d[1], { note: d[0] + ".", why: says(d[1]), big: true }); },
   // Audio trials: the word is spoken by the device's own English voice.
   listen() { if (!canSpeak()) return { ...GEN.choose(), type: "listen" }; const w = word((x) => /^[a-z]+$/.test(x.w)); return ops("listen", w.r, "Listen. Which spelling is right?", [w.w, ...shuffle(w.alts).slice(0, 2)], w.w, { say: w.w, word: w.w, why: says(w.w), big: true }); },
   bee() { if (!canSpeak()) return { ...GEN.choose(), type: "bee" }; const w = word((x) => /^[a-z]+$/.test(x.w)); return { type: "bee", rule: w.r, kind: "type", prompt: "Spelling bee. Listen and type the word.", say: w.w, answer: w.w, word: w.w, why: says(w.w) }; },
@@ -203,6 +208,11 @@ export const TYPES = [
   ["argue", "Who is right?", "Two friends argue about spelling. Pick a side.", "Group chats"],
   ["trick", "The trick", "A memory trick first, then the word.", "Teachers' mnemonics"],
   ["quick", "Quick and hard", "Six seconds and a hard word.", "Merriam-Webster quizzes"],
+  ["shortform", "The short form", "Will not becomes won't. Where does the apostrophe go?", "School grammar"],
+  ["past", "Yesterday I…", "Paid or payed? The past forms people misspell.", "Common exam mistakes"],
+  ["double", "Double or not?", "Begin + ing. Decide only one thing: do you double the letter?", "School spelling rules"],
+  ["truefalse", "True or false?", "A statement about spelling. Decide quickly.", "Quiz shows"],
+  ["define", "Definition first", "You get the meaning; you choose the word, correctly spelled.", "Spelling bee vocabulary rounds"],
   ["listen", "Listen and choose", "With sound. You hear the word and choose its spelling.", "Spelling bees", 1],
   ["bee", "Spelling bee", "With sound. You hear the word and type it, letter by letter.", "The American spelling bee", 1],
   ["review", "Your own mistakes", "The words you got wrong come back until you get them right.", "Spaced repetition"],
