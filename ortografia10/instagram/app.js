@@ -1,0 +1,196 @@
+// Sección «Instagram» de Ortografía10: ideas de Reels, Stories y Post para clasificar
+// con «Me gusta» / «No me gusta». Los votos van a ortografia10_votos con tipo "ig:<id>"
+// (valor 1, -1 o 0 = voto quitado), igual que las pestañas Ideas y Citas.
+import { REELS } from "./reels.js?v=__BUILD_ID__";
+import { STORIES } from "./stories.js?v=__BUILD_ID__";
+import { POSTS } from "./posts.js?v=__BUILD_ID__";
+
+const CFG = window.ORTOGRAFIA10_CONFIG;
+const $main = document.getElementById("main");
+const ls = {
+  get(k, d) { try { const v = localStorage.getItem("o10." + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("o10." + k, JSON.stringify(v)); } catch {} },
+};
+// ?yo=<código> adopta el código de dispositivo de otro navegador, como en la portada.
+const yo = new URLSearchParams(location.search).get("yo");
+if (yo && /^[a-z0-9]{6,12}$/.test(yo)) ls.set("dev", yo);
+let DISP = ls.get("dev", null);
+if (!DISP) { DISP = Math.random().toString(36).slice(2, 10); ls.set("dev", DISP); }
+
+const SECC = {
+  reels: { n: "Reels", lista: REELS, v: true, uno: "Escena", formato: "Vídeo vertical de 1080 × 1920 píxeles, de entre siete y treinta segundos. Todos están pensados para entenderse sin sonido: la mayoría de la gente los ve en silencio. Toca cada maqueta para pasar de escena." },
+  stories: { n: "Stories", lista: STORIES, v: true, uno: "Historia", formato: "Imagen o vídeo vertical de 1080 × 1920 píxeles que dura veinticuatro horas. Las historias solo las ven los seguidores, así que aquí «viral» quiere decir que provocan respuestas, menciones y que la gente las comparta en las suyas. Toca cada maqueta para ver la siguiente." },
+  posts: { n: "Post", lista: POSTS, v: false, uno: "Lámina", formato: "Imagen de 1080 × 1350 píxeles. La cuadrícula del perfil la recorta un poco por los lados, así que lo importante va centrado. Un carrusel admite hasta veinte láminas. Toca cada maqueta para pasar de lámina." },
+};
+const SERIES = [["", "Todas las series"], ["hum", "Humor"], ["reg", "Reglas"], ["ret", "Retos"], ["com", "Comunidad"], ["csh", "Cómo se hizo"]];
+const TODAS = [...REELS, ...STORIES, ...POSTS];
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// ~tachado~, **negrita**, *cursiva*
+const fmt = (s) => esc(s).replace(/~([^~]+)~/g, "<s>$1</s>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\*([^*]+)\*/g, "<i>$1</i>");
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1600); }
+
+// ------------------------------------------------------------ votos (local + Supabase con cola)
+const H = { apikey: CFG.anonKey, Authorization: `Bearer ${CFG.anonKey}`, "Content-Type": "application/json" };
+const URLV = `${CFG.url}/rest/v1/${CFG.tablePrefix}votos`;
+const PRUEBAS = new Set(["8qzg79on"]); // dispositivo de pruebas de Claude: no cuenta
+const votos = () => ls.get("igvotos", {});
+let vaciando = false;
+async function vaciarCola() {
+  if (vaciando) return; vaciando = true;
+  try {
+    let c = ls.get("igcola", []);
+    while (c.length) {
+      const r = await fetch(URLV, { method: "POST", headers: { ...H, Prefer: "return=minimal" }, body: JSON.stringify(c[0]) });
+      if (!r.ok) break;
+      c = ls.get("igcola", []); c.shift(); ls.set("igcola", c);
+    }
+  } catch {} finally { vaciando = false; }
+}
+function votar(id, valor) {
+  const v = votos(); const nuevo = v[id] === valor ? 0 : valor;
+  if (nuevo) v[id] = nuevo; else delete v[id];
+  ls.set("igvotos", v);
+  const c = ls.get("igcola", []); c.push({ tipo: "ig:" + id, valor: nuevo, dispositivo: DISP }); ls.set("igcola", c.slice(-300));
+  vaciarCola();
+  return nuevo;
+}
+// Un solo votante (Paco): cuenta su último voto, venga del móvil o del ordenador.
+async function cargarServidor() {
+  try {
+    const r = await fetch(`${URLV}?select=tipo,valor,dispositivo&tipo=like.ig:*&order=created_at.asc&limit=20000`, { headers: H });
+    if (!r.ok) return false;
+    const v = {};
+    for (const f of await r.json()) if (!PRUEBAS.has(f.dispositivo) || PRUEBAS.has(DISP)) { const id = f.tipo.slice(3); if (f.valor) v[id] = f.valor > 0 ? 1 : -1; else delete v[id]; }
+    for (const f of ls.get("igcola", [])) { const id = f.tipo.slice(3); if (f.valor) v[id] = f.valor; else delete v[id]; }
+    const cambia = JSON.stringify(v) !== JSON.stringify(votos());
+    ls.set("igvotos", v);
+    return cambia;
+  } catch { return false; }
+}
+
+// ------------------------------------------------------------ maquetas
+const LOGO = `<div class="llogo"><span>Orto-</span><span>grafía</span><span>10</span></div>`;
+function lamina(s, vertical) {
+  const p = [];
+  if (s.k) p.push(`<div class="lk">${fmt(s.k)}</div>`);
+  if (s.foto) p.push(`<div class="lfoto"><b>Foto</b><span>${fmt(s.foto)}</span></div>`);
+  if (s.logo) p.push(s.giro != null
+    ? `<div class="lplano"><span class="lcota a">Giro: ${Math.abs(s.giro)}°</span><span class="lcota b">Poppins 800</span><div style="transform:rotate(${s.giro}deg)">${LOGO}</div></div>`
+    : LOGO);
+  if (s.chip) p.push(`<div class="lchip"><i></i><div>${esc(s.chip)}<small>${esc(s.cod || "")}</small></div></div>`);
+  if (s.g) { const n = s.g.length; p.push(`<div class="lg ${n <= 4 ? "" : n <= 8 ? "m" : n <= 12 ? "s" : "xs"}">${fmt(s.g)}</div>`); }
+  if (s.h) p.push(`<div class="lh ${s.h.length > 90 ? "largo" : ""}">${fmt(s.h)}</div>`);
+  if (s.dos) p.push(`<div class="ldos"><span>${fmt(s.dos[0])}</span><em>o</em><span>${fmt(s.dos[1])}</span></div>`);
+  if (s.mal) p.push(`<div class="lmal"><s>${fmt(s.mal)}</s></div><div class="lbien">${fmt(s.bien)}</div>`);
+  if (s.chat) p.push(`<div class="lchat">${s.chat.map(([q, t]) => `<span class="${q ? "yo" : ""}">${fmt(t)}</span>`).join("")}</div>`);
+  if (s.l) p.push(`<ul class="ll">${s.l.map((x) => `<li>${fmt(x)}</li>`).join("")}</ul>`);
+  if (s.enc) p.push(`<div class="lenc">${s.enc.map((x) => `<span>${fmt(x)}</span>`).join("")}</div>`);
+  if (s.quiz) p.push(`<div class="lquiz">${s.quiz.map((x, i) => `<span class="${i === s.ok ? "ok" : ""}"><b>${"ABC"[i]}</b>${fmt(x)}</span>`).join("")}</div>`);
+  if (s.desliza) p.push(`<div class="ldes"><i style="width:${s.desliza}%"></i><b style="left:${s.desliza}%"></b></div>`);
+  if (s.p) p.push(`<div class="lp">${fmt(s.p)}</div>`);
+  if (s.caja) p.push(`<div class="lcaja">${fmt(s.caja)}</div>`);
+  return `<div class="lam ${vertical ? "v" : ""} ${s.neg ? "neg" : ""}"><div class="lin">${p.join("")}</div><div class="lmarca">Ortografía10.com</div></div>`;
+}
+const pos = {}; // lámina visible de cada idea
+function maqueta(idea, sec) {
+  const n = idea.s.length, i = Math.min(pos[idea.id] || 0, n - 1);
+  return `<div class="maq ${sec.v ? "v" : ""}" data-maq="${idea.id}">
+    ${lamina(idea.s[i], sec.v)}
+    ${n > 1 ? `<div class="puntos">${idea.s.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div>
+    <div class="nav"><button data-paso="-1" ${i === 0 ? "disabled" : ""}>Anterior</button><span>${sec.uno} ${i + 1} de ${n}</span><button data-paso="1" ${i === n - 1 ? "disabled" : ""}>Siguiente</button></div>` : `<div class="nav"><span>${sec.uno} única</span></div>`}
+  </div>`;
+}
+
+// ------------------------------------------------------------ vista
+const veredicto = (v) => v >= 9 ? "Muy viral" : v >= 7 ? "Viral" : v >= 6 ? "Puede funcionar" : "No es viral, pero da fondo a la cuenta";
+let tab = ls.get("igtab", "reels"), filtro = null, serie = "";
+if (!SECC[tab]) tab = "reels";
+
+function tarjeta(idea, sec) {
+  const v = votos()[idea.id] || 0;
+  const forma = sec === SECC.posts ? (idea.s.length > 1 ? `Carrusel de ${idea.s.length} láminas` : "Imagen única") : "";
+  const nomSerie = SERIES.find(([k]) => k === idea.serie)[1];
+  return `<article class="idea" data-id="${idea.id}">
+    <p class="tec">${esc(nomSerie)}. ${esc(idea.tec)}${forma ? ". " + forma : ""}</p>
+    <h2>${fmt(idea.n)}</h2>
+    <div class="cuerpo">
+      ${maqueta(idea, sec)}
+      <div class="txt">
+        <div class="viral"><b class="nota">${veredicto(idea.v)}: ${idea.v} de 10</b>
+          <div class="barra">${Array.from({ length: 10 }, (_, k) => `<i class="${k < idea.v ? "on" : ""}"></i>`).join("")}</div>${fmt(idea.vt)}</div>
+        <h3>Cómo se hace</h3><p>${fmt(idea.g)}</p>
+        <h3>Texto que acompaña</h3><p>${fmt(idea.txt)}</p>
+        ${idea.leg ? `<h3>Para que sea legal</h3><p>${fmt(idea.leg)}</p>` : ""}
+      </div>
+    </div>
+    <div class="pie"><button class="voto ${v > 0 ? "on" : ""}" data-voto="1">Me gusta</button><button class="voto ${v < 0 ? "on" : ""}" data-voto="-1">No me gusta</button></div>
+  </article>`;
+}
+
+const LEGAL = `<details class="legal"><summary>Antes de publicar: once normas para que todo sea legal</summary>
+  <ol>
+    <li><b>Imágenes y vídeos.</b> Propios o de bancos con licencia para uso comercial. Hay que guardar una copia de cada licencia. Los memes y las fotos de otras cuentas no se reutilizan.</li>
+    <li><b>Música.</b> Solo la que Instagram ofrece dentro de la aplicación para el tipo de cuenta que se tenga. Las cuentas de empresa tienen un catálogo más pequeño, pensado para uso comercial. No se pega una canción conocida por fuera.</li>
+    <li><b>Personas.</b> Quien salga en una imagen debe dar su permiso por escrito. Con menores, siempre el consentimiento de los padres; lo más seguro es no mostrar caras.</li>
+    <li><b>Mensajes ajenos.</b> No se publican capturas de conversaciones reales ni de publicaciones de otras personas para corregirlas. Los ejemplos se inventan o se recrean.</li>
+    <li><b>Carteles y negocios.</b> Se recrean o se tapa todo lo que identifique al comercio. Se corrige la falta, no se ridiculiza a nadie.</li>
+    <li><b>Cifras.</b> Todos los porcentajes, mapas y clasificaciones deben salir de datos reales y decir sobre cuántas respuestas se han calculado. Las cifras de estas maquetas son de ejemplo.</li>
+    <li><b>Sorteos.</b> Con bases publicadas y con la frase que aclara que Instagram no patrocina ni administra el sorteo.</li>
+    <li><b>Publicidad.</b> Toda colaboración pagada o con regalo se identifica con la etiqueta de colaboración pagada.</li>
+    <li><b>Marcas.</b> No se usan logotipos ni diseños de otros (Pantone, periódicos, la Academia) como si fueran propios o como reclamo.</li>
+    <li><b>Citas.</b> Breves, con el nombre del autor y la obra. Nunca frases «atribuidas» sin comprobar.</li>
+    <li><b>Seguidores.</b> No se compran seguidores ni se usan programas que siguen, comentan o escriben mensajes de forma automática. Tampoco se contacta con nadie con un pretexto falso.</li>
+  </ol>
+  <p>Esto es una guía práctica, no un asesoramiento jurídico. Antes de un sorteo importante o de una campaña de pago conviene consultarlo con un abogado.</p>
+</details>`;
+
+function pintar() {
+  const v = votos(), sec = SECC[tab];
+  const de = (l) => ({ sin: l.filter((i) => !v[i.id]), si: l.filter((i) => v[i.id] > 0), no: l.filter((i) => v[i.id] < 0), todas: l });
+  const g = de(sec.lista);
+  if (!filtro) filtro = g.sin.length ? "sin" : "si";
+  const total = de(TODAS);
+  const lista = g[filtro].filter((i) => !serie || i.serie === serie).sort((a, b) => b.v - a.v);
+  const y = scrollY;
+  $main.innerHTML = `
+    <h1>Instagram</h1>
+    <p class="sub">${TODAS.length} ideas para la cuenta de Ortografía10, ordenadas de más a menos virales. En cada una te digo si la veo viral y por qué. Clasifícalas con «Me gusta» o «No me gusta». Te quedan ${total.sin.length} por clasificar; te gustan ${total.si.length} y has descartado ${total.no.length}.</p>
+    ${LEGAL}
+    <nav class="tabs">${Object.entries(SECC).map(([k, s]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${s.n}<small>${de(s.lista).sin.length} por clasificar</small></button>`).join("")}</nav>
+    <div class="pegado">
+      <div class="filtros">${[["sin", "Por clasificar"], ["si", "Me gustan"], ["no", "No me gustan"], ["todas", "Todas"]].map(([k, n]) => `<button data-f="${k}" class="${filtro === k ? "on" : ""}">${n} (${g[k].length})</button>`).join("")}</div>
+      <div class="filtros fino">${SERIES.map(([k, n]) => { const c = g[filtro].filter((i) => !k || i.serie === k).length; return `<button data-s="${k}" class="${serie === k ? "on" : ""}">${n} (${c})</button>`; }).join("")}</div>
+    </div>
+    <p class="formato">${sec.formato}</p>
+    ${lista.length ? lista.map((i) => tarjeta(i, sec)).join("") : `<p class="vacio">${filtro === "sin" ? (serie ? "No queda ninguna por clasificar en esta serie." : "Ya las has clasificado todas.") : filtro === "si" ? "Todavía no has marcado ninguna con «Me gusta»." : filtro === "no" ? "Todavía no has descartado ninguna." : "No hay ninguna en esta serie."}</p>`}`;
+  scrollTo(0, y);
+}
+
+$main.addEventListener("click", (e) => {
+  const b = e.target.closest("button"), maq = e.target.closest("[data-maq]");
+  if (b && b.dataset.tab) { tab = b.dataset.tab; ls.set("igtab", tab); filtro = null; serie = ""; pintar(); scrollTo(0, 0); return; }
+  if (b && b.dataset.f) { filtro = b.dataset.f; pintar(); return; }
+  if (b && b.dataset.s != null) { serie = b.dataset.s; pintar(); return; }
+  if (b && b.dataset.voto) {
+    const art = b.closest(".idea"), id = art.dataset.id, nuevo = votar(id, +b.dataset.voto);
+    art.querySelectorAll(".voto").forEach((x) => x.classList.toggle("on", +x.dataset.voto === nuevo));
+    toast(nuevo > 0 ? "Guardada en «Me gustan»" : nuevo < 0 ? "Guardada en «No me gustan»" : "Voto quitado");
+    const sale = (filtro === "sin" && nuevo) || (filtro === "si" && nuevo <= 0) || (filtro === "no" && nuevo >= 0);
+    if (sale) { art.classList.add("fuera"); setTimeout(pintar, 450); } else setTimeout(pintar, 450);
+    return;
+  }
+  if (maq) {
+    const id = maq.dataset.maq, idea = TODAS.find((i) => i.id === id), n = idea.s.length;
+    if (n < 2) return;
+    const paso = b && b.dataset.paso ? +b.dataset.paso : e.target.closest(".lam") ? 1 : 0;
+    if (!paso) return;
+    pos[id] = b ? Math.max(0, Math.min(n - 1, (pos[id] || 0) + paso)) : ((pos[id] || 0) + 1) % n;
+    const sec = Object.values(SECC).find((s) => s.lista.includes(idea));
+    maq.outerHTML = maqueta(idea, sec);
+  }
+});
+
+pintar();
+vaciarCola();
+cargarServidor().then((cambia) => { if (cambia) pintar(); });

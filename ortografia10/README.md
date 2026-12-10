@@ -187,3 +187,16 @@ Contenido nuevo en archivos aparte, para no tocar los originales:
   `orillas`, `mito`, `unatilde`), que `app.js` añade a `TIPOS`.
 
 Cada pestaña tiene filtros «Nuevos» y «Versiones 2» para verlos aparte.
+
+## Sección Instagram (`instagram/`)
+
+Botón «Instagram» en la portada, junto a «App» y «App 2». Página propia
+(`instagram/index.html` + `app.js`) con ideas de contenido para la cuenta
+de Instagram en tres apartados: Reels (`reels.js`), Stories (`stories.js`)
+y Post (`posts.js`). Cada idea lleva una maqueta en blanco y negro (escenas
+o láminas en el campo `s`), su potencial viral de 1 a 10 con el motivo,
+cómo se hace, el texto que la acompaña y, si hace falta, la nota legal.
+Se clasifican con «Me gusta» / «No me gusta»; los votos van a
+`ortografia10_votos` con tipo `ig:<id>` (1, -1 o 0 = voto quitado) y cuenta
+el último voto, venga del dispositivo que venga (menos el de pruebas).
+Para añadir ideas basta con añadir objetos a esos tres archivos.

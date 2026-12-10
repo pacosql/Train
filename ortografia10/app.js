@@ -2351,7 +2351,7 @@ function inicio() {
   const hoy = s.hoyFecha === new Date().toISOString().slice(0, 10) ? s.hoy || 0 : 0;
   const nUp = Object.values(v).filter((x) => x > 0).length, nDown = Object.values(v).filter((x) => x === -1).length;
   $main.innerHTML = `
-    <div class="fila" style="margin-bottom:18px"><a class="btn neg big" href="app/" style="text-decoration:none">App</a><a class="btn big" href="app2/" style="text-decoration:none">App 2: retos</a></div>
+    <div class="fila" style="margin-bottom:18px"><a class="btn neg big" href="app/" style="text-decoration:none">App</a><a class="btn big" href="app2/" style="text-decoration:none;color:#000">App 2: retos</a><a class="btn big" href="instagram/" style="text-decoration:none;color:#000">Instagram</a></div>
     <h2>Aprende ortografía jugando</h2>
     <p class="sub">Rondas de ${RONDA} ejercicios de ${TIPOS.length} tipos distintos. Si fallas, te explico la regla.</p>
     ${retoHTML()}
