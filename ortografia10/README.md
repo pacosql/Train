@@ -200,3 +200,7 @@ Se clasifican con «Me gusta» / «No me gusta»; los votos van a
 `ortografia10_votos` con tipo `ig:<id>` (1, -1 o 0 = voto quitado) y cuenta
 el último voto, venga del dispositivo que venga (menos el de pruebas).
 Para añadir ideas basta con añadir objetos a esos tres archivos.
+
+Apartado «Imitar» (`refs.js`): cuentas conocidas cuya fórmula se puede
+adaptar (qué hacen, por qué funciona, cómo la adaptamos, enlace a la cuenta).
+La maqueta es siempre nuestra versión; no se alojan capturas de terceros.
