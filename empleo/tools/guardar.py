@@ -517,7 +517,7 @@ def correos(path):
     tipo: aplicada | rechazada | entrevista | oferta. Busca la oferta de esa empresa (por puesto, o la única
     candidata); si no la encuentra con seguridad, lo guarda en empleo_candidaturas por empresa."""
     items = json.load(open(path))
-    rows = api("GET", "empleo_ofertas?select=id,empresa,puesto,decision,aplicada_en,resultado")
+    rows = api("GET", "empleo_ofertas?select=id,empresa,puesto,decision,aplicada_en,resultado,activa")
     log = []
     for it in items:
         emp, pto, tipo = it["empresa"], it.get("puesto") or "", it["tipo"]
@@ -536,6 +536,11 @@ def correos(path):
             pool = [r for r in de_emp if (r["decision"] in ("aplicar", "aplicar_detalle") if tipo == "aplicada" else r["decision"] == "aplicada")]
             if len(pool) == 1:
                 cand = pool
+            elif tipo == "aplicada" and not pool:
+                # Sin ninguna marcada «Aplicar»: si la empresa solo tiene UNA oferta abierta sin clasificar, es esa.
+                pend = [r for r in de_emp if r["decision"] == "pendiente" and r.get("activa") is not False]
+                if len(pend) == 1:
+                    cand = pend
         if cand:
             o = cand[0]
             if tipo == "aplicada":
