@@ -14,7 +14,7 @@ import { quitarTildes, silabear, analizar, explicarTilde, marcarTonica } from ".
 import { catDe, registrarNota, sembrarNota, pintarNota } from "./nota.js?v=__BUILD_ID__";
 import { IDEAS, CATS_IDEAS } from "./ideas.js?v=__BUILD_ID__";
 import { CITAS } from "./citas.js?v=__BUILD_ID__";
-import { JUEGOS, jugar, prepararJuegos, sonidoActivo } from "./juegos.js?v=__BUILD_ID__";
+import { JUEGOS, VIRALES, jugar, prepararJuegos, sonidoActivo } from "./juegos.js?v=__BUILD_ID__";
 import { tipos2 } from "./ejercicios2.js?v=__BUILD_ID__";
 
 const CFG = window.ORTOGRAFIA10_CONFIG;
@@ -2510,21 +2510,25 @@ function resumen() {
 // ------------------------------------------------------------ juegos arcade (juegos.js)
 // Como Ejercicios: se juega y se vota Sí/No (1-5). Voto en ortografia10_votos con tipo "juego:<id>".
 let filtroJ = "todos", jAbierto = null;
+window.addEventListener("o10-voto", (e) => { try { votar(e.detail.tipo, e.detail.accion); } catch {} });
 const recJ = (id) => ls.get("jrec." + id, 0);
 function juegosVista() {
   const v = votos(), voto = (j) => v["juego:" + j.id] || 0;
-  const grupos = { todos: JUEGOS, v2: JUEGOS.filter((j) => j.v2), nuevos: JUEGOS.filter((j) => j.nuevo === 2 && !j.v2), sin: JUEGOS.filter((j) => !voto(j)), si: JUEGOS.filter((j) => voto(j) > 0), no: JUEGOS.filter((j) => voto(j) === -1) };
+  const grupos = { todos: JUEGOS, v2: JUEGOS.filter((j) => j.v2), color: JUEGOS.filter((j) => j.nuevo === 3), nuevos: JUEGOS.filter((j) => j.nuevo === 2 && !j.v2), sin: JUEGOS.filter((j) => !voto(j)), si: JUEGOS.filter((j) => voto(j) > 0), no: JUEGOS.filter((j) => voto(j) === -1) };
   const lista = grupos[filtroJ] || JUEGOS;
   const tarjeta = (j) => `<div class="tarjeta ${voto(j) > 0 ? "like" : voto(j) === -1 ? "dislike" : ""}">
-      <h3>${esc(j.n)}${j.v2 ? ` <span class="jdest">versión 2</span>` : j.nuevo === 2 ? ` <span class="jdest">nuevo</span>` : ""}</h3>
+      <h3>${esc(j.n)}${j.nuevo === 3 ? ` <span class="jdest" style="background:#ffe600">en color</span>` : j.v2 ? ` <span class="jdest">versión 2</span>` : j.nuevo === 2 ? ` <span class="jdest">nuevo</span>` : ""}</h3>
       ${j.v2 ? `<div class="orig">${j.id === "pluma" ? "Otra versión" : "Mejora"} de «${esc((JUEGOS.find((x) => x.id === j.v2) || {}).n || "")}», que marcaste con Sí. El original sigue en la lista para comparar.</div>` : ""}
       <div class="orig">${esc(j.mec)}. Practica: ${esc(temaFrase(j.tema))}</div>
       <p>${esc(j.desc)}</p><p class="ej">Ejemplo: ${esc(j.ej)}</p>
       <div class="pie"><button class="probar" data-jj="${j.id}">Jugar</button>${recJ(j.id) ? `<small>Récord: ${recJ(j.id)}</small>` : ""}${botonesVoto("juego:" + j.id, voto(j))}</div></div>`;
   $main.innerHTML = `
     <h2>Juegos</h2>
-    <p class="sub">${JUEGOS.length} juegos arcade con palabras en movimiento: caen, suben, vuelan, nadan y se disparan. Todos tienen vidas o reloj, combo (a partir de cinco aciertos seguidos, puntos dobles; de diez, triples), niveles que aceleran y récord. El 9 de diciembre entraron ${grupos.nuevos.length} juegos nuevos y ${grupos.v2.length} versiones de los que marcaste con Sí (filtros «Nuevos» y «Versiones 2»). Juega y di Sí o No; con Sí puntúas de 1 a 5. Llevas ${grupos.si.length + grupos.no.length} de ${JUEGOS.length} valorados.</p>
-    <div class="filtros">${[["todos", "Todos"], ["nuevos", "Nuevos"], ["v2", "Versiones 2"], ["sin", "Sin valorar"], ["si", "Sí"], ["no", "No"]].map(([k, n]) => `<button data-fj="${k}" class="${filtroJ === k ? "on" : ""}">${n} ${grupos[k].length}</button>`).join("")}</div>
+    <p class="sub">${JUEGOS.length} juegos arcade con palabras en movimiento: caen, suben, vuelan, nadan y se disparan. Todos tienen vidas o reloj, combo (a partir de cinco aciertos seguidos, puntos dobles; de diez, triples), niveles que aceleran y récord. El 10 de diciembre entraron ${grupos.color.length} juegos en color (filtro «En color»): el Marcianos rehecho, con 25 versiones, y cinco que toman la mecánica de grandes juegos adictivos. El 9 de diciembre entraron ${grupos.nuevos.length} juegos nuevos y ${grupos.v2.length} versiones de los que marcaste con Sí (filtros «Nuevos» y «Versiones 2»). Juega y di Sí o No; con Sí puntúas de 1 a 5. Llevas ${grupos.si.length + grupos.no.length} de ${JUEGOS.length} valorados.</p>
+    <details class="jviral" open><summary>Los juegos más adictivos de la historia y su versión aquí</summary>
+      <p>La mecánica de cada juego famoso (lo que haces con el dedo) y el juego de Ortografía10 que la usa. En amarillo, los de esta tanda. Toca un nombre para jugar.</p>
+      <ul>${VIRALES.map(([t, a, ids]) => `<li><span><i>${esc(t)}</i> <small>(${a})</small></span>${ids.map((id) => JUEGOS.find((x) => x.id === id)).filter(Boolean).map((j) => `<button data-jj="${j.id}" class="${j.nuevo === 3 ? "jv-n" : ""}">${esc(j.n)}</button>`).join("")}</li>`).join("")}</ul></details>
+    <div class="filtros">${[["todos", "Todos"], ["color", "En color"], ["nuevos", "Nuevos"], ["v2", "Versiones 2"], ["sin", "Sin valorar"], ["si", "Sí"], ["no", "No"]].map(([k, n]) => `<button data-fj="${k}" class="${filtroJ === k ? "on" : ""}">${n} ${grupos[k].length}</button>`).join("")}</div>
     <p class="quedan"><button class="jsonido" id="jsnd">${sonidoActivo() ? "Sonido activado: quitar" : "Sonido desactivado: poner"}</button></p>
     ${lista.length ? lista.map(tarjeta).join("") : `<p class="sub">Ninguno todavía.</p>`}`;
   $main.querySelectorAll("[data-fj]").forEach((b) => b.onclick = () => { filtroJ = b.dataset.fj; juegosVista(); });

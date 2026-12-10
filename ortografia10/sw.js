@@ -26,6 +26,7 @@ const SHELL = [
   "./citas2.js",
   "./juegos.js",
   "./juegos2.js",
+  "./juegos3.js",
   "./ejercicios2.js",
   "./datos.json",
   "./fonts/poppins-800.woff2",
