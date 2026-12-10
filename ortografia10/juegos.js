@@ -1295,7 +1295,7 @@ JUEGOS.push(...juegos2({ banco: () => banco(), reglaLarga: (c) => (D.C[c] ? D.C[
 
 // ------------------------------------------------------------ API
 // Tanda del 10 de diciembre (en color): el Marcianos nuevo va el primero.
-{ const j3 = juegos3({ bm, par, tp, hu, regla, fBM, sonido, rnd, pick, shuffle, clamp, escH }); JUEGOS.unshift(j3[0]); JUEGOS.push(...j3.slice(1)); }
+{ const j3 = juegos3({ bm, par, tp, hu, regla, xTipo, fBM, sonido, swipe, rnd, pick, shuffle, clamp, escH }); JUEGOS.unshift(j3[0]); JUEGOS.push(...j3.slice(1)); }
 export function prepararJuegos(datos) { D = datos; banco(); }
 export function jugar(el, j) {
   banco(); const G = motor(el, j);

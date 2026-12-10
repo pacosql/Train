@@ -92,6 +92,18 @@ const CSS = `
 @keyframes c-late { 50% { border-radius: 44% 52% 46% 54% / 54% 46% 56% 44% !important; } }
 .c-flota { border: 2px solid #111; border-radius: 14px !important; padding: 4px 10px; font-weight: 700; font-size: 15px; background: #fff; }
 .c-flota.c-y { background: #ffe600; } .c-flota.c-b { background: #58c7ff; } .c-flota.c-g { background: #9dff6a; } .c-flota.c-r { background: #ffb3de; }
+.c-pilar { background: repeating-linear-gradient(45deg, #ffd84d 0 8px, #f5c400 8px 16px); border: 2px solid #111; }
+.c-come { border: 2px solid #111; } .c-mini { font-size: 13px; padding: 3px 6px; }
+.c-burb { font-size: 16px; padding: 8px 12px; border-radius: 20px !important; }
+.c-bolaL { width: 34px; height: 34px; font-size: 18px; border-radius: 50% !important; }
+.c-celda { background: rgba(0,0,0,.06); border: 1px dashed #999; }
+.c-fus { display: grid; place-items: center; border: 2px solid #111; background: #fff; font-weight: 700; font-size: 14px; z-index: 2; box-shadow: 2px 3px 0 rgba(0,0,0,.2); overflow: hidden; }
+.c-fus.c-let { background: #ffe600; font-family: "P10", var(--sans); font-weight: 800; font-size: 26px; } .c-fus.c-let.c-b { background: #58c7ff; }
+.c-fus.c-malo { background: #ff8a8a; text-decoration: line-through; }
+.c-disco { border-radius: 50% !important; border: 3px solid #111; transform-origin: 50% 50%; z-index: 2; }
+.c-disco b { position: absolute; left: 0; right: 0; top: 50%; margin-top: -9px; text-align: center; font-size: 14px; }
+.c-disco i { position: absolute; left: 50%; top: 50%; width: 6px; height: 30px; margin: -15px 0 0 -3px; background: #1b2a6b; border: 1px solid #111; }
+.c-cartel { font-size: 22px; padding: 6px 14px; background: #fff; }
 .jviral { border: 2px solid #000; padding: 10px 12px; margin: 0 0 14px; }
 .jviral summary { font-family: "P10", var(--sans); font-weight: 800; font-size: 17px; cursor: pointer; }
 .jviral p { margin: 8px 0; font-size: 14px; }
@@ -123,6 +135,10 @@ export const VIRALES = [
   ["Asteroids y Missile Command", "1979 y 1980", ["meteoritos"]],
   ["Duck Hunt", "1984", ["platos"]],
   ["Among Us", "2018", ["intruso"]],
+  ["Pac-Man", "1980", ["comefaltas"]],
+  ["Puzzle Bobble y Bubble Shooter", "1994", ["burbujas3"]],
+  ["2048 y Suika Game", "2014 y 2021", ["fusion"]],
+  ["Knife Hit", "2018", ["disco", "diana", "diana2"]],
 ];
 
 // 25 versiones de Marcianos: [nombre, fondo, arma, enemigo, efecto al acertar, movimiento, colores de enemigo, color del texto, tinta]
@@ -159,7 +175,7 @@ const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem("o10." + 
 const lsSet = (k, v) => { try { localStorage.setItem("o10." + k, JSON.stringify(v)); } catch {} };
 
 export function juegos3(K) {
-  const { bm, par, tp, hu, regla, fBM, sonido, rnd, pick, shuffle, clamp, escH } = K;
+  const { bm, par, tp, hu, regla, fBM, sonido, swipe, rnd, pick, shuffle, clamp, escH } = K;
   if (typeof document !== "undefined" && !document.getElementById("j3css")) { const st = document.createElement("style"); st.id = "j3css"; st.textContent = CSS; document.head.appendChild(st); }
   const corta = (fam, max = 9) => { let d = bm(fam); for (let q = 0; q < 20 && d.txt.length > max; q++) d = bm(fam); return d; };
   const parCorto = (max = 9) => { let p = par(); for (let q = 0; q < 30 && Math.max(p.w.length, p.alt.length) > max; q++) p = par(); return p; };
@@ -508,6 +524,167 @@ export function juegos3(K) {
             const bx = b.x + b.r, by = b.y + b.r, d = Math.hypot(x - bx, y - by), vb = 46 + G.nivel * 7; G.mueve(b, b.x + ((x - bx) / (d || 1)) * vb * dt, b.y + ((y - by) / (d || 1)) * vb * dt);
             if (inm <= 0 && d < r + b.r - 6) { inm = 1.5; G.golpe(x - 20, y - 40, "¡Borrón!"); if (G.acabado) return; r = Math.max(14, r - 4); talla(); G.mueve(b, x < W / 2 ? W + 20 : -60, y < H / 2 ? H + 20 : -60); }
           }
+        });
+      },
+    },
+
+    // ====================================================================== COMEFALTAS (laberinto con persecución)
+    {
+      id: "comefaltas", nuevo: 3, color: true, n: "Comefaltas", mec: "Laberinto con persecución", tema: "Bien o mal escrita",
+      desc: "Recorres un cuaderno con pasillos comiéndote las palabras bien escritas. La gota azul avanza sola: desliza el dedo (o usa los botones) para girar. Dos borrones rojos te persiguen: si te alcanzan, pierdes una vida. Si te comes una palabra mal escrita, también. Cuando no quedan palabras buenas, entra otra tanda y los borrones corren más.",
+      ej: "En el pasillo de arriba está «hacer» y en el de abajo «aser»: subes a por «hacer».",
+      run(G) {
+        const { W, H } = G, C = 5, F = 7, cw = W / C, ch = H / F, libre = (c, f) => c >= 0 && f >= 0 && c < C && f < F && !(c % 2 && f % 2);
+        G.z.classList.add("jcolor", "f-cuadricula");
+        for (let f = 1; f < F; f += 2) for (let c = 1; c < C; c += 2) { const m = G.spr("", "c-pilar", c * cw + 6, f * ch + 6); m.style.width = cw - 12 + "px"; m.style.height = ch - 12 + "px"; }
+        const DIR = { d: [1, 0], i: [-1, 0], a: [0, -1], b: [0, 1] }; let pal = [], inm = 0;
+        const mk = (cls, c, f, v) => { const s = G.spr("", cls); s.w = s.h = 30; return { s, c, f, x: c, y: f, dir: null, v }; };
+        const yo = mk("c-gota c-come", 2, 6, 3.1); yo.s.style.width = yo.s.style.height = "30px"; let quiero = null;
+        const malos = [mk("c-borron", 0, 0, 1.5), mk("c-borron", 4, 0, 1.5)]; malos.forEach((m) => (m.s.style.width = m.s.style.height = "30px"));
+        const tanda = () => {
+          pal.forEach((o) => o.s.remove()); pal = [];
+          const celdas = shuffle([...Array(C * F).keys()].map((k) => [k % C, Math.floor(k / C)]).filter(([c, f]) => libre(c, f) && Math.abs(c - yo.c) + Math.abs(f - yo.f) > 1)).slice(0, 6);
+          celdas.forEach(([c, f], i) => { let d = corta(null, 7); for (let q = 0; q < 30 && d.bien !== i < 4; q++) d = corta(null, 7); const s = G.spr(d.txt, "c-flota c-mini " + ["c-y", "c-b", "c-g", "c-r"][i % 4]); G.mueve(s, c * cw + (cw - s.w) / 2, f * ch + (ch - s.h) / 2); pal.push({ s, d, c, f }); });
+        };
+        const paso = (o, dt, elige) => {
+          let resto = o.v * dt;
+          while (resto > 0) {
+            if (!o.dir || (o.x === o.c && o.y === o.f)) { const d = elige(o); if (!d) return; o.dir = d; o.c += d[0]; o.f += d[1]; }
+            const dx = o.c - o.x, dy = o.f - o.y, L = Math.abs(dx) + Math.abs(dy), m = Math.min(L, resto); o.x += Math.sign(dx) * m; o.y += Math.sign(dy) * m; resto -= m; if (L > resto + m) break;
+          }
+        };
+        const eligeYo = (o) => { const q = quiero && DIR[quiero]; if (q && libre(o.c + q[0], o.f + q[1])) return q; if (o.dir && libre(o.c + o.dir[0], o.f + o.dir[1])) return o.dir; return null; };
+        const eligeMalo = (o) => { let ops = Object.values(DIR).filter((d) => libre(o.c + d[0], o.f + d[1])); const sinVolver = ops.filter((d) => !o.dir || d[0] !== -o.dir[0] || d[1] !== -o.dir[1]); if (sinVolver.length) ops = sinVolver; if (Math.random() < 0.25) return pick(ops); return ops.sort((a, b) => Math.hypot(o.c + a[0] - yo.x, o.f + a[1] - yo.y) - Math.hypot(o.c + b[0] - yo.x, o.f + b[1] - yo.y))[0]; };
+        const pinta = (o) => G.mueve(o.s, o.x * cw + cw / 2 - 15, o.y * ch + ch / 2 - 15);
+        swipe(G, (d) => { if (d) quiero = d; });
+        G.botones(["Izquierda", "Arriba", "Abajo", "Derecha"], (i) => (quiero = "iabd"[i]), "jmuni");
+        G.teclas({ ArrowLeft: () => (quiero = "i"), ArrowRight: () => (quiero = "d"), ArrowUp: () => (quiero = "a"), ArrowDown: () => (quiero = "b") });
+        G.regla("Cómete las bien escritas y esquiva los borrones"); tanda();
+        G.loop((dt) => {
+          paso(yo, dt, eligeYo); pinta(yo); inm -= dt; yo.s.style.opacity = inm > 0 ? 0.45 : 1;
+          for (const m of malos) {
+            m.v = 1.5 + G.nivel * 0.14; if (G.t > 1.5) paso(m, dt, eligeMalo); pinta(m);
+            if (inm <= 0 && Math.hypot(m.x - yo.x, m.y - yo.y) < 0.55) { inm = 1.6; G.golpe(yo.x * cw, yo.y * ch, "¡Borrón!"); if (G.acabado) return; malos.forEach((q, k) => { q.c = q.x = k ? 4 : 0; q.f = q.y = yo.f > 3 ? 0 : 6; q.dir = null; }); }
+          }
+          for (const o of pal.slice()) if (Math.hypot(o.c - yo.x, o.f - yo.y) < 0.4) {
+            pal.splice(pal.indexOf(o), 1);
+            if (o.d.bien) { G.bien(1, o.s.x, o.s.y); G.quita(o.s, "jok"); } else { G.mal(fBM(o.d), o.s.x, o.s.y); G.quita(o.s, "jmalq"); if (G.acabado) return; }
+          }
+          if (!pal.some((o) => o.d.bien)) { G.puntos += 2; G.hud(); G.texto("Tanda limpia: +2", W / 2 - 70, H / 2); G.nivel++; tanda(); }
+        });
+      },
+    },
+
+    // ====================================================================== BURBUJAS DE LETRAS (apuntar y lanzar)
+    {
+      id: "burbujas3", nuevo: 3, color: true, n: "Burbujas de letras", mec: "Apuntar, lanzar y rebotar en las paredes", tema: "b y v, g y j, ll e y, la hache",
+      desc: "Bajan burbujas con palabras a las que les falta una letra. Abajo tienes la letra que toca lanzar: arrastra el dedo para apuntar (la línea de puntos enseña el tiro, que rebota en las paredes) y suelta. Si la letra encaja en la burbuja que tocas, explota; si no, es un fallo y la burbuja sigue bajando. Si una burbuja llega a la línea de abajo, pierdes una vida.",
+      ej: "Tienes la «v» y bajan «_aca» y «ca_allo»: apuntas a «_aca».",
+      run(G) {
+        const { W, H } = G, OX = W / 2, OY = H - 30; let burb = [], tiro = null, ang = -Math.PI / 2, acc = 9, fam = "BV", hechos = 0, carga = null, apuntando = false;
+        G.z.classList.add("jcolor", "f-cielo");
+        const FAMS = ["BV", "GJ", "H", "LLY"], NOM = { BV: "b y v", GJ: "g y j", H: "la hache", LLY: "ll e y" };
+        const linea = G.spr("", "c-tope", 0, OY - 34); linea.style.width = W + "px";
+        const guia = [...Array(9)].map(() => G.spr("", "jpunto"));
+        const base = G.spr("", "c-pieza", OX - 22, OY - 22);
+        const recarga = () => { if (!burb.length) return (carga = null, base.textContent = ""); const d = pick(burb).d; carga = Math.random() < 0.75 ? d.ok : pick(d.ops); if (!burb.some((b) => b.d.ok === carga)) carga = d.ok; base.textContent = carga === "" ? "sin h" : carga; base.classList.toggle("c-peq", carga === ""); };
+        const nueva = () => { let d = hu(fam); for (let q = 0; q < 40 && (d.w.length > 8 || burb.some((b) => b.d.w === d.w)); q++) d = hu(fam); const s = G.spr(`${escH(d.pre)}<span class="jgap">_</span>${escH(d.post)}`, "c-flota c-burb " + pick(["c-y", "c-b", "c-g", "c-r"]), 0, 0, true); let x = 0; for (let q = 0; q < 20; q++) { x = 6 + rnd(Math.max(1, W - s.w - 12)); if (!burb.some((b) => b.s.y < 50 && x < b.s.x + b.s.w + 6 && x + s.w + 6 > b.s.x)) break; } G.mueve(s, x, -s.h); burb.push({ s, d }); if (carga == null) recarga(); };
+        const apunta2 = (e) => { const p = G.xy(e); ang = clamp(Math.atan2(Math.min(p.y, OY - 20) - OY, p.x - OX), -Math.PI + 0.25, -0.25); };
+        G.z.addEventListener("pointerdown", (e) => { apuntando = true; apunta2(e); }); G.z.addEventListener("pointermove", (e) => { if (apuntando) apunta2(e); });
+        G.z.addEventListener("pointerup", () => { if (!apuntando) return; apuntando = false; if (tiro || carga == null || G.acabado) return; const s = G.spr(carga === "" ? "sin h" : carga, "c-pieza c-bolaL" + (carga === "" ? " c-peq" : ""), OX - 17, OY - 17); tiro = { s, letra: carga, vx: Math.cos(ang) * 640, vy: Math.sin(ang) * 640 }; base.textContent = ""; sonido(480, 0.04, "square"); });
+        G.ctl.innerHTML = ""; G.regla(`Ronda de ${NOM[fam]}: lanza la letra a la palabra donde encaja`);
+        G.loop((dt) => {
+          acc += dt; if (acc > Math.max(1.5, 3.2 - G.nivel * 0.2) && burb.length < 6) { acc = 0; nueva(); }
+          guia.forEach((g, i) => { let x = OX + Math.cos(ang) * (30 + i * 26), y = OY + Math.sin(ang) * (30 + i * 26); if (x < 0) x = -x; if (x > W) x = 2 * W - x; g.style.opacity = tiro ? 0 : 1; G.mueve(g, x - 2, y - 2); });
+          for (const b of burb.slice()) {
+            G.mueve(b.s, b.s.x, b.s.y + (11 + G.nivel * 2.2) * dt);
+            if (b.s.y + b.s.h > OY - 34) { burb.splice(burb.indexOf(b), 1); G.fallos.push({ m: "", b: b.d.w, p: K.regla(b.d.c) }); G.quita(b.s, "jmalq"); G.golpe(b.s.x, OY - 70, "¡Llegó abajo!"); if (G.acabado) return; if (!tiro) recarga(); }
+          }
+          if (tiro) {
+            const s = tiro.s; let x = s.x + tiro.vx * dt, y = s.y + tiro.vy * dt; if (x < 0) { x = 0; tiro.vx = Math.abs(tiro.vx); } if (x > W - 34) { x = W - 34; tiro.vx = -Math.abs(tiro.vx); } G.mueve(s, x, y);
+            const b = burb.find((b) => x + 28 > b.s.x && x + 6 < b.s.x + b.s.w && y + 28 > b.s.y && y + 6 < b.s.y + b.s.h);
+            if (b) {
+              if (tiro.letra === b.d.ok) { burb.splice(burb.indexOf(b), 1); b.s.textContent = b.d.w; G.bien(1, b.s.x, b.s.y); G.quita(b.s, "jok"); hechos++; if (hechos % 6 === 0) { fam = FAMS[(hechos / 6) % FAMS.length]; burb.forEach((q) => q.s.remove()); burb = []; acc = 9; G.regla(`Ronda de ${NOM[fam]}: lanza la letra a la palabra donde encaja`); } }
+              else G.mal({ m: b.d.pre + tiro.letra + b.d.post + (tiro.letra === "" ? " (sin h)" : ""), b: b.d.w, p: K.regla(b.d.c) }, b.s.x, b.s.y);
+              s.remove(); tiro = null; if (G.acabado) return; recarga();
+            } else if (y < -40) { s.remove(); tiro = null; recarga(); }
+          }
+        });
+      },
+    },
+
+    // ====================================================================== FUSIÓN (deslizar y fundir fichas)
+    {
+      id: "fusion", nuevo: 3, color: true, vidas: 0, n: "Fusión", mec: "Deslizar el tablero para fundir fichas", tema: "b y v, g y j o ll e y, según la partida",
+      desc: "Un tablero de cuatro por cuatro con dos clases de fichas: palabras con un hueco (blancas) y letras sueltas (de color). Desliza el dedo y todas las fichas resbalan hacia ese lado. Si una letra choca con una palabra donde encaja, se funden, la palabra se completa y desaparece. Si choca con una palabra donde no encaja, se convierte en un borrón rojo que estorba para siempre. Dos letras iguales se funden en una. Tras cada movimiento entra una ficha nueva: la partida acaba cuando el tablero se llena.",
+      ej: "Tienes «_aca» a la izquierda y una «v» en la misma fila: deslizas a la izquierda y se funden en «vaca».",
+      run(G) {
+        const N = 4, { W, H } = G, T = Math.min(W, H - 20) / N, X0 = (W - T * N) / 2, Y0 = (H - T * N) / 2, fam = pick(["BV", "GJ", "LLY"]), LET = { BV: ["b", "v"], GJ: ["g", "j"], LLY: ["ll", "y"] }[fam];
+        G.z.classList.add("jcolor", "f-folio"); let g = [...Array(N)].map(() => Array(N).fill(null)), bloqueo = false;
+        for (let f = 0; f < N; f++) for (let c = 0; c < N; c++) { const s = G.spr("", "c-celda", X0 + c * T + 3, Y0 + f * T + 3); s.style.width = s.style.height = T - 6 + "px"; }
+        const pon = (t, c, f) => { G.mueve(t.s, X0 + c * T + 5, Y0 + f * T + 5); };
+        const crea = (tipo, c, f) => {
+          let t;
+          if (tipo === "p") { let d = hu(fam); for (let q = 0; q < 60 && (d.w.length > 7 || !LET.includes(d.ok) || g.flat().some((x) => x && x.d && x.d.w === d.w)); q++) d = hu(fam); t = { tipo, d, s: G.spr(`<span>${escH(d.pre)}<span class="jgap">_</span>${escH(d.post)}</span>`, "c-fus", 0, 0, true) }; }
+          else { const pals = g.flat().filter((x) => x && x.tipo === "p"); const l = pals.length && Math.random() < 0.7 ? pick(pals).d.ok : pick(LET); t = { tipo, l, s: G.spr(l, "c-fus c-let" + (l === LET[0] ? "" : " c-b")) }; }
+          t.s.style.width = t.s.style.height = T - 10 + "px"; t.s.style.transition = "transform .11s linear"; g[f][c] = t; pon(t, c, f); return t;
+        };
+        const entra = () => { const lib = []; g.forEach((r, f) => r.forEach((x, c) => !x && lib.push([c, f]))); if (!lib.length) return; const np = g.flat().filter((x) => x && x.tipo === "p").length, nl = g.flat().filter((x) => x && x.tipo === "l").length; const [c, f] = pick(lib); crea(np <= nl ? "p" : "l", c, f); };
+        const hayJugada = () => { for (let f = 0; f < N; f++) for (let c = 0; c < N; c++) { const a = g[f][c]; if (!a) return true; for (const [dc, df] of [[1, 0], [0, 1]]) { const b = g[f + df] && g[f + df][c + dc]; if (b && a.tipo !== "x" && b.tipo !== "x" && (a.tipo !== b.tipo || (a.tipo === "l" && a.l === b.l))) return true; } } return false; };
+        const mover = (dir) => {
+          if (bloqueo || G.acabado || !dir) return; const [dc, df] = { d: [1, 0], i: [-1, 0], a: [0, -1], b: [0, 1] }[dir]; let movido = false; const fuera = [];
+          const orden = [...Array(N).keys()]; const cs = dc > 0 ? orden.slice().reverse() : orden, fs = df > 0 ? orden.slice().reverse() : orden;
+          for (const f of fs) for (const c of cs) {
+            const t = g[f][c]; if (!t || t.tipo === "x") continue; let c2 = c, f2 = f;
+            while (g[f2 + df] && c2 + dc >= 0 && c2 + dc < N && !g[f2 + df][c2 + dc]) { c2 += dc; f2 += df; }
+            const o = g[f2 + df] && c2 + dc >= 0 && c2 + dc < N ? g[f2 + df][c2 + dc] : null;
+            if (o && !o.fundida && o.tipo !== "x" && (o.tipo !== t.tipo || (t.tipo === "l" && o.l === t.l))) {
+              g[f][c] = null; pon(t, c2 + dc, f2 + df); movido = true;
+              if (t.tipo === "l" && o.tipo === "l") { fuera.push(t.s); o.fundida = true; }
+              else {
+                const p = t.tipo === "p" ? t : o, l = t.tipo === "l" ? t : o, x = X0 + (c2 + dc) * T, y = Y0 + (f2 + df) * T;
+                if (l.l === p.d.ok) { g[f2 + df][c2 + dc] = null; p.s.textContent = p.d.w; p.s.classList.add("c-hecha"); fuera.push(t.s, o.s); G.bien(1, x, y); }
+                else { apunta(G, { m: p.d.pre + l.l + p.d.post, b: p.d.w, p: regla(p.d.c) }, x, y); fuera.push(l.s); p.tipo = "x"; p.fundida = true; p.s.textContent = p.d.pre + l.l + p.d.post; p.s.classList.add("c-malo"); g[f2 + df][c2 + dc] = p; if (p === t) pon(p, c2 + dc, f2 + df); }
+              }
+            } else if (c2 !== c || f2 !== f) { g[f][c] = null; g[f2][c2] = t; pon(t, c2, f2); movido = true; }
+          }
+          g.flat().forEach((x) => x && x.tipo !== "x" && delete x.fundida);
+          if (!movido) return; bloqueo = true; sonido(300, 0.03);
+          G.tras(150, () => { fuera.forEach((s) => G.quita(s, "jpum")); if (G.combo && G.combo % 5 === 0) { const x = g.flat().find((q) => q && q.tipo === "x" && !q.limpia); if (x) { x.limpia = true; g.forEach((r) => r.forEach((q, c) => q === x && (r[c] = null))); G.quita(x.s, "jpum"); G.texto("Un borrón menos", W / 2 - 60, 30); } } entra(); bloqueo = false; if (!hayJugada()) G.tras(500, () => G.fin()); });
+        };
+        swipe(G, mover);
+        G.botones(["Izquierda", "Arriba", "Abajo", "Derecha"], (i) => mover("iabd"[i]), "jmuni");
+        G.teclas({ ArrowLeft: () => mover("i"), ArrowRight: () => mover("d"), ArrowUp: () => mover("a"), ArrowDown: () => mover("b") });
+        G.regla(`Partida de ${{ BV: "b y v", GJ: "g y j", LLY: "ll e y" }[fam]}: funde cada letra con su palabra`);
+        crea("p", 0, 0); crea("p", 2, 1); crea("l", 3, 3); crea("l", 1, 2);
+      },
+    },
+
+    // ====================================================================== EL DISCO (lanzar al blanco que gira)
+    {
+      id: "disco", nuevo: 3, color: true, n: "El disco", mec: "Lanzar al blanco que gira", tema: "Agudas, llanas y esdrújulas",
+      desc: "Un disco de tres colores gira arriba: aguda, llana y esdrújula. Abajo sale una palabra con su pluma. Toca para lanzar la pluma justo cuando el color correcto pasa por abajo del disco. Las plumas se quedan clavadas: si lanzas contra una pluma ya clavada, pierdes una vida. Cada seis aciertos el disco se limpia, cambia de sentido y gira más rápido.",
+      ej: "Sale «cámara»: esperas a que el sector «esdrújula» quede abajo y lanzas.",
+      run(G) {
+        const { W, H } = G, R = Math.min(120, W * 0.32), CXD = W / 2, CYD = R + 30, YP = H - 96; let rot = 0, sent = 1, d = null, vuelo = null, clavadas = [], n = 0;
+        G.z.classList.add("jcolor", "f-rayado");
+        const TIP = ["aguda", "llana", "esdrújula"], COL = ["#ffe600", "#58c7ff", "#9dff6a"];
+        const disco = G.spr(TIP.map((t, i) => `<b style="transform:rotate(${i * 120 + 60}deg) translateY(-${R * 0.62}px)">${t}</b>`).join(""), "c-disco", CXD - R, CYD - R, true);
+        disco.style.width = disco.style.height = R * 2 + "px"; disco.style.background = `conic-gradient(${COL.map((c, i) => `${c} ${i * 120}deg ${(i + 1) * 120}deg`).join(",")})`;
+        const cartel = G.spr("", "c-ficha c-cartel", 0, YP + 34); const pluma = G.spr("", "m3arma a-pluma", CXD - 16, YP - 50); pluma.style.setProperty("--tinta", "#1b2a6b");
+        const otra = () => { d = tp(); for (let q = 0; q < 30 && d.w.length > 10; q++) d = tp(); cartel.textContent = d.w; cartel.w = cartel.offsetWidth; G.mueve(cartel, CXD - cartel.w / 2, YP + 34); G.mueve(pluma, CXD - 16, YP - 50); pluma.style.opacity = 1; };
+        const lanza = () => { if (vuelo || G.acabado) return; vuelo = { y: YP - 50 }; sonido(480, 0.04, "square"); };
+        G.z.addEventListener("pointerdown", lanza); G.botones(["Lanzar"], lanza, "jgrandes"); G.teclas({ " ": lanza, ArrowUp: lanza });
+        G.regla("Lanza cuando el color correcto pase por abajo"); otra();
+        G.loop((dt) => {
+          rot = (rot + sent * (70 + G.nivel * 16) * dt + 360) % 360; disco.style.transform = `translate(${CXD - R}px,${CYD - R}px) rotate(${rot}deg)`;
+          if (!vuelo) return; vuelo.y -= 900 * dt; G.mueve(pluma, CXD - 16, vuelo.y);
+          if (vuelo.y > CYD + R - 14) return; vuelo = null;
+          const local = (180 - rot + 720) % 360, sec = Math.floor(local / 120), choca = clavadas.some((a) => Math.min(Math.abs(a - local), 360 - Math.abs(a - local)) < 9);
+          if (choca) { G.golpe(CXD - 40, CYD + R + 10, "¡Pluma contra pluma!"); }
+          else if (TIP[sec] === d.tipo) { G.bien(1, CXD - 10, CYD + R + 6); clavadas.push(local); const c = document.createElement("i"); c.style.transform = `rotate(${local}deg) translateY(-${R + 12}px)`; disco.appendChild(c); n++; if (n % 6 === 0) { clavadas = []; disco.querySelectorAll("i").forEach((x) => x.remove()); sent = -sent; G.texto("Disco limpio", CXD - 50, CYD + R + 40); } }
+          else G.mal({ m: "", b: d.w, p: K.xTipo(d) }, CXD - 20, CYD + R + 6);
+          if (!G.acabado) otra();
         });
       },
     },
