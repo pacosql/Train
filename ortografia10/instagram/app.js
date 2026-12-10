@@ -4,6 +4,7 @@
 import { REELS } from "./reels.js?v=__BUILD_ID__";
 import { STORIES } from "./stories.js?v=__BUILD_ID__";
 import { POSTS } from "./posts.js?v=__BUILD_ID__";
+import { REFS } from "./refs.js?v=__BUILD_ID__";
 
 const CFG = window.ORTOGRAFIA10_CONFIG;
 const $main = document.getElementById("main");
@@ -21,9 +22,11 @@ const SECC = {
   reels: { n: "Reels", lista: REELS, v: true, uno: "Escena", formato: "Vídeo vertical de 1080 × 1920 píxeles, de entre siete y treinta segundos. Todos están pensados para entenderse sin sonido: la mayoría de la gente los ve en silencio. Toca cada maqueta para pasar de escena." },
   stories: { n: "Stories", lista: STORIES, v: true, uno: "Historia", formato: "Imagen o vídeo vertical de 1080 × 1920 píxeles que dura veinticuatro horas. Las historias solo las ven los seguidores, así que aquí «viral» quiere decir que provocan respuestas, menciones y que la gente las comparta en las suyas. Toca cada maqueta para ver la siguiente." },
   posts: { n: "Post", lista: POSTS, v: false, uno: "Lámina", formato: "Imagen de 1080 × 1350 píxeles. La cuadrícula del perfil la recorta un poco por los lados, así que lo importante va centrado. Un carrusel admite hasta veinte láminas. Toca cada maqueta para pasar de lámina." },
+  refs: { n: "Imitar", lista: REFS, v: false, uno: "Lámina", ref: true, formato: "Cuentas conocidas cuya fórmula podemos imitar. De cada una te cuento qué hace, por qué funciona y cómo la adaptaríamos. La maqueta enseña siempre nuestra versión, no una captura suya: sus imágenes tienen derechos y esta dirección web es pública. El enlace abre la cuenta en Instagram para que la veas tú. Marca «Me gusta» en las fórmulas que quieras que desarrollemos." },
 };
 const SERIES = [["", "Todas las series"], ["hum", "Humor"], ["reg", "Reglas"], ["ret", "Retos"], ["com", "Comunidad"], ["csh", "Cómo se hizo"]];
-const TODAS = [...REELS, ...STORIES, ...POSTS];
+const IDEAS = [...REELS, ...STORIES, ...POSTS];
+const TODAS = [...IDEAS, ...REFS];
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // ~tachado~, **negrita**, *cursiva*
@@ -74,11 +77,12 @@ const LOGO = `<div class="llogo"><span>Orto-</span><span>grafía</span><span>10<
 function lamina(s, vertical) {
   const p = [];
   if (s.k) p.push(`<div class="lk">${fmt(s.k)}</div>`);
-  if (s.foto) p.push(`<div class="lfoto"><b>Foto</b><span>${fmt(s.foto)}</span></div>`);
+  if (s.foto) p.push(`<div class="lfoto"${s.cartel ? ' style="justify-content:flex-start"' : ""}><b>Foto</b><span>${fmt(s.foto)}</span></div>`);
   if (s.logo) p.push(s.giro != null
     ? `<div class="lplano"><span class="lcota a">Giro: ${Math.abs(s.giro)}°</span><span class="lcota b">Poppins 800</span><div style="transform:rotate(${s.giro}deg)">${LOGO}</div></div>`
     : LOGO);
   if (s.chip) p.push(`<div class="lchip"><i></i><div>${esc(s.chip)}<small>${esc(s.cod || "")}</small></div></div>`);
+  if (s.cartel) p.push(`<div class="lcartel">${fmt(s.cartel)}</div>`);
   if (s.g) { const n = s.g.length; p.push(`<div class="lg ${n <= 4 ? "" : n <= 8 ? "m" : n <= 12 ? "s" : "xs"}">${fmt(s.g)}</div>`); }
   if (s.h) p.push(`<div class="lh ${s.h.length > 90 ? "largo" : ""}">${fmt(s.h)}</div>`);
   if (s.dos) p.push(`<div class="ldos"><span>${fmt(s.dos[0])}</span><em>o</em><span>${fmt(s.dos[1])}</span></div>`);
@@ -107,8 +111,26 @@ const veredicto = (v) => v >= 9 ? "Muy viral" : v >= 7 ? "Viral" : v >= 6 ? "Pue
 let tab = ls.get("igtab", "reels"), filtro = null, serie = "";
 if (!SECC[tab]) tab = "reels";
 
+const nomSerieDe = (idea) => SERIES.find(([k]) => k === idea.serie)[1];
 function tarjeta(idea, sec) {
   const v = votos()[idea.id] || 0;
+  if (sec.ref) return `<article class="idea" data-id="${idea.id}">
+    <p class="tec">${esc(nomSerieDe(idea))}. ${esc(idea.tec)}</p>
+    <h2>${fmt(idea.n)}</h2>
+    <p class="cuenta"><a href="https://www.instagram.com/${idea.cuenta}/" target="_blank" rel="noopener">Ver @${esc(idea.cuenta)} en Instagram</a></p>
+    <div class="cuerpo">
+      ${maqueta(idea, sec)}
+      <div class="txt">
+        <h3 style="margin-top:0">Qué hacen</h3><p>${fmt(idea.que)}</p>
+        <div class="viral" style="margin-top:10px"><b class="nota">Encaja con Ortografía10: ${idea.v} de 10</b>
+          <div class="barra">${Array.from({ length: 10 }, (_, k) => `<i class="${k < idea.v ? "on" : ""}"></i>`).join("")}</div>${fmt(idea.vt)}</div>
+        <h3>Cómo la adaptamos</h3><p>${fmt(idea.g)}</p>
+        <h3>Texto que acompaña</h3><p>${fmt(idea.txt)}</p>
+        ${idea.leg ? `<h3>Para que sea legal</h3><p>${fmt(idea.leg)}</p>` : ""}
+      </div>
+    </div>
+    <div class="pie"><button class="voto ${v > 0 ? "on" : ""}" data-voto="1">Me gusta</button><button class="voto ${v < 0 ? "on" : ""}" data-voto="-1">No me gusta</button></div>
+  </article>`;
   const forma = sec === SECC.posts ? (idea.s.length > 1 ? `Carrusel de ${idea.s.length} láminas` : "Imagen única") : "";
   const nomSerie = SERIES.find(([k]) => k === idea.serie)[1];
   return `<article class="idea" data-id="${idea.id}">
@@ -155,7 +177,7 @@ function pintar() {
   const y = scrollY;
   $main.innerHTML = `
     <h1>Instagram</h1>
-    <p class="sub">${TODAS.length} ideas para la cuenta de Ortografía10, ordenadas de más a menos virales. En cada una te digo si la veo viral y por qué. Clasifícalas con «Me gusta» o «No me gusta». Te quedan ${total.sin.length} por clasificar; te gustan ${total.si.length} y has descartado ${total.no.length}.</p>
+    <p class="sub">${IDEAS.length} ideas para la cuenta de Ortografía10, ordenadas de más a menos virales, y ${REFS.length} cuentas conocidas para imitar. En cada idea te digo si la veo viral y por qué. Clasifícalas con «Me gusta» o «No me gusta». Te quedan ${total.sin.length} por clasificar; te gustan ${total.si.length} y has descartado ${total.no.length}.</p>
     ${LEGAL}
     <nav class="tabs">${Object.entries(SECC).map(([k, s]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${s.n}<small>${de(s.lista).sin.length} por clasificar</small></button>`).join("")}</nav>
     <div class="pegado">
