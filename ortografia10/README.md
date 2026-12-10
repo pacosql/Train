@@ -204,3 +204,11 @@ Para añadir ideas basta con añadir objetos a esos tres archivos.
 Apartado «Imitar» (`refs.js`): cuentas conocidas cuya fórmula se puede
 adaptar (qué hacen, por qué funciona, cómo la adaptamos, enlace a la cuenta).
 La maqueta es siempre nuestra versión; no se alojan capturas de terceros.
+
+Tanda 2 (`instagram/tanda2.js`, 2026-12-10): 101 ideas más (R2, S2, P2,
+marcadas `t2` para el filtro «Nuevas»), con las series nuevas `dia` (reto
+del día) y `app` (conseguir descargas y visitas a ortografia10.com), y
+mucho más «cómo se hizo» (escuadra y cartabón, repetición de arte pop,
+gente pensando en el estudio). Los Reels llevan el botón «Ver el vídeo»,
+que reproduce las escenas animadas dentro de la maqueta (`reproducir` en
+`app.js`); no es un archivo de vídeo.
