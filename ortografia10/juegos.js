@@ -9,6 +9,8 @@
 // El voto de cada juego va a ortografia10_votos con tipo = "juego:<id>".
 import { quitarTildes, silabear, analizar, marcarTonica, explicarTilde } from "./silabas.js";
 import { juegos2 } from "./juegos2.js";
+import { juegos3, VIRALES } from "./juegos3.js";
+export { VIRALES };
 
 let D = null;
 const rnd = (n) => Math.floor(Math.random() * n);
@@ -1292,6 +1294,8 @@ export const JUEGOS = [
 JUEGOS.push(...juegos2({ banco: () => banco(), reglaLarga: (c) => (D.C[c] ? D.C[c][1] : ""), bm, par, tp, hu, fr, regla, llena, xTipo, fBM, fFr, sinTildeMarcada, sonido, swipe, rnd, pick, shuffle, clamp, escH, TIPOS3, PLURAL }));
 
 // ------------------------------------------------------------ API
+// Tanda del 10 de diciembre (en color): el Marcianos nuevo va el primero.
+{ const j3 = juegos3({ bm, par, tp, hu, regla, fBM, sonido, rnd, pick, shuffle, clamp, escH }); JUEGOS.unshift(j3[0]); JUEGOS.push(...j3.slice(1)); }
 export function prepararJuegos(datos) { D = datos; banco(); }
 export function jugar(el, j) {
   banco(); const G = motor(el, j);
