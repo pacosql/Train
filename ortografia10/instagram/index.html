@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ortografía10: Instagram</title>
+  <meta name="description" content="Ideas de Reels, Stories y Post para la cuenta de Instagram de Ortografía10.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="../icons/icon-192.png">
+  <style>
+    @font-face { font-family: "P10"; src: url("../fonts/poppins-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+    @font-face { font-family: "P10"; src: url("../fonts/poppins-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+    :root { --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: #fff; color: #000; font-family: var(--sans); line-height: 1.45;
+      padding: max(14px, env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); }
+    .wrap { max-width: 560px; margin: 0 auto; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    a { color: #000; }
+    header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 6px 0 8px; border-bottom: 4px double #000; }
+    .logo { font-family: "P10", var(--sans); font-weight: 800; line-height: 1.02; font-size: 25px; letter-spacing: -.02em; display: flex; flex-direction: column; align-items: flex-start; text-decoration: none; }
+    .volver { font-size: 14px; font-weight: 700; }
+    h1 { font-family: "P10", var(--sans); font-weight: 800; font-size: 32px; line-height: 1.1; margin: 18px 0 6px; letter-spacing: -.01em; }
+    p.sub { margin: 0 0 14px; font-size: 15px; }
+    .tabs { display: flex; border: 1px solid #000; margin: 0 0 12px; }
+    .tabs button { flex: 1; border: 0; border-right: 1px solid #000; background: #fff; padding: 10px 4px; font-family: "P10", var(--sans); font-weight: 800; font-size: 17px; line-height: 1.15; }
+    .tabs button:last-child { border-right: 0; }
+    .tabs button small { display: block; font-family: var(--sans); font-weight: 600; font-size: 12px; }
+    .tabs button.on { background: #000; color: #fff; }
+    .pegado { position: sticky; top: 0; background: #fff; z-index: 5; padding: 8px 0 8px; border-bottom: 1px solid #000; margin-bottom: 14px; }
+    .filtros { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filtros + .filtros { margin-top: 6px; }
+    .filtros button { border: 1px solid #000; background: #fff; padding: 6px 10px; font-size: 14px; font-weight: 700; }
+    .filtros button.on { background: #000; color: #fff; }
+    .filtros.fino button { font-weight: 600; font-size: 13px; padding: 4px 8px; border-style: dashed; }
+    .filtros.fino button.on { border-style: solid; }
+    .formato { font-size: 14px; margin: 0 0 14px; padding: 8px 10px; border-left: 3px solid #000; }
+    details.legal { border: 1px solid #000; padding: 10px 12px; margin: 0 0 14px; font-size: 14px; }
+    details.legal summary { font-weight: 700; cursor: pointer; font-size: 15px; }
+    details.legal ol { margin: 10px 0 6px; padding-left: 20px; }
+    details.legal li { margin-bottom: 6px; }
+    .vacio { padding: 30px 0; text-align: center; font-weight: 600; }
+
+    .idea { border-top: 2px solid #000; padding: 16px 0 20px; }
+    .idea.fuera { opacity: .25; transition: opacity .35s; }
+    .idea .tec { font-size: 13px; font-weight: 700; margin: 0 0 2px; }
+    .idea h2 { font-family: "P10", var(--sans); font-weight: 800; font-size: 23px; line-height: 1.12; margin: 0 0 10px; letter-spacing: -.01em; }
+    .cuerpo { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 520px) { .cuerpo { grid-template-columns: 230px 1fr; align-items: start; } }
+    .maq { width: 100%; max-width: 300px; margin: 0 auto; }
+    .maq.v { max-width: 230px; }
+    .maq .nav { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; margin-top: 6px; gap: 6px; }
+    .maq .nav button { border: 1px solid #000; background: #fff; font-size: 13px; font-weight: 700; padding: 3px 9px; }
+    .maq .nav button:disabled { opacity: .3; }
+    .puntos { display: flex; gap: 4px; justify-content: center; margin-top: 6px; }
+    .puntos i { width: 7px; height: 7px; border: 1px solid #000; border-radius: 50%; }
+    .puntos i.on { background: #000; }
+
+    /* Lámina: maqueta de lo que se publicaría. Tamaños en cqw para que escale con el ancho. */
+    .lam { container-type: inline-size; position: relative; width: 100%; aspect-ratio: 4 / 5; border: 1px solid #000; background: #fff; color: #000; overflow: hidden; cursor: pointer; user-select: none; }
+    .lam.v { aspect-ratio: 9 / 16; }
+    .lam.neg { background: #000; color: #fff; }
+    .lin { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 3.5cqw; padding: 9cqw 8cqw 12cqw; }
+    .lam.v .lin { padding: 16cqw 9cqw 20cqw; gap: 5cqw; }
+    .lk { font-size: 4cqw; font-weight: 700; border-bottom: 1px solid currentColor; padding-bottom: 1.5cqw; align-self: flex-start; }
+    .lh { font-family: "P10", var(--sans); font-weight: 800; font-size: 8cqw; line-height: 1.12; letter-spacing: -.01em; }
+    .lh.largo { font-family: var(--sans); font-weight: 600; font-size: 5.4cqw; line-height: 1.35; letter-spacing: 0; }
+    .lg { font-family: "P10", var(--sans); font-weight: 800; line-height: 1; letter-spacing: -.02em; font-size: 26cqw; overflow-wrap: anywhere; }
+    .lg.m { font-size: 17cqw; } .lg.s { font-size: 12.5cqw; } .lg.xs { font-size: 9.5cqw; }
+    .lp { font-size: 4.9cqw; line-height: 1.38; }
+    .lp s, .lmal s { text-decoration-thickness: .5cqw; }
+    .ll { margin: 0; padding: 0; list-style: none; font-size: 5.6cqw; font-weight: 600; line-height: 1.3; }
+    .ll li { padding: 1.8cqw 0; border-bottom: 1px solid currentColor; }
+    .ll li:first-child { border-top: 1px solid currentColor; }
+    .ldos { display: flex; flex-direction: column; gap: 2.5cqw; }
+    .ldos span { border: .5cqw solid currentColor; padding: 3cqw; text-align: center; font-family: "P10", var(--sans); font-weight: 800; font-size: 7.5cqw; overflow-wrap: anywhere; }
+    .ldos em { font-style: normal; text-align: center; font-size: 4cqw; font-weight: 700; }
+    .lmal { font-size: 7cqw; font-weight: 600; line-height: 1.2; padding: 2.5cqw 3cqw; background: repeating-linear-gradient(135deg, transparent 0 1.6cqw, rgba(128,128,128,.45) 1.6cqw 1.9cqw); border: 1px dashed currentColor; }
+    .lbien { font-family: "P10", var(--sans); font-weight: 800; font-size: 8cqw; line-height: 1.15; padding: 2.5cqw 3cqw; border: .6cqw solid currentColor; }
+    .lfoto { flex: 1 1 auto; min-height: 30cqw; max-height: 62cqw; border: 1px solid currentColor; display: flex; flex-direction: column; justify-content: flex-end; padding: 3cqw; font-size: 3.9cqw; line-height: 1.3;
+      background: repeating-linear-gradient(45deg, transparent 0 2.4cqw, rgba(128,128,128,.28) 2.4cqw 2.7cqw); }
+    .lfoto b { font-size: 3.4cqw; border: 1px solid currentColor; align-self: flex-start; padding: 0 1.5cqw; margin-bottom: 1.5cqw; background: #fff; color: #000; }
+    .lchat { display: flex; flex-direction: column; gap: 2.2cqw; }
+    .lchat span { max-width: 86%; padding: 2.6cqw 3.4cqw; border: 1px solid currentColor; border-radius: 4.5cqw; font-size: 5cqw; line-height: 1.25; align-self: flex-start; border-bottom-left-radius: 1cqw; }
+    .lchat span.yo { align-self: flex-end; background: #000; color: #fff; border-radius: 4.5cqw; border-bottom-right-radius: 1cqw; }
+    .lam.neg .lchat span.yo { background: #fff; color: #000; }
+    .lenc { display: flex; border: .6cqw solid currentColor; border-radius: 3cqw; overflow: hidden; }
+    .lenc span { flex: 1; text-align: center; padding: 3.6cqw 1cqw; font-weight: 800; font-family: "P10", var(--sans); font-size: 5.2cqw; }
+    .lenc span + span { border-left: .6cqw solid currentColor; }
+    .lquiz { display: flex; flex-direction: column; gap: 2cqw; }
+    .lquiz span { border: 1px solid currentColor; border-radius: 99cqw; padding: 2.4cqw 4cqw; font-size: 5.2cqw; font-weight: 700; display: flex; gap: 3cqw; }
+    .lquiz span b { font-family: "P10", var(--sans); }
+    .lquiz span.ok { background: #000; color: #fff; }
+    .lam.neg .lquiz span.ok { background: #fff; color: #000; }
+    .lcaja { border: 1px solid currentColor; border-radius: 3cqw; padding: 3.4cqw; text-align: center; font-size: 4.8cqw; font-weight: 700; background: #fff; color: #000; box-shadow: 1.2cqw 1.2cqw 0 currentColor; align-self: center; min-width: 60%; }
+    .lam.neg .lcaja { box-shadow: 1.2cqw 1.2cqw 0 #fff; outline: 1px solid #000; }
+    .ldes { height: 3cqw; border: 1px solid currentColor; border-radius: 9cqw; position: relative; margin: 3cqw 2cqw; }
+    .ldes i { position: absolute; left: 0; top: 0; bottom: 0; background: currentColor; border-radius: 9cqw; }
+    .ldes b { position: absolute; top: 50%; width: 8cqw; height: 8cqw; margin: -4cqw 0 0 -4cqw; border-radius: 50%; background: #fff; border: .8cqw solid #000; }
+    .lmarca { position: absolute; left: 0; right: 0; bottom: 4cqw; text-align: center; font-family: "P10", var(--sans); font-weight: 800; font-size: 3.7cqw; letter-spacing: -.01em; }
+    .lam.v .lmarca { bottom: 8cqw; }
+    /* Logo y planos de «cómo se hizo» */
+    .llogo { align-self: center; font-family: "P10", var(--sans); font-weight: 800; font-size: 15cqw; line-height: 1.02; letter-spacing: -.02em; display: flex; flex-direction: column; align-items: flex-start; position: relative; padding: 3cqw 4cqw; }
+    .lplano { flex: 1 1 auto; min-height: 60cqw; display: grid; place-items: center; position: relative;
+      background-image: linear-gradient(rgba(128,128,128,.35) 1px, transparent 1px), linear-gradient(90deg, rgba(128,128,128,.35) 1px, transparent 1px); background-size: 6cqw 6cqw; border: 1px solid currentColor; }
+    .lplano .llogo { outline: 1px dashed currentColor; }
+    .lplano .llogo::before, .lplano .llogo::after { content: ""; position: absolute; background: currentColor; }
+    .lplano .llogo::before { left: -6cqw; right: -6cqw; top: 100%; height: 1px; }
+    .lplano .llogo::after { top: -6cqw; bottom: -6cqw; left: 0; width: 1px; }
+    .lcota { position: absolute; font-size: 3cqw; font-weight: 700; background: #fff; color: #000; padding: 0 1cqw; border: 1px solid #000; }
+    .lcota.a { top: 3cqw; left: 3cqw; } .lcota.b { bottom: 3cqw; right: 3cqw; }
+    .lchip { align-self: center; width: 62%; border: 1px solid #000; background: #fff; color: #000; transform: rotate(-8deg); box-shadow: 2cqw 2cqw 0 rgba(128,128,128,.5); }
+    .lchip i { display: block; aspect-ratio: 1 / 1.05; background: #000; }
+    .lchip div { padding: 3cqw 3.5cqw 4cqw; font-family: "P10", var(--sans); font-weight: 800; font-size: 6.5cqw; line-height: 1.1; }
+    .lchip small { display: block; font-family: var(--sans); font-weight: 600; font-size: 3.8cqw; margin-top: 1cqw; }
+
+    .viral { border: 1px solid #000; padding: 8px 10px; margin: 0 0 10px; font-size: 14.5px; }
+    .viral b.nota { font-family: "P10", var(--sans); font-weight: 800; font-size: 17px; display: block; margin-bottom: 2px; }
+    .viral .barra { display: flex; gap: 2px; margin: 4px 0 6px; }
+    .viral .barra i { flex: 1; height: 6px; border: 1px solid #000; }
+    .viral .barra i.on { background: #000; }
+    .txt h3 { font-size: 13px; font-weight: 700; margin: 10px 0 1px; text-decoration: underline; text-underline-offset: 3px; }
+    .txt p { margin: 0; font-size: 14.5px; }
+    .pie { display: flex; gap: 8px; margin-top: 14px; }
+    .voto { flex: 1; border: 1px solid #000; background: #fff; padding: 12px 8px; font-weight: 700; font-size: 16px; min-height: 48px; }
+    .voto.on { background: #000; color: #fff; }
+    .build-id { margin-top: 30px; font-size: 11px; text-align: center; }
+    .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #000; color: #fff; padding: 10px 16px; font-size: 13px; font-weight: 700; z-index: 9; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="../" aria-label="Ortografía10"><span>Orto-</span><span>grafía</span><span>10</span></a>
+      <a class="volver" href="../">Volver</a>
+    </header>
+    <main id="main"></main>
+    <div class="build-id">build __BUILD_ID__</div>
+  </div>
+  <script src="../config.js"></script>
+  <script type="module" src="app.js?v=__BUILD_ID__"></script>
+</body>
+</html>
