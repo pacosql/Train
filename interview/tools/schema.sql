@@ -73,3 +73,8 @@ create policy "interview anon delete" on storage.objects for delete to anon
 drop policy if exists "interview anon read" on storage.objects;
 create policy "interview anon read" on storage.objects for select to anon
   using (bucket_id = 'interview');
+
+-- Google TTS MP3s generated in Builder are stored as recordings too
+-- (kind = 'tts'); Interview mode plays the latest one under the answer.
+alter table public.interview_recordings add column if not exists kind text not null default 'voice';  -- voice | tts
+alter table public.interview_recordings add column if not exists voice text;
