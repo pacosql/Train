@@ -94,7 +94,7 @@ function lamina(s, vertical) {
   if (s.desliza) p.push(`<div class="ldes"><i style="width:${s.desliza}%"></i><b style="left:${s.desliza}%"></b></div>`);
   if (s.p) p.push(`<div class="lp">${fmt(s.p)}</div>`);
   if (s.caja) p.push(`<div class="lcaja">${fmt(s.caja)}</div>`);
-  return `<div class="lam ${vertical ? "v" : ""} ${s.neg ? "neg" : ""}"><div class="lin">${p.join("")}</div><div class="lmarca">Ortografía10.com</div></div>`;
+  return `<div class="lam ${vertical ? "v" : ""} ${s.neg ? "neg" : ""}"><div class="lin">${p.join("")}</div><div class="lmarca">@ortografia10app</div></div>`;
 }
 const pos = {}; // lámina visible de cada idea
 function maqueta(idea, sec) {
@@ -177,7 +177,7 @@ function pintar() {
   const y = scrollY;
   $main.innerHTML = `
     <h1>Instagram</h1>
-    <p class="sub">${IDEAS.length} ideas para la cuenta de Ortografía10, ordenadas de más a menos virales, y ${REFS.length} cuentas conocidas para imitar. En cada idea te digo si la veo viral y por qué. Clasifícalas con «Me gusta» o «No me gusta». Te quedan ${total.sin.length} por clasificar; te gustan ${total.si.length} y has descartado ${total.no.length}.</p>
+    <p class="sub">${IDEAS.length} ideas para la cuenta de Instagram de Ortografía10 (@ortografia10app), ordenadas de más a menos virales, y ${REFS.length} cuentas conocidas para imitar. En cada idea te digo si la veo viral y por qué. Clasifícalas con «Me gusta» o «No me gusta». Te quedan ${total.sin.length} por clasificar; te gustan ${total.si.length} y has descartado ${total.no.length}.</p>
     ${LEGAL}
     <nav class="tabs">${Object.entries(SECC).map(([k, s]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${s.n}<small>${de(s.lista).sin.length} por clasificar</small></button>`).join("")}</nav>
     <div class="pegado">
