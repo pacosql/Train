@@ -5,6 +5,7 @@ import { REELS } from "./reels.js?v=__BUILD_ID__";
 import { STORIES } from "./stories.js?v=__BUILD_ID__";
 import { POSTS } from "./posts.js?v=__BUILD_ID__";
 import { R2, S2, P2 } from "./tanda2.js?v=__BUILD_ID__";
+import { FIRMA } from "./firma.js?v=__BUILD_ID__";
 import { REFS } from "./refs.js?v=__BUILD_ID__";
 
 const CFG = window.ORTOGRAFIA10_CONFIG;
@@ -24,10 +25,11 @@ const SECC = {
   stories: { n: "Stories", lista: [...STORIES, ...S2], v: true, uno: "Historia", formato: "Imagen o vídeo vertical de 1080 × 1920 píxeles que dura veinticuatro horas. Las historias solo las ven los seguidores, así que aquí «viral» quiere decir que provocan respuestas, menciones y que la gente las comparta en las suyas. Toca cada maqueta para ver la siguiente." },
   posts: { n: "Post", lista: [...POSTS, ...P2], v: false, uno: "Lámina", formato: "Imagen de 1080 × 1350 píxeles. La cuadrícula del perfil la recorta un poco por los lados, así que lo importante va centrado. Un carrusel admite hasta veinte láminas. Toca cada maqueta para pasar de lámina." },
   refs: { n: "Imitar", lista: REFS, v: false, uno: "Lámina", ref: true, formato: "Cuentas conocidas cuya fórmula podemos imitar. De cada una te cuento qué hace, por qué funciona y cómo la adaptaríamos. La maqueta enseña siempre nuestra versión, no una captura suya: sus imágenes tienen derechos y esta dirección web es pública. El enlace abre la cuenta en Instagram para que la veas tú. Marca «Me gusta» en las fórmulas que quieras que desarrollemos." },
+  firma: { n: "Firma", lista: FIRMA, v: false, uno: "Ejemplo", firma: true, formato: "Opciones para el bloque que irá en todas las publicaciones y en la web: el icono de la app, la orden de descargarla, las dos tiendas, ortografia10.com y la cuenta de Instagram. Se pueden combinar. Los recuadros de «App Store», «Google Play» y «Logotipo de Instagram» son huecos: ahí irán los distintivos oficiales, que no se pueden redibujar. Marca «Me gusta» en las que quieras y las aplico a todas las maquetas." },
 };
 const SERIES = [["", "Todas las series"], ["hum", "Humor"], ["reg", "Reglas"], ["ret", "Retos"], ["com", "Comunidad"], ["dia", "Reto del día"], ["app", "Conseguir descargas"], ["csh", "Cómo se hizo"]];
 const IDEAS = [...REELS, ...R2, ...STORIES, ...S2, ...POSTS, ...P2];
-const TODAS = [...IDEAS, ...REFS];
+const TODAS = [...IDEAS, ...REFS, ...FIRMA];
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // ~tachado~, **negrita**, *cursiva*
@@ -75,9 +77,19 @@ async function cargarServidor() {
 
 // ------------------------------------------------------------ maquetas
 const LOGO = `<div class="llogo"><span>Orto-</span><span>grafía</span><span>10</span></div>`;
+const ICO = (t) => `<div class="lico ${t}"><span>Orto-</span><span>grafía</span><span>10</span></div>`;
+const PIES = {
+  franja: `<div class="lpie franja">${ICO("p")}<b>Descarga la app</b><span>@ortografia10app</span></div>`,
+  colofon: `<div class="lpie colofon"><span><b>App:</b> Ortografía10, en App Store y Google Play</span><span><b>Web:</b> ortografia10.com</span><span><b>Instagram:</b> @ortografia10app</span></div>`,
+  icono: `<div class="lpie icono">${ICO("p")}<b>Descárgala</b></div>`,
+  boton: `<div class="lpie boton"><div class="lbtn">Descargar la app</div><span>@ortografia10app</span></div>`,
+  nada: "",
+};
 function lamina(s, vertical) {
   const p = [];
+  if (s.cab) p.push(`<div class="lcab">${ICO("p")}<b>Ortografía10</b><span>Descarga la app</span></div>`);
   if (s.k) p.push(`<div class="lk">${fmt(s.k)}</div>`);
+  if (s.ico) p.push(ICO(s.ico));
   if (s.foto) p.push(`<div class="lfoto"${s.cartel ? ' style="justify-content:flex-start"' : ""}><b>Foto</b><span>${fmt(s.foto)}</span></div>`);
   if (s.logo) p.push(s.giro != null
     ? `<div class="lplano">${s.herr ? HERR : ""}<span class="lcota a">Giro: ${Math.abs(s.giro)}°</span><span class="lcota b">Poppins 800</span><div style="transform:rotate(${s.giro}deg)">${LOGO}</div></div>`
@@ -94,9 +106,14 @@ function lamina(s, vertical) {
   if (s.enc) p.push(`<div class="lenc">${s.enc.map((x) => `<span>${fmt(x)}</span>`).join("")}</div>`);
   if (s.quiz) p.push(`<div class="lquiz">${s.quiz.map((x, i) => `<span class="${i === s.ok ? "ok" : ""}"><b>${"ABC"[i]}</b>${fmt(x)}</span>`).join("")}</div>`);
   if (s.desliza) p.push(`<div class="ldes"><i style="width:${s.desliza}%"></i><b style="left:${s.desliza}%"></b></div>`);
+  if (s.tiendas) p.push(`<div class="ltiendas"><span><small>Distintivo oficial</small>App Store</span><span><small>Distintivo oficial</small>Google Play</span></div>`);
+  if (s.qr) p.push(`<div class="lqr"></div>`);
   if (s.p) p.push(`<div class="lp">${fmt(s.p)}</div>`);
+  if (s.insta) p.push(`<div class="linsta"><i>Logotipo de Instagram</i><b>@ortografia10app</b></div>`);
+  if (s.btn) p.push(`<div class="lbtn">${fmt(s.btn)}</div>`);
+  if (s.sello) p.push(`<div class="lsello"><b>${fmt(s.sello)}</b><span>Ortografía10</span></div>`);
   if (s.caja) p.push(`<div class="lcaja">${fmt(s.caja)}</div>`);
-  return `<div class="lam ${vertical ? "v" : ""} ${s.neg ? "neg" : ""}"><div class="lin">${p.join("")}</div><div class="lmarca">@ortografia10app</div></div>`;
+  return `<div class="lam ${vertical || s.vert ? "v" : ""} ${s.neg ? "neg" : ""} ${s.pie ? "pie-" + s.pie : ""}"><div class="lin">${p.join("")}</div>${s.pie != null ? PIES[s.pie] : `<div class="lmarca">@ortografia10app</div>`}</div>`;
 }
 const HERR = `<svg class="lherr" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="4,96 4,52 48,96" fill="rgba(255,255,255,.75)" stroke="currentColor" stroke-width=".8"/><polygon points="10,90 10,68 32,90" fill="none" stroke="currentColor" stroke-width=".5"/><polygon points="96,96 96,30 58,96" fill="rgba(255,255,255,.75)" stroke="currentColor" stroke-width=".8"/><polygon points="90,90 90,56 70,90" fill="none" stroke="currentColor" stroke-width=".5"/><line x1="0" y1="20" x2="100" y2="20" stroke="currentColor" stroke-width=".3" stroke-dasharray="2 1.5"/><line x1="22" y1="0" x2="22" y2="100" stroke="currentColor" stroke-width=".3" stroke-dasharray="2 1.5"/></svg>`;
 const pos = {}; // lámina visible de cada idea
@@ -124,6 +141,20 @@ if (!SECC[tab]) tab = "reels";
 const nomSerieDe = (idea) => SERIES.find(([k]) => k === idea.serie)[1];
 function tarjeta(idea, sec) {
   const v = votos()[idea.id] || 0;
+  if (sec.firma) return `<article class="idea" data-id="${idea.id}">
+    <p class="tec">${esc(idea.tec)}</p>
+    <h2>${fmt(idea.n)}</h2>
+    <div class="cuerpo">
+      ${maqueta(idea, sec)}
+      <div class="txt">
+        <div class="viral"><b class="nota">Mi valoración: ${idea.v} de 10</b>
+          <div class="barra">${Array.from({ length: 10 }, (_, k) => `<i class="${k < idea.v ? "on" : ""}"></i>`).join("")}</div>${fmt(idea.vt)}</div>
+        <h3>Cómo se aplica</h3><p>${fmt(idea.g)}</p>
+        <h3>Para que sea legal</h3><p>${fmt(idea.leg)}</p>
+      </div>
+    </div>
+    <div class="pie"><button class="voto ${v > 0 ? "on" : ""}" data-voto="1">Me gusta</button><button class="voto ${v < 0 ? "on" : ""}" data-voto="-1">No me gusta</button></div>
+  </article>`;
   if (sec.ref) return `<article class="idea" data-id="${idea.id}">
     <p class="tec">${esc(nomSerieDe(idea))}. ${esc(idea.tec)}</p>
     <h2>${fmt(idea.n)}</h2>
@@ -187,12 +218,12 @@ function pintar() {
   const y = scrollY;
   $main.innerHTML = `
     <h1>Instagram</h1>
-    <p class="sub">${IDEAS.length} ideas para la cuenta de Instagram de Ortografía10 (@ortografia10app), ordenadas de más a menos virales, y ${REFS.length} cuentas conocidas para imitar. En cada idea te digo si la veo viral y por qué. Clasifícalas con «Me gusta» o «No me gusta». Te quedan ${total.sin.length} por clasificar; te gustan ${total.si.length} y has descartado ${total.no.length}.</p>
+    <p class="sub">${IDEAS.length} ideas para la cuenta de Instagram de Ortografía10 (@ortografia10app), ordenadas de más a menos virales, ${REFS.length} cuentas conocidas para imitar y ${FIRMA.length} opciones de firma. En cada idea te digo si la veo viral y por qué. Clasifícalas con «Me gusta» o «No me gusta». Te quedan ${total.sin.length} por clasificar; te gustan ${total.si.length} y has descartado ${total.no.length}.</p>
     ${LEGAL}
     <nav class="tabs">${Object.entries(SECC).map(([k, s]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${s.n}<small>${de(s.lista).sin.length} por clasificar</small></button>`).join("")}</nav>
     <div class="pegado">
       <div class="filtros">${[["sin", "Por clasificar"], ["nuevas", "Nuevas del 10 de diciembre"], ["si", "Me gustan"], ["no", "No me gustan"], ["todas", "Todas"]].filter(([k]) => k !== "nuevas" || g.nuevas.length).map(([k, n]) => `<button data-f="${k}" class="${filtro === k ? "on" : ""}">${n} (${g[k].length})</button>`).join("")}</div>
-      <div class="filtros fino">${SERIES.map(([k, n]) => { const c = g[filtro].filter((i) => !k || i.serie === k).length; return `<button data-s="${k}" class="${serie === k ? "on" : ""}">${n} (${c})</button>`; }).join("")}</div>
+      <div class="filtros fino" ${sec.firma ? "hidden" : ""}>${SERIES.map(([k, n]) => { const c = g[filtro].filter((i) => !k || i.serie === k).length; return `<button data-s="${k}" class="${serie === k ? "on" : ""}">${n} (${c})</button>`; }).join("")}</div>
     </div>
     <p class="formato">${sec.formato}</p>
     ${lista.length ? lista.map((i) => tarjeta(i, sec)).join("") : `<p class="vacio">${filtro === "sin" ? (serie ? "No queda ninguna por clasificar en esta serie." : "Ya las has clasificado todas.") : filtro === "si" ? "Todavía no has marcado ninguna con «Me gusta»." : filtro === "no" ? "Todavía no has descartado ninguna." : "No hay ninguna en esta serie."}</p>`}`;
