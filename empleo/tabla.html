@@ -46,6 +46,8 @@
     .chk { display: inline-flex; align-items: center; gap: 5px; font-size: 0.85rem; color: var(--text-2); cursor: pointer; user-select: none; }
     .oculta { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line-strong); color: var(--text); border-radius: 10px;
       padding: 8px 12px; cursor: pointer; font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+    .ocultas { display: inline-flex; gap: 4px; align-items: center; font-size: 0.85rem; flex-wrap: wrap; }
+    .ocultas-n { font-size: 0.8rem; color: var(--text-2); }
     .oculta.on { background: var(--mid-soft); border-color: var(--mid); color: var(--mid); }
     .msg { font-size: 0.85rem; color: var(--good); min-height: 1.1em; margin: 2px 0 6px; }
     .msg.err { color: var(--bad); }
@@ -171,7 +173,8 @@
       <input id="q" type="search" placeholder="Buscar empresa o puesto…" autocomplete="off" />
       <label class="chk"><input type="checkbox" id="solo-remoto" /> Solo remoto</label>
       <label class="chk" title="Muestra solo las ofertas cuyo formulario ya está preparado (se abren rellenas)"><input type="checkbox" id="solo-prep" /> Solo ⚡ preparadas</label>
-      <button class="oculta" id="oculta60" title="Quita de Pendientes, Aplicar, En detalle y High/Medium/Low las ofertas de empresas a las que has aplicado en los últimos 60 días">🙈 Ocultar empresas aplicadas (60 días)</button>
+      <span class="ocultas" title="Quita de Pendientes, Aplicar, En detalle y High/Medium/Low las ofertas de empresas a las que ya has aplicado hace poco">🙈 Empresas aplicadas:
+        <button class="oculta" data-dias="0">Mostrar todas</button><button class="oculta" data-dias="30">Ocultar 30 días</button><button class="oculta" data-dias="60">Ocultar 60 días</button><span class="ocultas-n" id="oculta-n"></span></span>
     </div>
     <p class="leyenda">🎯 Aplicar → grupo <b>Aplicar</b> · 🔍 Detalle → <b>En detalle</b> · ✅ Aplicado → <b>Aplicados</b> · ✕ Descartar → <b>👎 Descartadas</b> (abajo del todo; ↺ para recuperarla). Nada se mueve hasta que pulsas <b>Guardar</b>.</p>
     <div class="auto" id="auto">
@@ -394,7 +397,7 @@
         let list = ofertas.filter((o) => (g.todas || o.activa !== false) && g.match(o));
         if (soloRem) list = list.filter((o) => o.modalidad === "remoto");
         if ($("solo-prep").checked && g.id !== "aplicada") list = list.filter((o) => (paquetes.get(o.id) || {}).estado === "lista");
-        if (oculta60 && g.id !== "aplicada") { const n = list.length; list = list.filter((o) => !aplicadaEmpresa60(o)); ocultas += n - list.length; }
+        if (ocultaDias && g.id !== "aplicada") { const n = list.length; list = list.filter((o) => !aplicadaEmpresaEn(o, ocultaDias)); ocultas += n - list.length; }
         if (q) list = list.filter((o) => (o.empresa + " " + o.puesto).toLowerCase().includes(q));
         if (g.id === "aplicada") list.sort((a, b) => (b.aplicada_en || "").localeCompare(a.aplicada_en || ""));
         else list.sort((a, b) => (enAplicar(g) ? ORDEN_CLASE[clase(a)] - ORDEN_CLASE[clase(b)] || porHacer(a) - porHacer(b) : 0) || RANGO(a) - RANGO(b) || fechaOf(b).localeCompare(fechaOf(a)) || (b.encontrado_en || "").localeCompare(a.encontrado_en || "") || a.empresa.localeCompare(b.empresa));
@@ -406,8 +409,8 @@
             ? `<div class="sub s-${clase(o)}">${SUB[clase(o)][0]} · ${list.filter((x) => clase(x) === clase(o)).length}<small>${SUB[clase(o)][1]}</small></div>` : "") + fila(o, g)).join("") : `<div class="empty">Nada por aquí.</div>`}
         </details>`;
       }).join("");
-      $("oculta60").textContent = oculta60 ? `🙈 Ocultando ${ocultas} de empresas aplicadas (60 días) · mostrar` : "🙈 Ocultar empresas aplicadas (60 días)";
-      $("oculta60").classList.toggle("on", oculta60);
+      document.querySelectorAll(".oculta[data-dias]").forEach((b) => b.classList.toggle("on", +b.dataset.dias === ocultaDias));
+      $("oculta-n").textContent = ocultaDias ? `(${ocultas} ocultas)` : "";
       actualizarBarra();
     }
 
@@ -560,13 +563,14 @@
     $("solo-prep").addEventListener("change", render);
 
     // 🙈 Ocultar ofertas de empresas a las que ya he aplicado en los últimos 60 días (se recuerda en este navegador).
-    let oculta60 = (() => { try { return localStorage.getItem("empleo.tabla.oculta60") === "1"; } catch { return false; } })();
-    const aplicadaEmpresa60 = (o) => EmpleoCand.aplicaciones(o, ofertas, candidaturas).some((y) => y.d <= 60);
-    $("oculta60").addEventListener("click", () => {
-      oculta60 = !oculta60;
-      try { localStorage.setItem("empleo.tabla.oculta60", oculta60 ? "1" : "0"); } catch {}
+    // Ocultar ofertas de empresas a las que ya he aplicado hace poco: 0 (mostrar todas), 30 o 60 días. Se recuerda en este navegador.
+    let ocultaDias = (() => { try { const v = localStorage.getItem("empleo.tabla.ocultaDias"); return v !== null ? +v : localStorage.getItem("empleo.tabla.oculta60") === "1" ? 60 : 0; } catch { return 0; } })();
+    const aplicadaEmpresaEn = (o, dias) => EmpleoCand.aplicaciones(o, ofertas, candidaturas).some((y) => y.d <= dias);
+    document.querySelectorAll(".oculta[data-dias]").forEach((b) => b.addEventListener("click", () => {
+      ocultaDias = +b.dataset.dias;
+      try { localStorage.setItem("empleo.tabla.ocultaDias", String(ocultaDias)); } catch {}
       render();
-    });
+    }));
 
     // Si una oferta es LA MISMA que una ya aplicada (misma empresa y mismo puesto salvo ubicación, o mismo enlace),
     // pasa a Aplicados y no se vuelve a ver en Pendientes.
