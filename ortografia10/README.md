@@ -212,3 +212,8 @@ mucho más «cómo se hizo» (escuadra y cartabón, repetición de arte pop,
 gente pensando en el estudio). Los Reels llevan el botón «Ver el vídeo»,
 que reproduce las escenas animadas dentro de la maqueta (`reproducir` en
 `app.js`); no es un archivo de vídeo.
+
+Apartado «Firma» (`instagram/firma.js`, 2026-12-11): opciones del bloque de
+referencia para todas las publicaciones y la web (icono de la app, «Descarga
+la app», tiendas, ortografia10.com y @ortografia10app). Los distintivos de
+App Store, Google Play e Instagram van como huecos: no se redibujan.
