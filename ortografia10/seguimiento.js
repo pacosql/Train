@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 94, f: "2026-12-12", h: "15:24", ap: "App: marcador", est: "revisa",
+    t: "Seis remates del marcador que no repiten «Y eso»",
+    d: "Versiones 23 a 28, al final de la lista, con «gazapos»: las dos frases de abajo ya no empiezan igual.",
+    url: "app/?ir=marcador",
+  },
+  {
     n: 93, f: "2026-12-12", h: "14:59", ap: "Juegos: clásicos de arcade", est: "revisa",
     t: "Cinco clásicos más: El mostrador, La escalera, El ciempiés, Empuja la letra y La cadena",
     d: "El mostrador: mandas la letra por el carril de la palabra a la que le falta. La escalera: subes por la escalera de la palabra bien escrita y saltas los borrones. El ciempiés: pones la tilde a una palabra que baja renglón a renglón. Empuja la letra: tablero de cajas. La cadena: sacas de la cadena las agudas, llanas o esdrújulas que se piden.",
@@ -66,7 +72,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=ruta1",
   },
   {
-    n: 88, f: "2026-12-12", h: "14:42", ap: "App: marcador", est: "revisa",
+    n: 88, f: "2026-12-12", h: "14:42", ap: "App: marcador", est: "revisado",
     t: "Siete palabras más del estilo de «gazapos» en el marcador",
     d: "Versiones 16 a 22, al final de la lista: «se te colarían 4 gazapos», patinazos, resbalones, tropiezos, lapsus, descuidos y borrones.",
     url: "app/?ir=marcador",

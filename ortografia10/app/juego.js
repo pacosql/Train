@@ -456,12 +456,20 @@ const MARCADORES = [
   ["t", 20, "Con «lapsus»", "Como la 7. En los mensajes: «Hoy tendrías 4 lapsus»."],
   ["u", 21, "Con «descuidos»", "Como la 7. En los mensajes: «Hoy tendrías 4 descuidos»."],
   ["w", 22, "Con «borrones»", "Como la 7. En los mensajes: «Hoy echarías 4 borrones»."],
+  ["r1", 23, "Remates distintos", "Como la 16, sin repetir «Y eso»: «Y eso quita puntos.» y «Dicen mucho de ti.»"],
+  ["r2", 24, "Remates distintos", "Como la 16, sin repetir «Y eso»: «Te quitan puntos.» y «Y eso dice mucho de ti.»"],
+  ["r3", 25, "Remates distintos", "Como la 16, sin repetir «Y eso»: «Y eso quita puntos.» y «Quien los lee se fija.»"],
+  ["r4", 26, "Remates distintos", "Como la 16, sin repetir «Y eso»: «Bajan tu nota.» y «Y eso dice mucho de ti.»"],
+  ["r5", 27, "Remates distintos", "Como la 16, sin repetir «Y eso»: «Y eso quita puntos.» y «Así te leen los demás.»"],
+  ["r6", 28, "Remates distintos", "Como la 16, sin repetir «Y eso»: «Cada una resta.» y «Cada uno se nota.»"],
 ];
 // Palabra de la casilla de los mensajes, para no repetir «faltas» (singular, plural, rótulo).
 const PALABRA_MSJ = { k: ["desliz", "deslices"], l: ["despiste", "despistes"], m: ["gazapo", "gazapos"], n: ["errata", "erratas"], o: ["vez", "veces", "Si escribieras diez mensajes de texto, hoy te equivocarías"],
   p: ["gazapo", "gazapos", "Si escribieras diez mensajes de texto, hoy se te colarían"], q: ["patinazo", "patinazos", "Si escribieras diez mensajes de texto, hoy darías"], r: ["resbalón", "resbalones", "Si escribieras diez mensajes de texto, hoy darías"], s: ["tropiezo", "tropiezos", "Si escribieras diez mensajes de texto, hoy tendrías"], t: ["lapsus", "lapsus", "Si escribieras diez mensajes de texto, hoy tendrías"], u: ["descuido", "descuidos", "Si escribieras diez mensajes de texto, hoy tendrías"], w: ["borrón", "borrones", "Si escribieras diez mensajes de texto, hoy echarías"] };
 // Versiones con la rejilla actual de cuatro secciones (reto, nota con gráfica, examen, mensajes).
-const REJILLA = ["g", "h", "i", "j", ...Object.keys(PALABRA_MSJ)];
+// Remates que no repiten «Y eso» en las dos casillas de abajo (examen, mensajes en plural, mensajes en singular).
+const REMATE = { r1: ["Y eso quita puntos.", "Dicen mucho de ti.", "Dice mucho de ti."], r2: ["Te quitan puntos.", "Y eso dice mucho de ti.", "Y eso dice mucho de ti."], r3: ["Y eso quita puntos.", "Quien los lee se fija.", "Quien lo lee se fija."], r4: ["Bajan tu nota.", "Y eso dice mucho de ti.", "Y eso dice mucho de ti."], r5: ["Y eso quita puntos.", "Así te leen los demás.", "Así te leen los demás."], r6: ["Cada una resta.", "Cada uno se nota.", "Y se nota."] };
+const REJILLA = ["g", "h", "i", "j", ...Object.keys(PALABRA_MSJ), ...Object.keys(REMATE)];
 function marcadorRejilla(v, ej) {
   const r = retoHecho(), d = { ...marcadorDatos(), ...(ej || {}) };
   const nRetos = Object.keys(ls.get("retos." + U.id, {})).length;
@@ -471,15 +479,15 @@ function marcadorRejilla(v, ej) {
   const tend = d.dif == null ? (d.nota == null ? "Juega para tener nota." : "Tu primera semana.") : Math.abs(d.dif) < 0.05 ? "Igual que hace una semana." : `${d.dif > 0 ? "Sube" : "Baja"} ${d.dif.toFixed(1).replace("-", "").replace(".", ",")} esta semana.`;
   const sub = d.racha > 1 ? `Llevas ${d.racha} días seguidos` : nRetos ? `Has completado ${nRetos} ${nRetos === 1 ? "reto" : "retos"}` : "Aún no has completado ninguno";
   const celda = (k, v2, s2, extra = "") => `<div class="sc"><span class="k">${k}</span><div class="sc-v"><b>${v2}</b>${extra}</div>${s2 ? `<small>${s2}</small>` : ""}</div>`;
-  const pm = PALABRA_MSJ[v];
+  const rm = REMATE[v], pm = PALABRA_MSJ[v] || (rm && PALABRA_MSJ.p);
   const faltas = (n, largo, corto, pal = ["falta", "faltas"]) => {
     if (n == null) return ["—", "Juega para calcularlo."];
     const u = pal[n === 1 ? 0 : 1];
     if (v === "i") return [`<span class="g">${n} ${u}</span>, ${corto}`, ""];
     return [v === "j" ? `${n}<span class="sobre"> ${u}</span>` : `${n} ${u}`, largo];
   };
-  const [vx, sx] = faltas(d.fx, d.fx > 2 ? "Y eso quita puntos." : "Con dos o menos no restan.", d.fx > 2 ? "y eso quita puntos." : "y con dos o menos no restan.");
-  const [vm, sm] = faltas(d.fm, d.fm > 0 ? "Y eso dice mucho de ti." : "Y eso habla bien de ti.", d.fm > 0 ? "y eso dice mucho de ti." : "y eso habla bien de ti.", pm);
+  const [vx, sx] = faltas(d.fx, d.fx > 2 ? (rm ? rm[0] : "Y eso quita puntos.") : "Con dos o menos no restan.", d.fx > 2 ? "y eso quita puntos." : "y con dos o menos no restan.");
+  const [vm, sm] = faltas(d.fm, d.fm > 0 ? (rm ? rm[d.fm === 1 ? 2 : 1] : "Y eso dice mucho de ti.") : "Y eso habla bien de ti.", d.fm > 0 ? "y eso dice mucho de ti." : "y eso habla bien de ti.", pm);
   return `<section class="score mk-r mk-${pm ? "g" : v}">
       ${celda("Reto del día", r ? `${num((10 * r.aciertos) / r.total)}<span class="sobre"> / 10</span>` : "Pendiente", r ? `${sub}. <a href="#" class="sc-a" data-sc="compartir">Compartir</a>` : `<a href="#" class="sc-a" data-sc="jugar">Jugar ahora</a>. ${sub}.`)}
       ${celda("Tu nota a día de hoy", d.nota == null ? "—" : `${f2(d.nota)}<span class="sobre"> / 10</span>`, tend, sparkline(ev))}
