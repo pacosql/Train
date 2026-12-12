@@ -231,6 +231,12 @@ Las decisiones son entradas de `seguimiento.js` con `dec` ("pendiente" o
 "general"); ver la cabecera de ese archivo. Cada decisión pendiente tiene una
 página de lectura en `temas/`. Cuando Paco decida algo, apúntalo ahí.
 
+`kanban.html` (botón «Kanban» de la portada) pinta esas mismas decisiones en
+un tablero: columnas «Por decidir», «Decidido, por hacer» y «Hecho» (`hecho:
+true`), y carriles Menores (`tablero: "menores"`), Juegos y viralidad, Amigos,
+Instagram y Toda la aplicación. No tiene datos propios: se mantiene al día
+solo con apuntar bien las decisiones en `seguimiento.js`.
+
 ## Panel de seguimiento (`seguimiento.js`)
 
 **Antes de cada commit que toque `seguimiento.js`, ejecuta**
