@@ -13,10 +13,10 @@ const CSS = `
 .jz.t4 canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
 .f-pizarra4 { background: radial-gradient(ellipse at 30% 20%, #2f5c4d, #1f4035) !important; }
 .v5cab { border: 2px solid #000; border-bottom: 0; background: #fff; }
-.v5top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; background: #111; color: #fff; font-family: "P10", var(--sans); font-weight: 800; font-size: 15px; }
+.v5top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; background: #111; color: #fff; font-family: "P10", var(--sans); font-weight: 800; font-size: 16px; }
 .v5top > span { display: inline-flex; align-items: center; gap: 5px; transform-origin: 50% 50%; }
-.v5vid small { font: 700 12px var(--sans); margin-right: 2px; }
-.v5pant { font-size: 20px; } .v5pts { font: 600 12px var(--sans); opacity: .85; }
+.v5vid small { font: inherit; margin-right: 2px; }
+.v5pts { opacity: .8; }
 .v5vid i { width: 15px; height: 15px; background: #3ddc84; border: 2px solid #fff; border-radius: 50% !important; display: inline-block; }
 .v5vid i.v5no { background: transparent; border-style: dashed; opacity: .6; }
 .v5vid i.v5pierde { animation: v5pierde .7s ease; }
@@ -74,6 +74,8 @@ const CSS = `
 
 // Marco de juego: pantalla, puntos y vidas en una cabecera pegada al campo, y debajo una franja para la frase.
 // Sustituye al marcador y a la línea de regla de siempre. Lo que cambia se mueve para que se note.
+// Todo texto de la franja es una oración: se cierra siempre con punto (también la línea pequeña de arriba), salvo que ya acabe en . ! ? o …
+const conPunto = (h) => { h = h.replace(/([^\s.!?…:>])(\s*<\/small>)/g, "$1.$2"); const t = h.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").trim(); return t && !/[.!?…]$/.test(t) ? h + "." : h; };
 function marcoJuego(G, alto) {
   const pop = (el) => { el.classList.remove("v5pop"); void el.offsetWidth; el.classList.add("v5pop"); };
   G.el.querySelector(".jhud").style.display = "none"; G.el.querySelector(".jregla").style.display = "none";
@@ -90,7 +92,7 @@ function marcoJuego(G, alto) {
   G.hud();
   return {
     cab, pop,
-    ponFrase: (html, cls = "") => { const f = cab.querySelector(".v5frase"); f.innerHTML = `<div>${html}</div>`; f.className = "v5frase " + cls; if (cls) pop(f); },
+    ponFrase: (html, cls = "") => { const f = cab.querySelector(".v5frase"); f.innerHTML = `<div>${conPunto(html)}</div>`; f.className = "v5frase " + cls; if (cls) pop(f); },
     ponPantalla: (n) => { const e = cab.querySelector(".v5pant"); e.textContent = `Pantalla ${n}`; if (n > 1) pop(e); },
   };
 }

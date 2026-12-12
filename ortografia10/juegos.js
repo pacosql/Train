@@ -101,7 +101,7 @@ function motor(el, j) {
     el.querySelector(".jp").textContent = `${G.puntos} ${G.puntos === 1 ? (j.unidad || "puntos").replace(/s$/, "") : j.unidad || "puntos"}`;
     el.querySelector(".jc").textContent = G.combo >= 10 ? `Combo ${G.combo} (x3)` : G.combo >= 5 ? `Combo ${G.combo} (x2)` : G.combo >= 2 ? `Combo ${G.combo}` : "";
   };
-  G.regla = (t) => { const r = el.querySelector(".jregla"); r.textContent = t; r.classList.remove("jnueva"); void r.offsetWidth; r.classList.add("jnueva"); };
+  G.regla = (t) => { const r = el.querySelector(".jregla"); t = String(t).trim(); if (t && !/[.!?…]$/.test(t)) t += "."; r.textContent = t; r.classList.remove("jnueva"); void r.offsetWidth; r.classList.add("jnueva"); };
   G.texto = (t, x, y, cls = "") => { const d = document.createElement("div"); d.className = "jtxt " + cls; d.textContent = t; d.style.left = x + "px"; d.style.top = y + "px"; z.appendChild(d); setTimeout(() => d.remove(), 700); };
   G.bien = (n = 1, x = G.W / 2, y = G.H / 2) => {
     if (G.acabado) return;

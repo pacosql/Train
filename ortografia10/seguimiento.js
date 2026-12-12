@@ -20,6 +20,12 @@
 //         SIEMPRE la primera del panel, por encima de las entradas nuevas
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", ap: "Juegos: marco común", est: "revisa",
+    t: "Punto final en las franjas y un solo tamaño en «Pantalla», puntos y «Vidas»",
+    d: "Todas las frases de la franja y de las instrucciones de los juegos acaban ahora en punto («Cada toque es un aleteo. Toca para empezar.»). En la cabecera, «Pantalla 1», los puntos y «Vidas» van en la misma letra y el mismo tamaño.",
+    url: "./?juegos=vuelo",
+  },
+  {
     f: "2026-12-12", ap: "Juegos: Gotas de tinta y La pluma que avanza", est: "revisa",
     t: "Dos juegos nuevos de prueba, con dos versiones cada uno",
     d: "Gotas de tinta: bolas que rebotan y se parten en dos; la grande lleva la palabra con hueco y al partirse salen las dos formas: hay que reventar la mal escrita. La pluma que avanza: el cuaderno se desliza, la pluma dispara sola sin parar y tú te pones debajo de las mal escritas. La versión 2 de cada uno lleva frase corta con hueco.",
