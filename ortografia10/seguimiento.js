@@ -31,9 +31,29 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 68, f: "2026-12-12", h: "13:55", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    t: "Cada aplicación se publica en todo el mundo",
+    r: "La de español, la de inglés y las siguientes estarán disponibles en todos los países, para quien quiera aprender ese idioma. La edad de los perfiles de menores cambia según el país. Detalle en «Menores» (059).",
+  },
+  {
+    n: 67, f: "2026-12-12", h: "13:54", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    t: "Foto desde los 14 años; los menores de 14, dibujos",
+    r: "Los perfiles de 14 años o más pueden poner foto, con vigilancia y botón de denuncia. Los de menos de 14 usan un dibujo de la colección. Detalle en «Menores» (059).",
+  },
+  {
+    n: 66, f: "2026-12-12", h: "13:54", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    t: "En las tiendas no va como aplicación infantil",
+    r: "Clasificación para todas las edades (4+ en el App Store), público de niños y mayores en Google Play y fuera de la «Categoría Niños» de Apple. Es lo que hace Duolingo. Detalle en «Menores» (059).",
+  },
+  {
+    n: 65, f: "2026-12-12", h: "13:54", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    t: "Se pregunta el año de nacimiento al titular de la cuenta",
+    r: "Una sola vez, antes de iniciar sesión con Google o con Apple. Los perfiles se crean después por tipo, sin fechas. Es lo que pide Google Play cuando hay niños y mayores en la misma aplicación. Detalle en «Menores» (059).",
+  },
+  {
     n: 64, f: "2026-12-12", h: "13:51", ap: "Decisión", est: "revisado", dec: "decidido", area: "amigos",
-    t: "Se puede buscar a un usuario concreto",
-    r: "Búsqueda por apodo exacto o código, sin listados ni aproximaciones. El resultado enseña solo apodo y dibujo, y el otro tiene que aceptar. Cada tipo de perfil encuentra solo a los de su tipo. Detalle en «Menores» (059).",
+    t: "Buscar usuarios: abierto entre adultos, exacto para menores",
+    r: "Los perfiles de adulto se buscan entre sí como en Instagram, por apodo o nombre, y cada uno puede elegir no aparecer. Los menores se buscan solo por apodo exacto o código y solo dentro de su franja; nunca salen en la búsqueda de los adultos. Detalle en «Menores» (059).",
   },
   {
     n: 63, f: "2026-12-12", h: "13:45", ap: "Juegos: Tirachinas", est: "revisa",
