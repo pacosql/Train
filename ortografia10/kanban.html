@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kanban de decisiones | Ortografía10</title>
+  <link rel="icon" href="icons/icon-192.png">
+  <style>
+    @font-face { font-family: "P10"; src: url("fonts/poppins-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 1rem 1rem 3rem; background: #fff; color: #000; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 1rem; line-height: 1.45; }
+    .wrap { max-width: 78rem; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; border-bottom: 3px double #000; padding-bottom: .8rem; margin-bottom: 1rem; }
+    .logo { font-family: "P10", sans-serif; font-weight: 800; font-size: 1.5rem; line-height: 1.02; letter-spacing: -.02em; display: flex; flex-direction: column; color: #000; text-decoration: none; }
+    header nav { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: flex-end; }
+    .bt { font: inherit; font-weight: 700; font-size: .95rem; border: 2px solid #000; background: #fff; color: #000; padding: .4rem .8rem; text-decoration: none; cursor: pointer; }
+    .bt.neg { background: #000; color: #fff; }
+    h1 { font-family: "P10", sans-serif; font-weight: 800; font-size: 2rem; line-height: 1.1; margin: 0 0 .3rem; }
+    .sub { margin: 0 0 1rem; font-size: 1.05rem; }
+    .resumen { display: flex; gap: .6rem; flex-wrap: wrap; margin: 0 0 1.4rem; }
+    .resumen a { border: 1px solid #000; padding: .3rem .7rem; color: #000; text-decoration: none; font-size: .95rem; }
+    .resumen a b { font-weight: 700; }
+    .carril { margin: 0 0 1.8rem; scroll-margin-top: .5rem; }
+    .carril h2 { font-family: "P10", sans-serif; font-weight: 800; font-size: 1.45rem; margin: 0; padding: .5rem .8rem; background: #000; color: #fff; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+    .carril h2 span { font-family: Inter, system-ui, sans-serif; font-weight: 400; font-size: .9rem; }
+    .cols { display: grid; grid-template-columns: repeat(3, 1fr); border: 2px solid #000; border-top: 0; }
+    .col { padding: .7rem; border-right: 1px solid #000; min-width: 0; }
+    .col:last-child { border-right: 0; }
+    .col h3 { font-size: .95rem; font-weight: 700; margin: 0 0 .6rem; padding-bottom: .35rem; border-bottom: 1px solid #000; display: flex; justify-content: space-between; }
+    .col.c0 { background: repeating-linear-gradient(135deg, #fff, #fff 9px, #ececec 9px, #ececec 10px); }
+    .vacia { font-size: .9rem; margin: 0; }
+    .tar { border: 2px solid #000; background: #fff; padding: .6rem .7rem; margin: 0 0 .6rem; }
+    .tar:last-child { margin-bottom: 0; }
+    .tar .n { display: inline-block; background: #000; color: #fff; font-weight: 700; font-size: .85rem; padding: 0 .4rem; margin-right: .4rem; letter-spacing: .04em; }
+    .tar .t { font-weight: 700; font-size: 1.02rem; line-height: 1.3; }
+    .tar .d { font-size: .92rem; margin-top: .3rem; }
+    .tar .f { font-size: .8rem; margin-top: .35rem; display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+    .tar a { color: #000; font-weight: 700; }
+    .c2 .tar { border-width: 1px; }
+    .c2 .tar .t { font-weight: 600; }
+    .pie { font-size: .8rem; margin-top: 2rem; }
+    @media (max-width: 760px) {
+      .cols { grid-template-columns: 1fr; }
+      .col { border-right: 0; border-bottom: 1px solid #000; }
+      .col:last-child { border-bottom: 0; }
+      h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="./" aria-label="Ortografía10, ir a la portada"><span>Orto-</span><span>grafía</span><span>10</span></a>
+      <nav><a class="bt" href="./">Portada</a><a class="bt neg" href="app/">Abrir la App</a><button type="button" class="bt" id="ref">Refrescar</button></nav>
+    </header>
+    <h1>Kanban de decisiones</h1>
+    <p class="sub">Todas las decisiones de Ortografía10, por temas. Cada tarjeta avanza de izquierda a derecha: primero está por decidir, después decidida y por hacer, y al final hecha.</p>
+    <div id="tablero"><p>Cargando las decisiones…</p></div>
+    <p class="pie">build __BUILD_ID__</p>
+  </div>
+  <script type="module">
+    // El tablero no tiene datos propios: lee las decisiones de seguimiento.js
+    // (entradas con dec), siempre sin caché, así que se mantiene al día solo.
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+    const fecha = (f) => { const [, m, d] = f.split("-").map(Number); return `${d} de ${MESES[m - 1]}`; };
+    const CARRILES = [["menores", "Menores"], ["juegos", "Juegos y viralidad"], ["amigos", "Amigos"], ["instagram", "Instagram"], ["general", "Toda la aplicación"]];
+    const carrilDe = (x) => x.tablero || (x.area === "viralidad" ? "juegos" : CARRILES.some(([id]) => id === x.area) ? x.area : "general");
+    const COLS = ["Por decidir", "Decidido, por hacer", "Hecho"];
+    const colDe = (x) => (x.dec !== "decidido" ? 0 : x.hecho ? 2 : 1);
+    const num = (x) => (x.n ? `<span class="n">${String(x.n).padStart(3, "0")}</span>` : "");
+    const tarjeta = (x) => `<div class="tar">${num(x)}<span class="t">${esc(x.t)}</span><div class="d">${esc(x.dec === "decidido" ? x.r || x.d || "" : x.d || "")}</div><div class="f"><span>${fecha(x.f)}</span>${x.url ? `<a href="${esc(x.url)}">${/^temas\//.test(x.url) ? "Leer la explicación" : "Abrir"}</a>` : ""}</div></div>`;
+    function pinta(datos) {
+      const dec = datos.filter((x) => x && x.t && x.f && (x.dec || x.fijo)).sort((a, b) => (b.n || 0) - (a.n || 0));
+      const tot = [0, 1, 2].map((c) => dec.filter((x) => colDe(x) === c).length);
+      const carriles = CARRILES.map(([id, nombre]) => {
+        const mias = dec.filter((x) => carrilDe(x) === id);
+        const cols = [0, 1, 2].map((c) => mias.filter((x) => colDe(x) === c));
+        return `<section class="carril" id="${id}"><h2>${nombre}<span>${cols[0].length} por decidir, ${cols[1].length} por hacer, ${cols[2].length} ${cols[2].length === 1 ? "hecha" : "hechas"}</span></h2>
+          <div class="cols">${cols.map((l, c) => `<div class="col c${c}"><h3><span>${COLS[c]}</span><span>${l.length}</span></h3>${l.length ? l.map(tarjeta).join("") : `<p class="vacia">Nada.</p>`}</div>`).join("")}</div></section>`;
+      }).join("");
+      document.getElementById("tablero").innerHTML = `<div class="resumen"><span><b>${tot[0]}</b> por decidir, <b>${tot[1]}</b> por hacer, <b>${tot[2]}</b> hechas.</span>${CARRILES.map(([id, n]) => `<a href="#${id}">${n}</a>`).join("")}</div>${carriles}`;
+    }
+    async function carga() {
+      try { pinta((await import(`./seguimiento.js?v=r${Date.now()}&fresco=1`)).SEGUIMIENTO); }
+      catch { document.getElementById("tablero").innerHTML = "<p>No se han podido cargar las decisiones. Comprueba la conexión y pulsa «Refrescar».</p>"; }
+    }
+    document.getElementById("ref").onclick = () => location.replace(`${location.pathname}?r=${Date.now()}`);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) carga(); });
+    carga();
+  </script>
+</body>
+</html>
