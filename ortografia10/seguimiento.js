@@ -11,6 +11,12 @@
 //   url enlace relativo a ortografia10/ para ir a revisarlo
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", ap: "Datos", est: "revisa",
+    t: "Quitadas las opciones de letra que formaban otra palabra correcta",
+    d: "En 18 palabras («que», «queso», «quinta», «consciente», «intención»…) una de las letras a elegir daba otra palabra que existe («ce», «ceso», «cinta», «consiente», «intensión»). Ya no se ofrecen.",
+    url: "./",
+  },
+  {
     f: "2026-12-12", ap: "Juegos: Vuelo", est: "revisa",
     t: "Vuelo 8 (Vuelo 3 con franja), Vuelo 4 arreglado y juegos sin pantalla de «Empezar»",
     d: "Vuelo 8 es Vuelo 3 con la franja dentro del juego. En Vuelo 4 y Vuelo 7 cada toque ya da impulso. Al abrir una versión, el juego arranca directamente.",

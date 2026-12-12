@@ -31,6 +31,17 @@ for p in sorted(pal, key=lambda p: -p.get("f", 0)):
 
 P = P[:4000]
 
+# Revisión del 12 de diciembre de 2026: en las opciones de letra (op) no puede
+# haber ninguna que forme otra palabra correcta («que» con c da «ce», «queso»
+# da «ceso», «consciente» con s da «consiente», «intención» con s da
+# «intensión»…), porque el juego la daría por falta. Se comprobó todo P con un
+# diccionario (hunspell es); estas son las opciones que se quitan.
+OPCION_QUE_ES_PALABRA = {"que": "c", "quien": "c", "quienes": "c", "queda": "c", "parque": "c", "quedan": "c", "toque": "c", "quinto": "c", "quede": "c", "quinta": "c", "queso": "c", "parques": "c", "queja": "c", "queden": "c", "intención": "s", "consciente": "s", "conscientes": "s", "ascender": "c"}
+for p in P:
+    q = OPCION_QUE_ES_PALABRA.get(p[0])
+    if q and p[3] and q in p[3] and p[2] and p[0][p[2][0]:p[2][1]] != q:
+        p[3] = [o for o in p[3] if o != q]
+
 # Frases de prensa con una palabra «traicionera» dentro (para cazar la falta).
 idx = {}
 for i, p in enumerate(P):
