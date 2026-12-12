@@ -98,7 +98,7 @@ const CSS = `
 // Sustituye al marcador y a la línea de regla de siempre. Lo que cambia se mueve para que se note.
 // Todo texto de la franja es una oración: se cierra siempre con punto (también la línea pequeña de arriba), salvo que ya acabe en . ! ? o …
 const conPunto = (h) => { h = h.replace(/([^\s.!?…:>])(\s*<\/small>)/g, "$1.$2"); const t = h.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").trim(); return t && !/[.!?…]$/.test(t) ? h + "." : h; };
-function marcoJuego(G, alto) {
+export function marcoJuego(G, alto) {
   const pop = (el) => { el.classList.remove("v5pop"); void el.offsetWidth; el.classList.add("v5pop"); };
   G.el.querySelector(".jhud").style.display = "none"; G.el.querySelector(".jregla").style.display = "none";
   const cab = document.createElement("div"); cab.className = "v5cab"; cab.innerHTML = `<div class="v5top"><span class="v5pant">Pantalla 1</span><span class="v5pts">0 puntos</span><span class="v5vid"><small>Vidas</small><i></i><i></i><i></i></span></div><div class="v5frase"></div>`;

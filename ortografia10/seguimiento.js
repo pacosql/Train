@@ -36,10 +36,29 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 88, f: "2026-12-12", h: "14:46", ap: "Juegos: Letras que caen", est: "revisa",
+    n: 91, f: "2026-12-12", h: "14:46", ap: "Juegos: Marcianos", est: "revisa",
+    t: "Marcianos 8: la palabra que baja avisa y no choca",
+    d: "Sale de Marcianos 7. La palabra que va a bajar tiembla con un borde rojo y la franja avisa. Baja recta, sin ir a por ti y sin chocar. Solo hay que decidir si se le dispara: si una mal escrita llega abajo, pierdes una vida; si llega una bien escrita, ganas un punto.",
+    url: "./?juegos=marcianos",
+  },
+  {
+<<<<<<< HEAD
+    n: 90, f: "2026-12-12", h: "14:46", ap: "Juegos: Letras que caen", est: "revisa",
     t: "Letras que caen 7, 8 y 9: bloques de varios tamaños que se acumulan",
     d: "Las palabras ya no son filas de todo el ancho: cada una es un bloque de su tamaño y se apilan como ladrillos. Cae una letra y tocas el bloque donde encaja. La 8 añade un premio: cuatro aciertos seguidos borran la fila de abajo. En la 9 los bloques son frases cortas y cae la palabra.",
     url: "./?juegos=coma",
+=======
+    n: 89, f: "2026-12-12", h: "14:43", ap: "Juegos: La pluma viajera", est: "revisa",
+    t: "Juego nuevo: la nave que avanza hacia la derecha",
+    d: "La pluma vuela hacia la derecha y las palabras vienen de frente con un hueco. Arrastras por cualquier parte para subir o bajar y pulsas abajo la letra que falta. Desde la segunda pantalla hay borrones que esquivar.",
+    url: "./?juegos=ruta1",
+  },
+  {
+    n: 88, f: "2026-12-12", h: "14:42", ap: "App: marcador", est: "revisa",
+    t: "Siete palabras más del estilo de «gazapos» en el marcador",
+    d: "Versiones 16 a 22, al final de la lista: «se te colarían 4 gazapos», patinazos, resbalones, tropiezos, lapsus, descuidos y borrones.",
+    url: "app/?ir=marcador",
+>>>>>>> origin/main
   },
   {
     n: 87, f: "2026-12-12", h: "14:42", ap: "Juegos: El disco", est: "revisa",
@@ -452,7 +471,7 @@ export const SEGUIMIENTO = [
     url: "./",
   },
   {
-    n: 15, f: "2026-12-12", h: "09:41", ap: "App: marcador", est: "revisa",
+    n: 15, f: "2026-12-12", h: "09:41", ap: "App: marcador", est: "revisado",
     t: "Cinco versiones del marcador que no repiten «faltas»",
     d: "Versiones 11 a 15: en la casilla de los mensajes, «deslices», «despistes», «gazapos», «erratas» o «te equivocarías 4 veces».",
     url: "app/?ir=marcador",
