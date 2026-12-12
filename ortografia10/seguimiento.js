@@ -9,7 +9,23 @@
 //   t   qué se ha hecho, en una línea (sin punto final)
 //   d   detalle breve de qué mirar (con punto final)
 //   url enlace relativo a ortografia10/ para ir a revisarlo
+//   pasos (opcional) lista numerada que se pinta debajo del detalle
+//   nota  (opcional) párrafo final, debajo de los pasos
+//   fijo  (opcional) true = propuesta pendiente de que Paco decida: se pinta
+//         SIEMPRE la primera del panel, por encima de las entradas nuevas
 export const SEGUIMIENTO = [
+  {
+    f: "2026-12-12", ap: "Para revisar", est: "revisa", fijo: true,
+    t: "Tamaño de letra",
+    d: "Hay gente que ve el móvil muy pequeño. Propuesta para que se lea bien, sin tocar todavía la aplicación:",
+    pasos: [
+      "Respetar el tamaño de letra del sistema (unidades relativas).",
+      "Texto base de 18 px como mínimo y botones de 48 px de alto.",
+      "Botón «Aa» en Ajustes con tres tamaños: normal, grande y muy grande.",
+      "En los juegos, palabras grandes, frases cortas y contraste alto.",
+    ],
+    nota: "Propuesta: hacer los puntos 1, 2 y 3 juntos. Pendiente de que Paco lo apruebe.",
+  },
   {
     f: "2026-12-12", ap: "Juegos: Rompemuros", est: "revisa",
     t: "Rompemuros 4: frase de contexto y ladrillos «Rápido» y «Lento»",
