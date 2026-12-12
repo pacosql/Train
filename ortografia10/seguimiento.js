@@ -31,6 +31,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 66, f: "2026-12-12", h: "13:58", ap: "Juegos: La pluma que avanza", est: "revisa",
+    t: "La pluma que avanza 3 a 6: la pareja se va junta, tres frases y palabras sueltas",
+    d: "En las cuatro, al tachar la mal escrita desaparece también la bien escrita, y las palabras recién salidas (borde de rayas) no reciben disparos hasta que bajan un poco. La 3 solo trae eso. La 4 enseña tres frases en la franja: la que toca en grande y las dos siguientes en pequeño. En la 5 las palabras salen sin columnas y a velocidades distintas. La 6 lo junta todo.",
+    url: "./?juegos=avanza1",
+  },
+  {
     n: 65, f: "2026-12-12", h: "13:53", ap: "Juegos: Rompemuros", est: "revisa",
     t: "Rompemuros 9 a 13: la base sigue al dedo y el muro no se hace pesado",
     d: "La base va donde esté el dedo, toques a la altura que toques, y el título ocupa una sola línea. La palabra espera a que la bola no esté bajando, para que no haya que elegir. Rompemuros 9 solo trae ese control. En la 10 el muro se derrumba con cinco aciertos; en la 11 el muro baja poco a poco; en la 12 la bola se parte en tres cuando quedan pocos ladrillos; la 13 junta cinco aciertos y muro que baja.",
@@ -216,7 +222,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=vuelo",
   },
   {
-    n: 32, f: "2026-12-12", h: "11:07", ap: "Juegos: Gotas de tinta y La pluma que avanza", est: "revisa",
+    n: 32, f: "2026-12-12", h: "11:07", ap: "Juegos: Gotas de tinta y La pluma que avanza", est: "revisado",
     t: "Dos juegos nuevos de prueba, con dos versiones cada uno",
     d: "Gotas de tinta: bolas que rebotan y se parten en dos; la grande lleva la palabra con hueco y al partirse salen las dos formas: hay que reventar la mal escrita. La pluma que avanza: el cuaderno se desliza, la pluma dispara sola sin parar y tú te pones debajo de las mal escritas. La versión 2 de cada uno lleva frase corta con hueco.",
     url: "./?juegos=gotas1",

@@ -2613,8 +2613,8 @@ function juegosVista() {
   const v = votos();
   const fila = (f) => {
     const mejor = f.vers.map((j) => [v["juego:" + j.id] || 0, j]).sort((a, b) => b[0] - a[0])[0];
-    return `<button class="jfam" data-fam="${f.id}"><span class="jfam-n">${esc(f.n)}${f.f === FAMILIAS[0].f ? ` <span class="jdest" style="background:#ffe600">revisado</span>` : ""}</span>
-      <span class="jfam-s">${f.de ? `Mecánica de <i>${esc(f.de)}</i>. ` : ""}${f.vers.length === 1 ? "Una versión" : `${f.vers.length} versiones`}. Última revisión: ${fechaLarga(f.f)}.${mejor[0] > 0 ? ` Tu preferida: ${esc(etiqueta(mejor[1]))} (${mejor[0]} de 5).` : ""}${enApp[f.id] && f.vers.some((j) => j.id === enApp[f.id]) ? ` <b>En la app: ${esc(etiqueta(f.vers.find((j) => j.id === enApp[f.id])))}.</b>` : ""}</span></button>`;
+    return `<button class="jfam" data-fam="${f.id}"><span class="jfam-n">${esc(f.n)}${f.clave === FAMILIAS[0].clave ? ` <span class="jdest" style="background:#ffe600">revisado</span>` : ""}</span>
+      <span class="jfam-s">${f.de ? `Mecánica de <i>${esc(f.de)}</i>. ` : ""}${f.vers.length === 1 ? "Una versión" : `${f.vers.length} versiones`}. Última revisión: ${fechaLarga(f.f)}${f.h ? `, ${f.h}` : ""}.${mejor[0] > 0 ? ` Tu preferida: ${esc(etiqueta(mejor[1]))} (${mejor[0]} de 5).` : ""}${enApp[f.id] && f.vers.some((j) => j.id === enApp[f.id]) ? ` <b>En la app: ${esc(etiqueta(f.vers.find((j) => j.id === enApp[f.id])))}.</b>` : ""}</span></button>`;
   };
   $main.innerHTML = `
     <h2>Juegos</h2>
@@ -2665,7 +2665,7 @@ function panelJuego(id) {
   const v = votos(), voto = (j) => v["juego:" + j.id] || 0;
   const tarjeta = (j, i) => `<div id="jv-${j.id}" class="tarjeta ${voto(j) > 0 ? "like" : voto(j) === -1 ? "dislike" : ""}">
       <h3>${esc(etiqueta(j))}${j.color ? ` <span class="jdest" style="background:#ffe600">en color</span>` : ""}${enApp[f.id] === j.id ? ` <span class="jdest" style="background:#000;color:#fff">en la app</span>` : ""}</h3>
-      <div class="orig">${esc(j.n)}, del ${fechaLarga(fechaJuego(j))}</div>
+      <div class="orig">${esc(j.n)}, del ${fechaLarga(fechaJuego(j))}${j.h ? `, ${j.h}` : ""}</div>
       ${j.novedad ? `<p><b>Qué cambia:</b> ${esc(j.novedad)}</p>` : ""}
       <p>${esc(j.desc)}</p><p class="ej">Ejemplo: ${esc(j.ej)}</p>
       <p class="orig">Practica: ${esc(temaFrase(j.tema))}</p>

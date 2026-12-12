@@ -1328,11 +1328,13 @@ export const FAMILIAS = (() => {
     vers.forEach((j) => usados.add(j.id));
     const orden = vers.map((j, i) => [j, i]).sort((a, b) => fechaJuego(b[0]).localeCompare(fechaJuego(a[0])) || a[1] - b[1]).map((x) => x[0]);
     const primero = orden[orden.length - 1];
-    fams.push({ id: primero.id, n: NOM[famoso] || (famoso ? de(ids.find((i) => de(i) && !de(i).f)) || primero : primero).n, de: famoso || "", anio: anio || "", vers: orden, f: fechaJuego(orden[0]) });
+    fams.push({ id: primero.id, n: NOM[famoso] || (famoso ? de(ids.find((i) => de(i) && !de(i).f)) || primero : primero).n, de: famoso || "", anio: anio || "", vers: orden, f: fechaJuego(orden[0]), h: orden.filter((j) => fechaJuego(j).slice(0, 10) === fechaJuego(orden[0]).slice(0, 10)).map((j) => j.h || "").sort().pop() || "" });
   };
   for (const [t, a, ids] of VIRALES) monta(ids, t, a);
   for (const j of JUEGOS) if (!usados.has(j.id)) { const raiz = j.v2 && de(j.v2) && !usados.has(j.v2) ? j.v2 : j.id; monta([...JUEGOS.filter((x) => x.v2 === raiz).map((x) => x.id).reverse(), raiz]); }
-  return fams.map((f, i) => [f, i]).sort((a, b) => b[0].f.localeCompare(a[0].f) || a[1] - b[1]).map((x) => x[0]);
+  // Orden de la lista: día y hora de la última revisión (campo h de cada versión, hora de España).
+  fams.forEach((f) => (f.clave = `${f.f.slice(0, 10)} ${f.h || "00:00"}`));
+  return fams.map((f, i) => [f, i]).sort((a, b) => b[0].clave.localeCompare(a[0].clave) || b[0].f.localeCompare(a[0].f) || a[1] - b[1]).map((x) => x[0]);
 })();
 export const familiaDe = (id) => FAMILIAS.find((f) => f.vers.some((j) => j.id === id));
 export function prepararJuegos(datos) { D = datos; banco(); }
