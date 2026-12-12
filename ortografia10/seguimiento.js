@@ -37,6 +37,41 @@ export const SEGUIMIENTO = [
     url: "./?juegos=avanza1",
   },
   {
+    n: 72, f: "2026-12-12", h: "13:57", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    t: "Las denuncias las atiende Paco, con un correo de contacto",
+    r: "Las denuncias de fotos y de conversación llegan a un correo de contacto que atiende Paco al principio. La dirección está por definir. Detalle en «Menores» (059).",
+  },
+  {
+    n: 71, f: "2026-12-12", h: "13:57", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    t: "Se juega sin cuenta y la cuenta se ofrece para guardar los resultados",
+    r: "La aplicación se usa sin iniciar sesión. Enseguida, de forma natural, ofrece iniciar sesión para guardar los resultados, tener amigos y retos. Detalle en «Menores» (059).",
+  },
+  {
+    n: 70, f: "2026-12-12", h: "13:57", ap: "Decisión", est: "revisado", dec: "decidido", area: "amigos",
+    t: "Amigos de los menores de 14: los enciende el titular",
+    r: "En un perfil de menos de 14, los amigos vienen apagados. El titular los enciende con un interruptor, ve la lista y puede quitar a cualquiera. No hace falta aprobar cada solicitud. Detalle en «Menores» (059).",
+  },
+  {
+    n: 69, f: "2026-12-12", h: "13:55", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    t: "Cada aplicación se publica en todo el mundo",
+    r: "La de español, la de inglés y las siguientes estarán disponibles en todos los países, para quien quiera aprender ese idioma. La edad de los perfiles de menores cambia según el país. Detalle en «Menores» (059).",
+  },
+  {
+    n: 68, f: "2026-12-12", h: "13:54", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    t: "Foto desde los 14 años; los menores de 14, dibujos",
+    r: "Los perfiles de 14 años o más pueden poner foto, con vigilancia y botón de denuncia. Los de menos de 14 usan un dibujo de la colección. Detalle en «Menores» (059).",
+  },
+  {
+    n: 67, f: "2026-12-12", h: "13:54", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    t: "En las tiendas no va como aplicación infantil",
+    r: "Clasificación para todas las edades (4+ en el App Store), público de niños y mayores en Google Play y fuera de la «Categoría Niños» de Apple. Es lo que hace Duolingo. Detalle en «Menores» (059).",
+  },
+  {
+    n: 66, f: "2026-12-12", h: "13:54", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    t: "Se pregunta el año de nacimiento al titular de la cuenta",
+    r: "Una sola vez, antes de iniciar sesión con Google o con Apple. Los perfiles se crean después por tipo, sin fechas. Es lo que pide Google Play cuando hay niños y mayores en la misma aplicación. Detalle en «Menores» (059).",
+  },
+  {
     n: 65, f: "2026-12-12", h: "13:53", ap: "Juegos: Rompemuros", est: "revisa",
     t: "Rompemuros 9 a 13: la base sigue al dedo y el muro no se hace pesado",
     d: "La base va donde esté el dedo, toques a la altura que toques, y el título ocupa una sola línea. La palabra espera a que la bola no esté bajando, para que no haya que elegir. Rompemuros 9 solo trae ese control. En la 10 el muro se derrumba con cinco aciertos; en la 11 el muro baja poco a poco; en la 12 la bola se parte en tres cuando quedan pocos ladrillos; la 13 junta cinco aciertos y muro que baja.",
@@ -44,8 +79,8 @@ export const SEGUIMIENTO = [
   },
   {
     n: 64, f: "2026-12-12", h: "13:51", ap: "Decisión", est: "revisado", dec: "decidido", area: "amigos",
-    t: "Se puede buscar a un usuario concreto",
-    r: "Búsqueda por apodo exacto o código, sin listados ni aproximaciones. El resultado enseña solo apodo y dibujo, y el otro tiene que aceptar. Cada tipo de perfil encuentra solo a los de su tipo. Detalle en «Menores» (059).",
+    t: "Buscar usuarios: abierto entre adultos, exacto para menores",
+    r: "Los perfiles de adulto se buscan entre sí como en Instagram, por apodo o nombre, y cada uno puede elegir no aparecer. Los menores se buscan solo por apodo exacto o código y solo dentro de su franja; nunca salen en la búsqueda de los adultos. Detalle en «Menores» (059).",
   },
   {
     n: 63, f: "2026-12-12", h: "13:45", ap: "Juegos: Tirachinas", est: "revisa",
@@ -68,7 +103,7 @@ export const SEGUIMIENTO = [
   {
     n: 60, f: "2026-12-12", h: "12:57", ap: "Decisión", est: "revisado", dec: "decidido", area: "amigos",
     t: "Conversación entre amigos, cuando la edad lo permite",
-    r: "Habrá conversación libre siempre que la edad lo permita, y solo entre amigos aceptados: los perfiles de adulto, con adultos; los de 14 a 17, con los de su franja. Los de menos de 14 siguen con mensajes ya escritos. Con filtro, denunciar, bloquear y contacto. Sustituye a la primera decisión del mismo día, que la dejaba fuera. Detalle en «Menores» (059).",
+    r: "Habrá conversación libre siempre que la edad lo permita, y solo entre amigos aceptados: desde los 14 años, con cualquier amigo aceptado. Los de menos de 14 siguen con mensajes ya escritos. Con filtro, denunciar, bloquear y contacto. Sustituye a la primera decisión del mismo día, que la dejaba fuera. Detalle en «Menores» (059).",
   },
   {
     n: 59, f: "2026-12-12", h: "12:53", ap: "Por decidir", est: "revisa", dec: "pendiente", area: "general",
