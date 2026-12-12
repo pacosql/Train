@@ -36,8 +36,8 @@ export const SEGUIMIENTO = [
   },
   {
     f: "2026-12-12", ap: "App: marcador", est: "revisa",
-    t: "Seis versiones del marcador de la portada para comparar",
-    d: "Encima de «Ver tu progreso» hay un enlace pequeño, «Ver versiones de este cuadro». Incluyen el dato nuevo de faltas en diez mensajes de texto. Elige una y se queda en la portada.",
+    t: "Cuatro versiones nuevas del marcador, a partir de la actual, y botón «Descartar»",
+    d: "Versiones 7 a 10: reto, nota con gráfica, faltas en un examen y faltas en diez mensajes de texto. Quitadas las de filas horizontales. Con «Descartar» una versión desaparece de la lista.",
     url: "app/?ir=marcador",
   },
   {

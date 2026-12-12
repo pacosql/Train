@@ -427,13 +427,41 @@ function sparkline(vals) {
 // Paco quiere comparar varias maquetaciones del cuadro de la portada. Cada versión pinta los
 // mismos cuatro datos: nota, racha, faltas en dos folios y faltas en diez mensajes de texto.
 const MARCADORES = [
-  ["a", "Actual", "La que hay ahora en la portada."],
-  ["b", "Cifras grandes", "Solo dos tamaños: la cifra grande y una línea debajo."],
-  ["c", "Frases", "Un solo tamaño de letra; en negrita solo las cifras."],
-  ["d", "Tabla", "Una fila por dato, con la cifra a la derecha."],
-  ["e", "Nota protagonista", "La nota en grande y los otros tres datos al lado."],
-  ["f", "Cuatro cifras", "Rótulo arriba y cifra muy grande, sin texto debajo."],
+  ["a", 1, "Actual", "La que hay ahora en la portada."],
+  ["b", 2, "Cifras grandes", "Solo dos tamaños: la cifra grande y una línea debajo."],
+  ["e", 5, "Nota protagonista", "La nota en grande y los otros tres datos al lado."],
+  ["f", 6, "Cuatro cifras", "Rótulo arriba y cifra muy grande, sin texto debajo."],
+  ["g", 7, "Actual con mensajes", "Las cuatro secciones de ahora. En negrita solo la cifra; el resto, en letra normal."],
+  ["h", 8, "Actual con cifras más grandes", "Como la 7, con las cifras más grandes."],
+  ["i", 9, "Conversación", "La cifra en grande y la frase sigue en pequeño: «8 faltas, y eso quita puntos»."],
+  ["j", 10, "Faltas como el «/ 10»", "El número en grande y «faltas» en pequeño, igual que «7,58 / 10»."],
 ];
+// Versiones con la rejilla actual de cuatro secciones (reto, nota con gráfica, examen, mensajes).
+const REJILLA = ["g", "h", "i", "j"];
+function marcadorRejilla(v, ej) {
+  const r = retoHecho(), d = { ...marcadorDatos(), ...(ej || {}) };
+  const nRetos = Object.keys(ls.get("retos." + U.id, {})).length;
+  const num = (x) => (Number.isInteger(x) ? String(x) : f2(x));
+  let ev = evolucion(14);
+  if (ej && ev.filter((x) => x != null).length < 2) ev = [6.9, 6.9, 7, 7, 7.1, 7.1, 7.1, 7.08, 7.08, 7.2, 7.4, 7.5, 7.58, 7.58];
+  const tend = d.dif == null ? (d.nota == null ? "Juega para tener nota." : "Tu primera semana.") : Math.abs(d.dif) < 0.05 ? "Igual que hace una semana." : `${d.dif > 0 ? "Sube" : "Baja"} ${d.dif.toFixed(1).replace("-", "").replace(".", ",")} esta semana.`;
+  const sub = d.racha > 1 ? `Llevas ${d.racha} días seguidos` : nRetos ? `Has completado ${nRetos} ${nRetos === 1 ? "reto" : "retos"}` : "Aún no has completado ninguno";
+  const celda = (k, v2, s2, extra = "") => `<div class="sc"><span class="k">${k}</span><div class="sc-v"><b>${v2}</b>${extra}</div>${s2 ? `<small>${s2}</small>` : ""}</div>`;
+  const faltas = (n, largo, corto) => {
+    if (n == null) return ["—", "Juega para calcularlo."];
+    const u = n === 1 ? "falta" : "faltas";
+    if (v === "i") return [`<span class="g">${n} ${u}</span>, ${corto}`, ""];
+    return [v === "j" ? `${n}<span class="sobre"> ${u}</span>` : `${n} ${u}`, largo];
+  };
+  const [vx, sx] = faltas(d.fx, d.fx > 2 ? "Y eso quita puntos." : "Con dos o menos no restan.", d.fx > 2 ? "y eso quita puntos." : "y con dos o menos no restan.");
+  const [vm, sm] = faltas(d.fm, d.fm > 0 ? "Y eso dice mucho de ti." : "Y eso habla bien de ti.", d.fm > 0 ? "y eso dice mucho de ti." : "y eso habla bien de ti.");
+  return `<section class="score mk-r mk-${v}">
+      ${celda("Reto del día", r ? `${num((10 * r.aciertos) / r.total)}<span class="sobre"> / 10</span>` : "Pendiente", r ? `${sub}. <a href="#" class="sc-a" data-sc="compartir">Compartir</a>` : `<a href="#" class="sc-a" data-sc="jugar">Jugar ahora</a>. ${sub}.`)}
+      ${celda("Tu nota a día de hoy", d.nota == null ? "—" : `${f2(d.nota)}<span class="sobre"> / 10</span>`, tend, sparkline(ev))}
+      ${celda("En un examen de dos folios, hoy cometerías", vx, sx)}
+      ${celda("Si escribieras diez mensajes de texto, hoy cometerías", vm, sm)}
+    </section>`;
+}
 function marcadorDatos() {
   const { global } = notas(), ra = racha();
   const rec = RESP.slice(-100), okRec = rec.filter((x) => x.acierto).length;
@@ -485,25 +513,31 @@ function marcadorHTML(v, d) {
     </section>`;
 }
 const marcadorElegido = () => { const v = ls.get("marcador", "a"); return MARCADORES.some((m) => m[0] === v) ? v : "a"; };
+const marcadorPinta = (v, d, ej) => (REJILLA.includes(v) ? marcadorRejilla(v, ej) : marcadorHTML(v, d));
 const enlacesMarcador = () => `<p class="ver-prog"><a href="#" class="sc-a sc-mini" data-sc="versiones">Ver versiones de este cuadro</a><a href="#" class="sc-a" data-sc="progreso">Ver tu progreso</a></p>`;
 function versionesMarcador() {
   pararReloj(); scrollTo(0, 0);
   const ej = { nota: 7.58, dif: 0.5, racha: 7, fx: 8, fm: 4 }, el = marcadorElegido();
+  const fuera = ls.get("marcador.descartadas", []).filter((x) => x !== el);
+  const ver = MARCADORES.filter((m) => !fuera.includes(m[0]));
   $main.innerHTML = `<button class="volver" id="vol">← Menú</button>
     <h2>Versiones del marcador</h2>
     <p class="sub">La primera lleva tus datos; las demás, datos de ejemplo. Elige la que más te guste y la verás en la portada con tus datos.</p>
-    ${MARCADORES.map(([id, nom, des], i) => `<div class="mk-caja">
-      <h3>Versión ${i + 1}. ${nom}</h3>
+    ${ver.map(([id, n, nom, des]) => `<div class="mk-caja">
+      <h3>Versión ${n}. ${nom}</h3>
       <p class="sub">${des}</p>
-      ${id === "a" ? scorecard(false, true) : marcadorHTML(id, ej)}
-      <p class="mk-usar">${id === el ? "<b>Es la que está en la portada.</b>" : `<a href="#" class="sc-a" data-usar="${id}">Usar esta en la portada</a>`}</p>
-    </div>`).join("")}`;
+      ${id === "a" ? scorecard(false, true) : marcadorPinta(id, ej, ej)}
+      <p class="mk-usar">${id === el ? "<b>Es la que está en la portada.</b>" : `<a href="#" class="sc-a" data-usar="${id}">Usar esta en la portada</a><a href="#" class="sc-a" data-fuera="${id}">Descartar</a>`}</p>
+    </div>`).join("")}
+    ${fuera.length ? `<p class="mk-usar mk-rec">${fuera.length === 1 ? "Has descartado una versión." : `Has descartado ${fuera.length} versiones.`} <a href="#" class="sc-a" id="mk-rec">Volver a mostrarlas</a></p>` : ""}`;
+  $main.querySelectorAll("[data-sc]").forEach((a) => a.onclick = (e) => e.preventDefault());
   $main.querySelector("#vol").onclick = menu;
   $main.querySelectorAll("[data-usar]").forEach((a) => a.onclick = (e) => { e.preventDefault(); ls.set("marcador", a.dataset.usar); menu(); });
-  $main.querySelectorAll("[data-sc]").forEach((a) => a.onclick = (e) => e.preventDefault());
+  $main.querySelectorAll("[data-fuera]").forEach((a) => a.onclick = (e) => { e.preventDefault(); const y = scrollY; ls.set("marcador.descartadas", [...fuera, a.dataset.fuera]); versionesMarcador(); scrollTo(0, y); });
+  const rec = $main.querySelector("#mk-rec"); if (rec) rec.onclick = (e) => { e.preventDefault(); ls.set("marcador.descartadas", []); versionesMarcador(); };
 }
 function scorecard(enlace = true, actual = false) {
-  if (!actual && marcadorElegido() !== "a") return marcadorHTML(marcadorElegido(), marcadorDatos()) + (enlace ? enlacesMarcador() : "");
+  if (!actual && marcadorElegido() !== "a") return marcadorPinta(marcadorElegido(), marcadorDatos()) + (enlace ? enlacesMarcador() : "");
   const { global } = notas(), r = retoHecho(), ra = racha();
   const nRetos = Object.keys(ls.get("retos." + U.id, {})).length;
   const notaReto = r ? (10 * r.aciertos) / r.total : null;
