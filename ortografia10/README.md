@@ -223,5 +223,7 @@ App Store, Google Play e Instagram van como huecos: no se redibujan.
 La portada (pestaña Jugar) muestra arriba el panel «Seguimiento»; en pantallas
 anchas queda fijo a la derecha. Cada vez que se publica una mejora de
 Ortografía10 (portada, App, App 2, Instagram, juegos…), añade una entrada al
-principio de `SEGUIMIENTO` con `est: "revisa"`. Cuando Paco pide algo nuevo
+principio de `SEGUIMIENTO` con `est: "revisa"`. Cada entrada lleva `f` (fecha) y
+`h` (hora de España, `TZ=Europe/Madrid date +%H:%M`): el panel muestra la hora
+y se ordena solo por fecha y hora, con las entradas `fijo: true` siempre primero. Cuando Paco pide algo nuevo
 sobre ese mismo apartado, se da por revisada: cámbiala a `est: "revisado"`.

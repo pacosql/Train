@@ -5,6 +5,11 @@
 // apartado, se da por revisada y pasa a est: "revisado".
 //
 //   f   fecha de publicación (AAAA-MM-DD)
+//   h   hora de publicación, OBLIGATORIA, en hora de España (Europe/Madrid),
+//       con formato "HH:MM" de 24 horas. Sácala con:
+//         TZ=Europe/Madrid date +%H:%M
+//       El panel se ordena solo por fecha y hora (lo último, arriba), así que
+//       da igual en qué posición del array pongas la entrada.
 //   ap  apartado (Portada, App, App 2, Instagram, Juegos, Ideas, Citas…)
 //   t   qué se ha hecho, en una línea (sin punto final)
 //   d   detalle breve de qué mirar (con punto final)
@@ -22,18 +27,27 @@ export const SEGUIMIENTO = [
   },
   {
     f: "2026-12-12", ap: "Juegos: Tirachinas", est: "revisa",
+  },
+  {
+    f: "2026-12-12", h: "10:50", ap: "Portada", est: "revisa",
+    t: "Hora de cada cambio y orden por fecha y hora",
+    d: "Cada entrada del panel muestra la hora de España a la que se publicó, y el panel se ordena con lo último arriba. «Tamaño de letra» sigue siempre la primera.",
+    url: "./",
+  },
+  {
+    f: "2026-12-12", h: "10:47", ap: "Juegos: Tirachinas", est: "revisa",
     t: "Tirachinas 8 y 9: la palabra va en hueco, y explicación al pie de cada juego",
     d: "La frase ya no enseña la palabra sin tilde: lleva un hueco y son frases muy cortas («Echa ___ al café.»). Debajo de cada versión de cada juego hay ahora una explicación: cómo se juega, qué es cada cosa, un ejemplo y qué cambia. Los libros y la goma de borrar se han redibujado para que se reconozcan.",
     url: "./?juegos=tildesling",
   },
   {
-    f: "2026-12-12", ap: "Juegos: Vuelo", est: "revisa",
+    f: "2026-12-12", h: "10:40", ap: "Juegos: Vuelo", est: "revisa",
     t: "Vuelo 9: Vuelo 8 con frase de contexto",
     d: "La franja enseña una frase muy corta con hueco («Sale ___ de la chimenea.») y en la columna están las dos formas. Un solo tamaño de letra en la franja.",
     url: "./?juegos=vuelo",
   },
   {
-    f: "2026-12-12", ap: "Para revisar", est: "revisa", fijo: true,
+    f: "2026-12-12", h: "10:40", ap: "Para revisar", est: "revisa", fijo: true,
     t: "Tamaño de letra",
     d: "Hay gente que ve el móvil muy pequeño. Propuesta para que se lea bien, sin tocar todavía la aplicación:",
     pasos: [
@@ -46,135 +60,138 @@ export const SEGUIMIENTO = [
   },
   {
     f: "2026-12-12", ap: "Juegos: Rompemuros", est: "revisado",
+  },
+  {
+    f: "2026-12-12", h: "10:40", ap: "Juegos: Rompemuros", est: "revisa",
     t: "Rompemuros 4: frase de contexto y ladrillos «Rápido» y «Lento»",
     d: "Sale de Rompemuros 3. La franja enseña una frase muy corta con el hueco de la palabra que cae; los ladrillos con palabra llevan «abc»; «Rápido» y «Lento» son fichas que tú decides coger.",
     url: "./?juegos=rompemuros",
   },
   {
-    f: "2026-12-12", ap: "Juegos: Rompemuros", est: "revisado",
+    f: "2026-12-12", h: "09:54", ap: "Juegos: Rompemuros", est: "revisado",
     t: "Rompemuros 2 y 3, más parecidos al juego clásico",
     d: "Ladrillos de distintos tamaños, ladrillos duros, ayudas que caen y base verde que se pone roja al fallar. En el 2 caen las dos formas y coges la buena; en el 3 cae una palabra y decides si cogerla o esquivarla.",
     url: "./?juegos=rompemuros",
   },
   {
-    f: "2026-12-12", ap: "Juegos: Vuelo", est: "revisado",
+    f: "2026-12-12", h: "09:52", ap: "Juegos: Vuelo", est: "revisado",
     t: "Retoques de Vuelo 5 a 8",
     d: "Cartel de pantalla más pequeño, a ras de suelo y lejos de la columna. «Pantalla N» grande y puntos pequeños. Vidas en verde. Frases más cortas en Vuelo 6 y 7.",
     url: "./?juegos=vuelo",
   },
   {
-    f: "2026-12-12", ap: "Juegos: Letras que caen", est: "revisa",
+    f: "2026-12-12", h: "09:52", ap: "Juegos: Letras que caen", est: "revisa",
     t: "Letras que caen 5 y 6: recuperación como en el Tetris",
     d: "Pila de filas que sube sola. Tocas la fila donde encaja la letra, la fila se borra y baja todo. Un fallo ya no deja bloques: cuesta una fila. El 6 es igual con frases.",
     url: "./?juegos=coma",
   },
   {
-    f: "2026-12-12", ap: "Portada", est: "revisa",
+    f: "2026-12-12", h: "09:49", ap: "Portada", est: "revisado",
     t: "El logo de arriba a la izquierda lleva a esta portada",
     d: "Desde la App, la App 2 e Instagram, al tocar el logo vuelves aquí, donde está este panel. Pruébalo desde cada una.",
     url: "app/",
   },
   {
-    f: "2026-12-12", ap: "Juegos: Tirachinas", est: "revisado",
+    f: "2026-12-12", h: "09:47", ap: "Juegos: Tirachinas", est: "revisado",
     t: "Tirachinas 8 y 9: la palabra dentro de una frase y sin canasta",
     d: "Frase, pantalla, puntos y vidas dentro del juego. «Sin tilde»: en el 8, darle a una goma de borrar; en el 9, lanzar la tilde fuera por el margen derecho. «Descartar idea» abre ya otra versión del mismo juego. En Vuelo 4 y 7, cada toque salta como en Vuelo 3.",
     url: "./?juegos=tildesling",
   },
   {
-    f: "2026-12-12", ap: "Datos", est: "revisa",
+    f: "2026-12-12", h: "09:42", ap: "Datos", est: "revisa",
     t: "Quitadas las opciones de letra que formaban otra palabra correcta",
     d: "En 18 palabras («que», «queso», «quinta», «consciente», «intención»…) una de las letras a elegir daba otra palabra que existe («ce», «ceso», «cinta», «consiente», «intensión»). Ya no se ofrecen.",
     url: "./",
   },
   {
-    f: "2026-12-12", ap: "App: marcador", est: "revisa",
+    f: "2026-12-12", h: "09:41", ap: "App: marcador", est: "revisa",
     t: "Cinco versiones del marcador que no repiten «faltas»",
     d: "Versiones 11 a 15: en la casilla de los mensajes, «deslices», «despistes», «gazapos», «erratas» o «te equivocarías 4 veces».",
     url: "app/?ir=marcador",
   },
   {
-    f: "2026-12-12", ap: "Juegos: Vuelo", est: "revisado",
+    f: "2026-12-12", h: "09:39", ap: "Juegos: Vuelo", est: "revisado",
     t: "Vuelo 8 (Vuelo 3 con franja), Vuelo 4 arreglado y juegos sin pantalla de «Empezar»",
     d: "Vuelo 8 es Vuelo 3 con la franja dentro del juego. En Vuelo 4 y Vuelo 7 cada toque ya da impulso. Al abrir una versión, el juego arranca directamente.",
     url: "./?juegos=vuelo",
   },
   {
-    f: "2026-12-12", ap: "Juegos: Vuelo", est: "revisado",
+    f: "2026-12-12", h: "09:33", ap: "Juegos: Vuelo", est: "revisado",
     t: "Vuelo 5, 6 y 7, con la frase dentro del juego",
     d: "Salen de Vuelo 1 y Vuelo 2. La frase tiene su franja dentro del marco, y la pantalla, los puntos y las vidas se mueven al cambiar. Las versiones de todos los juegos van ya numeradas.",
     url: "./?juegos=vuelo",
   },
   {
-    f: "2026-12-12", ap: "App: marcador", est: "revisado",
+    f: "2026-12-12", h: "09:28", ap: "App: marcador", est: "revisado",
     t: "Cuatro versiones nuevas del marcador, a partir de la actual, y botón «Descartar»",
     d: "Versiones 7 a 10: reto, nota con gráfica, faltas en un examen y faltas en diez mensajes de texto. Quitadas las de filas horizontales. Con «Descartar» una versión desaparece de la lista.",
     url: "app/?ir=marcador",
   },
   {
-    f: "2026-12-12", ap: "App: marcador", est: "revisado",
+    f: "2026-12-12", h: "09:16", ap: "App: marcador", est: "revisado",
     t: "Seis versiones del marcador de la portada para comparar",
     d: "Enlace pequeño «Ver versiones de este cuadro» encima de «Ver tu progreso», con el dato nuevo de faltas en diez mensajes de texto.",
     url: "app/?ir=marcador",
   },
   {
-    f: "2026-12-12", ap: "Juegos: Tirachinas", est: "revisado",
+    f: "2026-12-12", h: "09:26", ap: "Juegos: Tirachinas", est: "revisado",
     t: "Tirachinas de sílabas 2: la canasta",
     d: "Canasta «sin tilde» arriba a la derecha, palabra sin marcar, tres vidas y la palabra se repite hasta acertarla. Está en Tirachinas, la primera versión.",
     url: "./?juegos=tildesling",
   },
   {
-    f: "2026-12-12", ap: "Juegos", est: "revisa",
+    f: "2026-12-12", h: "09:26", ap: "Juegos", est: "revisa",
     t: "Menú arriba al jugar, botón «Descartar idea» y sección «Descartados»",
     d: "Al jugar, arriba tienes Juegos / el juego / la versión y las demás versiones a un toque. «Descartar idea» manda la versión a «Descartados», al final de su panel.",
     url: "./?juegos=tildesling",
   },
   {
-    f: "2026-12-12", ap: "Juegos: Vuelo", est: "revisado",
+    f: "2026-12-12", h: "09:21", ap: "Juegos: Vuelo", est: "revisado",
     t: "Dos versiones nuevas del vuelo, en color y por pantallas",
     d: "«Vuelo: avión de papel» (un toque, un aleteo) y «Vuelo: la pluma» (mantener pulsado para subir). Carteles en cada pantalla, tres vidas y más fácil. Ponles nota del 1 al 5.",
     url: "./?juegos=vuelo",
   },
   {
-    f: "2026-12-12", ap: "Juegos: Marcianos", est: "revisa",
+    f: "2026-12-12", h: "09:17", ap: "Juegos: Marcianos", est: "revisa",
     t: "Dos versiones nuevas de Marcianos con el lápiz",
     d: "«Marcianos: lápiz quieto» (dispara sin moverse, palabras de otro color, goma que limpia borrones) y «Marcianos: puntería» (arrastras y sueltas para disparar recto). Ponles nota del 1 al 5.",
     url: "./?juegos=marcianos",
   },
   {
-    f: "2026-12-12", ap: "Juegos: Letras que caen", est: "revisado",
+    f: "2026-12-12", h: "09:15", ap: "Juegos: Letras que caen", est: "revisado",
     t: "Dos versiones nuevas en las que un fallo se puede recuperar",
     d: "«Encaja la letra: líneas» (completar las tres palabras hace línea y quita bloques) y «Encaja la letra: cada acierto limpia». Ponles nota del 1 al 5.",
     url: "./?juegos=coma",
   },
   {
-    f: "2026-12-12", ap: "Juegos: Tirachinas", est: "revisado",
+    f: "2026-12-12", h: "09:00", ap: "Juegos: Tirachinas", est: "revisado",
   },
   {
-    f: "2026-12-12", ap: "Portada", est: "revisado",
+    f: "2026-12-12", h: "09:16", ap: "Portada", est: "revisado",
     t: "Botón «Refrescar» en el panel de seguimiento",
     d: "Recarga la página sin caché para que aparezca lo último publicado, sin tener que pulsar Ctrl + F5. Además, el panel busca entradas nuevas por su cuenta al abrir la portada.",
     url: "./",
   },
   {
-    f: "2026-12-12", ap: "Juegos: Tirachinas", est: "revisado",
+    f: "2026-12-12", h: "09:13", ap: "Juegos: Tirachinas", est: "revisado",
     t: "Dos versiones nuevas del tirachinas, de izquierda a derecha y en color",
     d: "«Tirachinas de sílabas» y «Tildes a la pizarra», con física real y material de escritorio. Juega las dos y ponles nota del 1 al 5.",
     url: "./?juegos=tildesling",
   },
   {
-    f: "2026-12-12", ap: "Juegos", est: "revisado",
+    f: "2026-12-12", h: "09:13", ap: "Juegos", est: "revisado",
     t: "Lista de juegos por última revisión y panel de versiones",
     d: "La pestaña Juegos ahora lista los juegos; al tocar uno ves todas sus versiones en vertical, con nota del 1 al 5.",
     url: "./?juegos=",
   },
   {
-    f: "2026-12-12", ap: "Instagram", est: "revisa",
+    f: "2026-12-12", h: "09:11", ap: "Instagram", est: "revisa",
     t: "Filtros que se combinan",
     d: "Ya puedes marcar a la vez varios apartados (Reels, Stories, Post, Imitar, Firma o «Todo») y varias series, por ejemplo Reels y Post de «Cómo se hizo».",
     url: "instagram/",
   },
   {
-    f: "2026-12-12", ap: "Portada", est: "revisado",
+    f: "2026-12-12", h: "09:00", ap: "Portada", est: "revisado",
     t: "Panel de seguimiento",
     d: "Este panel. Aquí aparece cada mejora en cuanto se publica, con el enlace para revisarla.",
     url: "./",
