@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 101, f: "2026-12-12", h: "18:56", ap: "Juegos: El disco", est: "revisa",
+    t: "El disco 8: solo reglas de entender",
+    d: "Solo preguntas que no se resuelven de memoria: aguda, llana o esdrújula; hiato o diptongo; con tilde o sin tilde (té o te, en su frase) y cuántas sílabas tiene. Sin preguntas de letras.",
+    url: "./?juegos=diana",
+  },
+  {
     n: 100, f: "2026-12-12", h: "18:56", ap: "Juegos", est: "revisa",
     t: "Competición o Entrenamiento se elige al pulsar «Jugar», y la lista de fallos sale siempre",
     d: "Los dos carteles ya no están arriba del panel: salen debajo del botón «Jugar» de la versión que pulses, y al elegir uno empieza la partida (de momento los dos hacen lo mismo). Al acabar, «Tus fallos» sale siempre; si no fallaste ninguna palabra, lo dice.",
