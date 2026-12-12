@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 84, f: "2026-12-12", h: "14:37", ap: "Juegos: Gotas de tinta", est: "revisa",
+    t: "Gotas de tinta 3 a 6: romper la mala o darle a la buena, y disparo continuo",
+    d: "La gota que no hay que romper ya no se queda rebotando: se marcha por un lateral. En la 3 se revienta la mal escrita y en la 4 se le da a la bien escrita. La 5 y la 6 son las mismas con disparo continuo: el lápiz sigue al dedo y dispara solo mientras tocas.",
+    url: "./?juegos=gotas1",
+  },
+  {
     n: 83, f: "2026-12-12", h: "14:32", ap: "Juegos: Rompemuros", est: "revisa",
     t: "Rompemuros 9 a 13: base pegada abajo, con tope de tamaño, y bola más rápida al final",
     d: "Arreglos sobre las mismas versiones. La base vuelve a estar pegada abajo, como en Rompemuros 5. Crece con los aciertos solo hasta un tope, para que se pueda esquivar. Cuando quedan siete ladrillos o menos la bola va algo más rápida, y con tres o menos, un poco más.",

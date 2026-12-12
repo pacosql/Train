@@ -1087,11 +1087,11 @@ export function juegos4(K) {
   const pangRun = (op = {}) => (G) => {
     const mk = marcoJuego(G, 44), { W, H, z } = G, FY = H - 8, GR = 560; z.classList.add("jcolor", "f-cuadricula"); G.ctl.innerHTML = "";
     const FM = [["BV", "b y v"], ["H", "la hache"], ["GJ", "g y j"], ["LLY", "ll e y"]], COLG = ["#58c7ff", "#ffe600", "#ff9ecb", "#c9a7ff"];
-    let bolas = [], arp = null, cx = W / 2, tx = W / 2, pend = false, dedo = false, pant = 0, base = "", vuelve = 0, inm = 0, cnt = 0, par = null, espera = 0; const usadas = new Set();
+    const META = op.meta === "buena" ? "b" : "m"; let bolas = [], arp = null, cx = W / 2, tx = W / 2, pend = false, dedo = false, pant = 0, base = "", vuelve = 0, inm = 0, cnt = 0, par = null, espera = 0; const usadas = new Set();
     const suelo = document.createElement("div"); suelo.className = "mt-suelo"; z.appendChild(suelo);
     const lapiz = G.spr("", "m3arma a-lapiz", cx - 16, FY - 70); lapiz.h = 70;
     const franja = (html, cls, seg) => { mk.ponFrase(html, cls); vuelve = seg ? G.t + seg : 0; };
-    const fondoFr = () => (par && bolas.includes(par.mala) ? escH(par.q).replace("___", `<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>`) : base);
+    const fondoFr = () => (par && bolas.includes(par.meta) ? escH(par.q).replace("___", `<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>`) : base);
     const bola = (cls, html, x, y, vx, vy, color, tam) => { const s = G.spr(html, "pg-bola " + cls, x, y, true); s.style.background = color; if (tam) { s.style.width = s.style.height = tam + "px"; s.w = s.h = tam; } else { s.w = s.offsetWidth; s.h = 36; } const b = { s, vx, vy, alto: tam ? Math.min(250, H - 150) : 165 }; G.mueve(s, x, y); bolas.push(b); return b; };
     const grande = (k, n) => {
       const fam = FM[(pant - 1) % FM.length][0]; let d;
@@ -1099,25 +1099,29 @@ export function juegos4(K) {
       else { let h = hu(fam); for (let q = 0; q < 40 && (h.w.length > 8 || bolas.some((o) => o.d && o.d.ok === h.w)); q++) h = hu(fam); d = { html: `${escH(h.pre)}<span class="jgap">_</span>${escH(h.post)}`, ok: h.w, mal: h.pre + h.ops.find((o) => o !== h.ok) + h.post, p: regla(h.c) }; }
       const tam = op.frase ? 64 : clamp(d.ok.length * 11 + 26, 70, 112), b = bola("pg-g", d.html, ((k + 0.5) * W) / n - tam / 2, 30, (k % 2 ? -1 : 1) * (48 + pant * 5), 0, COLG[cnt++ % COLG.length], tam); b.tipo = "g"; b.d = d;
     };
-    const pantalla = () => { pant++; mk.ponPantalla(pant); base = `${FM[(pant - 1) % FM.length][1].replace(/^./, (ch) => ch.toUpperCase())}: parte la gota y revienta la mal escrita`; par = null; franja(base); const n = Math.min(3, 1 + Math.floor((pant - 1) / 2)); for (let k = 0; k < n; k++) grande(k, n); inm = 1.2; };
+    const pantalla = () => { pant++; mk.ponPantalla(pant); base = `${FM[(pant - 1) % FM.length][1].replace(/^./, (ch) => ch.toUpperCase())}: parte la gota y ${META === "b" ? "dale a la bien escrita" : "revienta la mal escrita"}`; par = null; franja(base); const n = Math.min(3, 1 + Math.floor((pant - 1) / 2)); for (let k = 0; k < n; k++) grande(k, n); inm = 1.2; };
     const quita = (b, cls) => { bolas.splice(bolas.indexOf(b), 1); G.quita(b.s, cls); };
     const toca = (b) => {
       if (b.tipo === "g") {
         const d = b.d, x = b.s.x + b.s.w / 2, y = b.s.y + b.s.h / 2, izq = Math.random() < 0.5; quita(b, "jpum"); G.bien(1, x, y);
         const f = { m: d.mal, b: d.ok, p: d.p }, mk2 = (txt, bien, dir) => { const o = bola("pg-p", escH(txt), 0, y - 18, dir * (62 + pant * 4), -250, NOTAS[cnt++ % NOTAS.length]); G.mueve(o.s, clamp(x + dir * 30 - o.s.w / 2, 2, W - o.s.w - 2), y - 18); o.tipo = bien ? "b" : "m"; o.f = f; o.q = d.q; return o; };
         const buena = mk2(d.ok, true, izq ? -1 : 1), mala = mk2(d.mal, false, izq ? 1 : -1); buena.par = mala; mala.par = buena;
-        if (d.q) { par = { q: d.q, mala, f }; franja(fondoFr()); }
-      } else if (b.tipo === "m") {
-        quita(b, "x-tacha"); G.bien(2, b.s.x, b.s.y); const o = b.par; if (bolas.includes(o)) { o.tipo = "ok"; o.s.classList.add("pg-ok"); o.vx = 0; o.vy = -170; }
+        if (d.q) { par = { q: d.q, meta: META === "b" ? buena : mala, f }; franja(fondoFr()); }
+      } else if (b.tipo === META) {
+        const o = b.par; G.bien(2, b.s.x, b.s.y);
+        if (META === "m") { quita(b, "x-tacha"); if (bolas.includes(o)) { o.tipo = "ok"; o.s.classList.add("pg-ok"); o.vx = 0; o.vy = -170; } }
+        else { b.tipo = "ok"; b.s.classList.add("pg-ok"); b.vx = 0; b.vy = -170; if (bolas.includes(o)) quita(o, "x-tacha"); }
         franja(b.q ? escH(b.q).replace("___", `<b>${escH(b.f.b)}</b>`) : `Bien: se escribe <b>${escH(b.f.b)}</b>`, "v5ok", 1.4);
       } else if (b.tipo === "b") {
         quita(b, "jmalq"); G.mal({ m: "", b: b.f.b, p: `Reventaste la bien escrita. ${b.f.p}` }, b.s.x, b.s.y); franja(`<b>${escH(b.f.b)}</b> estaba bien escrita`, "v5mal", 2.2);
+      } else if (b.tipo === "m") {
+        quita(b, "jmalq"); G.mal(b.f, b.s.x, b.s.y); franja(`<s>${escH(b.f.m)}</s>: se escribe <b>${escH(b.f.b)}</b>`, "v5mal", 2.2);
       }
     };
     const aX = (e) => clamp(G.xy(e).x, 16, W - 16);
     z.addEventListener("pointerdown", (e) => { dedo = true; tx = aX(e); try { z.setPointerCapture(e.pointerId); } catch {} });
     z.addEventListener("pointermove", (e) => { if (dedo) tx = aX(e); });
-    z.addEventListener("pointerup", () => { if (dedo && !G.acabado) pend = true; dedo = false; });
+    z.addEventListener("pointerup", () => { if (dedo && !G.acabado && !op.auto) pend = true; dedo = false; });
     z.addEventListener("pointercancel", () => { dedo = false; });
     const tiro = () => { if (arp || G.acabado) return; const s = document.createElement("div"); s.className = "pg-arp"; z.appendChild(s); arp = { s, x: cx, y: FY - 70 }; sonido(480, 0.05, "square"); };
     G.teclas({ ArrowLeft: () => (tx = clamp(cx - 46, 16, W - 16)), ArrowRight: () => (tx = clamp(cx + 46, 16, W - 16)), " ": tiro, ArrowUp: tiro });
@@ -1126,13 +1130,15 @@ export function juegos4(K) {
       if (vuelve && G.t > vuelve) { vuelve = 0; mk.ponFrase(fondoFr()); }
       const dx = tx - cx; cx += Math.sign(dx) * Math.min(Math.abs(dx), 900 * dt); G.mueve(lapiz, cx - 16, FY - 70);
       if (pend && Math.abs(tx - cx) < 3) { pend = false; tiro(); }
+      if (op.auto && dedo && !arp) tiro(); // disparo continuo mientras el dedo está en la pantalla
       if (inm > 0) { inm -= dt; lapiz.style.opacity = Math.floor(inm * 10) % 2 ? 0.4 : 1; if (inm <= 0) lapiz.style.opacity = 1; }
       if (arp) { arp.y -= 620 * dt; arp.s.style.left = arp.x - 2 + "px"; arp.s.style.top = Math.max(0, arp.y) + "px"; arp.s.style.height = FY - Math.max(0, arp.y) + "px"; if (arp.y <= 0) { arp.s.remove(); arp = null; } }
       for (const b of bolas.slice()) {
         const s = b.s;
         if (b.tipo === "ok") { G.mueve(s, s.x, s.y + b.vy * dt); if (s.y < -50) { bolas.splice(bolas.indexOf(b), 1); s.remove(); } continue; }
         b.vy += GR * dt; let x = s.x + b.vx * dt, y = s.y + b.vy * dt;
-        if (x < 2) { x = 2; b.vx = Math.abs(b.vx); } if (x > W - s.w - 2) { x = W - s.w - 2; b.vx = -Math.abs(b.vx); }
+        if (op.sale && (b.tipo === "b" || b.tipo === "m") && b.tipo !== META) { if (x < -s.w - 4 || x > W + 4) { bolas.splice(bolas.indexOf(b), 1); s.remove(); continue; } } // la que no hay que romper se marcha por el lateral
+        else { if (x < 2) { x = 2; b.vx = Math.abs(b.vx); } if (x > W - s.w - 2) { x = W - s.w - 2; b.vx = -Math.abs(b.vx); } }
         if (y + s.h > FY) { y = FY - s.h; b.vy = -Math.sqrt(2 * GR * b.alto); }
         G.mueve(s, x, y);
         if (arp && arp.x > x - 2 && arp.x < x + s.w + 2 && y + s.h > arp.y) { arp.s.remove(); arp = null; toca(b); if (G.acabado) return; continue; }
@@ -1283,6 +1289,7 @@ export function juegos4(K) {
   return [
     {
       id: "avanza9", nuevo: 4, color: true, f: "2026-12-12s", h: "14:30", vidas: 3, alto: 440, n: "La pluma que avanza: pon la tilde", mec: "Avanzar apuntando", tema: "las tildes: la palabra dentro de su frase",
+      dif: [["avanza7", "Aquí lanzas la tilde a su vocal; allí tachas la palabra mal escrita."], ["avanza8", "Aquí pones tildes; allí, la letra que falta."]],
       desc: "Otra dinámica: aquí no se destruye nada, se arregla. Las palabras bajan sin tilde, con las letras separadas. Arrastras para apuntar a una vocal y, al soltar, lanzas la tilde. Si cae en su vocal, la palabra queda bien escrita. Algunas palabras no llevan tilde: esas se dejan pasar.",
       partes: [["Lo que llevas", "Lanza una tilde cada vez que sueltas el dedo. La línea de rayas marca a qué letra apuntas."], ["Las notas que bajan", "Palabras sin su tilde, letra a letra. Las de borde de rayas acaban de salir y aún no cuentan."], ["La franja de arriba", "La frase de la palabra que va más baja, con un hueco."], ["Con qué escribes", "Debajo del juego eliges el dibujo: pluma, lápiz, portaminas, bolígrafo o rotulador. El portaminas gasta ocho minas y tarda un momento en recargar."], ["Cuidado", "Pierdes una vida si la tilde cae en otra letra, si se la pones a una palabra que no la lleva o si llega abajo sin tilde una que sí la lleva."]],
       ej: "Franja: «El ___ llegó tarde.». Baja «c a m i o n»: apuntas a la o y sueltas. Queda «camión».",
@@ -1291,6 +1298,7 @@ export function juegos4(K) {
     },
     {
       id: "avanza8", nuevo: 4, color: true, f: "2026-12-12r", h: "14:30", vidas: 3, alto: 440, n: "La pluma que avanza: la letra que falta", mec: "Avanzar disparando sin parar", tema: "b y v, g y j, ll e y: la palabra dentro de su frase",
+      dif: [["avanza7", "Aquí disparas la letra que falta al hueco; allí tachas la palabra mal escrita."], ["avanza9", "Aquí pones la letra que falta; allí, tildes."]],
       desc: "Otra dinámica: aquí no se destruye nada, se completa. Las palabras bajan con un hueco. Debajo del juego eliges la letra y la pluma la dispara sin parar: ponte debajo de la palabra para rellenar el hueco. Los botones son siempre los de la palabra que va más baja.",
       partes: [["Lo que llevas", "Dispara la letra que hayas elegido. Si no eliges, no dispara."], ["Los dos botones", "Las dos letras posibles para la palabra que va más baja. Cambian con cada palabra."], ["Las notas que bajan", "Palabras con un hueco. Las de borde de rayas acaban de salir y aún no cuentan."], ["La franja de arriba", "La frase de la palabra que va más baja, con un hueco."], ["Con qué escribes", "Debajo del juego eliges el dibujo: pluma, lápiz, portaminas, bolígrafo o rotulador. El portaminas gasta ocho minas y tarda un momento en recargar."], ["Cuidado", "Pierdes una vida si rellenas con la letra que no es o si la palabra llega abajo sin completar."]],
       ej: "Franja: «Leí un ___ entero.». Baja «li_ro» y los botones son «b» y «v»: eliges «b» y te pones debajo.",
@@ -1299,6 +1307,7 @@ export function juegos4(K) {
     },
     {
       id: "avanza7", nuevo: 4, color: true, f: "2026-12-12q", h: "14:30", vidas: 3, alto: 440, n: "La pluma que avanza: elige con qué escribes", mec: "Avanzar disparando sin parar", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
+      dif: [["avanza6", "Aquí la franja enseña una sola frase y puedes elegir el dibujo; allí hay tres frases."]],
       desc: "La pluma que avanza 6 con una sola frase en la franja, la de la pareja que va más baja. Debajo del juego puedes elegir el dibujo: pluma, lápiz, portaminas, bolígrafo o rotulador. Se cambia en cualquier momento y se queda guardado.",
       partes: [["Con qué escribes", "Debajo del juego eliges el dibujo: pluma, lápiz, portaminas, bolígrafo o rotulador. El portaminas gasta ocho minas y tarda un momento en recargar."], ["Las notas que bajan", "Las dos formas de una palabra. Tacha la mal escrita con tres disparos y la otra desaparece con ella."], ["Las notas con borde de rayas", "Acaban de salir y todavía no cuentan."], ["La franja de arriba", "Una sola frase: la de la pareja que va más baja, con un hueco."], ["Cuidado", "Si tachas la bien escrita o se te cuela abajo la mal escrita, pierdes una vida."]],
       ej: "Eliges «Portaminas»: dispara ocho minas, recarga y sigue.",
@@ -1307,6 +1316,7 @@ export function juegos4(K) {
     },
     {
       id: "avanza6", nuevo: 4, color: true, f: "2026-12-12p", h: "13:58", vidas: 3, alto: 440, n: "La pluma que avanza: todo junto", mec: "Avanzar disparando sin parar", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
+      dif: [["avanza4", "Aquí las palabras salen sueltas y a distinta velocidad; allí bajan en columnas."], ["avanza5", "Aquí la franja enseña tres frases; allí, una."]],
       desc: "Junta las tres novedades: la pareja desaparece entera al tachar la mal escrita, las palabras recién salidas no reciben disparos hasta que bajan un poco, la franja enseña tres frases y las palabras salen en sitios distintos y a velocidades distintas.",
       partes: [["La pluma", "Eres tú. Dispara sola, sin parar. Tú solo la mueves arrastrando el dedo."], ["Las notas que bajan", "Las dos formas de una palabra. Tacha la mal escrita con tres disparos y la otra desaparece con ella."], ["Las notas con borde de rayas", "Acaban de salir y todavía no cuentan: los disparos las atraviesan hasta que bajan un poco y da tiempo a leerlas."], ["La franja de arriba", "Tres frases: en grande, la de la pareja que va más baja; debajo y en pequeño, las dos siguientes. Suben según se resuelven."], ["Cuidado", "Si tachas la bien escrita o se te cuela abajo la mal escrita, pierdes una vida."]],
       ej: "Franja: «Sale ___ de la chimenea.». Bajan «humo» y «umo»: te pones debajo de «umo» y, al tacharla, «humo» se va con ella.",
@@ -1315,6 +1325,7 @@ export function juegos4(K) {
     },
     {
       id: "avanza5", nuevo: 4, color: true, f: "2026-12-12o", h: "13:58", vidas: 3, alto: 440, n: "La pluma que avanza: palabras sueltas", mec: "Avanzar disparando sin parar", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
+      dif: [["avanza3", "Aquí las palabras salen sueltas y a distinta velocidad; allí bajan en columnas."]],
       desc: "Como La pluma que avanza 3, pero las palabras ya no bajan en columnas: cada una sale en un sitio distinto, unas más arriba que otras, y cada pareja baja a su velocidad.",
       partes: [["La pluma", "Eres tú. Dispara sola, sin parar. Tú solo la mueves arrastrando el dedo."], ["Las notas que bajan", "Las dos formas de una palabra. Tacha la mal escrita con tres disparos y la otra desaparece con ella."], ["Las notas con borde de rayas", "Acaban de salir y todavía no cuentan: los disparos las atraviesan hasta que bajan un poco y da tiempo a leerlas."], ["La franja de arriba", "La frase de la pareja que va más baja, con un hueco."], ["Cuidado", "Si tachas la bien escrita o se te cuela abajo la mal escrita, pierdes una vida."]],
       ej: "Franja: «Sale ___ de la chimenea.». Bajan «humo» y «umo»: te pones debajo de «umo» y, al tacharla, «humo» se va con ella.",
@@ -1323,6 +1334,7 @@ export function juegos4(K) {
     },
     {
       id: "avanza4", nuevo: 4, color: true, f: "2026-12-12n", h: "13:58", vidas: 3, alto: 440, n: "La pluma que avanza: tres frases", mec: "Avanzar disparando sin parar", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
+      dif: [["avanza3", "Aquí la franja enseña tres frases; allí, una."]],
       desc: "Como La pluma que avanza 3, con una franja de tres frases: la de la pareja que toca, en grande, y las dos que vienen detrás, en pequeño. Cuando resuelves una pareja, las frases suben un puesto.",
       partes: [["La pluma", "Eres tú. Dispara sola, sin parar. Tú solo la mueves arrastrando el dedo."], ["Las notas que bajan", "Las dos formas de una palabra. Tacha la mal escrita con tres disparos y la otra desaparece con ella."], ["Las notas con borde de rayas", "Acaban de salir y todavía no cuentan: los disparos las atraviesan hasta que bajan un poco y da tiempo a leerlas."], ["La franja de arriba", "Tres frases: en grande, la de la pareja que va más baja; debajo y en pequeño, las dos siguientes. Suben según se resuelven."], ["Cuidado", "Si tachas la bien escrita o se te cuela abajo la mal escrita, pierdes una vida."]],
       ej: "Franja: «Sale ___ de la chimenea.». Bajan «humo» y «umo»: te pones debajo de «umo» y, al tacharla, «humo» se va con ella.",
@@ -1331,6 +1343,7 @@ export function juegos4(K) {
     },
     {
       id: "avanza3", nuevo: 4, color: true, f: "2026-12-12m", h: "13:58", vidas: 3, alto: 440, n: "La pluma que avanza: la pareja se va junta", mec: "Avanzar disparando sin parar", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
+      dif: [["avanza2", "Aquí, al tachar la mal escrita, la otra desaparece, y las recién salidas no cuentan todavía."]],
       desc: "Como La pluma que avanza 2, con dos arreglos. Al tachar la mal escrita, la bien escrita desaparece también. Y las palabras recién salidas no cuentan hasta que bajan un poco: los disparos las atraviesan mientras tienen el borde de rayas.",
       partes: [["La pluma", "Eres tú. Dispara sola, sin parar. Tú solo la mueves arrastrando el dedo."], ["Las notas que bajan", "Las dos formas de una palabra. Tacha la mal escrita con tres disparos y la otra desaparece con ella."], ["Las notas con borde de rayas", "Acaban de salir y todavía no cuentan: los disparos las atraviesan hasta que bajan un poco y da tiempo a leerlas."], ["La franja de arriba", "La frase de la pareja que va más baja, con un hueco."], ["Cuidado", "Si tachas la bien escrita o se te cuela abajo la mal escrita, pierdes una vida."]],
       ej: "Franja: «Sale ___ de la chimenea.». Bajan «humo» y «umo»: te pones debajo de «umo» y, al tacharla, «humo» se va con ella.",
@@ -1352,6 +1365,42 @@ export function juegos4(K) {
       ej: "Baja la fila «había», «haver», «tubo»: te pones debajo de «haver» hasta tacharla y dejas pasar las otras dos.",
       novedad: "Juego nuevo: la primera prueba de nave con disparo continuo.",
       run: naveRun(),
+    },
+    {
+      id: "gotas6", nuevo: 4, color: true, f: "2026-12-12p", h: "14:36", vidas: 3, alto: 440, n: "Gotas de tinta: dale a la buena, disparo continuo", mec: "Bolas que rebotan y se parten en dos", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
+      dif: [["gotas4", "Aquí el lápiz dispara solo mientras tocas; allí dispara al soltar el dedo."], ["gotas5", "Aquí se le da a la bien escrita; allí, a la mal escrita."]],
+      desc: "Como Gotas de tinta 4, con otro control: el lápiz sigue al dedo y dispara solo mientras tocas la pantalla.",
+      partes: [["El lápiz", "Sigue a tu dedo y lanza trazos sin parar mientras lo tienes en la pantalla. Levanta el dedo para dejar de disparar."], ["La gota «abc»", "Rebota por la pantalla y lleva una palabra dentro. Al darle se parte en dos y la franja enseña su frase."], ["Las dos gotas pequeñas", "Las dos formas de la palabra. Hay que darle a la bien escrita. La mal escrita no rebota en las paredes: se marcha por el lateral."], ["Cuidado", "Pierdes una vida si le das a la que no es o si una gota te toca."]],
+      ej: "La franja dice «Hicimos un ___ a Barcelona.». Rebotan «viaje» y «biaje»: le das a «viaje» y la frase queda completa.",
+      novedad: "Sale de Gotas de tinta 4: disparo continuo mientras arrastras.",
+      run: pangRun({ frase: true, meta: "buena", sale: true, auto: true }),
+    },
+    {
+      id: "gotas5", nuevo: 4, color: true, f: "2026-12-12o", h: "14:36", vidas: 3, alto: 440, n: "Gotas de tinta: revienta la mala, disparo continuo", mec: "Bolas que rebotan y se parten en dos", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
+      dif: [["gotas3", "Aquí el lápiz dispara solo mientras tocas; allí dispara al soltar el dedo."], ["gotas6", "Aquí se revienta la mal escrita; allí se le da a la bien escrita."]],
+      desc: "Como Gotas de tinta 3, con otro control: el lápiz sigue al dedo y dispara solo mientras tocas la pantalla.",
+      partes: [["El lápiz", "Sigue a tu dedo y lanza trazos sin parar mientras lo tienes en la pantalla. Levanta el dedo para dejar de disparar."], ["La gota «abc»", "Rebota por la pantalla y lleva una palabra dentro. Al darle se parte en dos y la franja enseña su frase."], ["Las dos gotas pequeñas", "Las dos formas de la palabra. Hay que reventar la mal escrita. La bien escrita no rebota en las paredes: se marcha por el lateral."], ["Cuidado", "Pierdes una vida si le das a la que no es o si una gota te toca."]],
+      ej: "La franja dice «Hicimos un ___ a Barcelona.». Rebotan «viaje» y «biaje»: le das a «biaje», y «viaje» se marcha sola.",
+      novedad: "Sale de Gotas de tinta 3: disparo continuo mientras arrastras.",
+      run: pangRun({ frase: true, sale: true, auto: true }),
+    },
+    {
+      id: "gotas4", nuevo: 4, color: true, f: "2026-12-12n", h: "14:36", vidas: 3, alto: 440, n: "Gotas de tinta: dale a la buena", mec: "Bolas que rebotan y se parten en dos", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
+      dif: [["gotas3", "Aquí se le da a la bien escrita; allí, a la mal escrita."]],
+      desc: "La lógica contraria a Gotas de tinta 3: aquí se acierta dándole a la bien escrita, que completa la frase. La mal escrita se marcha por un lateral si la dejas. Solo siguen rebotando las bien escritas y las gotas sin partir.",
+      partes: [["El lápiz", "Va donde pongas el dedo y, al soltar, lanza un trazo de tinta hacia arriba. Solo hay un trazo a la vez."], ["La gota «abc»", "Rebota por la pantalla y lleva una palabra dentro. Al darle se parte en dos y la franja enseña su frase."], ["Las dos gotas pequeñas", "Las dos formas de la palabra. Hay que darle a la bien escrita. La mal escrita no rebota en las paredes: se marcha por el lateral."], ["Cuidado", "Pierdes una vida si le das a la que no es o si una gota te toca."]],
+      ej: "La franja dice «Hicimos un ___ a Barcelona.». Rebotan «viaje» y «biaje»: le das a «viaje» y la frase queda completa.",
+      novedad: "Sale de Gotas de tinta 2: se le da a la bien escrita y la mal escrita se marcha por el lateral.",
+      run: pangRun({ frase: true, meta: "buena", sale: true }),
+    },
+    {
+      id: "gotas3", nuevo: 4, color: true, f: "2026-12-12m", h: "14:36", vidas: 3, alto: 440, n: "Gotas de tinta: revienta la mala", mec: "Bolas que rebotan y se parten en dos", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
+      dif: [["gotas2", "Aquí la bien escrita se marcha por un lateral; allí se queda rebotando."], ["gotas4", "Aquí se revienta la mal escrita; allí se le da a la bien escrita."]],
+      desc: "Como Gotas de tinta 2, pero la bien escrita ya no se queda rebotando: se marcha por un lateral. Solo siguen rebotando las mal escritas y las gotas sin partir.",
+      partes: [["El lápiz", "Va donde pongas el dedo y, al soltar, lanza un trazo de tinta hacia arriba. Solo hay un trazo a la vez."], ["La gota «abc»", "Rebota por la pantalla y lleva una palabra dentro. Al darle se parte en dos y la franja enseña su frase."], ["Las dos gotas pequeñas", "Las dos formas de la palabra. Hay que reventar la mal escrita. La bien escrita no rebota en las paredes: se marcha por el lateral."], ["Cuidado", "Pierdes una vida si le das a la que no es o si una gota te toca."]],
+      ej: "La franja dice «Hicimos un ___ a Barcelona.». Rebotan «viaje» y «biaje»: le das a «biaje», y «viaje» se marcha sola.",
+      novedad: "Sale de Gotas de tinta 2: la bien escrita se marcha por el lateral.",
+      run: pangRun({ frase: true, sale: true }),
     },
     {
       id: "gotas2", nuevo: 4, color: true, f: "2026-12-12j", h: "11:07", vidas: 3, alto: 440, n: "Gotas de tinta: con frase", mec: "Bolas que rebotan y se parten en dos", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
@@ -1395,6 +1444,7 @@ export function juegos4(K) {
     },
     {
       id: "tirasilabas15", nuevo: 4, color: true, f: "2026-12-12w", h: "13:45", vidas: 0, alto: 400, n: "Sílabas en una frase: papelera, colocación que cambia y regla", mec: "Tirachinas de izquierda a derecha, con física", tema: "Acentuar una palabra dentro de su frase",
+      dif: [["tirasilabas14", "Aquí la papelera está junto al tirachinas y es de rejilla; allí es azul y está al fondo."], ["tirasilabas13", "Aquí los libros cambian de forma en cada palabra (fila, torre o escalera) y a veces hay una regla de techo; allí siempre están en fila."]],
       desc: "Junta lo que te ha gustado: la papelera «Sin tilde» junto al tirachinas, la colocación que cambia en cada palabra (fila, torre o escalera) y la regla de techo, que solo sale con la escalera y obliga a tirar tenso. Sin viento. Sin vidas: la partida son diez palabras y en cada una tienes tres tildes. Si la palabra lleva tilde, dale a su sílaba. Acertar a la primera vale tres puntos; a la segunda, dos; a la tercera, uno.",
       partes: [["El tirachinas", "La horquilla amarilla de la izquierda, hecha con lápices. Arrastra la tilde hacia atrás y suelta para lanzarla."], ["Las tres tildes", "Tienes tres por palabra: una en el tirachinas y dos esperando en el suelo. Cada lanzamiento gasta una. No hay vidas: si gastas las tres, ves la solución y pasas a la palabra siguiente sin puntos."], ["Las notas amarillas", "Las sílabas de la palabra. Si la palabra lleva tilde, dale a la sílaba que la lleva."], ["La papelera «Sin tilde»", "Si la palabra no lleva tilde, encesta la tilde dentro. Cuenta cuando cae dentro, no si rebota en el borde."], ["Fila, torre y escalera", "La colocación cambia en cada palabra: en fila, en torre (la primera sílaba arriba) o en escalera."], ["La regla de arriba", "Solo sale cuando las sílabas van en escalera. Hace de techo: ahí hay que tirar tenso, casi recto."], ["Los libros", "Las pilas de debajo de las notas. Solo sirven de pedestal."], ["La franja de arriba", "La frase que da contexto, con un hueco donde va la palabra. Al acertar o fallar explica la regla."], ["Palabra 3 de 10", "La partida son diez palabras. Acertar a la primera vale tres puntos; a la segunda, dos; a la tercera, uno."]],
       ej: "Palabra 1, en fila. Palabra 2, en torre. Palabra 3, en escalera bajo la regla. Si la palabra no lleva tilde, a la papelera.",
@@ -1403,6 +1453,7 @@ export function juegos4(K) {
     },
     {
       id: "tirasilabas14", nuevo: 4, color: true, f: "2026-12-12v", h: "13:45", vidas: 0, alto: 400, n: "Sílabas en una frase: la papelera al fondo", mec: "Tirachinas de izquierda a derecha, con física", tema: "Acentuar una palabra dentro de su frase",
+      dif: [["tirasilabas15", "Aquí los libros siempre están en fila; allí cambian de forma y a veces hay techo."], ["tirasilabas13", "Aquí la papelera es azul y está al fondo, a la derecha; allí es de rejilla y está junto al tirachinas."]],
       desc: "La papelera «Sin tilde» es un cubo azul al final de la fila, detrás de la última sílaba. Para encestar hay que pasar la tilde por encima de toda la palabra. Sin vidas: la partida son diez palabras y en cada una tienes tres tildes. Si la palabra lleva tilde, dale a su sílaba. Acertar a la primera vale tres puntos; a la segunda, dos; a la tercera, uno.",
       partes: [["El tirachinas", "La horquilla amarilla de la izquierda, hecha con lápices. Arrastra la tilde hacia atrás y suelta para lanzarla."], ["Las tres tildes", "Tienes tres por palabra: una en el tirachinas y dos esperando en el suelo. Cada lanzamiento gasta una. No hay vidas: si gastas las tres, ves la solución y pasas a la palabra siguiente sin puntos."], ["Las notas amarillas", "Las sílabas de la palabra. Si la palabra lleva tilde, dale a la sílaba que la lleva."], ["La papelera «Sin tilde»", "Si la palabra no lleva tilde, encesta la tilde dentro. Cuenta cuando cae dentro, no si rebota en el borde."], ["Los libros", "Las pilas de debajo de las notas. Solo sirven de pedestal."], ["La franja de arriba", "La frase que da contexto, con un hueco donde va la palabra. Al acertar o fallar explica la regla."], ["Palabra 3 de 10", "La partida son diez palabras. Acertar a la primera vale tres puntos; a la segunda, dos; a la tercera, uno."]],
       ej: "Frase: «Aprobó el ___.». Notas «e», «xa» y «men», y al fondo la papelera: tiras alto y largo para encestar.",
@@ -1411,6 +1462,7 @@ export function juegos4(K) {
     },
     {
       id: "tirasilabas13", nuevo: 4, color: true, f: "2026-12-12u", h: "13:45", vidas: 0, alto: 400, n: "Sílabas en una frase: la papelera de rejilla", mec: "Tirachinas de izquierda a derecha, con física", tema: "Acentuar una palabra dentro de su frase",
+      dif: [["tirasilabas15", "Aquí los libros siempre están en fila; allí cambian de forma y a veces hay techo."], ["tirasilabas14", "Aquí la papelera es de rejilla y está junto al tirachinas; allí es azul y está al fondo."]],
       desc: "La papelera «Sin tilde» es de rejilla y está junto al tirachinas, antes de la palabra, como en Tirachinas 6. Para encestar hay que tirar corto y con poca fuerza; para las sílabas, más largo. Sin vidas: la partida son diez palabras y en cada una tienes tres tildes. Si la palabra lleva tilde, dale a su sílaba. Acertar a la primera vale tres puntos; a la segunda, dos; a la tercera, uno.",
       partes: [["El tirachinas", "La horquilla amarilla de la izquierda, hecha con lápices. Arrastra la tilde hacia atrás y suelta para lanzarla."], ["Las tres tildes", "Tienes tres por palabra: una en el tirachinas y dos esperando en el suelo. Cada lanzamiento gasta una. No hay vidas: si gastas las tres, ves la solución y pasas a la palabra siguiente sin puntos."], ["Las notas amarillas", "Las sílabas de la palabra. Si la palabra lleva tilde, dale a la sílaba que la lleva."], ["La papelera «Sin tilde»", "Si la palabra no lleva tilde, encesta la tilde dentro. Cuenta cuando cae dentro, no si rebota en el borde."], ["Los libros", "Las pilas de debajo de las notas. Solo sirven de pedestal."], ["La franja de arriba", "La frase que da contexto, con un hueco donde va la palabra. Al acertar o fallar explica la regla."], ["Palabra 3 de 10", "La partida son diez palabras. Acertar a la primera vale tres puntos; a la segunda, dos; a la tercera, uno."]],
       ej: "Frase: «Aprobó el ___.». Notas «e», «xa» y «men»: es llana y acaba en n, así que encestas la tilde en la papelera con un tiro corto.",
@@ -1419,6 +1471,7 @@ export function juegos4(K) {
     },
     {
       id: "tirasilabas12", nuevo: 4, color: true, f: "2026-12-12t", h: "13:36", vidas: 0, alto: 400, n: "Sílabas en una frase: fila, torre y escalera", mec: "Tirachinas de izquierda a derecha, con física", tema: "Acentuar una palabra dentro de su frase",
+      dif: [["tirasilabas11", "Aquí los libros cambian de forma en cada palabra (fila, torre o escalera); allí siempre hay torre."], ["tirasilabas6", "Aquí no hay vidas y son diez palabras; allí hay tres vidas."]],
       desc: "Sale de Tirachinas 16. Las sílabas ya no van siempre en torre: la colocación cambia en cada palabra. Una vez van en fila, otra en torre y otra en escalera, así que cada tiro pide una puntería distinta. Sin vidas: la partida son diez palabras y en cada una tienes tres tildes. Si la palabra lleva tilde, dale a su sílaba; si no lleva, a la nota blanca «sin tilde». Acertar a la primera vale tres puntos; a la segunda, dos; a la tercera, uno.",
       partes: [["El tirachinas", "La horquilla amarilla de la izquierda, hecha con lápices. Arrastra la tilde hacia atrás y suelta para lanzarla."], ["Las tres tildes", "Tienes tres por palabra: una en el tirachinas y dos esperando en el suelo. Cada lanzamiento gasta una. Aquí no hay vidas: si gastas las tres, ves la solución y pasas a la palabra siguiente sin puntos."], ["Las notas amarillas", "Las sílabas de la palabra. Si la palabra lleva tilde, dale a la sílaba que la lleva."], ["La nota blanca «sin tilde»", "Dale cuando la palabra no lleva tilde."], ["Los libros", "Las pilas de debajo de las notas. Solo sirven de pedestal."], ["Fila, torre y escalera", "La colocación cambia en cada palabra. En fila, las sílabas van una al lado de otra. En torre, una encima de otra, con la primera arriba y «sin tilde» abajo. En escalera, cada pila es más alta que la anterior."], ["La franja de arriba", "La frase que da contexto, con un hueco donde va la palabra. Al acertar o fallar explica la regla."], ["Palabra 3 de 10", "La partida son diez palabras. Acertar a la primera vale tres puntos; a la segunda, dos; a la tercera, uno."]],
       ej: "Palabra 1, en fila: «a», «zu», «car» y «sin tilde». Palabra 2, en torre: «re» arriba, «loj» debajo y «sin tilde» abajo del todo.",
@@ -1692,6 +1745,7 @@ export function juegos4(K) {
     },
     {
       id: "rompemuros13", nuevo: 4, color: true, f: "2026-12-12o", h: "14:32", vidas: 3, alto: 470, n: "Coger o esquivar: cinco aciertos y muro que baja", mec: "Base, bola y muro de ladrillos", tema: "b y v, la hache, g y j, ll e y: bien o mal escrita, con su frase",
+      dif: [["rompemuros10", "Aquí, además, el muro baja poco a poco."], ["rompemuros11", "Aquí, además, el muro se derrumba con cinco aciertos."]],
       desc: "Las dos ideas juntas: el muro baja una fila cada pocos segundos y se supera con cinco aciertos. Lleva el control de Rompemuros 9: la base sigue al dedo a cualquier altura y el titular es de una línea. Los ladrillos «abc» sueltan una palabra y la franja enseña su frase con un hueco. Si está bien escrita, cógela: dos puntos. Si está mal, esquívala: un punto. Pierdes una vida si coges una mal escrita o si se te escapa la bola.",
       partes: [["La base", "La barra verde. Va al punto donde pongas el dedo, lo pongas a la altura que lo pongas: no hace falta tocarla. Está pegada abajo y crece un poco con cada acierto, hasta un tope."], ["La bola", "Rebota y rompe los ladrillos. Si se te escapa por abajo, pierdes una vida."], ["Los ladrillos «abc»", "Llevan una palabra dentro. Al romperlos cae esa palabra, bien o mal escrita."], ["La palabra que cae", "Si está bien escrita, cógela con la base. Si está mal, apártate y déjala caer. Si la bola está bajando, la palabra espera un momento en el aire para que te dé tiempo a las dos cosas."], ["La franja de arriba", "Una sola línea: el muro y su regla. Cuando cae una palabra, enseña su frase con un hueco."], ["La base que crece", "Cada acierto alarga la base un poco. Si coges una palabra mal escrita, vuelve a su tamaño."], ["Aciertos: 2 de 5", "Con cinco aciertos el muro se derrumba y pasas al siguiente."], ["El muro que baja", "Cada pocos segundos baja una fila. Si llega a tu altura, pierdes una vida y el muro retrocede."]],
       ej: "Cae «biaje» y la franja dice «Hicimos un ___ a Barcelona.»: pones el dedo a un lado y la base se aparta.",
@@ -1700,6 +1754,7 @@ export function juegos4(K) {
     },
     {
       id: "rompemuros12", nuevo: 4, color: true, f: "2026-12-12n", h: "14:32", vidas: 3, alto: 470, n: "Coger o esquivar: tres bolas al final", mec: "Base, bola y muro de ladrillos", tema: "b y v, la hache, g y j, ll e y: bien o mal escrita, con su frase",
+      dif: [["rompemuros9", "Aquí la bola se parte en tres cuando quedan cinco ladrillos o menos."]],
       desc: "Para que el final del muro no se haga largo: cuando quedan cinco ladrillos o menos, la bola se divide en tres. Lleva el control de Rompemuros 9: la base sigue al dedo a cualquier altura y el titular es de una línea. Los ladrillos «abc» sueltan una palabra y la franja enseña su frase con un hueco. Si está bien escrita, cógela: dos puntos. Si está mal, esquívala: un punto. Pierdes una vida si coges una mal escrita o si se te escapa la bola.",
       partes: [["La base", "La barra verde. Va al punto donde pongas el dedo, lo pongas a la altura que lo pongas: no hace falta tocarla. Está pegada abajo y crece un poco con cada acierto, hasta un tope."], ["La bola", "Rebota y rompe los ladrillos. Si se te escapa por abajo, pierdes una vida."], ["Los ladrillos «abc»", "Llevan una palabra dentro. Al romperlos cae esa palabra, bien o mal escrita."], ["La palabra que cae", "Si está bien escrita, cógela con la base. Si está mal, apártate y déjala caer. Si la bola está bajando, la palabra espera un momento en el aire para que te dé tiempo a las dos cosas."], ["La franja de arriba", "Una sola línea: el muro y su regla. Cuando cae una palabra, enseña su frase con un hueco."], ["La base que crece", "Cada acierto alarga la base un poco. Si coges una palabra mal escrita, vuelve a su tamaño."], ["Las tres bolas", "Cuando quedan cinco ladrillos o menos, la bola se divide en tres. Solo pierdes una vida si se escapan todas."]],
       ej: "Cae «biaje» y la franja dice «Hicimos un ___ a Barcelona.»: pones el dedo a un lado y la base se aparta.",
@@ -1708,6 +1763,7 @@ export function juegos4(K) {
     },
     {
       id: "rompemuros11", nuevo: 4, color: true, f: "2026-12-12m", h: "14:32", vidas: 3, alto: 470, n: "Coger o esquivar: el muro baja", mec: "Base, bola y muro de ladrillos", tema: "b y v, la hache, g y j, ll e y: bien o mal escrita, con su frase",
+      dif: [["rompemuros9", "Aquí el muro baja una fila cada pocos segundos."], ["rompemuros10", "Aquí el muro baja; allí se derrumba con cinco aciertos."]],
       desc: "Para que no se haga largo: el muro baja una fila cada pocos segundos, así la bola tarda menos en volver. Si el muro llega a tu altura, pierdes una vida. Lleva el control de Rompemuros 9: la base sigue al dedo a cualquier altura y el titular es de una línea. Los ladrillos «abc» sueltan una palabra y la franja enseña su frase con un hueco. Si está bien escrita, cógela: dos puntos. Si está mal, esquívala: un punto. Pierdes una vida si coges una mal escrita o si se te escapa la bola.",
       partes: [["La base", "La barra verde. Va al punto donde pongas el dedo, lo pongas a la altura que lo pongas: no hace falta tocarla. Está pegada abajo y crece un poco con cada acierto, hasta un tope."], ["La bola", "Rebota y rompe los ladrillos. Si se te escapa por abajo, pierdes una vida."], ["Los ladrillos «abc»", "Llevan una palabra dentro. Al romperlos cae esa palabra, bien o mal escrita."], ["La palabra que cae", "Si está bien escrita, cógela con la base. Si está mal, apártate y déjala caer. Si la bola está bajando, la palabra espera un momento en el aire para que te dé tiempo a las dos cosas."], ["La franja de arriba", "Una sola línea: el muro y su regla. Cuando cae una palabra, enseña su frase con un hueco."], ["La base que crece", "Cada acierto alarga la base un poco. Si coges una palabra mal escrita, vuelve a su tamaño."], ["El muro que baja", "Cada pocos segundos baja una fila. Si llega a tu altura, pierdes una vida y el muro retrocede."]],
       ej: "Cae «biaje» y la franja dice «Hicimos un ___ a Barcelona.»: pones el dedo a un lado y la base se aparta.",
@@ -1716,6 +1772,7 @@ export function juegos4(K) {
     },
     {
       id: "rompemuros10", nuevo: 4, color: true, f: "2026-12-12l", h: "14:32", vidas: 3, alto: 470, n: "Coger o esquivar: cinco aciertos", mec: "Base, bola y muro de ladrillos", tema: "b y v, la hache, g y j, ll e y: bien o mal escrita, con su frase",
+      dif: [["rompemuros9", "Aquí el muro se derrumba con cinco aciertos."], ["rompemuros11", "Aquí el muro se derrumba con cinco aciertos; allí baja poco a poco."]],
       desc: "Para que no se haga largo: ya no hay que romper todos los ladrillos. Con cinco aciertos de ortografía el muro se derrumba y pasas al siguiente. Lleva el control de Rompemuros 9: la base sigue al dedo a cualquier altura y el titular es de una línea. Los ladrillos «abc» sueltan una palabra y la franja enseña su frase con un hueco. Si está bien escrita, cógela: dos puntos. Si está mal, esquívala: un punto. Pierdes una vida si coges una mal escrita o si se te escapa la bola.",
       partes: [["La base", "La barra verde. Va al punto donde pongas el dedo, lo pongas a la altura que lo pongas: no hace falta tocarla. Está pegada abajo y crece un poco con cada acierto, hasta un tope."], ["La bola", "Rebota y rompe los ladrillos. Si se te escapa por abajo, pierdes una vida."], ["Los ladrillos «abc»", "Llevan una palabra dentro. Al romperlos cae esa palabra, bien o mal escrita."], ["La palabra que cae", "Si está bien escrita, cógela con la base. Si está mal, apártate y déjala caer. Si la bola está bajando, la palabra espera un momento en el aire para que te dé tiempo a las dos cosas."], ["La franja de arriba", "Una sola línea: el muro y su regla. Cuando cae una palabra, enseña su frase con un hueco."], ["La base que crece", "Cada acierto alarga la base un poco. Si coges una palabra mal escrita, vuelve a su tamaño."], ["Aciertos: 2 de 5", "Con cinco aciertos el muro se da por superado: lo que queda se derrumba y pasas al siguiente."]],
       ej: "Cae «biaje» y la franja dice «Hicimos un ___ a Barcelona.»: pones el dedo a un lado y la base se aparta.",
@@ -1724,6 +1781,7 @@ export function juegos4(K) {
     },
     {
       id: "rompemuros9", nuevo: 4, color: true, f: "2026-12-12k", h: "14:32", vidas: 3, alto: 470, n: "Coger o esquivar: dedo libre de verdad", mec: "Base, bola y muro de ladrillos", tema: "b y v, la hache, g y j, ll e y: bien o mal escrita, con su frase",
+      dif: [["rompemuros5", "Aquí la base va donde pongas el dedo, a cualquier altura; allí hay que arrastrar la base."]],
       desc: "La base va al punto donde pongas el dedo, a cualquier altura de la pantalla, sin zona rayada ni arrastre. La franja es un titular de una línea. Y la palabra que cae espera un momento si la bola está bajando, para evitar las situaciones imposibles. Los ladrillos «abc» sueltan una palabra y la franja enseña su frase con un hueco. Si está bien escrita, cógela: dos puntos. Si está mal, esquívala: un punto. Pierdes una vida si coges una mal escrita o si se te escapa la bola.",
       partes: [["La base", "La barra verde. Va al punto donde pongas el dedo, lo pongas a la altura que lo pongas: no hace falta tocarla. Está pegada abajo y crece un poco con cada acierto, hasta un tope."], ["La bola", "Rebota y rompe los ladrillos. Si se te escapa por abajo, pierdes una vida."], ["Los ladrillos «abc»", "Llevan una palabra dentro. Al romperlos cae esa palabra, bien o mal escrita."], ["La palabra que cae", "Si está bien escrita, cógela con la base. Si está mal, apártate y déjala caer. Si la bola está bajando, la palabra espera un momento en el aire para que te dé tiempo a las dos cosas."], ["La franja de arriba", "Una sola línea: el muro y su regla. Cuando cae una palabra, enseña su frase con un hueco."], ["La base que crece", "Cada acierto alarga la base un poco. Si coges una palabra mal escrita, vuelve a su tamaño."]],
       ej: "Cae «biaje» y la franja dice «Hicimos un ___ a Barcelona.»: pones el dedo a un lado y la base se aparta.",
@@ -1843,6 +1901,7 @@ export function juegos4(K) {
     },
     {
       id: "vuelo14", nuevo: 4, color: true, f: "2026-12-12t", h: "14:21", vidas: 3, alto: 470, n: "Avión de papel: tres huecos y teclas", mec: "Vuelo entre columnas, por pantallas", tema: "la hache, b y v, las tildes, g y j, ll e y: la palabra dentro de su frase",
+      dif: [["vuelo10", "Solo cambia el suelo: aquí son teclas de máquina de escribir; allí, una regla."]],
       desc: "Como Vuelo 10, con otro suelo: una fila de teclas de máquina de escribir.",
       partes: [["El avión de papel", "Eres tú. Cada toque es un aleteo."], ["Las columnas de lápices", "Tienen dos o tres huecos, cada uno con una forma de la palabra que falta en la frase. Solo una está bien escrita."], ["La franja de arriba", "La frase de la columna que viene, con un hueco."], ["El suelo", "Teclas de máquina de escribir. Si lo tocas, pierdes una vida."]],
       ej: "Franja: «El ___ llegó tarde.». En la columna, «camion», «camión» y «camíon»: pasas por «camión».",
@@ -1851,6 +1910,7 @@ export function juegos4(K) {
     },
     {
       id: "vuelo13", nuevo: 4, color: true, f: "2026-12-12s", h: "14:21", vidas: 3, alto: 470, n: "Avión de papel: tres huecos y diccionario", mec: "Vuelo entre columnas, por pantallas", tema: "la hache, b y v, las tildes, g y j, ll e y: la palabra dentro de su frase",
+      dif: [["vuelo10", "Solo cambia el suelo: aquí son lomos de diccionario; allí, una regla."]],
       desc: "Como Vuelo 10, con otro suelo: los lomos de los tomos de un diccionario, de la A a la Z.",
       partes: [["El avión de papel", "Eres tú. Cada toque es un aleteo."], ["Las columnas de lápices", "Tienen dos o tres huecos, cada uno con una forma de la palabra que falta en la frase. Solo una está bien escrita."], ["La franja de arriba", "La frase de la columna que viene, con un hueco."], ["El suelo", "Los lomos de un diccionario por tomos, de la A a la Z. Si lo tocas, pierdes una vida."]],
       ej: "Franja: «El ___ llegó tarde.». En la columna, «camion», «camión» y «camíon»: pasas por «camión».",
@@ -1859,6 +1919,7 @@ export function juegos4(K) {
     },
     {
       id: "vuelo12", nuevo: 4, color: true, f: "2026-12-12r", h: "14:21", vidas: 3, alto: 470, n: "Avión de papel: tres huecos y cuaderno", mec: "Vuelo entre columnas, por pantallas", tema: "la hache, b y v, las tildes, g y j, ll e y: la palabra dentro de su frase",
+      dif: [["vuelo10", "Solo cambia el suelo: aquí es una pauta de cuaderno; allí, una regla."]],
       desc: "Como Vuelo 10, con otro suelo: una pauta de cuaderno con el abecedario escrito a mano.",
       partes: [["El avión de papel", "Eres tú. Cada toque es un aleteo."], ["Las columnas de lápices", "Tienen dos o tres huecos, cada uno con una forma de la palabra que falta en la frase. Solo una está bien escrita."], ["La franja de arriba", "La frase de la columna que viene, con un hueco."], ["El suelo", "Una pauta de cuaderno con el abecedario escrito a mano. Si lo tocas, pierdes una vida."]],
       ej: "Franja: «El ___ llegó tarde.». En la columna, «camion», «camión» y «camíon»: pasas por «camión».",
@@ -1867,6 +1928,7 @@ export function juegos4(K) {
     },
     {
       id: "vuelo11", nuevo: 4, color: true, f: "2026-12-12q", h: "14:21", vidas: 3, alto: 470, n: "Avión de papel: tres huecos y tipos de imprenta", mec: "Vuelo entre columnas, por pantallas", tema: "la hache, b y v, las tildes, g y j, ll e y: la palabra dentro de su frase",
+      dif: [["vuelo10", "Solo cambia el suelo: aquí son tipos de imprenta; allí, una regla."]],
       desc: "Como Vuelo 10, con otro suelo: una fila de tipos de imprenta, las piezas de metal con una letra cada una.",
       partes: [["El avión de papel", "Eres tú. Cada toque es un aleteo."], ["Las columnas de lápices", "Tienen dos o tres huecos, cada uno con una forma de la palabra que falta en la frase. Solo una está bien escrita."], ["La franja de arriba", "La frase de la columna que viene, con un hueco."], ["El suelo", "Tipos de imprenta: piezas de metal con una letra cada una. Si lo tocas, pierdes una vida."]],
       ej: "Franja: «El ___ llegó tarde.». En la columna, «camion», «camión» y «camíon»: pasas por «camión».",
@@ -1875,6 +1937,7 @@ export function juegos4(K) {
     },
     {
       id: "vuelo10", nuevo: 4, color: true, f: "2026-12-12p", h: "14:21", vidas: 3, alto: 470, n: "Avión de papel: a veces tres huecos", mec: "Vuelo entre columnas, por pantallas", tema: "la hache, b y v, las tildes, g y j, ll e y: la palabra dentro de su frase",
+      dif: [["vuelo9", "Aquí muchas columnas tienen tres huecos y hay pantalla de tildes; allí siempre hay dos huecos."]],
       desc: "Sale de Vuelo 9. Las columnas ya no tienen siempre dos huecos: muchas traen tres, con una forma bien escrita y dos faltas, así que hay que elegir camino entre tres. La pantalla de las tildes es casi toda de tres huecos.",
       partes: [["El avión de papel", "Eres tú. Cada toque es un aleteo."], ["Las columnas de lápices", "Tienen dos o tres huecos, cada uno con una forma de la palabra que falta en la frase. Solo una está bien escrita."], ["La franja de arriba", "La frase de la columna que viene, con un hueco."], ["El suelo", "La regla de siempre. Si lo tocas, pierdes una vida."]],
       ej: "Franja: «El ___ llegó tarde.». En la columna, «camion», «camión» y «camíon»: pasas por «camión».",

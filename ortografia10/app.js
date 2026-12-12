@@ -2708,6 +2708,7 @@ function abrirJuego(id) {
 // Al pie de cada versión: cómo se juega, qué es cada cosa que se ve y qué cambia respecto a la anterior.
 function pieJuego(j) {
   return `<div class="jpie"><h3>${esc(etiqueta(j))}: cómo se juega</h3><p>${esc(j.desc)}</p>
+    ${j.dif ? `<h3>Diferencias con otras versiones</h3><ul>${j.dif.map((d) => { const o = JUEGOS.find((x) => x.id === d[0]); return o ? `<li><b>Con ${esc(etiqueta(o))}.</b> ${esc(d[1])}</li>` : ""; }).join("")}</ul>` : ""}
     ${j.partes ? `<h3>Qué es cada cosa</h3><ul>${j.partes.map((p) => `<li><b>${esc(p[0])}.</b> ${esc(p[1])}</li>`).join("")}</ul>` : ""}
     ${j.ej ? `<h3>Ejemplo</h3><p>${esc(j.ej)}</p>` : ""}
     ${j.novedad ? `<h3>Qué cambia en esta versión</h3><p>${esc(j.novedad)}</p>` : ""}</div>`;
