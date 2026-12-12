@@ -138,6 +138,8 @@ export const VIRALES = [
   ["Pac-Man", "1980", ["comefaltas"]],
   ["Puzzle Bobble y Bubble Shooter", "1994", ["burbujas3"]],
   ["2048 y Suika Game", "2014 y 2021", ["fusion"]],
+  ["Pang", "1989", ["gotas2", "gotas1"]],
+  ["Galaxian y Galaga", "1979 y 1981", ["avanza2", "avanza1"]],
   ["Knife Hit", "2018", ["disco2", "disco", "diana", "diana2"]],
 ];
 

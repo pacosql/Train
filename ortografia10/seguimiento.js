@@ -20,6 +20,12 @@
 //         SIEMPRE la primera del panel, por encima de las entradas nuevas
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", ap: "Juegos: Gotas de tinta y La pluma que avanza", est: "revisa",
+    t: "Dos juegos nuevos de prueba, con dos versiones cada uno",
+    d: "Gotas de tinta: bolas que rebotan y se parten en dos; la grande lleva la palabra con hueco y al partirse salen las dos formas: hay que reventar la mal escrita. La pluma que avanza: el cuaderno se desliza, la pluma dispara sola sin parar y tú te pones debajo de las mal escritas. La versión 2 de cada uno lleva frase corta con hueco.",
+    url: "./?juegos=gotas1",
+  },
+  {
     f: "2026-12-12", ap: "Juegos: Meteoritos", est: "revisa",
     t: "Meteoritos 2 y 3: en color, con goma y cuadernos, y con frase",
     d: "Meteoritos 2: en color y con marco; la goma borra lo que pille el círculo, tres cuadernos que son tus vidas, una regla por pantalla y puntos dobles por borrar dos de un toque. Meteoritos 3: cada palabra cae con su frase corta con hueco.",

@@ -56,6 +56,16 @@ const CSS = `
 .mt-exp { position: absolute; width: 124px; height: 124px; border-radius: 50% !important; pointer-events: none; z-index: 4; background: radial-gradient(circle, #fff 0 18%, #ff9ecb 19% 46%, rgba(255,158,203,.35) 47% 100%); border: 3px dashed #e0559a; animation: mtexp .5s ease-out forwards; }
 @keyframes mtexp { 0% { transform: scale(.15); opacity: 1; } 55% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.05); opacity: 0; } }
 .mt-suelo { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: #c99a5f; border-top: 2px solid #111; }
+.pg-bola { position: absolute; display: grid; place-items: center; border: 2px solid #111; font-weight: 800; white-space: nowrap; z-index: 3; box-shadow: inset -6px -8px 0 rgba(0,0,0,.12); }
+.pg-bola.pg-g { border-radius: 50% !important; font-size: 15px; }
+.pg-bola.pg-p { border-radius: 20px !important; font-size: 15px; padding: 0 10px; height: 36px; }
+.pg-bola.pg-ok { background: #9dff6a !important; opacity: .8; }
+.pg-arp { position: absolute; width: 4px; background: repeating-linear-gradient(#1b2a6b 0 8px, #58c7ff 8px 12px); z-index: 2; }
+.pg-arp::before { content: ""; position: absolute; left: -5px; top: -8px; border: 7px solid transparent; border-bottom-color: #1b2a6b; border-top: 0; }
+.nv-pal { position: absolute; padding: 6px 10px; border: 2px solid #111; font-weight: 800; font-size: 16px; white-space: nowrap; z-index: 3; border-radius: 6px !important; box-shadow: 2px 3px 0 rgba(0,0,0,.25); }
+.nv-pal.nv-toc { filter: brightness(.7); }
+.nv-pal i { position: absolute; left: 4px; right: 4px; bottom: 2px; height: 3px; background: #111; transform-origin: 0 50%; }
+.nv-tiro { position: absolute; width: 4px; height: 12px; background: #1b2a6b; border-radius: 2px !important; z-index: 2; }
 .m6pic { outline: 3px solid #111; outline-offset: 2px; rotate: -6deg; z-index: 4; }
 .m4halo { width: 60px; height: 92px; border: 3px dashed #58c7ff; border-radius: 30px !important; z-index: 2; pointer-events: none; }
 .m4goma { width: 28px; height: 18px; border: 2px solid #111; border-radius: 4px !important; background: linear-gradient(90deg, #ff9ecb 0 50%, #58c7ff 50%); z-index: 3; box-shadow: 0 0 0 3px rgba(255,255,255,.8); }
@@ -884,7 +894,156 @@ export function juegos4(K) {
     });
   };
 
+  // Gotas de tinta: bolas que rebotan y se parten en dos al darles con el trazo que sube desde el lápiz.
+  // La gota grande lleva la palabra con un hueco; al partirse salen las dos formas: hay que reventar la mal escrita.
+  // op.frase: la gota grande lleva «abc» y la franja enseña la frase de la pareja que acaba de salir.
+  const pangRun = (op = {}) => (G) => {
+    const mk = marcoJuego(G, 44), { W, H, z } = G, FY = H - 8, GR = 560; z.classList.add("jcolor", "f-cuadricula"); G.ctl.innerHTML = "";
+    const FM = [["BV", "b y v"], ["H", "la hache"], ["GJ", "g y j"], ["LLY", "ll e y"]], COLG = ["#58c7ff", "#ffe600", "#ff9ecb", "#c9a7ff"];
+    let bolas = [], arp = null, cx = W / 2, tx = W / 2, pend = false, dedo = false, pant = 0, base = "", vuelve = 0, inm = 0, cnt = 0, par = null, espera = 0; const usadas = new Set();
+    const suelo = document.createElement("div"); suelo.className = "mt-suelo"; z.appendChild(suelo);
+    const lapiz = G.spr("", "m3arma a-lapiz", cx - 16, FY - 70); lapiz.h = 70;
+    const franja = (html, cls, seg) => { mk.ponFrase(html, cls); vuelve = seg ? G.t + seg : 0; };
+    const fondoFr = () => (par && bolas.includes(par.mala) ? escH(par.q).replace("___", `<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>`) : base);
+    const bola = (cls, html, x, y, vx, vy, color, tam) => { const s = G.spr(html, "pg-bola " + cls, x, y, true); s.style.background = color; if (tam) { s.style.width = s.style.height = tam + "px"; s.w = s.h = tam; } else { s.w = s.offsetWidth; s.h = 36; } const b = { s, vx, vy, alto: tam ? Math.min(250, H - 150) : 165 }; G.mueve(s, x, y); bolas.push(b); return b; };
+    const grande = (k, n) => {
+      const fam = FM[(pant - 1) % FM.length][0]; let d;
+      if (op.frase) { let e = pick(FRASES_CORTAS[fam]); for (let q = 0; q < 30 && usadas.has(e[1]); q++) e = pick(FRASES_CORTAS[fam]); usadas.add(e[1]); if (usadas.size > 12) usadas.clear(); d = { html: "abc", ok: e[1], mal: e[2], q: e[0], p: "" }; }
+      else { let h = hu(fam); for (let q = 0; q < 40 && (h.w.length > 8 || bolas.some((o) => o.d && o.d.ok === h.w)); q++) h = hu(fam); d = { html: `${escH(h.pre)}<span class="jgap">_</span>${escH(h.post)}`, ok: h.w, mal: h.pre + h.ops.find((o) => o !== h.ok) + h.post, p: regla(h.c) }; }
+      const tam = op.frase ? 64 : clamp(d.ok.length * 11 + 26, 70, 112), b = bola("pg-g", d.html, ((k + 0.5) * W) / n - tam / 2, 30, (k % 2 ? -1 : 1) * (48 + pant * 5), 0, COLG[cnt++ % COLG.length], tam); b.tipo = "g"; b.d = d;
+    };
+    const pantalla = () => { pant++; mk.ponPantalla(pant); base = `${FM[(pant - 1) % FM.length][1].replace(/^./, (ch) => ch.toUpperCase())}: parte la gota y revienta la mal escrita`; par = null; franja(base); const n = Math.min(3, 1 + Math.floor((pant - 1) / 2)); for (let k = 0; k < n; k++) grande(k, n); inm = 1.2; };
+    const quita = (b, cls) => { bolas.splice(bolas.indexOf(b), 1); G.quita(b.s, cls); };
+    const toca = (b) => {
+      if (b.tipo === "g") {
+        const d = b.d, x = b.s.x + b.s.w / 2, y = b.s.y + b.s.h / 2, izq = Math.random() < 0.5; quita(b, "jpum"); G.bien(1, x, y);
+        const f = { m: d.mal, b: d.ok, p: d.p }, mk2 = (txt, bien, dir) => { const o = bola("pg-p", escH(txt), 0, y - 18, dir * (62 + pant * 4), -250, NOTAS[cnt++ % NOTAS.length]); G.mueve(o.s, clamp(x + dir * 30 - o.s.w / 2, 2, W - o.s.w - 2), y - 18); o.tipo = bien ? "b" : "m"; o.f = f; o.q = d.q; return o; };
+        const buena = mk2(d.ok, true, izq ? -1 : 1), mala = mk2(d.mal, false, izq ? 1 : -1); buena.par = mala; mala.par = buena;
+        if (d.q) { par = { q: d.q, mala, f }; franja(fondoFr()); }
+      } else if (b.tipo === "m") {
+        quita(b, "x-tacha"); G.bien(2, b.s.x, b.s.y); const o = b.par; if (bolas.includes(o)) { o.tipo = "ok"; o.s.classList.add("pg-ok"); o.vx = 0; o.vy = -170; }
+        franja(b.q ? escH(b.q).replace("___", `<b>${escH(b.f.b)}</b>`) : `Bien: se escribe <b>${escH(b.f.b)}</b>`, "v5ok", 1.4);
+      } else if (b.tipo === "b") {
+        quita(b, "jmalq"); G.mal({ m: "", b: b.f.b, p: `Reventaste la bien escrita. ${b.f.p}` }, b.s.x, b.s.y); franja(`<b>${escH(b.f.b)}</b> estaba bien escrita`, "v5mal", 2.2);
+      }
+    };
+    const aX = (e) => clamp(G.xy(e).x, 16, W - 16);
+    z.addEventListener("pointerdown", (e) => { dedo = true; tx = aX(e); try { z.setPointerCapture(e.pointerId); } catch {} });
+    z.addEventListener("pointermove", (e) => { if (dedo) tx = aX(e); });
+    z.addEventListener("pointerup", () => { if (dedo && !G.acabado) pend = true; dedo = false; });
+    z.addEventListener("pointercancel", () => { dedo = false; });
+    const tiro = () => { if (arp || G.acabado) return; const s = document.createElement("div"); s.className = "pg-arp"; z.appendChild(s); arp = { s, x: cx, y: FY - 70 }; sonido(480, 0.05, "square"); };
+    G.teclas({ ArrowLeft: () => (tx = clamp(cx - 46, 16, W - 16)), ArrowRight: () => (tx = clamp(cx + 46, 16, W - 16)), " ": tiro, ArrowUp: tiro });
+    pantalla();
+    G.loop((dt) => {
+      if (vuelve && G.t > vuelve) { vuelve = 0; mk.ponFrase(fondoFr()); }
+      const dx = tx - cx; cx += Math.sign(dx) * Math.min(Math.abs(dx), 900 * dt); G.mueve(lapiz, cx - 16, FY - 70);
+      if (pend && Math.abs(tx - cx) < 3) { pend = false; tiro(); }
+      if (inm > 0) { inm -= dt; lapiz.style.opacity = Math.floor(inm * 10) % 2 ? 0.4 : 1; if (inm <= 0) lapiz.style.opacity = 1; }
+      if (arp) { arp.y -= 620 * dt; arp.s.style.left = arp.x - 2 + "px"; arp.s.style.top = Math.max(0, arp.y) + "px"; arp.s.style.height = FY - Math.max(0, arp.y) + "px"; if (arp.y <= 0) { arp.s.remove(); arp = null; } }
+      for (const b of bolas.slice()) {
+        const s = b.s;
+        if (b.tipo === "ok") { G.mueve(s, s.x, s.y + b.vy * dt); if (s.y < -50) { bolas.splice(bolas.indexOf(b), 1); s.remove(); } continue; }
+        b.vy += GR * dt; let x = s.x + b.vx * dt, y = s.y + b.vy * dt;
+        if (x < 2) { x = 2; b.vx = Math.abs(b.vx); } if (x > W - s.w - 2) { x = W - s.w - 2; b.vx = -Math.abs(b.vx); }
+        if (y + s.h > FY) { y = FY - s.h; b.vy = -Math.sqrt(2 * GR * b.alto); }
+        G.mueve(s, x, y);
+        if (arp && arp.x > x - 2 && arp.x < x + s.w + 2 && y + s.h > arp.y) { arp.s.remove(); arp = null; toca(b); if (G.acabado) return; continue; }
+        if (inm <= 0 && y + s.h > FY - 62 && cx > x - 8 && cx < x + s.w + 8) { inm = 1.6; G.golpe(cx - 30, FY - 110, "¡Te dio!"); if (G.acabado) return; }
+      }
+      if (!bolas.some((b) => b.tipo !== "ok")) { espera += dt; if (espera > 0.7) { espera = 0; G.puntos += 3; G.hud(); G.texto("Pantalla limpia: +3", W / 2 - 80, H / 2); pantalla(); } }
+    });
+  };
+
+  // La pluma que avanza: el cuaderno se desliza hacia abajo y la pluma dispara sola, sin parar. Tú solo la mueves.
+  // Las palabras bajan en filas: ponte debajo de las mal escritas para tacharlas y apártate de las bien escritas.
+  // op.frase: cada fila son las dos formas de la palabra que falta en la frase de la franja.
+  const naveRun = (op = {}) => (G) => {
+    const mk = marcoJuego(G, 44), { W, H, z } = G, PY = H - 84; z.classList.add("jcolor", "f-rayado"); G.ctl.innerHTML = "";
+    const FM = op.frase ? [["BV", "b y v"], ["H", "la hache"], ["GJ", "g y j"], ["LLY", "ll e y"]] : [["BV", "b y v"], ["H", "la hache"], ["ACE", "las tildes"], ["GJ", "g y j"], ["LLY", "ll e y"]];
+    let pals = [], tiros = [], cx = W / 2, tx = W / 2, dedo = false, pant = 0, filas = 0, base = "", vuelve = 0, accT = 0, fondo = 0, cnt = 0, ultima = null, objetivo = null, nf = 0, ultY = 999; const usadas = new Set();
+    const pluma = G.spr("", "m3arma a-pluma", cx - 16, PY); pluma.style.setProperty("--tinta", "#1b2a6b");
+    const franja = (html, cls, seg) => { mk.ponFrase(html, cls); vuelve = seg ? G.t + seg : 0; if (seg) objetivo = null; };
+    const hueco = (q, r) => escH(q).replace("___", r ? `<b>${escH(r)}</b>` : `<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>`);
+    const pantalla = () => { pant++; mk.ponPantalla(pant); base = `${FM[(pant - 1) % FM.length][1].replace(/^./, (ch) => ch.toUpperCase())}: tacha las mal escritas`; franja(base); if (pant > 1) G.texto(`Pantalla ${pant}`, W / 2 - 60, H / 2 - 30, "jtgrande"); };
+    const pon = (txt, bien, f, k, n, fila) => { const s = G.spr(escH(txt) + "<i></i>", "nv-pal", 0, 0, true); s.style.background = NOTAS[cnt++ % NOTAS.length]; const o = { s, bien, f, hp: 3, fila }; G.mueve(s, clamp(((k + 0.5) * W) / n - s.w / 2, 2, W - s.w - 2), -s.h - 4); pals.push(o); return o; };
+    const fila = () => {
+      const fam = FM[(pant - 1) % FM.length][0], id = ++nf;
+      if (op.frase) { let e = pick(FRASES_CORTAS[fam]); for (let q = 0; q < 30 && usadas.has(e[1]); q++) e = pick(FRASES_CORTAS[fam]); usadas.add(e[1]); if (usadas.size > 12) usadas.clear(); const izq = Math.random() < 0.5, f = { m: e[2], b: e[1], p: "" }; ultima = pon(izq ? e[1] : e[2], izq, f, 0, 2, id); pon(izq ? e[2] : e[1], !izq, f, 1, 2, id); pals.slice(-2).forEach((o) => (o.q = e[0])); return; }
+      const n = W < 360 ? 2 : 3, ds = []; for (let k = 0; k < n; k++) { let d = bm(fam); for (let q = 0; q < 30 && (d.txt.length > 9 || ds.some((o) => o.w === d.w)); q++) d = bm(fam); ds.push(d); }
+      if (!ds.some((d) => !d.bien)) { const k = rnd(n); let d = bm(fam); for (let q = 0; q < 80 && (d.bien || d.txt.length > 9 || ds.some((o) => o.w === d.w)); q++) d = bm(fam); ds[k] = d; }
+      ds.forEach((d, k) => { ultima = pon(d.txt, d.bien, { m: d.bien ? "" : d.txt, b: d.w, p: regla(d.c) }, k, n, id); });
+    };
+    const acierto = (n, x, y) => { G.bien(n, x, y); };
+    const cierra = (id) => { if (pals.some((o) => o.fila === id)) return; filas++; if (filas % 6 === 0) pantalla(); };
+    const aX = (e) => clamp(G.xy(e).x, 16, W - 16);
+    z.addEventListener("pointerdown", (e) => { dedo = true; tx = aX(e); try { z.setPointerCapture(e.pointerId); } catch {} });
+    z.addEventListener("pointermove", (e) => { if (dedo) tx = aX(e); });
+    z.addEventListener("pointerup", () => { dedo = false; }); z.addEventListener("pointercancel", () => { dedo = false; });
+    G.teclas({ ArrowLeft: () => (tx = clamp(cx - 50, 16, W - 16)), ArrowRight: () => (tx = clamp(cx + 50, 16, W - 16)) });
+    pantalla();
+    G.loop((dt) => {
+      if (vuelve && G.t > vuelve) { vuelve = 0; objetivo = null; mk.ponFrase(base); }
+      const vy = (op.frase ? 40 : 46) + pant * 6; fondo += vy * 1.6 * dt; z.style.backgroundPositionY = fondo + "px";
+      const dx = tx - cx; cx += Math.sign(dx) * Math.min(Math.abs(dx), 900 * dt); G.mueve(pluma, cx - 16, PY);
+      accT += dt; if (accT > 0.17) { accT = 0; const s = G.spr("", "nv-tiro", cx - 2, PY - 10); tiros.push(s); sonido(700, 0.015, "square"); }
+      ultY += vy * dt; if (ultY > Math.max(120, 200 - pant * 8)) { ultY = -40; fila(); }
+      if (op.frase && !vuelve) { const o = pals.slice().sort((a, b) => b.s.y - a.s.y)[0] || null; if ((o && o.fila) !== objetivo) { objetivo = o && o.fila; mk.ponFrase(o ? hueco(o.q) : base); } }
+      for (const o of pals.slice()) {
+        G.mueve(o.s, o.s.x, o.s.y + vy * dt);
+        if (o.s.y + o.s.h < PY + 6) continue;
+        pals.splice(pals.indexOf(o), 1); G.quita(o.s, "jbaja");
+        if (o.bien) { acierto(1, o.s.x, PY - 30); }
+        else { G.mal({ m: o.f.m, b: o.f.b, p: `Se coló sin tachar. ${o.f.p}` }, o.s.x, PY - 30); franja(o.q ? `<s>${escH(o.f.m)}</s> ${hueco(o.q, o.f.b)}` : `Se coló <s>${escH(o.f.m)}</s>: se escribe <b>${escH(o.f.b)}</b>`, "v5mal", 2.4); if (G.acabado) return; }
+        cierra(o.fila);
+      }
+      for (const t of tiros.slice()) {
+        G.mueve(t, t.x, t.y - 640 * dt); const fuera = () => { tiros.splice(tiros.indexOf(t), 1); t.remove(); };
+        const o = pals.find((q) => t.x + 2 > q.s.x && t.x + 2 < q.s.x + q.s.w && t.y < q.s.y + q.s.h && t.y > q.s.y - 12);
+        if (!o) { if (t.y < -14) fuera(); continue; }
+        fuera(); o.hp--; o.s.querySelector("i").style.transform = `scaleX(${o.hp / 3})`; o.s.classList.add("nv-toc"); setTimeout(() => o.s.classList.remove("nv-toc"), 70);
+        if (o.hp > 0) continue;
+        pals.splice(pals.indexOf(o), 1);
+        if (!o.bien) { G.quita(o.s, "x-tacha"); acierto(op.frase ? 2 : 1, o.s.x, o.s.y); if (o.q) franja(hueco(o.q, o.f.b), "v5ok", 1.3); }
+        else { G.quita(o.s, "jmalq"); G.mal({ m: "", b: o.f.b, p: `Tachaste una bien escrita. ${o.f.p}` }, o.s.x, o.s.y); franja(`<b>${escH(o.f.b)}</b> estaba bien escrita`, "v5mal", 2.2); if (G.acabado) return; }
+        cierra(o.fila);
+      }
+    });
+  };
+
   return [
+    {
+      id: "avanza2", nuevo: 4, color: true, f: "2026-12-12k", vidas: 3, alto: 440, n: "La pluma que avanza: con frase", mec: "Avanzar disparando sin parar", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
+      desc: "Como La pluma que avanza 1, con contexto. Cada fila trae las dos formas de una palabra, y la franja enseña su frase con un hueco. La pluma dispara sola: ponte debajo de la mal escrita y aguanta hasta tacharla, sin tocar la bien escrita. Tachar la mal escrita vale dos puntos, y la bien escrita que llega abajo, uno.",
+      partes: [["La pluma", "Eres tú. Dispara sola, sin parar. Tú solo la mueves arrastrando el dedo."], ["Las notas que bajan", "Palabras, en filas. Ponte debajo de las mal escritas: con tres disparos quedan tachadas."], ["La franja de arriba", "La frase de la fila que va más baja, con un hueco. En la fila están las dos formas de la palabra que falta."], ["La rayita negra de cada nota", "Lo que le queda: se acorta con cada disparo."], ["Cuidado", "Si tachas una bien escrita o se te cuela abajo una mal escrita, pierdes una vida. Cada bien escrita que llega abajo es un punto."]],
+      ej: "Franja: «Sale ___ de la chimenea.». Bajan «humo» a la izquierda y «umo» a la derecha: te pones a la derecha.",
+      novedad: "Sale de La pluma que avanza 1: filas de dos formas de la misma palabra, con su frase corta.",
+      run: naveRun({ frase: true }),
+    },
+    {
+      id: "avanza1", nuevo: 4, color: true, f: "2026-12-12j", vidas: 3, alto: 440, n: "La pluma que avanza", mec: "Avanzar disparando sin parar", tema: "Bien o mal escrita, regla a regla",
+      desc: "Juego nuevo, de los de avanzar disparando sin parar. El cuaderno se desliza y tu pluma dispara sola: tú solo la mueves con el dedo. Las palabras bajan en filas de tres. Ponte debajo de las mal escritas y aguanta tres disparos para tacharlas; apártate de las bien escritas. Pierdes una vida si tachas una bien escrita o si una mal escrita se cuela por abajo. Cada seis filas cambia la pantalla y la regla, y todo baja un poco más rápido.",
+      partes: [["La pluma", "Eres tú. Dispara sola, sin parar. Tú solo la mueves arrastrando el dedo."], ["Las notas que bajan", "Palabras, en filas. Ponte debajo de las mal escritas: con tres disparos quedan tachadas."], ["La rayita negra de cada nota", "Lo que le queda: se acorta con cada disparo."], ["Cuidado", "Si tachas una bien escrita o se te cuela abajo una mal escrita, pierdes una vida. Cada bien escrita que llega abajo es un punto."]],
+      ej: "Baja la fila «había», «haver», «tubo»: te pones debajo de «haver» hasta tacharla y dejas pasar las otras dos.",
+      novedad: "Juego nuevo: la primera prueba de nave con disparo continuo.",
+      run: naveRun(),
+    },
+    {
+      id: "gotas2", nuevo: 4, color: true, f: "2026-12-12j", vidas: 3, alto: 440, n: "Gotas de tinta: con frase", mec: "Bolas que rebotan y se parten en dos", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
+      desc: "Como Gotas de tinta 1, con contexto. La gota grande lleva «abc». Al darle se parte en las dos formas de una palabra, y la franja enseña la frase donde va, con un hueco. Revienta la mal escrita: dos puntos. Si revientas la bien escrita o una gota te toca, pierdes una vida.",
+      partes: [["El lápiz", "Eres tú. Toca un punto del suelo y el lápiz va ahí y lanza un trazo de tinta hacia arriba. Solo hay un trazo a la vez."], ["La gota «abc»", "Rebota por la pantalla y lleva una palabra dentro. Al darle se parte en dos y la franja enseña su frase."], ["Las dos gotas pequeñas", "Las dos formas de esa palabra: una bien escrita y otra mal. Revienta la mal escrita. La bien escrita se pone verde y se va sola."], ["La franja de arriba", "La frase con un hueco donde va la palabra de las dos gotas pequeñas."], ["Cuidado", "Si una gota te toca, pierdes una vida. También si revientas la bien escrita."]],
+      ej: "Partes una gota y la franja dice «Hicimos un ___ a Barcelona.». Rebotan «viaje» y «biaje»: le das a «biaje».",
+      novedad: "Sale de Gotas de tinta 1: la pareja de palabras va con su frase corta.",
+      run: pangRun({ frase: true }),
+    },
+    {
+      id: "gotas1", nuevo: 4, color: true, f: "2026-12-12i", vidas: 3, alto: 440, n: "Gotas de tinta", mec: "Bolas que rebotan y se parten en dos", tema: "b y v, la hache, g y j, ll e y",
+      desc: "Juego nuevo, de los de bolas que rebotan y se parten. Una gota grande rebota por la pantalla con una palabra a la que le falta una letra. Toca un punto del suelo: el lápiz va ahí y lanza un trazo hacia arriba. Si el trazo le da, la gota se parte en dos pequeñas, con las dos formas de la palabra. Revienta la mal escrita: dos puntos, y la bien escrita se va sola. Si revientas la bien escrita o una gota te toca, pierdes una vida. Cada pantalla es de una regla, y desde la tercera hay más gotas.",
+      partes: [["El lápiz", "Eres tú. Toca un punto del suelo y el lápiz va ahí y lanza un trazo de tinta hacia arriba. Solo hay un trazo a la vez."], ["La gota grande", "Rebota por la pantalla y lleva una palabra a la que le falta una letra. Al darle se parte en dos."], ["Las dos gotas pequeñas", "Las dos formas de esa palabra: una bien escrita y otra mal. Revienta la mal escrita. La bien escrita se pone verde y se va sola."], ["Cuidado", "Si una gota te toca, pierdes una vida. También si revientas la bien escrita."]],
+      ej: "Rebota «_iaje». Le das y salen «viaje» y «biaje», cada una por su lado: esquivas «viaje» y le das a «biaje».",
+      novedad: "Juego nuevo: la primera prueba de bolas que rebotan y se parten.",
+      run: pangRun(),
+    },
     {
       id: "meteoritos3", nuevo: 4, color: true, f: "2026-12-12i", vidas: 3, alto: 440, n: "Meteoritos: con frase", mec: "Defensa con explosiones", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
       desc: "Como Meteoritos 2, pero cada palabra trae su frase. Caen menos palabras y más despacio, y la franja enseña la frase de la que va más baja, con un hueco. Si la palabra que cae está mal escrita, tócala para borrarla. Si está bien escrita, déjala caer en el cuaderno. Pierdes una vida si cae una mal escrita o si borras una bien escrita.",

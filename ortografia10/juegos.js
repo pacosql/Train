@@ -1322,7 +1322,7 @@ JUEGOS.push(...juegos4({ frasesCortas, frasePalabra, fr, fFr, existe: (w) => (B.
 export const fechaJuego = (j) => j.f || (j.nuevo === 3 ? "2026-12-10" : j.nuevo === 2 ? "2026-12-09" : "2026-12-08");
 export const FAMILIAS = (() => {
   const de = (id) => JUEGOS.find((x) => x.id === id), usados = new Set(), fams = [];
-  const NOM = { "Angry Birds": "Tirachinas", "Space Invaders": "Marcianos", "Tetris": "Letras que caen", "Flappy Bird": "Vuelo" };
+  const NOM = { "Angry Birds": "Tirachinas", "Space Invaders": "Marcianos", "Tetris": "Letras que caen", "Flappy Bird": "Vuelo", "Pang": "Gotas de tinta", "Galaxian y Galaga": "La pluma que avanza" };
   const monta = (ids, famoso, anio) => {
     const vers = ids.map(de).filter((j) => j && !usados.has(j.id)); if (!vers.length) return;
     vers.forEach((j) => usados.add(j.id));
