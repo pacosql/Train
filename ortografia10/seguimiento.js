@@ -11,6 +11,12 @@
 //   url enlace relativo a ortografia10/ para ir a revisarlo
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", ap: "Juegos: Marcianos", est: "revisa",
+    t: "Dos versiones nuevas de Marcianos con el lápiz",
+    d: "«Marcianos: lápiz quieto» (dispara sin moverse, palabras de otro color, goma que limpia borrones) y «Marcianos: puntería» (arrastras y sueltas para disparar recto). Ponles nota del 1 al 5.",
+    url: "./?juegos=marcianos",
+  },
+  {
     f: "2026-12-12", ap: "Juegos: Letras que caen", est: "revisa",
     t: "Dos versiones nuevas en las que un fallo se puede recuperar",
     d: "«Encaja la letra: líneas» (completar las tres palabras hace línea y quita bloques) y «Encaja la letra: cada acierto limpia». Ponles nota del 1 al 5.",

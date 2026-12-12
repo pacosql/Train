@@ -117,7 +117,7 @@ const CSS = `
 // Juego famoso (título en cursiva en la lista), año y los juegos nuestros que usan su mecánica.
 export const VIRALES = [
   ["Tetris", "1984", ["encaja3", "encaja2", "encaja", "coma"]],
-  ["Space Invaders", "1978", ["marcianos3", "marcianos2", "marcianos"]],
+  ["Space Invaders", "1978", ["marcianos5", "marcianos4", "marcianos3", "marcianos2", "marcianos"]],
   ["Angry Birds", "2009", ["tirasilabas", "tirapizarra", "pluma", "tildesling2", "tirachinas", "tildesling"]],
   ["Flappy Bird", "2013", ["vuelo", "vuelo2"]],
   ["Breakout", "1976", ["rompemuros"]],

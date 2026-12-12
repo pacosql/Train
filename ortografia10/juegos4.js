@@ -11,6 +11,8 @@ import { explicarTilde, quitarTildes } from "./silabas.js";
 const CSS = `
 .jz.t4 canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
 .f-pizarra4 { background: radial-gradient(ellipse at 30% 20%, #2f5c4d, #1f4035) !important; }
+.m4halo { width: 60px; height: 92px; border: 3px dashed #58c7ff; border-radius: 30px !important; z-index: 2; pointer-events: none; }
+.m4goma { width: 28px; height: 18px; border: 2px solid #111; border-radius: 4px !important; background: linear-gradient(90deg, #ff9ecb 0 50%, #58c7ff 50%); z-index: 3; box-shadow: 0 0 0 3px rgba(255,255,255,.8); }
 .f-cuaderno4 { background: linear-gradient(90deg, transparent 0 30px, #f3a3a3 30px 32px, transparent 32px), linear-gradient(#cfe6f7 1px, transparent 1px) 0 0 / 20px 20px, linear-gradient(90deg, #cfe6f7 1px, transparent 1px) 0 0 / 20px 20px, #fffef8 !important; }
 `;
 
@@ -152,7 +154,7 @@ function tirachinas(G, M, K, cfg) {
 }
 
 export function juegos4(K) {
-  const { tp, hu, regla, sonido, rnd, pick, shuffle, clamp, escH } = K;
+  const { tp, hu, bm, fBM, regla, sonido, rnd, pick, shuffle, clamp, escH } = K;
   if (typeof document !== "undefined" && !document.getElementById("j4css")) { const st = document.createElement("style"); st.id = "j4css"; st.textContent = CSS; document.head.appendChild(st); }
   const conFisica = (G, f) => { G.regla("Cargando…"); cargaMatter().then((M) => { if (!G.acabado && G.z.isConnected) f(M); }).catch(() => { G.regla("No se ha podido cargar el juego. Comprueba la conexión."); }); };
   // Palabra con tilde o sin ella, con límites de tamaño.
@@ -240,6 +242,108 @@ export function juegos4(K) {
       p.y += (p.rapida ? 950 : 42 + G.nivel * 8) * dt;
       const tx = p.c * cw + cw / 2 - 22, x = p.s.x == null ? tx : p.s.x + clamp(tx - p.s.x, -900 * dt, 900 * dt);
       if (p.y >= fin) { G.mueve(p.s, tx, fin); aterriza(); } else G.mueve(p.s, x, p.y);
+    });
+  };
+
+  // Marcianos con lápiz (familia de «Marcianos»). El lápiz es amarillo y las palabras nunca lo son.
+  // punteria = false: tocas la palabra y el lápiz dispara desde donde está, sin moverse.
+  // punteria = true: arrastras para mover el lápiz y al soltar dispara recto hacia arriba.
+  const NOTAS = ["#bfe9ff", "#ffd6e0", "#c9f2c7", "#e3d0ff"];
+  const FAMS = [["H", "la hache"], ["BV", "b y v"], ["ACE", "las tildes"], ["GJ", "g y j"], ["LLY", "ll e y"], ["LET", "c, z, s y x"]];
+  const marcianosRun = (punteria) => (G) => {
+    const { W, H, z } = G, CY = H - 84; let ola = [], fx = 0, fy = 40, dir = 1, balas = [], bombas = [], n = 0, cx = W / 2, tx = W / 2, accB = 0, accN = 0, accG = 0, pausa = 0, f0 = 0, v0 = 0, estrella = null, goma = null, escudo = 0, dedo = false;
+    z.className = "jz jcolor f-cuadricula"; z.style.setProperty("--tinta", "#555"); z.style.setProperty("--ct", "#111");
+    const canon = G.spr("", "m3arma a-lapiz", cx - 16, CY); canon.h = 76; const suelo = G.spr("", "m3suelo", 0, H - 5); suelo.style.width = W + "px";
+    const halo = G.spr("", "m4halo", 0, 0); halo.style.display = "none";
+    let reglas = [];
+    const ponReglas = () => { reglas.forEach((s) => s.remove()); reglas = [W * 0.22, W * 0.78].map((x) => { const s = G.spr("", "m3regla", x - 36, CY - 26); s.hp = 3; return s; }); };
+    const corta = (fam, max) => { let d = bm(fam); for (let q = 0; q < 30 && d.txt.length > max; q++) d = bm(fam); return d; };
+    const viste = (o) => { const s = o.s; s.className = `jsp m3b b-posit${o.oro ? " jdor" : ""}${o.tocada ? " japuntado" : ""}`; s.style.background = NOTAS[(o.f + o.c) % NOTAS.length]; if (punteria) s.style.cursor = "default"; };
+    const medir = () => { const cols = 3, cw = W / cols; ola.forEach((o) => { o.s.style.fontSize = ""; o.s.w = o.s.offsetWidth; o.s.h = o.s.offsetHeight; }); const ancho = () => Math.max(...ola.map((o) => o.c * cw + (cw + o.s.w) / 2)) - Math.min(...ola.map((o) => o.c * cw + (cw - o.s.w) / 2));
+      if (ola.length && ancho() > W - 34) ola.forEach((o) => { o.s.style.fontSize = "12.5px"; o.s.w = o.s.offsetWidth; });
+      ola.forEach((o) => (o.s.ox = o.c * cw + (cw - o.s.w) / 2)); if (!ola.length) return; const izq = Math.min(...ola.map((o) => o.s.ox)), m = Math.max(4, (W - ancho()) / 2); ola.forEach((o) => (o.s.ox += m - izq)); };
+    const dispara = (obj) => { if (punteria && balas.length >= 2) return; const b = G.spr("", "m3tiro", cx - 4, H - 6 - canon.h - 12); b.obj = obj; balas.push(b); sonido(480, 0.04, "square"); };
+    const oleada = () => {
+      ola.forEach((o) => o.s.remove()); ola = []; fx = 0; fy = 40; dir = 1; n++;
+      const [fam, nom] = FAMS[(n - 1) % FAMS.length];
+      // se complica por las palabras (más largas y más filas) y por la habilidad (más rápido, más borrones)
+      const cols = 3, filas = Math.min(5, 2 + Math.floor((n - 1) / 2)), largo = Math.min(10, 6 + Math.floor(n / 2));
+      for (let f = 0; f < filas; f++) for (let c = 0; c < cols; c++) {
+        const d = corta(fam, largo); const s = G.spr(d.txt, "m3b"); const o = { s, d, f, c }; s.oy = f * 44; ola.push(o);
+        if (!punteria) s.addEventListener("pointerdown", (e) => { e.stopPropagation(); if (o.tocada || G.acabado || pausa > 0) return; o.tocada = true; s.classList.add("japuntado"); dispara(o); });
+      }
+      const malas = ola.filter((o) => !o.d.bien); if (!malas.length) { n--; return oleada(); }
+      pick(malas).oro = true; ola.forEach(viste); medir();
+      if (n > 1 && (n - 1) % 3 === 0) { ponReglas(); if (G.vidas < 3) { G.vidas++; G.hud(); G.texto("Vida extra", W / 2 - 44, H / 2); } }
+      f0 = G.fallos.length; v0 = G.vidas;
+      pausa = 1.3; G.texto(`Oleada ${n}`, W / 2 - 40, H / 2 - 40, "jtgrande"); G.regla(`Oleada ${n}, ${nom}: ${punteria ? "ponte debajo de las mal escritas y suelta" : "toca las mal escritas"}`);
+    };
+    const aX = (e) => clamp(G.xy(e).x, 16, W - 16);
+    z.addEventListener("pointerdown", (e) => { dedo = true; tx = aX(e); try { z.setPointerCapture(e.pointerId); } catch {} });
+    z.addEventListener("pointermove", (e) => { if (dedo) tx = aX(e); });
+    z.addEventListener("pointerup", () => { if (dedo && punteria && !G.acabado && pausa <= 0) dispara(null); dedo = false; });
+    z.addEventListener("pointercancel", () => { dedo = false; });
+    G.teclas({ ArrowLeft: () => (tx = clamp(cx - 50, 16, W - 16)), ArrowRight: () => (tx = clamp(cx + 50, 16, W - 16)), " ": () => punteria && dispara(null), ArrowUp: () => punteria && dispara(null) });
+    G.ctl.innerHTML = ""; ponReglas(); oleada();
+    const resuelve = (o) => {
+      if (estrella && o === estrella) {
+        if (!o.d.bien) { G.bien(5, o.s.x, 24); G.texto("¡Palabra estrella!", clamp(o.s.x, 4, W - 150), 46); } else G.mal({ ...fBM(o.d), p: `La palabra estrella estaba bien escrita. ${regla(o.d.c)}` }, o.s.x, 24);
+        G.quita(o.s, o.d.bien ? "jmalq" : "x-tacha"); estrella = null; return;
+      }
+      ola.splice(ola.indexOf(o), 1);
+      if (!o.d.bien) { G.bien(o.oro ? 3 : 1, o.s.x, o.s.y); G.quita(o.s, "x-tacha"); } else { G.mal(fBM(o.d), o.s.x, o.s.y); G.quita(o.s, "jmalq"); }
+    };
+    // En puntería, las filas impares van al revés: así los huecos se cruzan y se puede llegar a las de arriba.
+    const px = (o) => (punteria && o.f % 2 ? W - (o.s.ox + fx) - o.s.w : o.s.ox + fx);
+    G.loop((dt) => {
+      const dx = tx - cx; cx += Math.sign(dx) * Math.min(Math.abs(dx), 520 * dt); G.mueve(canon, cx - 16, H - 6 - canon.h);
+      if (escudo > 0) { escudo -= dt; halo.style.display = ""; G.mueve(halo, cx - 30, H - 6 - canon.h - 8); if (escudo <= 0) halo.style.display = "none"; }
+      if (pausa > 0) { pausa -= dt; ola.forEach((o) => G.mueve(o.s, px(o), o.s.oy + fy - pausa * 60)); return; }
+      const v = (26 + n * 6) * G.vel() * 0.8; fx += dir * v * dt;
+      const min = Math.min(...ola.map((o) => o.s.ox + fx)), max = Math.max(...ola.map((o) => o.s.ox + fx + o.s.w));
+      if ((min < 2 && dir < 0) || (max > W - 2 && dir > 0)) { dir = -dir; fy += 8 + n * 2; }
+      ola.forEach((o) => G.mueve(o.s, px(o), o.s.oy + fy));
+      // borrones: desde la oleada 4, uno de cada tres va dirigido al lápiz
+      accB += dt;
+      if (accB > Math.max(0.65, 2.6 - n * 0.2) && ola.length) { accB = 0; const o = pick(ola); const b = G.spr("", "m3bomba", o.s.x + o.s.w / 2 - 5, o.s.y + o.s.h); b.vx = n >= 4 && rnd(3) === 0 ? clamp((cx - b.x) * 0.5, -90, 90) : 0; bombas.push(b); }
+      for (const b of bombas.slice()) {
+        G.mueve(b, b.x + b.vx * dt, b.y + (140 + n * 11) * dt); const fuera = () => { bombas.splice(bombas.indexOf(b), 1); b.remove(); };
+        const r = reglas.find((s) => s.hp > 0 && b.y + 13 > s.y && b.y < s.y + 12 && b.x + 5 > s.x && b.x + 5 < s.x + 72);
+        if (r) { r.hp--; r.classList.remove("jhp2", "jhp1"); if (r.hp <= 0) r.remove(); else r.classList.add("jhp" + r.hp); fuera(); sonido(220, 0.05, "square"); }
+        else if (b.y > H - canon.h - 10 && b.y < H - 8 && Math.abs(b.x + 5 - cx) < 18) { fuera(); if (escudo > 0) { G.texto("Protegido", cx - 36, CY - 30); sonido(520, 0.05); } else { G.golpe(cx - 20, CY - 30, "¡Borrón!"); canon.classList.add("jtocado"); setTimeout(() => canon.classList.remove("jtocado"), 500); } }
+        else if (b.y > H) fuera();
+      }
+      // goma de borrar que cae: cógela con el lápiz y borra todos los borrones, con unos segundos de protección
+      accG += dt;
+      if (!goma && accG > 14) { accG = 0; goma = G.spr("", "m4goma", 20 + rnd(W - 60), -20); }
+      if (goma) { G.mueve(goma, goma.x, goma.y + 110 * dt); if (goma.y > H - canon.h - 20 && goma.y < H - 8 && Math.abs(goma.x + 14 - cx) < 28) { goma.remove(); goma = null; bombas.forEach((b) => b.remove()); bombas = []; escudo = 5; G.puntos += 2; G.hud(); G.texto("¡Goma! Borrones fuera", clamp(cx - 80, 4, W - 170), CY - 40); sonido(880, 0.15); } else if (goma.y > H) { goma.remove(); goma = null; } }
+      // palabra estrella
+      accN += dt;
+      if (!estrella && accN > 9) {
+        accN = 0; const d = corta(null, 10); const s = G.spr(d.txt, "m3estrella"); const izq = Math.random() < 0.5; estrella = { s, d, v: (izq ? 1 : -1) * 90 }; G.mueve(s, izq ? -s.w : W, 4);
+        if (!punteria) s.addEventListener("pointerdown", (e) => { e.stopPropagation(); if (!estrella || estrella.s !== s || estrella.tocada) return; estrella.tocada = true; dispara(estrella); });
+      }
+      if (estrella) { const s = estrella.s; G.mueve(s, s.x + estrella.v * dt, 4); if (s.x > W + 20 || s.x < -s.w - 20) { s.remove(); estrella = null; } }
+      // disparos
+      for (const b of balas.slice()) {
+        const saca = () => { b.remove(); balas.splice(balas.indexOf(b), 1); };
+        if (punteria) {
+          G.mueve(b, b.x, b.y - 720 * dt); const bx = b.x + 4;
+          const o = ola.concat(estrella ? [estrella] : []).filter((t) => !t.s.quitado && bx > t.s.x - 2 && bx < t.s.x + t.s.w + 2 && b.y < t.s.y + t.s.h && b.y > t.s.y - 10).sort((p, q) => q.s.y - p.s.y)[0];
+          if (o) { saca(); resuelve(o); } else if (b.y < -20) saca();
+          continue;
+        }
+        const o = b.obj, ox = o.s.x + o.s.w / 2, oy = o.s.y + o.s.h / 2, ddx = ox - b.x, ddy = oy - b.y, L = Math.hypot(ddx, ddy), paso = 820 * dt;
+        if (L > paso && !o.s.quitado && o.s.isConnected) { G.mueve(b, b.x + (ddx / L) * paso, b.y + (ddy / L) * paso); continue; }
+        saca(); if (!o.s.isConnected || o.s.quitado) continue; resuelve(o);
+      }
+      if (G.acabado) return;
+      if (!ola.some((o) => !o.d.bien)) {
+        const salv = ola.length; if (salv) { G.bien(salv, W / 2, 80); G.texto(`${salv} ${salv === 1 ? "salvada" : "salvadas"}`, W / 2 - 40, 110); }
+        if (G.fallos.length === f0 && G.vidas === v0) { G.puntos += 3; G.hud(); G.texto("Oleada perfecta: +3", W / 2 - 80, 140); }
+        G.nivel++; bombas.forEach((b) => b.remove()); bombas = []; balas.forEach((b) => b.remove()); balas = []; oleada(); return;
+      }
+      if (Math.max(...ola.map((o) => o.s.y + o.s.h)) > CY - 30) { ola.filter((o) => !o.d.bien).slice(0, 2).forEach((o) => G.fallos.push(fBM(o.d))); G.golpe(W / 2 - 50, H / 2, "¡Invasión!"); n--; if (!G.acabado) oleada(); }
     });
   };
 
@@ -381,6 +485,20 @@ export function juegos4(K) {
       ej: "Tienes dos bloques en la columna de «cami_n». Cae «ó», la llevas ahí: la palabra se completa y desaparece un bloque.",
       novedad: "Ahora un fallo se puede recuperar: cada acierto quita un bloque de su columna (antes hacían falta cinco aciertos seguidos).",
       run: encajaRun("limpia"),
+    },
+    {
+      id: "marcianos5", nuevo: 4, color: true, f: "2026-12-12", vidas: 3, n: "Marcianos: puntería", mec: "Oleadas con puntería: arrastras y sueltas para disparar", tema: "Bien o mal escrita, regla a regla",
+      desc: "El lápiz amarillo es tuyo y las palabras van en notas de otros colores. Aquí manda la habilidad: arrastra el dedo para mover el lápiz y esquivar los borrones, colócate debajo de una palabra mal escrita y suelta para disparar recto hacia arriba. Si la mina da en una palabra bien escrita, es un fallo. Las filas se cruzan, así que para llegar a las de arriba hay que esperar el hueco. Cada oleada es de una regla y se complica: más filas, palabras más largas, más velocidad y, desde la cuarta oleada, borrones que van a por ti. De vez en cuando cae una goma de borrar: cógela y limpia todos los borrones y te protege cinco segundos.",
+      ej: "Oleada 2, b y v: «tubo», «havia», «valle»… Arrastras hasta ponerte debajo de «havia», sueltas y la tachas.",
+      novedad: "El disparo ya no mueve el lápiz, el lápiz no comparte color con las palabras y el juego pide puntería: hay que colocarse debajo de la palabra.",
+      run: marcianosRun(true),
+    },
+    {
+      id: "marcianos4", nuevo: 4, color: true, f: "2026-12-12", vidas: 3, n: "Marcianos: lápiz quieto", mec: "Oleadas: tocas la palabra y el lápiz dispara sin moverse", tema: "Bien o mal escrita, regla a regla",
+      desc: "El lápiz amarillo es tuyo y las palabras van en notas azules, rosas, verdes y lilas, nunca amarillas. Toca una palabra mal escrita y el lápiz dispara desde donde está, sin moverse. Para esquivar los borrones, arrastra el dedo por el campo y el lápiz te sigue. Cada oleada es de una regla y se complica: más filas, palabras más largas, más velocidad y, desde la cuarta oleada, borrones que van a por ti. De vez en cuando cae una goma de borrar: cógela y limpia todos los borrones y te protege cinco segundos. La palabra con borde dorado vale triple.",
+      ej: "Oleada 1, la hache: tocas «aver» y el lápiz dispara en diagonal sin moverse de su refugio tras la regla.",
+      novedad: "El disparo ya no mueve el lápiz (antes se iba debajo de la palabra y te podían dar), el lápiz no comparte color con las palabras y hay una goma que cae para limpiar borrones.",
+      run: marcianosRun(false),
     },
   ];
 }
