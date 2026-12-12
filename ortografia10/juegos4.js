@@ -121,7 +121,7 @@ function tirachinas(G, M, K, cfg) {
   const fijos = [Bodies.rectangle(W / 2, SUE + 40, W * 4, 80, { isStatic: true, friction: 1 }), Bodies.rectangle(W + 40, H / 2 - 200, 80, H * 4, { isStatic: true }), Bodies.rectangle(-140, H / 2 - 200, 80, H * 4, { isStatic: true })];
   Composite.add(eng.world, cfg.sinPared ? [fijos[0], fijos[2]] : fijos);
   let cuerpos = [], tiro = null, cargada = false, tildes = 0, pull = null, p0 = null, previa = [], rastro = [], rastroNuevo = [], chispas = [], colas = [], bloqueo = false, acc = 0;
-  const api = { W, H, SUE, sx, sy, R, c, eng, get cuerpos() { return cuerpos; }, get tildes() { return tildes; }, cartel: null };
+  const api = { W, H, SUE, sx, sy, R, c, eng, get cuerpos() { return cuerpos; }, get tildes() { return tildes; }, get cargada() { return cargada; }, cartel: null };
   // Cuerpo rectangular con su dibujo. tipo: libro, regla, goma, lapiz, tiza, madera, nota.
   api.caja = (x, y, w, h, tipo, o = {}) => {
     const b = Bodies.rectangle(x, y, w, h, { friction: 0.9, frictionStatic: 1.2, restitution: tipo === "goma" ? 0.35 : 0.05, density: tipo === "nota" ? 0.0012 : tipo === "regla" ? 0.0008 : 0.0016, isStatic: !!o.fijo, slop: 0.02 });
@@ -183,6 +183,14 @@ function tirachinas(G, M, K, cfg) {
       for (let k = 1; k < 4; k++) { const yy = -h / 2 + 4 + ((h - 8) * k) / 4; c.beginPath(); c.moveTo(hx + 2, yy); c.lineTo(w / 2 - 1, yy); c.stroke(); }
       c.lineWidth = 2; c.strokeStyle = BORDE; c.strokeRect(hx, -h / 2 + 4, hw, h - 8);
       c.fillStyle = "rgba(0,0,0,.28)"; c.fillRect(-w / 2 + 3, -h / 2 + 1, 2, h - 2); c.fillRect(-w / 2 + 6, -h / 2 + 1, 1.5, h - 2);
+    }
+    else if (o.tipo === "libro2") {
+      // Libro tumbado visto por el lomo: tela de color con sombra de volumen, las tapas asomando arriba y abajo, nervios dorados y el título en dorado.
+      const g = c.createLinearGradient(0, -h / 2, 0, h / 2); g.addColorStop(0, "rgba(255,255,255,.3)"); g.addColorStop(0.3, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(0,0,0,.35)");
+      rr(-w / 2, -h / 2, w, h, 4); c.fillStyle = o.color; c.fill(); c.fillStyle = g; c.fill(); c.lineWidth = 1.5; c.strokeStyle = "#111"; c.stroke();
+      c.fillStyle = "rgba(0,0,0,.3)"; c.fillRect(-w / 2 + 1, -h / 2 + 2.5, w - 2, 0.8); c.fillRect(-w / 2 + 1, h / 2 - 3.3, w - 2, 0.8);
+      c.fillStyle = "#e8c15a"; for (const x of [-w / 2 + 7, -w / 2 + 10.5, w / 2 - 12, w / 2 - 8.5]) c.fillRect(x, -h / 2 + 1, 1.5, h - 2);
+      const tw = w - 38; if (tw > 8) { c.fillRect(-tw / 2, -2.6, tw, 1.8); c.fillRect(-tw / 2 + tw * 0.15, 1.2, tw * 0.7, 1.3); }
     }
     else if (o.tipo === "regla") { c.fillStyle = "#ffd84d"; c.fillRect(-w / 2, -h / 2, w, h); c.strokeRect(-w / 2, -h / 2, w, h); c.lineWidth = 1; const largo = Math.max(w, h), hor = w >= h; for (let k = 6; k < largo - 2; k += 6) { c.beginPath(); if (hor) { c.moveTo(-w / 2 + k, -h / 2); c.lineTo(-w / 2 + k, -h / 2 + (k % 30 === 0 ? h * 0.7 : h * 0.4)); } else { c.moveTo(-w / 2, -h / 2 + k); c.lineTo(-w / 2 + (k % 30 === 0 ? w * 0.7 : w * 0.4), -h / 2 + k); } c.stroke(); } }
     else if (o.tipo === "goma") {
@@ -590,22 +598,25 @@ export function juegos4(K) {
 
   // Tirachinas de sílabas con la palabra dentro de una frase y con marco (pantalla, puntos, vidas).
   // fuera: cómo se dice «sin tilde». "goma": darle a la goma de la repisa. "margen": lanzar la tilde fuera, por la derecha.
-  const silabasFrase = (fuera) => (G) => {
+  const LIBROS2 = ["#7b1e2b", "#1f3a68", "#2f5d3a", "#b8862b", "#5a2a6b", "#1f6f78", "#8c3b1e"];
+  const silabasFrase = (fuera, op = {}) => (G) => {
     conFisica(G, (M) => {
-      let mk = null, d, sil = [], hecha = false, n = 0, intentos = 0, gx = 0, gy = 0; const hechas = new Set();
+      let mk = null, d, sil = [], hecha = false, n = 0, intentos = 0, gx = 0, gy = 0, quedan = 3; const hechas = new Set();
       // La palabra va en hueco: solo se ve, en sílabas, en el campo. Cuando se acierta, la frase se completa.
       const marcada = (txt) => escH(d.s).replace("___", txt ? `<mark>${escH(txt)}</mark>` : `<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>`);
       const juzga = (api, k, x, y) => {
         if (hecha) return; hecha = true; api.finTiro(); api.bloquea();
         const lleva = d.a.conTilde, ok = lleva ? k === d.a.tonica : k === -1;
         if (ok) {
-          const pts = Math.max(1, 3 - intentos); if (k >= 0) { sil[k].o10.txt = d.a.silabas[k]; sil[k].o10.estado = "ok"; }
+          const pts = op.municion ? api.tildes + 1 : Math.max(1, 3 - intentos); if (k >= 0) { sil[k].o10.txt = d.a.silabas[k]; sil[k].o10.estado = "ok"; }
           api.salpica(x, y, k >= 0 ? "#1b2a6b" : "#ff9ecb"); G.bien(pts, clamp(x - 10, 10, G.W - 50), y - 30);
           mk.ponFrase(`${marcada(d.w)}<div class="v5exp">${lleva ? "" : "No lleva tilde. "}${escH(explicarTilde(d.w))}</div>`, "v5ok"); api.empuja(0.012);
           G.tras(2200, () => ronda(api, false));
         } else {
           intentos++; if (k >= 0) sil[k].o10.estado = "mal";
           const m = k === -1 ? "" : d.a.silabas.map((s, i) => (i === k ? acentua(quitarTildes(s)) : quitarTildes(s))).join("");
+          if (op.municion && api.tildes > 0) { sonido(150, 0.15, "square"); G.combo = 0; mk.ponFrase(`<div class="v5exp">No. ${escH(explicarTilde(d.w))} ${api.tildes === 1 ? "Te queda una tilde" : "Te quedan dos tildes"}.</div>`, "v5mal"); G.tras(3200, () => ronda(api, true)); return; }
+          if (op.municion) { G.mal({ m: m === d.w ? "" : m, b: d.w, p: explicarTilde(d.w) }, clamp(x - 10, 10, G.W - 50), y - 30); mk.ponFrase(`${marcada(d.w)}<div class="v5exp">Sin tildes. ${escH(explicarTilde(d.w))}</div>`, "v5mal"); if (!G.acabado) G.tras(3600, () => ronda(api, false)); return; }
           G.mal({ m: m === d.w ? "" : m, b: d.w, p: explicarTilde(d.w) }, clamp(x - 10, 10, G.W - 50), y - 30);
           mk.ponFrase(`<div class="v5exp">No. ${escH(explicarTilde(d.w))} Repítela.</div>`, "v5mal");
           if (!G.acabado) G.tras(3400, () => ronda(api, true));
@@ -617,8 +628,8 @@ export function juegos4(K) {
         if (!misma) {
           n++; intentos = 0; let e = pick(FRASES_TILDE); for (let q = 0; q < 30 && (hechas.has(e[1]) || analizar(e[1]).silabas.length > maxSil); q++) e = pick(FRASES_TILDE);
           hechas.add(e[1]); if (hechas.size > 30) hechas.clear(); d = { w: e[1], a: analizar(e[1]), s: e[0] };
-          mk.ponPantalla(n);
-        }
+          mk.ponPantalla(n); quedan = 3;
+        } else quedan = api.tildes;
         mk.ponFrase(marcada(""));
         const N = d.a.silabas.length, xa = Math.max(sx + 74, W * 0.36), ancho = (fuera === "margen" ? W - 34 : W - 10) - xa, col = ancho / N;
         if (fuera === "goma") { gx = W - 40; gy = 150; api.caja(gx, gy + 6, 70, 10, "regla", { fijo: true }); api.caja(gx, gy - 16, 40, 30, "goma", { diana: true, k: -1 }); }
@@ -626,20 +637,23 @@ export function juegos4(K) {
         const alturas = n < 2 ? [1, 1, 1, 1] : shuffle([0, 1, 2, 3]).slice(0, N).map((a) => (n < 4 ? Math.min(a, 2) : a));
         sil = d.a.silabas.map((s, i) => {
           const cx = xa + col * (i + 0.5), bw = Math.min(col - 8, 46); let y = SUE;
-          for (let k = 0; k < alturas[i]; k++) { api.caja(cx + (k % 2 ? 2 : -2), y - 11, bw, 22, "libro", { color: LIBROS[(i * 2 + k + n) % LIBROS.length] }); y -= 22; }
+          for (let k = 0; k < alturas[i]; k++) { if (op.real) { const hh = [22, 18, 26, 20][(i + k * 3 + n) % 4], ww = Math.min(col - 6, 72) - [0, 10, 4, 14][(i * 3 + k + n) % 4]; api.caja(cx + (k % 2 ? 3 : -3), y - hh / 2, ww, hh, "libro2", { color: LIBROS2[(i * 2 + k * 3 + n) % LIBROS2.length] }); y -= hh; continue; } api.caja(cx + (k % 2 ? 2 : -2), y - 11, bw, 22, "libro", { color: LIBROS[(i * 2 + k + n) % LIBROS.length] }); y -= 22; }
           const t = quitarTildes(s), w = clamp(api.ancho(t, 17) + 16, 34, col - 4);
           return api.caja(cx, y - 15, w, 30, "nota", { txt: t, tam: 17, diana: true, k: i });
         });
-        api.carga(99);
+        api.carga(op.municion ? quedan : 99);
       };
+      const agotada = (api) => { hecha = true; api.bloquea(); G.mal({ m: "", b: d.w, p: explicarTilde(d.w) }, G.W / 2 - 20, 120); mk.ponFrase(`${marcada(d.w)}<div class="v5exp">Sin tildes. ${escH(explicarTilde(d.w))}</div>`, "v5mal"); if (!G.acabado) G.tras(3600, () => ronda(api, false)); };
       tirachinas(G, M, K, {
         tema: "cuaderno", kv: 0.215, sinCola: true, sinPared: fuera === "margen", antes: () => { mk = marcoJuego(G, 92); },
         ronda: (api) => ronda(api, false),
         toca: (api, o, b) => juzga(api, o.o10.k, b.position.x, b.position.y),
         paso: (api, b) => { if (fuera === "margen" && b.position.x > api.W + 12 && b.position.y < api.SUE - 10) juzga(api, -1, api.W - 30, clamp(b.position.y, 40, api.SUE - 40)); },
-        sinDiana: () => { if (!hecha) G.texto("Sin tocar nada: otra vez", G.W / 2 - 80, 120); },
+        sinDiana: (api) => { if (hecha) return; if (op.municion && api.tildes === 0) return agotada(api); G.texto(op.municion ? (api.tildes === 1 ? "Sin tocar nada: te queda una" : "Sin tocar nada: te quedan dos") : "Sin tocar nada: otra vez", G.W / 2 - 100, 120); },
         fondo: (api) => {
           const { c, W, SUE } = api;
+          // las tildes que quedan por lanzar esperan en el suelo, a la izquierda; las gastadas dejan su hueco
+          if (op.municion) { const esp = api.tildes - (api.cargada ? 1 : 0); for (let i = 0; i < 2; i++) { const x = 15 + i * 22, y = SUE - 11; if (i < esp) api.tildeDib(x, y, 9); else { c.setLineDash([3, 3]); c.lineWidth = 1.5; c.strokeStyle = "#111"; c.beginPath(); c.arc(x, y, 9, 0, 6.3); c.stroke(); c.setLineDash([]); } } }
           if (fuera === "goma") { c.fillStyle = "#ffe600"; c.fillRect(gx - 36, gy - 66, 72, 24); c.lineWidth = 2; c.strokeStyle = "#111"; c.strokeRect(gx - 36, gy - 66, 72, 24); api.texto("sin tilde", gx, gy - 53, 13, "#111", "system-ui, sans-serif", 800); }
           else { c.fillStyle = "rgba(255,158,203,.35)"; c.fillRect(W - 26, 0, 26, SUE); c.setLineDash([7, 6]); c.lineWidth = 3; c.strokeStyle = "#e02020"; c.beginPath(); c.moveTo(W - 26, 0); c.lineTo(W - 26, SUE); c.stroke(); c.setLineDash([]); c.save(); c.translate(W - 12, SUE / 2); c.rotate(-Math.PI / 2); api.texto("Sin tilde: lánzala fuera, por aquí", 0, 0, 13, "#111", "system-ui, sans-serif", 800); c.restore(); }
         },
@@ -1069,6 +1083,14 @@ export function juegos4(K) {
       ej: "Pantalla 2, «¿Con b o con v?»: sale «_iaje». Esperas a que la mitad «v» quede abajo y lanzas.",
       novedad: "Sale de El disco: la pregunta cambia cada cinco aciertos, y lleva pantalla, puntos y vidas dentro del juego.",
       run: discoRun,
+    },
+    {
+      id: "tirasilabas5", nuevo: 4, color: true, f: "2026-12-12m", vidas: 3, alto: 400, n: "Sílabas en una frase: tres tildes", mec: "Tirachinas de izquierda a derecha, con física", tema: "Acentuar una palabra dentro de su frase",
+      desc: "Tirachinas 8 con dos cambios. Los libros están dibujados por el lomo, con sus nervios dorados y su título, y son de distintos gruesos. Y en cada palabra tienes tres tildes a la vista: una en el tirachinas y dos esperando en el suelo. Cada lanzamiento gasta una, aciertes, falles o no toques nada. Si la palabra lleva tilde, dale a su sílaba; si no lleva, dale a la goma de borrar. Si gastas las tres sin acertar, pierdes una vida, ves la solución y pasas a otra palabra.",
+      partes: [["El tirachinas", "La horquilla amarilla de la izquierda, hecha con lápices. Arrastra la tilde hacia atrás y suelta para lanzarla."], ["Las tres tildes", "Tienes tres por palabra: una en el tirachinas y dos esperando en el suelo, a la izquierda. Cada lanzamiento gasta una. Si gastas las tres sin acertar, pierdes una vida y pasas a otra palabra."], ["Las notas con letras", "Las sílabas de la palabra. Si la palabra lleva tilde, hay que darle a la sílaba que la lleva."], ["Los libros", "Las pilas de debajo de cada sílaba, vistas por el lomo. Solo sirven de pedestal. Darles no cuenta, pero gasta la tilde."], ["La goma de borrar", "El bloque rosa con la faja azul de arriba a la derecha, bajo el cartel «sin tilde». Dale cuando la palabra no lleva tilde."], ["La regla", "La pieza amarilla con rayitas de debajo de la goma hace de repisa. No se mueve y darle no cuenta."], ["La franja de arriba", "La frase que da contexto, con un hueco donde va la palabra. Al acertar se completa; al fallar explica la regla."], ["Pantalla, puntos y vidas", "Cada palabra es una pantalla. Acertar con la primera tilde vale tres puntos; con la segunda, dos; con la tercera, uno."]],
+      ej: "Frase: «Echa ___ al café.». Abajo, «a», «zu» y «car». Fallas la primera tilde y te quedan dos: con la segunda le das a «zu» y ganas dos puntos.",
+      novedad: "Sale de Tirachinas 8: libros más realistas y tres tildes visibles por palabra, que se van gastando.",
+      run: silabasFrase("goma", { municion: true, real: true }),
     },
     {
       id: "tirasilabas4", nuevo: 4, color: true, f: "2026-12-12d", vidas: 3, alto: 400, n: "Sílabas en una frase: fuera del cuaderno", mec: "Tirachinas de izquierda a derecha, con física", tema: "Acentuar una palabra dentro de su frase",

@@ -20,6 +20,12 @@
 //         SIEMPRE la primera del panel, por encima de las entradas nuevas
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", ap: "Juegos: Tirachinas", est: "revisa",
+    t: "Tirachinas 10: libros más realistas y tres tildes a la vista",
+    d: "Sale de Tirachinas 8. Los libros se ven por el lomo, con nervios dorados y título, y son de distintos gruesos. En cada palabra hay tres tildes a la vista: una en el tirachinas y dos esperando en el suelo. Cada lanzamiento gasta una; si gastas las tres sin acertar, pierdes una vida y pasas a otra palabra.",
+    url: "./?juegos=tildesling",
+  },
+  {
     f: "2026-12-12", ap: "Juegos: marco común", est: "revisa",
     t: "Punto final en las franjas y un solo tamaño en «Pantalla», puntos y «Vidas»",
     d: "Todas las frases de la franja y de las instrucciones de los juegos acaban ahora en punto («Cada toque es un aleteo. Toca para empezar.»). En la cabecera, «Pantalla 1», los puntos y «Vidas» van en la misma letra y el mismo tamaño.",
@@ -71,7 +77,7 @@ export const SEGUIMIENTO = [
     url: "./",
   },
   {
-    f: "2026-12-12", h: "10:47", ap: "Juegos: Tirachinas", est: "revisa",
+    f: "2026-12-12", h: "10:47", ap: "Juegos: Tirachinas", est: "revisado",
     t: "Tirachinas 8 y 9: la palabra va en hueco, y explicación al pie de cada juego",
     d: "La frase ya no enseña la palabra sin tilde: lleva un hueco y son frases muy cortas («Echa ___ al café.»). Debajo de cada versión de cada juego hay ahora una explicación: cómo se juega, qué es cada cosa, un ejemplo y qué cambia. Los libros y la goma de borrar se han redibujado para que se reconozcan.",
     url: "./?juegos=tildesling",
