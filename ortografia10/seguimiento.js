@@ -15,6 +15,12 @@
 //         SIEMPRE la primera del panel, por encima de las entradas nuevas
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", ap: "Juegos: Vuelo", est: "revisa",
+    t: "Vuelo 9: Vuelo 8 con frase de contexto",
+    d: "La franja enseña una frase muy corta con hueco («Sale ___ de la chimenea.») y en la columna están las dos formas. Un solo tamaño de letra en la franja.",
+    url: "./?juegos=vuelo",
+  },
+  {
     f: "2026-12-12", ap: "Para revisar", est: "revisa", fijo: true,
     t: "Tamaño de letra",
     d: "Hay gente que ve el móvil muy pequeño. Propuesta para que se lea bien, sin tocar todavía la aplicación:",
