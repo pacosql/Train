@@ -117,6 +117,18 @@
     try {
       var centro = document.elementFromPoint(cx, cy);
       if (centro) out.push("Centro: " + ruta(centro));
+      if (centro && centro.tagName === "IFRAME") { // recuadro sobre un marco: qué hay dentro, en sus coordenadas
+        try {
+          var fr = centro.getBoundingClientRect(), doc = centro.contentDocument, tt = [];
+          out.push("Marco: " + centro.contentWindow.location.href + " (recuadro dentro del marco: x " + Math.round(z.x - fr.left) + ", y " + Math.round(z.y - fr.top) + ", " + z.w + "x" + z.h + " de " + Math.round(fr.width) + " de ancho)");
+          for (var a = 0; a < 4; a++) for (var b2 = 0; b2 < 4; b2++) {
+            var q = doc.elementFromPoint(z.x - fr.left + (z.w * (a + .5)) / 4, z.y - fr.top + (z.h * (b2 + .5)) / 4);
+            var qs = q ? (q.innerText || "").replace(/\s+/g, " ").trim().slice(0, 140) : "";
+            if (qs && tt.indexOf(qs) < 0) tt.push(qs);
+          }
+          if (tt.length) out.push("Dentro del marco: " + tt.join(" | ").slice(0, 700));
+        } catch (e2) {}
+      }
       var vistos = [], textos = [];
       for (var i = 0; i < 5; i++) for (var j = 0; j < 5; j++) {
         var t = document.elementFromPoint(z.x + (z.w * (i + .5)) / 5, z.y + (z.h * (j + .5)) / 5);
@@ -155,7 +167,7 @@
     var fondo = el("div", "o10n-fondo"), caja = el("div", "o10n-caja");
     caja.innerHTML = "<h2>Nota de voz</h2><p class='o10n-est'></p>" +
       "<div class='o10n-fila'><button type='button' class='neg' data-g></button></div><div data-au></div>" +
-      "<label class='o10n-ab'><input type='checkbox' data-ab><span><b>A/B testing.</b> Quiero ver cómo está ahora y varias opciones para comparar y elegir.</span></label>" +
+      "<label class='o10n-ab'><input type='checkbox' data-ab><span><b>Prueba A/B.</b> Quiero ver cómo está ahora y varias opciones para comparar y elegir.</span></label>" +
       "<textarea rows='2' data-tx placeholder='Si lo prefieres, escríbelo aquí'></textarea>" +
       "<div class='o10n-fila'><button type='button' data-x>Cancelar</button><button type='button' class='neg' data-ok>Guardar</button></div>";
     fondo.appendChild(caja); document.body.appendChild(fondo);

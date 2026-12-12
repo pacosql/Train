@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 102, f: "2026-12-12", h: "19:10", ap: "Notas de voz y Prueba A/B", est: "revisa",
+    t: "Tus notas 8 a 10: nombre «Prueba A/B», descartar opciones, prueba del botón de compartir y menú reordenado",
+    d: "La sección ya se llama «Prueba A/B», como elegiste. Cada opción tiene ahora un botón «Descartar». Hay una prueba nueva con tres sitios para un botón de compartir la nota. En la portada de la App, «Vídeos cortos» va antes que «Reglas».",
+    url: "ab.html?p=compartir",
+  },
+  {
     n: 101, f: "2026-12-12", h: "18:56", ap: "Juegos: El disco", est: "revisa",
     t: "El disco 8: solo reglas de entender",
     d: "Solo preguntas que no se resuelven de memoria: aguda, llana o esdrújula; hiato o diptongo; con tilde o sin tilde (té o te, en su frase) y cuántas sílabas tiene. Sin preguntas de letras.",
@@ -48,7 +54,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=rompemuros",
   },
   {
-    n: 99, f: "2026-12-12", h: "18:54", ap: "Notas de voz y A/B testing", est: "revisa",
+    n: 99, f: "2026-12-12", h: "18:54", ap: "Notas de voz y A/B testing", est: "revisado",
     t: "Prueba A/B de la portada de la App, pedida en tus notas de voz 2 y 3",
     d: "A es la portada de hoy con tus datos. B pone «Ver tu progreso» debajo de la nota. C sube la nota arriba y en grande. D pone el reto del día arriba en negro y las cifras en una fila. Compara y pulsa «Me quedo con…».",
     url: "ab.html?p=portada",

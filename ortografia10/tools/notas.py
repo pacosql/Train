@@ -123,9 +123,24 @@ def listar(todas):
 def main():
     a = sys.argv[1:]
     if a[:1] == ["ab"]:
-        filas = sql("select distinct on (prueba) prueba, elegida, dispositivo, created_at at time zone 'Europe/Madrid' as cuando from public.ortografia10_ab order by prueba, id desc")
-        for x in filas:
-            print(f"{x['prueba']}: {x['elegida']}  ({str(x['cuando'])[:16]}, dispositivo {x['dispositivo']})")
+        filas = sql("select prueba, elegida, dispositivo, created_at at time zone 'Europe/Madrid' as cuando from public.ortografia10_ab order by id")
+        res = {}
+        for x in filas:  # vale lo último: elección, descartes y «recuperadas»
+            r = res.setdefault(x["prueba"], {"elegida": None, "fuera": [], "cuando": None})
+            e = x["elegida"]
+            if e.startswith("descartada:"):
+                k = e[11:]
+                r["fuera"] = [y for y in r["fuera"] if y != k] + [k]
+                if r["elegida"] == k:
+                    r["elegida"] = None
+            elif e == "recuperadas":
+                r["fuera"] = []
+            else:
+                r["elegida"] = e
+            r["cuando"] = str(x["cuando"])[:16]
+        for p, r in res.items():
+            print(f"{p}: elegida {r['elegida'] or 'ninguna'}; descartadas {', '.join(r['fuera']) or 'ninguna'}  (último cambio {r['cuando']})")
+        print("Aplica lo elegido que falte y pon aplicada: \"X\" en la prueba de ab.js.")
         if not filas:
             print("Todavía no ha elegido en ninguna prueba.")
     elif a[:1] in (["vista"], ["hecha"]) and len(a) >= 2 and a[1].isdigit():

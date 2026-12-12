@@ -39,7 +39,7 @@
   <div class="wrap">
     <header>
       <a class="logo" href="./" aria-label="Ortografía10, ir a la portada"><span>Orto-</span><span>grafía</span><span>10</span></a>
-      <nav><a class="bt" href="./">Portada</a><a class="bt" href="notas.html">Notas de voz</a><a class="bt" href="ab.html">A/B testing</a><button type="button" class="bt" id="ref">Refrescar</button></nav>
+      <nav><a class="bt" href="./">Portada</a><a class="bt" href="notas.html">Notas de voz</a><a class="bt" href="ab.html">Prueba A/B</a><button type="button" class="bt" id="ref">Refrescar</button></nav>
     </header>
     <h1>Notas de voz</h1>
     <p class="sub">Pulsa el cuadrado de arriba en cualquier pantalla, marca un recuadro sobre lo que quieres comentar y graba. Aquí están las notas de este dispositivo y lo que se ha hecho con cada una.</p>
@@ -62,7 +62,7 @@
     const ESTADO = { nueva: "Sin revisar", vista: "Vista, por hacer", hecha: "Hecha" };
     const corta = (u) => { try { const x = new URL(u); return x.pathname.replace(/^.*\/ortografia10\//, "") + x.search || "portada"; } catch { return u; } };
     const tarjeta = (x) => `<div class="nota" data-id="${x.id}"><div class="foto"><div class="sin">Cargando la captura…</div></div><div>
-      <p class="cab"><span class="n">Nota ${x.id}</span><span class="est ${x.estado}">${ESTADO[x.estado] || esc(x.estado)}</span>${x.ab ? `<span class="est">A/B testing</span>` : ""}${cuando(x.created_at)}</p>
+      <p class="cab"><span class="n">Nota ${x.id}</span><span class="est ${x.estado}">${ESTADO[x.estado] || esc(x.estado)}</span>${x.ab ? `<span class="est">Prueba A/B</span>` : ""}${cuando(x.created_at)}</p>
       <p>En <a href="${esc(x.pagina)}">${esc(corta(x.pagina) || "portada")}</a></p>
       ${x.tiene_audio ? `<div class="au"></div>` : ""}
       ${x.transcripcion ? `<p class="tr">«${esc(x.transcripcion)}»</p>` : x.tiene_audio ? `<p>Todavía sin pasar a texto: se hace cuando se revisa.</p>` : ""}

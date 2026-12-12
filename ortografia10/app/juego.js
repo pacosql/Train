@@ -613,8 +613,8 @@ function menu() {
       ${r ? item("compartir", "Compartir el reto del día", `Has sacado ${r.aciertos} de ${r.total}. Rétalos a superarlo.`) : item("reto", "Reto del día", "Diez preguntas cronometradas. El mismo para todos.")}
       ${item("practicar", "Entrenar", "Método adaptativo. Preguntas y explicaciones.")}
       ${item("juegos", "Jugar", "Juegos de habilidad para practicar la ortografía.")}
-      ${item("fichas", "Reglas", `${Object.keys(FICHAS).length} reglas con ejemplos y trucos.`)}
       ${item("reels", "Vídeos cortos", "Para aprender sin esfuerzo, en un rato de descanso.")}
+      ${item("fichas", "Reglas", `${Object.keys(FICHAS).length} reglas con ejemplos y trucos.`)}
     </nav>
     <figure class="cita">
       <span class="k">Frase del día</span>
@@ -647,6 +647,11 @@ function abPortada(v) {
       .ab-c.score .sc.ab-nota .ab-pie { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
       .ab-c.score .sc:not(.ab-nota) b { font-size: 21px; }
       .ab-c.score .sc:not(.ab-nota) .k { font-size: 12px !important; }
+      .ab-dos { display: flex; gap: 16px; }
+      .ab-comp { font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+      .ab-comp2 { background: #000; color: #fff; border: 0; padding: 12px 14px; margin-top: 8px; width: 100%; }
+      .ab-esq { position: relative; }
+      .ab-comp3 { position: absolute; top: 10px; right: 0; background: #fff; color: #000; border: 2px solid #000; padding: 4px 10px; font-size: 13px; }
       .ab-d-reto { display: block; width: 100%; text-align: left; background: #000; color: #fff; border: 0; padding: 16px 14px; margin: 14px 0 0; cursor: pointer; font: inherit; }
       .ab-d-reto b { display: block; font-family: var(--disp); font-weight: 800; font-size: 24px; line-height: 1.15; }
       .ab-d-reto small { display: block; font-size: 14px; margin-top: 4px; color: #fff !important; }
@@ -670,6 +675,13 @@ function abPortada(v) {
     const pie = document.createElement("div"); pie.className = "ab-pie"; const tend = nota.querySelector("small");
     const sm = document.createElement("small"); sm.className = "ab-prog"; sm.appendChild(prog);
     nota.appendChild(pie); if (tend) pie.appendChild(tend); pie.appendChild(sm);
+    // Prueba «compartir»: tres sitios para un botón de compartir la nota (maqueta: todavía no comparte).
+    const comp = new URLSearchParams(location.search).get("comp");
+    if (comp === "1") { const a = document.createElement("a"); a.href = "#"; a.className = "sc-a"; a.textContent = "Compartir"; a.onclick = (e) => e.preventDefault(); sm.append(" ", a); sm.classList.add("ab-dos"); }
+    else if (comp === "2" || comp === "3") {
+      const b = document.createElement("button"); b.type = "button"; b.className = "ab-comp ab-comp" + comp; b.textContent = comp === "2" ? "Compartir mi nota" : "Compartir";
+      if (comp === "2") nota.appendChild(b); else nota.querySelector(".k").after(b), nota.classList.add("ab-esq");
+    }
   } else {
     // D: primero se juega (reto en negro arriba); debajo, las cifras en una fila.
     sc.classList.add("ab-d");
