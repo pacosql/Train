@@ -231,6 +231,12 @@ Las decisiones son entradas de `seguimiento.js` con `dec` ("pendiente" o
 "general"); ver la cabecera de ese archivo. Cada decisión pendiente tiene una
 página de lectura en `temas/`. Cuando Paco decida algo, apúntalo ahí.
 
+`kanban.html` (botón «Kanban» de la portada) pinta esas mismas decisiones en
+un tablero: columnas «Por decidir», «Decidido, por hacer» y «Hecho» (`hecho:
+true`), y carriles Menores (`tablero: "menores"`), Juegos y viralidad, Amigos,
+Instagram y Toda la aplicación. No tiene datos propios: se mantiene al día
+solo con apuntar bien las decisiones en `seguimiento.js`.
+
 ## Panel de seguimiento (`seguimiento.js`)
 
 **Antes de cada commit que toque `seguimiento.js`, ejecuta**
@@ -238,7 +244,10 @@ página de lectura en `temas/`. Cuando Paco decida algo, apúntalo ahí.
 su número fijo (`n`, se pinta con tres cifras: «036») y su hora (`h`). No
 escribas `n` a mano y no cambies nunca el de una entrada ya publicada: Paco
 usa ese número para referirse a ella («sobre el 014…»). Tras resolver un
-conflicto de fusión en ese archivo, vuelve a ejecutarlo. El despliegue también
+conflicto de fusión en ese archivo, vuelve a ejecutarlo. **Para resolver el
+conflicto, no lo hagas a mano**: con la fusión abierta, ejecuta
+`python3 ortografia10/tools/seguimiento_fusion.py` (une las entradas de los
+dos lados y renumera las tuyas nuevas) y termina con `git commit`. El despliegue también
 lo ejecuta, por si alguien lo olvida. Las páginas de `temas/` muestran arriba
 el número de su entrada.
 

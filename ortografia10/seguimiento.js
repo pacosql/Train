@@ -28,13 +28,24 @@
 //                     r (obligatorio) dice en una o dos frases qué se decidió.
 //   area (obligatorio en las decisiones): "juegos", "viralidad", "amigos",
 //                     "instagram" o "general". La portada las agrupa por área.
+//   tablero (opcional): carril del Kanban (kanban.html) si no coincide con el
+//                     área. Hoy solo "menores": TODA decisión sobre menores de
+//                     edad lo lleva, sea cual sea su área.
+//   hecho: true       (solo en las decididas) ya está aplicado o construido.
+//                     Sin él, la tarjeta sale en «Decidido, por hacer».
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 81, f: "2026-12-12", h: "14:30", ap: "Juegos: La pluma que avanza", est: "revisa",
+    n: 82, f: "2026-12-12", h: "14:30", ap: "Juegos: La pluma que avanza", est: "revisa",
     t: "La pluma que avanza 7 a 9: elige con qué escribes y dos dinámicas que construyen",
     d: "Debajo del juego se elige el dibujo: pluma, lápiz, portaminas (gasta ocho minas y recarga), bolígrafo o rotulador. La 7 es la 6 con una sola frase. En la 8 las palabras bajan con un hueco y disparas la letra que falta. En la 9 bajan sin tilde y lanzas la tilde a su vocal; las que no la llevan se dejan pasar.",
     url: "./?juegos=avanza1",
+  },
+  {
+    n: 81, f: "2026-12-12", h: "14:15", ap: "Portada", est: "revisa",
+    t: "Kanban de decisiones",
+    d: "Botón «Kanban» arriba, junto al de la App. Abre un tablero con todas las decisiones en tres columnas («Por decidir», «Decidido, por hacer» y «Hecho») y cinco carriles: Menores, Juegos y viralidad, Amigos, Instagram y Toda la aplicación. Se actualiza solo con cada decisión nueva. Lo demás sigue igual.",
+    url: "kanban.html",
   },
   {
     n: 80, f: "2026-12-12", h: "14:21", ap: "Juegos: Vuelo", est: "revisa",
@@ -49,17 +60,17 @@ export const SEGUIMIENTO = [
     url: "./?juegos=lista",
   },
   {
-    n: 78, f: "2026-12-12", h: "14:14", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    n: 78, f: "2026-12-12", h: "14:14", ap: "Decisión", est: "revisado", dec: "decidido", area: "general", tablero: "menores",
     t: "Estados Unidos: los perfiles de menos de 13, sin funciones sociales",
     r: "Decidido por delegación de Paco, con el criterio de que sea legal. Allí, el perfil de menos de 13 juega y guarda su progreso, pero no tiene amigos, búsqueda, mensajes ni foto, y en las clasificaciones sale con un nombre inventado. Así no hace falta el permiso verificado de los padres que exige su ley. Detalle en «Menores» (059).",
   },
   {
-    n: 77, f: "2026-12-12", h: "14:14", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    n: 77, f: "2026-12-12", h: "14:14", ap: "Decisión", est: "revisado", dec: "decidido", area: "general", tablero: "menores",
     t: "La edad de los perfiles cambia según el país",
     r: "Decidido por delegación de Paco. España e Italia, 14; Francia, 15; Reino Unido y Estados Unidos, 13; resto de la Unión Europea, 16; Brasil, Colombia y los demás, 18, la más exigente. La aplicación toma el país de la tienda. Detalle en «Menores» (059).",
   },
   {
-    n: 76, f: "2026-12-12", h: "14:14", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    n: 76, f: "2026-12-12", h: "14:14", ap: "Decisión", est: "revisado", dec: "decidido", area: "general", tablero: "menores",
     t: "Tres tipos de perfil y cuenta propia desde la edad legal",
     r: "Decidido por delegación de Paco. Perfiles de menor que aún no puede consentir, de menor que ya puede y de adulto. Quien tiene la edad legal de su país puede abrir su propia cuenta, como en Instagram; por debajo, su perfil lo crea un adulto. Detalle en «Menores» (059).",
   },
@@ -76,37 +87,37 @@ export const SEGUIMIENTO = [
     url: "./?juegos=avanza1",
   },
   {
-    n: 72, f: "2026-12-12", h: "13:57", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    n: 72, f: "2026-12-12", h: "13:57", ap: "Decisión", est: "revisado", dec: "decidido", area: "general", tablero: "menores",
     t: "Las denuncias las atiende Paco, con un correo de contacto",
     r: "Las denuncias de fotos y de conversación llegan a un correo de contacto que atiende Paco al principio. La dirección está por definir. Detalle en «Menores» (059).",
   },
   {
-    n: 71, f: "2026-12-12", h: "13:57", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    n: 71, f: "2026-12-12", h: "13:57", ap: "Decisión", est: "revisado", dec: "decidido", area: "general", tablero: "menores",
     t: "Se juega sin cuenta y la cuenta se ofrece para guardar los resultados",
     r: "La aplicación se usa sin iniciar sesión. Enseguida, de forma natural, ofrece iniciar sesión para guardar los resultados, tener amigos y retos. Detalle en «Menores» (059).",
   },
   {
-    n: 70, f: "2026-12-12", h: "13:57", ap: "Decisión", est: "revisado", dec: "decidido", area: "amigos",
+    n: 70, f: "2026-12-12", h: "13:57", ap: "Decisión", est: "revisado", dec: "decidido", area: "amigos", tablero: "menores",
     t: "Amigos de los menores de 14: los enciende el titular",
     r: "En un perfil de menos de 14, los amigos vienen apagados. El titular los enciende con un interruptor, ve la lista y puede quitar a cualquiera. No hace falta aprobar cada solicitud. Detalle en «Menores» (059).",
   },
   {
-    n: 69, f: "2026-12-12", h: "13:55", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    n: 69, f: "2026-12-12", h: "13:55", ap: "Decisión", est: "revisado", dec: "decidido", area: "general", tablero: "menores",
     t: "Cada aplicación se publica en todo el mundo",
     r: "La de español, la de inglés y las siguientes estarán disponibles en todos los países, para quien quiera aprender ese idioma. La edad de los perfiles de menores cambia según el país. Detalle en «Menores» (059).",
   },
   {
-    n: 68, f: "2026-12-12", h: "13:54", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    n: 68, f: "2026-12-12", h: "13:54", ap: "Decisión", est: "revisado", dec: "decidido", area: "general", tablero: "menores",
     t: "Foto desde los 14 años; los menores de 14, dibujos",
     r: "Los perfiles de 14 años o más pueden poner foto, con vigilancia y botón de denuncia. Los de menos de 14 usan un dibujo de la colección. Detalle en «Menores» (059).",
   },
   {
-    n: 67, f: "2026-12-12", h: "13:54", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    n: 67, f: "2026-12-12", h: "13:54", ap: "Decisión", est: "revisado", dec: "decidido", area: "general", tablero: "menores",
     t: "En las tiendas no va como aplicación infantil",
     r: "Clasificación para todas las edades (4+ en el App Store), público de niños y mayores en Google Play y fuera de la «Categoría Niños» de Apple. Es lo que hace Duolingo. Detalle en «Menores» (059).",
   },
   {
-    n: 66, f: "2026-12-12", h: "13:54", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    n: 66, f: "2026-12-12", h: "13:54", ap: "Decisión", est: "revisado", dec: "decidido", area: "general", tablero: "menores",
     t: "Se pregunta el año de nacimiento al titular de la cuenta",
     r: "Una sola vez, antes de iniciar sesión con Google o con Apple. Los perfiles se crean después por tipo, sin fechas. Es lo que pide Google Play cuando hay niños y mayores en la misma aplicación. Detalle en «Menores» (059).",
   },
@@ -117,7 +128,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=rompemuros",
   },
   {
-    n: 64, f: "2026-12-12", h: "13:51", ap: "Decisión", est: "revisado", dec: "decidido", area: "amigos",
+    n: 64, f: "2026-12-12", h: "13:51", ap: "Decisión", est: "revisado", dec: "decidido", area: "amigos", tablero: "menores",
     t: "Buscar usuarios: abierto entre adultos, exacto para menores",
     r: "Los perfiles de adulto se buscan entre sí como en Instagram, por apodo o nombre, y cada uno puede elegir no aparecer. Los menores se buscan solo por apodo exacto o código y solo dentro de su franja; nunca salen en la búsqueda de los adultos. Detalle en «Menores» (059).",
   },
@@ -140,7 +151,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=tildesling",
   },
   {
-    n: 60, f: "2026-12-12", h: "12:57", ap: "Decisión", est: "revisado", dec: "decidido", area: "amigos",
+    n: 60, f: "2026-12-12", h: "12:57", ap: "Decisión", est: "revisado", dec: "decidido", area: "amigos", tablero: "menores",
     t: "Conversación entre amigos, cuando la edad lo permite",
     r: "Habrá conversación libre siempre que la edad lo permita, y solo entre amigos aceptados: desde los 14 años, con cualquier amigo aceptado. Los de menos de 14 siguen con mensajes ya escritos. Con filtro, denunciar, bloquear y contacto. Sustituye a la primera decisión del mismo día, que la dejaba fuera. Detalle en «Menores» (059).",
   },
@@ -151,7 +162,7 @@ export const SEGUIMIENTO = [
     url: "temas/menores.html",
   },
   {
-    n: 58, f: "2026-12-12", h: "12:41", ap: "Portada", est: "revisa",
+    n: 58, f: "2026-12-12", h: "12:41", ap: "Portada", est: "revisado",
     t: "Botón «Abrir la App» arriba del todo",
     d: "Es lo primero que se ve al entrar en la portada, también en el móvil, para ir a la App con un toque.",
     url: "./",
@@ -192,7 +203,7 @@ export const SEGUIMIENTO = [
     r: "Lo que siempre se pide en las publicaciones es descargar la aplicación, que estará en App Store y en Google Play.",
   },
   {
-    n: 51, f: "2026-12-12", h: "11:43", ap: "Decisión", est: "revisado", dec: "decidido", area: "instagram",
+    n: 51, f: "2026-12-12", h: "11:43", ap: "Decisión", est: "revisado", dec: "decidido", hecho: true, area: "instagram",
     t: "La cuenta es @ortografia10app",
     r: "Ese nombre va en las maquetas, en los documentos y en las tarjetas de compartir.",
   },
@@ -208,42 +219,42 @@ export const SEGUIMIENTO = [
     r: "Reto del día, igual para todos los usuarios, y aprendizaje adaptativo, que es tu nota global. Todos los juegos tendrán los dos: Competición, donde todos ven lo mismo ese día y sale una puntuación que se comparte, y Entrenar, adaptado a tu nivel. Los detalles están por decidir en la 034 y en la 050.",
   },
   {
-    n: 48, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    n: 48, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", hecho: true, area: "general",
     t: "Laboratorio y aplicación definitiva",
     r: "La portada de Ortografía10 es el laboratorio, donde se prueban ideas y se ve qué gusta. La App es la definitiva, la que saldrá a producción.",
   },
   {
-    n: 47, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", area: "juegos",
+    n: 47, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", hecho: true, area: "juegos",
     t: "Una versión por juego en la App",
     r: "De cada juego se publica en la App una sola versión, la que Paco elige en el laboratorio, y se juega desde la opción «Jugar».",
   },
   {
-    n: 46, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", area: "juegos",
+    n: 46, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", hecho: true, area: "juegos",
     t: "Frases de contexto con hueco",
     r: "En los juegos, la palabra va dentro de una frase muy corta con un hueco, en lugar de preguntar «¿Cuál está bien escrita?».",
   },
   {
-    n: 45, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", area: "juegos",
+    n: 45, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", hecho: true, area: "juegos",
     t: "Los juegos, en color",
     r: "Los juegos pueden ir en color, con motivos de escritura (subrayadores, plumas, lápices). El resto de Ortografía10 sigue en blanco y negro, con estilo de periódico.",
   },
   {
-    n: 44, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    n: 44, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", hecho: true, area: "general",
     t: "Sin voz",
     r: "Ortografía10 no tiene voz, ni en los vídeos ni en los ejercicios. Los efectos de sonido de los juegos sí se quedan.",
   },
   {
-    n: 43, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    n: 43, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", hecho: true, area: "general",
     t: "El nombre se escribe junto: Ortografía10",
     r: "Siempre «Ortografía10», nunca «Ortografía 10», en la aplicación, en los informes y en lo que se comparte.",
   },
   {
-    n: 42, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    n: 42, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", hecho: true, area: "general",
     t: "Sin extranjerismos",
     r: "En la aplicación no aparecen extranjerismos: «clasificación», «vídeo», «publicación».",
   },
   {
-    n: 41, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    n: 41, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", hecho: true, area: "general",
     t: "Ortografía y ortotipografía de la RAE en todo",
     r: "«Buscamos ser perfectos»: todo texto cumple las normas de la RAE, y cualquier duda se avisa.",
   },
@@ -350,7 +361,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=vuelo",
   },
   {
-    n: 23, f: "2026-12-12", h: "10:40", ap: "Para revisar", est: "revisado", dec: "decidido", area: "general",
+    n: 23, f: "2026-12-12", h: "10:40", ap: "Para revisar", est: "revisado", dec: "decidido", hecho: true, area: "general",
     t: "Tamaño de letra",
     d: "Hay gente que ve el móvil muy pequeño. Propuesta para que se lea bien, sin tocar todavía la aplicación:",
     pasos: [
