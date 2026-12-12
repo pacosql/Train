@@ -38,7 +38,7 @@ export const SEGUIMIENTO = [
   {
     n: 59, f: "2026-12-12", h: "12:53", ap: "Por decidir", est: "revisa", dec: "pendiente", area: "general",
     t: "Menores: quién puede jugar y qué puede hacer cada edad",
-    d: "Tabla por edad con lo que puede hacer cada una y su problema. Tu modelo de cuenta de Google o de Apple con varios perfiles, con sus condiciones. Si hay que preguntar la edad, amigos de otras cuentas, invitaciones con nombre y apellidos, sugerencias de amigos, foto, compartir, tiendas, anuncios y cómo lo hace Duolingo. Va unida a la 037 (Amigos) y a la 050 (Viralidad). Solo para leer: no se ha cambiado la aplicación.",
+    d: "Tabla por edad con lo que puede hacer cada una y su problema. Tu modelo de cuenta de Google o de Apple con varios perfiles, con sus condiciones. Si hay que preguntar la edad o basta con perfiles de niño y de adulto, amigos de otras cuentas, invitaciones con nombre y apellidos, sugerencias de amigos, foto, compartir, tiendas, anuncios y cómo lo hace Duolingo. Va unida a la 037 (Amigos) y a la 050 (Viralidad). Solo para leer: no se ha cambiado la aplicación.",
     url: "temas/menores.html",
   },
   {
