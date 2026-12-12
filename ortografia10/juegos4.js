@@ -48,6 +48,14 @@ const CSS = `
 .r6pala.r6mal { background: #ff5a5f; } .r6pala.r6bien { background: #b6ff3d; }
 .r6cap { position: absolute; padding: 4px 9px; border: 2px solid #111; background: #fff; font-weight: 800; font-size: 15px; z-index: 3; border-radius: 12px !important; white-space: nowrap; box-shadow: 1px 2px 0 rgba(0,0,0,.3); }
 .r6cap.r6pot { background: #111; color: #fff; font-size: 12px; }
+.mt-met { position: absolute; padding: 6px 11px; border: 2px solid #111; border-radius: 16px 16px 16px 4px !important; font-weight: 800; font-size: 16px; white-space: nowrap; z-index: 3; box-shadow: 2px 3px 0 rgba(0,0,0,.25); }
+.mt-met::before { content: ""; position: absolute; left: 8px; bottom: 100%; width: 3px; height: 26px; background: linear-gradient(transparent, rgba(27,42,107,.55)); }
+.mt-lib { position: absolute; width: 74px; height: 30px; border: 2px solid #111; border-radius: 3px 3px 0 0 !important; background: repeating-linear-gradient(90deg, #111 0 2px, transparent 2px 9px) 0 0 / 100% 7px no-repeat, var(--c, #58c7ff); z-index: 2; }
+.mt-lib.mt-rota { background: #bbb; opacity: .55; rotate: 4deg; }
+.mt-lib.mt-rota::after { content: ""; position: absolute; left: 18px; top: 6px; width: 34px; height: 18px; border-radius: 50% !important; background: #111; }
+.mt-exp { position: absolute; width: 124px; height: 124px; border-radius: 50% !important; pointer-events: none; z-index: 4; background: radial-gradient(circle, #fff 0 18%, #ff9ecb 19% 46%, rgba(255,158,203,.35) 47% 100%); border: 3px dashed #e0559a; animation: mtexp .5s ease-out forwards; }
+@keyframes mtexp { 0% { transform: scale(.15); opacity: 1; } 55% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.05); opacity: 0; } }
+.mt-suelo { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: #c99a5f; border-top: 2px solid #111; }
 .m6pic { outline: 3px solid #111; outline-offset: 2px; rotate: -6deg; z-index: 4; }
 .m4halo { width: 60px; height: 92px; border: 3px dashed #58c7ff; border-radius: 30px !important; z-index: 2; pointer-events: none; }
 .m4goma { width: 28px; height: 18px; border: 2px solid #111; border-radius: 4px !important; background: linear-gradient(90deg, #ff9ecb 0 50%, #58c7ff 50%); z-index: 3; box-shadow: 0 0 0 3px rgba(255,255,255,.8); }
@@ -826,7 +834,73 @@ export function juegos4(K) {
     });
   };
 
+  // Meteoritos en color: caen palabras sobre tres cuadernos. Tocas y la goma borra todo lo que pille el círculo.
+  // Se borran las mal escritas y se dejan caer las bien escritas. op.frase: cada palabra trae su frase corta con hueco.
+  const meteorRun = (op = {}) => (G) => {
+    const mk = marcoJuego(G, 44), { W, H, z } = G; z.classList.add("jcolor", "f-cuadricula"); G.ctl.innerHTML = "";
+    const FM = op.frase ? [["BV", "b y v"], ["H", "la hache"], ["GJ", "g y j"], ["LLY", "ll e y"]] : [["BV", "b y v"], ["H", "la hache"], ["ACE", "las tildes"], ["GJ", "g y j"], ["LLY", "ll e y"]];
+    let mets = [], acc = 9, pant = 0, hechos = 0, base = "", vuelve = 0, objetivo = null, cnt = 0; const usadas = new Set();
+    const suelo = document.createElement("div"); suelo.className = "mt-suelo"; z.appendChild(suelo);
+    const libs = [0, 1, 2].map((i) => { const s = document.createElement("div"); s.className = "mt-lib"; s.style.setProperty("--c", ["#58c7ff", "#ffe600", "#9dff6a"][i]); s.style.left = (i + 0.5) * (W / 3) - 37 + "px"; s.style.top = H - 38 + "px"; z.appendChild(s); return s; });
+    const franja = (html, cls, seg) => { mk.ponFrase(html, cls); vuelve = seg ? G.t + seg : 0; if (seg) objetivo = null; };
+    const hueco = (m, resuelta) => escH(m.q).replace("___", resuelta ? `<b>${escH(m.f.b)}</b>` : `<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>`);
+    const malo = G.mal; G.mal = (f, x, y) => { malo(f, x, y); const l = libs.find((q) => !q.classList.contains("mt-rota")); if (l) l.classList.add("mt-rota"); };
+    const pantalla = () => { pant++; mk.ponPantalla(pant); base = `${FM[(pant - 1) % FM.length][1].replace(/^./, (ch) => ch.toUpperCase())}: borra las mal escritas`; franja(base); if (pant > 1) G.texto(`Pantalla ${pant}`, W / 2 - 60, H / 2 - 30, "jtgrande"); };
+    const acierto = (n, x, y) => { G.bien(n, x, y); hechos++; if (hechos % 8 === 0) pantalla(); };
+    const nuevo = () => {
+      const fam = FM[(pant - 1) % FM.length][0]; let m;
+      if (op.frase) { let e = pick(FRASES_CORTAS[fam]); for (let q = 0; q < 30 && usadas.has(e[1]); q++) e = pick(FRASES_CORTAS[fam]); usadas.add(e[1]); if (usadas.size > 12) usadas.clear(); const bien = Math.random() < 0.5; m = { txt: bien ? e[1] : e[2], bien, q: e[0], f: { m: e[2], b: e[1], p: "" } }; }
+      else { let d = bm(fam); for (let q = 0; q < 30 && (d.txt.length > 10 || mets.some((o) => o.f.b === d.w)); q++) d = bm(fam); m = { txt: d.txt, bien: d.bien, f: { m: d.bien ? "" : d.txt, b: d.w, p: regla(d.c) } }; }
+      const s = G.spr(m.txt, "mt-met"); s.style.background = NOTAS[cnt++ % NOTAS.length]; m.s = s;
+      const x = rnd(Math.max(1, W - s.w - 8)) + 4, tx = rnd(Math.max(1, W - s.w - 8)) + 4, T = Math.max(3.4, (op.frase ? 7.5 : 6.5) - pant * 0.35); m.vx = (tx - x) / T; m.vy = (H - 30) / T; G.mueve(s, x, -s.h); mets.push(m);
+    };
+    z.addEventListener("pointerdown", (e) => {
+      if (G.acabado) return; const p = G.xy(e), ex = document.createElement("div"); ex.className = "mt-exp"; ex.style.left = p.x - 62 + "px"; ex.style.top = p.y - 62 + "px"; z.appendChild(ex); setTimeout(() => ex.remove(), 520); sonido(120, 0.2, "sawtooth");
+      G.tras(140, () => {
+        let buenas = 0;
+        for (const m of mets.slice()) {
+          const cx = clamp(p.x, m.s.x, m.s.x + m.s.w), cy = clamp(p.y, m.s.y, m.s.y + m.s.h); if (Math.hypot(cx - p.x, cy - p.y) > 54) continue;
+          mets.splice(mets.indexOf(m), 1); G.quita(m.s, m.bien ? "jmalq" : "jpum");
+          if (m.bien) { G.mal({ m: "", b: m.f.b, p: `Borraste una bien escrita. ${m.f.p}` }, m.s.x, m.s.y); franja(m.q ? hueco(m, true) : `<b>${escH(m.f.b)}</b> estaba bien escrita`, "v5mal", 2.4); if (G.acabado) return; }
+          else { buenas++; acierto(buenas > 1 ? 2 : 1, m.s.x, m.s.y); if (m.q) franja(hueco(m, true), "v5ok", 1.3); }
+        }
+        if (buenas > 1) G.texto("¡Doble!", clamp(p.x - 30, 4, W - 80), p.y - 70);
+      });
+    });
+    pantalla();
+    G.loop((dt) => {
+      if (vuelve && G.t > vuelve) { vuelve = 0; objetivo = null; mk.ponFrase(base); }
+      acc += dt;
+      if (acc > Math.max(0.85, (op.frase ? 2.9 : 1.9) - pant * 0.12) && mets.length < (op.frase ? 3 : 6)) { acc = 0; nuevo(); }
+      // con frases, la franja enseña la de la palabra que va más baja
+      if (op.frase && !vuelve) { const o = mets.slice().sort((a, b) => b.s.y - a.s.y)[0] || null; if (o !== objetivo) { objetivo = o; mk.ponFrase(o ? hueco(o) : base); } }
+      for (const m of mets.slice()) {
+        G.mueve(m.s, clamp(m.s.x + m.vx * dt, 2, W - m.s.w - 2), m.s.y + m.vy * dt);
+        if (m.s.y + m.s.h < H - 34) continue;
+        mets.splice(mets.indexOf(m), 1); G.quita(m.s, "jbaja");
+        if (m.bien) { acierto(1, m.s.x, H - 70); if (m.q) franja(hueco(m, true), "v5ok", 1.3); }
+        else { G.mal({ m: m.f.m, b: m.f.b, p: `Cayó sobre un cuaderno. ${m.f.p}` }, m.s.x, H - 70); franja(m.q ? `<s>${escH(m.f.m)}</s> ${hueco(m, true)}` : `Cayó <s>${escH(m.f.m)}</s>: se escribe <b>${escH(m.f.b)}</b>`, "v5mal", 2.6); if (G.acabado) return; }
+      }
+    });
+  };
+
   return [
+    {
+      id: "meteoritos3", nuevo: 4, color: true, f: "2026-12-12i", vidas: 3, alto: 440, n: "Meteoritos: con frase", mec: "Defensa con explosiones", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
+      desc: "Como Meteoritos 2, pero cada palabra trae su frase. Caen menos palabras y más despacio, y la franja enseña la frase de la que va más baja, con un hueco. Si la palabra que cae está mal escrita, tócala para borrarla. Si está bien escrita, déjala caer en el cuaderno. Pierdes una vida si cae una mal escrita o si borras una bien escrita.",
+      partes: [["Las notas que caen", "Palabras. Unas están bien escritas y otras mal."], ["La goma", "Toca la pantalla y sale un círculo rosa: borra todas las palabras que pille. Si pilla dos mal escritas a la vez, puntos dobles."], ["Los tres cuadernos", "Lo que defiendes, y también tus tres vidas. Se estropea uno cuando cae una palabra mal escrita o cuando borras una bien escrita."], ["La franja de arriba", "La frase de la palabra que va más baja, con un hueco donde va. Te ayuda a decidir si la borras o la dejas caer."]],
+      ej: "Cae «umo» y la franja dice «Sale ___ de la chimenea.»: la tocas y la borras. Si cae «humo», la dejas llegar.",
+      novedad: "Sale de Meteoritos 2: cada palabra va con una frase muy corta que le da contexto.",
+      run: meteorRun({ frase: true }),
+    },
+    {
+      id: "meteoritos2", nuevo: 4, color: true, f: "2026-12-12h", vidas: 3, alto: 440, n: "Meteoritos: goma y cuadernos", mec: "Defensa con explosiones", tema: "Bien o mal escrita, regla a regla",
+      desc: "Meteoritos en color y con marco. Caen palabras sobre tus tres cuadernos. Toca la pantalla y la goma borra todo lo que pille el círculo: borra las mal escritas y deja caer las bien escritas, que dan un punto al llegar. Si pillas dos mal escritas de un toque, puntos dobles. Pierdes una vida, y un cuaderno, si cae una mal escrita o si borras una bien escrita. Cada ocho aciertos cambia la pantalla y la regla: b y v, la hache, las tildes, g y j, ll e y. Cada pantalla cae un poco más rápido.",
+      partes: [["Las notas que caen", "Palabras. Unas están bien escritas y otras mal."], ["La goma", "Toca la pantalla y sale un círculo rosa: borra todas las palabras que pille. Si pilla dos mal escritas a la vez, puntos dobles."], ["Los tres cuadernos", "Lo que defiendes, y también tus tres vidas. Se estropea uno cuando cae una palabra mal escrita o cuando borras una bien escrita."], ["La franja de arriba", "La regla de la pantalla, y lo que ha pasado cuando fallas."]],
+      ej: "Caen «había» y «haver» muy juntas: tocas en el lado de «haver» para que el círculo no pille «había».",
+      novedad: "Sale de Meteoritos: en color, con pantalla, puntos y vidas dentro del juego, una regla por pantalla y puntos dobles por borrar dos de un toque.",
+      run: meteorRun(),
+    },
     {
       id: "disco2", nuevo: 4, color: true, f: "2026-12-12g", vidas: 3, alto: 430, n: "El disco: la pregunta cambia", mec: "Lanzar al blanco que gira", tema: "Tipo de palabra, b y v, g y j, la hache, ll e y, bien o mal escrita",
       desc: "El disco de siempre, pero ya no pregunta solo si la palabra es aguda, llana o esdrújula. Cada cinco aciertos el disco se limpia y cambia de pregunta: con b o con v, si está bien o mal escrita, con g o con j, con hache o sin ella, con ll o con y. Los colores del disco son las respuestas de esa pregunta. Abajo sale la palabra: toca para lanzar la pluma cuando la respuesta correcta pase por abajo del disco. Si lanzas contra una pluma ya clavada, pierdes una vida. Cada pantalla gira un poco más rápido.",

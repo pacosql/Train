@@ -132,7 +132,7 @@ export const VIRALES = [
   ["Guitar Hero y Piano Tiles", "2005 y 2014", ["ritmo"]],
   ["Stack", "2016", ["torre", "apilar", "apilar2"]],
   ["Fruit Ninja", "2010", ["katana"]],
-  ["Asteroids y Missile Command", "1979 y 1980", ["meteoritos"]],
+  ["Asteroids y Missile Command", "1979 y 1980", ["meteoritos3", "meteoritos2", "meteoritos"]],
   ["Duck Hunt", "1984", ["platos"]],
   ["Among Us", "2018", ["intruso"]],
   ["Pac-Man", "1980", ["comefaltas"]],

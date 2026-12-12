@@ -20,6 +20,12 @@
 //         SIEMPRE la primera del panel, por encima de las entradas nuevas
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", ap: "Juegos: Meteoritos", est: "revisa",
+    t: "Meteoritos 2 y 3: en color, con goma y cuadernos, y con frase",
+    d: "Meteoritos 2: en color y con marco; la goma borra lo que pille el círculo, tres cuadernos que son tus vidas, una regla por pantalla y puntos dobles por borrar dos de un toque. Meteoritos 3: cada palabra cae con su frase corta con hueco.",
+    url: "./?juegos=meteoritos",
+  },
+  {
     f: "2026-12-12", ap: "Juegos: El disco", est: "revisa",
     t: "El disco 4: la pregunta va cambiando",
     d: "Cada cinco aciertos el disco se limpia y cambia de pregunta: tipo de palabra, b o v, bien o mal escrita, g o j, con hache o sin ella, ll o y. Lleva pantalla, puntos y vidas dentro del juego.",
