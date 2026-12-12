@@ -625,7 +625,11 @@ function menu() {
   $main.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ({ reto: retoIntro, compartir: () => resultadoReto(r), practicar: () => practicar(), juegos: () => juegosApp(), fichas: () => fichas(), reels })[b.dataset.ir]());
   $main.querySelectorAll(".sc-a").forEach((a) => a.onclick = (e) => { e.preventDefault(); ({ jugar: retoIntro, compartir: () => resultadoReto(r), progreso, versiones: versionesMarcador })[a.dataset.sc](); });
   if (AB_PORTADA) abPortada(AB_PORTADA);
+  if (AB_AMIGOS) import("../ab/clasificacion/amigos.js").then((m) => { if ($main.querySelector(".mnu")) m.pinta($main, AB_AMIGOS, { nota: notas().global }); });
 }
+// Prueba A/B «clasificacion» (maqueta de la clasificación de amigos, con datos de
+// ejemplo): solo con ?amigos=b, c o d en la dirección. Sin él, no se carga nada.
+const AB_AMIGOS = (() => { try { const v = new URLSearchParams(location.search).get("amigos"); return ["b", "c", "d"].includes(v) ? v : null; } catch { return null; } })();
 // Prueba A/B de la portada (ab.js, prueba «portada»): solo con ?ab=b, c o d en la
 // dirección. Sin ese parámetro la portada no cambia. Recoloca lo ya pintado.
 const AB_PORTADA = (() => { try { const v = new URLSearchParams(location.search).get("ab"); return ["b", "c", "d"].includes(v) ? v : null; } catch { return null; } })();
@@ -1135,7 +1139,7 @@ function listaFallos(fallos) {
 }
 let ctxJuego = null;
 // Para las notas de voz (../notas.js): en qué pantalla de la App está Paco al grabar.
-window.O10_CONTEXTO = () => { const h = $main.querySelector("h2"); return "App, " + ($main.querySelector(".mnu") ? "portada" : $main.querySelector("canvas, .jescena, .jz") && ctxJuego ? `jugando ${ctxJuego}` : h ? `pantalla «${h.textContent.trim().slice(0, 80)}»` : "pantalla sin título") + (AB_PORTADA ? `, variante ${AB_PORTADA} de la prueba de portada` : ""); };
+window.O10_CONTEXTO = () => { const h = $main.querySelector("h2"); return "App, " + ($main.querySelector(".mnu") ? "portada" : $main.querySelector("canvas, .jescena, .jz") && ctxJuego ? `jugando ${ctxJuego}` : h ? `pantalla «${h.textContent.trim().slice(0, 80)}»` : "pantalla sin título") + (AB_PORTADA ? `, variante ${AB_PORTADA} de la prueba de portada` : "") + (AB_AMIGOS ? `, variante ${AB_AMIGOS} de la clasificación de amigos` : ""); };
 async function jugarApp(m, x) {
   ctxJuego = (x && x.j && (x.j.id || x.j.n)) || null;
   const { j, f } = x; scrollTo(0, 0);

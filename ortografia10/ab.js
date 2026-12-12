@@ -19,6 +19,18 @@
 //         real con un parámetro, o una maqueta en ab/<id>/); img, una imagen.
 export const PRUEBAS = [
   {
+    id: "clasificacion", n: 4, f: "2026-12-12", nota: 11,
+    t: "Clasificación de amigos en la portada",
+    d: "Pedida en la nota de voz 11. A es la portada de hoy. B, C y D añaden tus amigos con su avatar o foto, su nombre o apodo, la nota global a la derecha y sus tres últimos retos. Es una maqueta con amigos de ejemplo: la App de verdad no cambia. Baja dentro de cada marco para verla y descarta las que no te gusten.",
+    alto: 1180,
+    v: [
+      { k: "A", t: "Como está ahora, sin amigos", url: "app/" },
+      { k: "B", t: "Lista sencilla al final de la portada", url: "app/?amigos=b" },
+      { k: "C", t: "Con puesto, tú en la lista y los retos en casillas, debajo del menú", url: "app/?amigos=c" },
+      { k: "D", t: "Tarjetas que se pasan con el dedo, al final de la portada", url: "app/?amigos=d" },
+    ],
+  },
+  {
     id: "compartir", n: 3, f: "2026-12-12", nota: 9,
     t: "Botón de compartir la nota en la portada",
     d: "Pedida en la nota de voz 9, sobre la portada C de la prueba 2 (la nota arriba y en grande). A es esa portada sin botón; B, C y D lo ponen en tres sitios. Es una maqueta: el botón todavía no comparte. Descarta las que no te gusten.",

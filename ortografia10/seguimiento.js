@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 103, f: "2026-12-12", h: "19:14", ap: "Amigos", est: "revisa",
+    t: "Tu nota 11: clasificación de amigos en la portada, en tres maquetas para comparar",
+    d: "Prueba A/B 4. Tus amigos con su avatar o foto, su nombre o apodo, la nota global a la derecha y sus tres últimos retos. B es una lista sencilla al final de la portada; C lleva puesto, te incluye a ti y va debajo del menú; D son tarjetas que se pasan con el dedo. Son amigos de ejemplo: la App de verdad no cambia hasta que elijas.",
+    url: "ab.html?p=clasificacion",
+  },
+  {
     n: 102, f: "2026-12-12", h: "19:10", ap: "Notas de voz y Prueba A/B", est: "revisa",
     t: "Tus notas 8 a 10: nombre «Prueba A/B», descartar opciones, prueba del botón de compartir y menú reordenado",
     d: "La sección ya se llama «Prueba A/B», como elegiste. Cada opción tiene ahora un botón «Descartar». Hay una prueba nueva con tres sitios para un botón de compartir la nota. En la portada de la App, «Vídeos cortos» va antes que «Reglas».",
