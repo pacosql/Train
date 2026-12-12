@@ -42,12 +42,12 @@ export const SEGUIMIENTO = [
     url: "./?juegos=marcianos",
   },
   {
-<<<<<<< HEAD
     n: 90, f: "2026-12-12", h: "14:46", ap: "Juegos: Letras que caen", est: "revisa",
     t: "Letras que caen 7, 8 y 9: bloques de varios tamaños que se acumulan",
     d: "Las palabras ya no son filas de todo el ancho: cada una es un bloque de su tamaño y se apilan como ladrillos. Cae una letra y tocas el bloque donde encaja. La 8 añade un premio: cuatro aciertos seguidos borran la fila de abajo. En la 9 los bloques son frases cortas y cae la palabra.",
     url: "./?juegos=coma",
-=======
+  },
+  {
     n: 89, f: "2026-12-12", h: "14:43", ap: "Juegos: La pluma viajera", est: "revisa",
     t: "Juego nuevo: la nave que avanza hacia la derecha",
     d: "La pluma vuela hacia la derecha y las palabras vienen de frente con un hueco. Arrastras por cualquier parte para subir o bajar y pulsas abajo la letra que falta. Desde la segunda pantalla hay borrones que esquivar.",
@@ -58,7 +58,6 @@ export const SEGUIMIENTO = [
     t: "Siete palabras más del estilo de «gazapos» en el marcador",
     d: "Versiones 16 a 22, al final de la lista: «se te colarían 4 gazapos», patinazos, resbalones, tropiezos, lapsus, descuidos y borrones.",
     url: "app/?ir=marcador",
->>>>>>> origin/main
   },
   {
     n: 87, f: "2026-12-12", h: "14:42", ap: "Juegos: El disco", est: "revisa",
