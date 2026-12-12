@@ -36,10 +36,28 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 86, f: "2026-12-12", h: "14:43", ap: "Juegos: La pluma viajera", est: "revisa",
+    n: 89, f: "2026-12-12", h: "14:43", ap: "Juegos: La pluma viajera", est: "revisa",
     t: "Juego nuevo: la nave que avanza hacia la derecha",
     d: "La pluma vuela hacia la derecha y las palabras vienen de frente con un hueco. Arrastras por cualquier parte para subir o bajar y pulsas abajo la letra que falta. Desde la segunda pantalla hay borrones que esquivar.",
     url: "./?juegos=ruta1",
+  },
+  {
+    n: 88, f: "2026-12-12", h: "14:42", ap: "App: marcador", est: "revisa",
+    t: "Siete palabras más del estilo de «gazapos» en el marcador",
+    d: "Versiones 16 a 22, al final de la lista: «se te colarían 4 gazapos», patinazos, resbalones, tropiezos, lapsus, descuidos y borrones.",
+    url: "app/?ir=marcador",
+  },
+  {
+    n: 87, f: "2026-12-12", h: "14:42", ap: "Juegos: El disco", est: "revisa",
+    t: "El disco 5, 6 y 7: hiatos, sílabas, tildes y solo palabras",
+    d: "La 5 trae tres preguntas nuevas: hiato o diptongo, cuántas sílabas tiene y con tilde o sin tilde (té o te, dentro de una frase). La 6 es solo de letras: bien o mal escrita, b o v, g o j, hache, ll o y. La 7 mezcla las nueve preguntas al azar y cambia cada tres aciertos.",
+    url: "./?juegos=diana",
+  },
+  {
+    n: 86, f: "2026-12-12", h: "14:41", ap: "Juegos: Gotas de tinta", est: "revisa",
+    t: "Gotas de tinta 7: vaciar la pantalla",
+    d: "La gota grande se parte en dos medianas y cada mediana en las dos formas de una palabra. Al reventar la mal escrita, la bien escrita desaparece con ella. El objetivo es dejar la pantalla vacía. Disparo continuo mientras tocas.",
+    url: "./?juegos=gotas1",
   },
   {
     n: 85, f: "2026-12-12", h: "14:37", ap: "Juegos", est: "revisa",
@@ -48,7 +66,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=tildesling",
   },
   {
-    n: 84, f: "2026-12-12", h: "14:37", ap: "Juegos: Gotas de tinta", est: "revisa",
+    n: 84, f: "2026-12-12", h: "14:37", ap: "Juegos: Gotas de tinta", est: "revisado",
     t: "Gotas de tinta 3 a 6: romper la mala o darle a la buena, y disparo continuo",
     d: "La gota que no hay que romper ya no se queda rebotando: se marcha por un lateral. En la 3 se revienta la mal escrita y en la 4 se le da a la bien escrita. La 5 y la 6 son las mismas con disparo continuo: el lápiz sigue al dedo y dispara solo mientras tocas.",
     url: "./?juegos=gotas1",
@@ -349,7 +367,7 @@ export const SEGUIMIENTO = [
     url: "./",
   },
   {
-    n: 29, f: "2026-12-12", h: "11:01", ap: "Juegos: El disco", est: "revisa",
+    n: 29, f: "2026-12-12", h: "11:01", ap: "Juegos: El disco", est: "revisado",
     t: "El disco 4: la pregunta va cambiando",
     d: "Cada cinco aciertos el disco se limpia y cambia de pregunta: tipo de palabra, b o v, bien o mal escrita, g o j, con hache o sin ella, ll o y. Lleva pantalla, puntos y vidas dentro del juego.",
     url: "./?juegos=diana",
@@ -440,7 +458,7 @@ export const SEGUIMIENTO = [
     url: "./",
   },
   {
-    n: 15, f: "2026-12-12", h: "09:41", ap: "App: marcador", est: "revisa",
+    n: 15, f: "2026-12-12", h: "09:41", ap: "App: marcador", est: "revisado",
     t: "Cinco versiones del marcador que no repiten «faltas»",
     d: "Versiones 11 a 15: en la casilla de los mensajes, «deslices», «despistes», «gazapos», «erratas» o «te equivocarías 4 veces».",
     url: "app/?ir=marcador",
