@@ -456,12 +456,12 @@ const MARCADORES = [
   ["t", 20, "Con «lapsus»", "Como la 7. En los mensajes: «Hoy tendrías 4 lapsus»."],
   ["u", 21, "Con «descuidos»", "Como la 7. En los mensajes: «Hoy tendrías 4 descuidos»."],
   ["w", 22, "Con «borrones»", "Como la 7. En los mensajes: «Hoy echarías 4 borrones»."],
-  ["r1", 23, "Remates distintos", "Como la 16, sin repetir «Y eso»: «Y eso quita puntos.» y «Dicen mucho de ti.»"],
-  ["r2", 24, "Remates distintos", "Como la 16, sin repetir «Y eso»: «Te quitan puntos.» y «Y eso dice mucho de ti.»"],
-  ["r3", 25, "Remates distintos", "Como la 16, sin repetir «Y eso»: «Y eso quita puntos.» y «Quien los lee se fija.»"],
-  ["r4", 26, "Remates distintos", "Como la 16, sin repetir «Y eso»: «Bajan tu nota.» y «Y eso dice mucho de ti.»"],
-  ["r5", 27, "Remates distintos", "Como la 16, sin repetir «Y eso»: «Y eso quita puntos.» y «Así te leen los demás.»"],
-  ["r6", 28, "Remates distintos", "Como la 16, sin repetir «Y eso»: «Cada una resta.» y «Cada uno se nota.»"],
+  ["r1", 23, "Remates distintos", "Como la 16, sin repetir «Y eso»: «Y eso quita puntos» y «Dicen mucho de ti»."],
+  ["r2", 24, "Remates distintos", "Como la 16, sin repetir «Y eso»: «Te quitan puntos» y «Y eso dice mucho de ti»."],
+  ["r3", 25, "Remates distintos", "Como la 16, sin repetir «Y eso»: «Y eso quita puntos» y «Quien los lee se fija»."],
+  ["r4", 26, "Remates distintos", "Como la 16, sin repetir «Y eso»: «Bajan tu nota» y «Y eso dice mucho de ti»."],
+  ["r5", 27, "Remates distintos", "Como la 16, sin repetir «Y eso»: «Y eso quita puntos» y «Así te leen los demás»."],
+  ["r6", 28, "Remates distintos", "Como la 16, sin repetir «Y eso»: «Cada una resta» y «Cada uno se nota»."],
 ];
 // Palabra de la casilla de los mensajes, para no repetir «faltas» (singular, plural, rótulo).
 const PALABRA_MSJ = { k: ["desliz", "deslices"], l: ["despiste", "despistes"], m: ["gazapo", "gazapos"], n: ["errata", "erratas"], o: ["vez", "veces", "Si escribieras diez mensajes de texto, hoy te equivocarías"],
