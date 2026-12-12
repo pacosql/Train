@@ -31,6 +31,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 80, f: "2026-12-12", h: "14:21", ap: "Juegos: Vuelo", est: "revisa",
+    t: "Vuelo 10 a 14: columnas de tres huecos y suelos más de lengua",
+    d: "Sale de Vuelo 9. Muchas columnas traen tres huecos (una forma bien escrita y dos faltas) y hay pantalla de tildes. Vuelo 10 conserva la regla en el suelo. La 11 tiene tipos de imprenta, la 12 una pauta de cuaderno con el abecedario, la 13 los lomos de un diccionario y la 14 teclas de máquina de escribir.",
+    url: "./?juegos=vuelo",
+  },
+  {
     n: 79, f: "2026-12-12", h: "14:16", ap: "Juegos", est: "revisa",
     t: "Lista de juegos: miniatura, «publicado» y «visto» o «sin ver»",
     d: "Cada juego lleva una captura de su versión publicada o, si no tiene, de la última. Cartel verde «publicado» si tiene versión en la app. Cartel amarillo «sin ver» si hay versiones de la última revisión que no has abierto en este dispositivo, y «visto» cuando las has abierto todas. Los juegos con algo sin ver van arriba.",
@@ -332,7 +338,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=tildesling",
   },
   {
-    n: 24, f: "2026-12-12", h: "10:40", ap: "Juegos: Vuelo", est: "revisa",
+    n: 24, f: "2026-12-12", h: "10:40", ap: "Juegos: Vuelo", est: "revisado",
     t: "Vuelo 9: Vuelo 8 con frase de contexto",
     d: "La franja enseña una frase muy corta con hueco («Sale ___ de la chimenea.») y en la columna están las dos formas. Un solo tamaño de letra en la franja.",
     url: "./?juegos=vuelo",

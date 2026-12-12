@@ -7,7 +7,7 @@
 // Como en la tanda anterior, se toma la mecánica de los juegos famosos, nunca
 // su nombre, sus personajes ni su aspecto.
 import { explicarTilde, quitarTildes, analizar } from "./silabas.js";
-import { FRASES_CORTAS, FRASES_TILDE } from "./frases4.js";
+import { FRASES_CORTAS, FRASES_TILDE, TERCERA, TILDE_MAL } from "./frases4.js";
 
 const CSS = `
 .jz.t4 canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
@@ -489,7 +489,7 @@ export function juegos4(K) {
   const vueloRun = (modoV) => (G) => {
     const O = typeof modoV === "string" ? { ctrl: modoV === "pluma" ? "pulsado" : "aleteo", jugador: modoV === "pluma" ? "pluma" : "avion", tema: modoV === "pluma" ? "papel" : "dia", datos: "palabras", gotas: modoV === "pluma" } : modoV;
     const ctx = O.datos === "contexto", frases = O.datos === "frases" || ctx, noche = O.tema === "noche";
-    const { W, H } = G, pluma = O.ctrl === "pulsado", SUE = H - 22, bx = Math.round(W * 0.22), CW = 86, SEP = ctx ? 310 : frases ? 380 : 290, POR = 4;
+    const { W, H } = G, pluma = O.ctrl === "pulsado", SUE = H - (O.suelo ? 30 : 22), bx = Math.round(W * 0.22), CW = 86, SEP = ctx ? 310 : frases ? 380 : 290, POR = 4;
     G.z.classList.add("jcolor"); G.z.style.background = { papel: "#fff4d6", dia: "#dff3ff", tarde: "#ffe3cc", noche: "#1d2a55" }[O.tema]; G.ctl.innerHTML = ""; G.el.querySelector(".jregla").style.minHeight = "46px";
     // Marco: cabecera propia (pantalla, puntos, vidas) y sección de la frase, pegadas al campo.
     let cab = null, fraseHasta = 0; const mk = O.marco ? marcoJuego(G) : null; if (mk) cab = mk.cab;
@@ -504,7 +504,7 @@ export function juegos4(K) {
     const c = cv.getContext("2d");
     let y = H * 0.42, vy = 0, empezado = false, pulsado = false, inmune = 0, cosas = [], sig = W + 60, hechas = 0, pantalla = 0, scroll = 0, gotas = [], estela = [];
     const fPar = (p) => ({ m: p.alt, b: p.w, p: regla(p.c) });
-    const famDe = (k) => FAMS[(k - 1) % FAMS.length];
+    const LF = O.tres ? [["H", "la hache"], ["BV", "b y v"], ["ACE", "las tildes"], ["GJ", "g y j"], ["LLY", "ll e y"]] : FAMS, famDe = (k) => LF[(k - 1) % LF.length];
     const gh = () => Math.max(104, 128 - pantalla * 3), vel = () => Math.min(150, (frases && !ctx ? 84 : 92) + pantalla * 6);
     const aleta = () => { if (G.acabado) return; if (!empezado) { empezado = true; if (cab) pregunta(objetivo()); else G.regla(`Pantalla 1, ${famDe(1)[1]}: pasa por la palabra bien escrita`); } vy = -285; sonido(520, 0.04); };
     G.z.addEventListener("pointerdown", () => { pulsado = true; aleta(); }); G.z.addEventListener("pointerup", () => (pulsado = false)); G.z.addEventListener("pointercancel", () => (pulsado = false));
@@ -513,8 +513,17 @@ export function juegos4(K) {
     const nuevaCol = (x) => {
       const nPant = Math.floor(nCols / POR) + 1; nCols++;
       let p = null, f = null;
-      if (ctx) { const l = FRASES_CORTAS[famDe(nPant)[0]] || FRASES_CORTAS.BV; let e = pick(l); for (let q = 0; q < 30 && cosas.some((o) => o.f && o.f.o[0] === e[1]); q++) e = pick(l); f = { q: e[0], o: [e[1], e[2]], a: 0, x: "" }; }
+      const repe = (w) => cosas.some((o) => o.f && o.f.o[0] === w);
+      if (ctx && O.tres && famDe(nPant)[0] === "ACE") { let e = pick(FRASES_TILDE); for (let q = 0; q < 40 && (repe(e[1]) || !TILDE_MAL[e[1]] || e[1].length > 9); q++) e = pick(FRASES_TILDE); f = { q: e[0], o: [e[1], ...(TILDE_MAL[e[1]] || [quitarTildes(e[1])])], a: 0, x: "" }; }
+      else if (ctx) { const l = FRASES_CORTAS[famDe(nPant)[0]] || FRASES_CORTAS.BV, con3 = O.tres && nCols > 2 && rnd(2) === 0; let e = pick(l); for (let q = 0; q < 60 && (repe(e[1]) || (con3 && !TERCERA[e[1]])); q++) e = pick(l); const t3 = O.tres && nCols > 2 ? (TERCERA[e[1]] || []).find((x) => x !== e[2]) : null; f = { q: e[0], o: t3 ? [e[1], e[2], t3] : [e[1], e[2]], a: 0, x: "" }; }
       else if (frases) f = frase2(); else { p = parDe(famDe(nPant)[0]); for (let q = 0; q < 40 && Math.max(p.w.length, p.alt.length) > 9; q++) p = parDe(famDe(nPant)[0]); }
+      if (f && f.o.length === 3) {
+        // Tres huecos: uno bueno y dos faltas, en orden al azar y con la holgura repartida.
+        const g = Math.min(gh(), 98), hol = Math.max(0, SUE - 16 - 3 * g - 2 * 26), r1 = Math.random(), r2 = Math.random() * (1 - r1), r3 = Math.random() * (1 - r1 - r2), ord = [0, 1, 2].sort(() => Math.random() - 0.5);
+        const y1 = 10 + r1 * hol, y2 = y1 + g + 26 + r2 * hol, y3 = y2 + g + 26 + r3 * hol;
+        cosas.push({ t: "col", x, p, f, g, hs: [y1, y2, y3].map((yy, i) => ({ y: yy, txt: f.o[ord[i]], ok: ord[i] === 0, oi: ord[i] })), color: COLS4[nCols % COLS4.length], nk: nCols, hecha: false });
+        return;
+      }
       const t1 = frases ? f.o[f.a] : p.w, t2 = frases ? f.o[1 - f.a] : p.alt;
       const g = gh(), libre = SUE - 2 * g - 44, a = 14 + rnd(Math.max(1, libre * 0.45)), b = a + g + 30 + rnd(Math.max(1, libre - a - 14));
       const arriba = rnd(2) === 0;
@@ -548,6 +557,17 @@ export function juegos4(K) {
       c.fillStyle = h.estado === "ok" ? "#7ed957" : h.estado === "mal" ? "#ff8a8a" : "#fff"; c.strokeStyle = B; c.lineWidth = 2; c.fillRect(cx - w / 2, cy - 15, w, 30); c.strokeRect(cx - w / 2, cy - 15, w, 30);
       c.fillStyle = B; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(h.txt, cx, cy + 1); if (h.estado === "mal") c.fillRect(cx - tw / 2 - 2, cy, tw + 4, 2);
     };
+    const ABC = "abcdefghijklmnñopqrstuvwxyz", QW = "qwertyuiopasdfghjklñzxcvbnm";
+    const suelo = () => {
+      const h = H - SUE, tira = (paso, pinta) => { const k0 = Math.floor(scroll / paso); for (let k = k0; (k - k0) * paso - (scroll % paso) < W; k++) pinta((k - k0) * paso - (scroll % paso), k); };
+      c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = 2; c.strokeStyle = B;
+      if (O.suelo === "tipos") { c.fillStyle = "#6b4a2b"; c.fillRect(0, SUE, W, h); tira(26, (x, k) => { c.fillStyle = k % 2 ? "#d9dce1" : "#c3c7ce"; c.fillRect(x + 1, SUE + 3, 24, h - 3); c.strokeRect(x + 1, SUE + 3, 24, h - 3); c.fillStyle = B; c.font = `700 17px Georgia, "Times New Roman", serif`; c.fillText(ABC[k % 27], x + 13, SUE + 3 + (h - 3) / 2 + 1); }); }
+      else if (O.suelo === "pauta") { c.fillStyle = "#fff"; c.fillRect(0, SUE, W, h); c.fillStyle = "#58a6ff"; c.fillRect(0, SUE + 8, W, 1); c.fillRect(0, SUE + 22, W, 1); tira(24, (x, k) => { c.fillStyle = "#1b2a6b"; c.font = `italic 600 19px "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive`; c.fillText(ABC[k % 27], x + 12, SUE + 14); }); }
+      else if (O.suelo === "lomos") { const LC = ["#7a1f2b", "#1b2a6b", "#1f5a3a"]; tira(34, (x, k) => { c.fillStyle = LC[k % 3]; c.fillRect(x, SUE, 34, h); c.strokeRect(x, SUE, 34, h); c.fillStyle = "#ffd84d"; c.fillRect(x + 4, SUE + 5, 26, 2); c.fillRect(x + 4, SUE + h - 6, 26, 2); c.font = `700 14px Georgia, "Times New Roman", serif`; c.fillText(ABC[k % 27].toUpperCase(), x + 17, SUE + h / 2 + 1); }); }
+      else if (O.suelo === "teclas") { c.fillStyle = "#3a3d44"; c.fillRect(0, SUE, W, h); tira(30, (x, k) => { c.beginPath(); c.arc(x + 15, SUE + h / 2 + 1, 12, 0, 6.3); c.fillStyle = "#111"; c.fill(); c.strokeStyle = "#e8e2d0"; c.stroke(); c.fillStyle = "#fff"; c.font = `700 13px "P10", system-ui, sans-serif`; c.fillText(QW[k % 27].toUpperCase(), x + 15, SUE + h / 2 + 2); }); c.strokeStyle = B; }
+      else { c.fillStyle = "#ffd84d"; c.fillRect(0, SUE, W, h); c.fillStyle = B; for (let x = -(scroll % 10); x < W; x += 10) c.fillRect(x, SUE, 1, Math.round((x + scroll) / 10) % 5 === 0 ? 12 : 6); }
+      c.fillStyle = B; c.fillRect(0, SUE, W, 2);
+    };
     const dibuja = () => {
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
       // fondo: nubes de papel o renglones
@@ -560,12 +580,12 @@ export function juegos4(K) {
           c.fillStyle = "#ffe600"; c.fillRect(o.x + 4, SUE - 84, 104, 46); c.strokeRect(o.x + 4, SUE - 84, 104, 46);
           c.fillStyle = B; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `800 15px "P10", system-ui, sans-serif`; c.fillText(`Pantalla ${o.n}`, o.x + 56, SUE - 68); c.font = `700 11px system-ui, sans-serif`; c.fillText(frases && !ctx ? "frases" : famDe(o.n)[1], o.x + 56, SUE - 50);
         } else {
-          const [h1, h2] = o.hs; solido(o, -4, h1.y, 0); solido(o, h1.y + o.g, h2.y, 1); solido(o, h2.y + o.g, SUE, 2); nota(o, h1); nota(o, h2);
+          let y0 = -4; o.hs.forEach((h, i) => { solido(o, y0, h.y, i ? 1 : 0); y0 = h.y + o.g; }); solido(o, y0, SUE, 2); o.hs.forEach((h) => nota(o, h));
         }
       }
       for (const g of gotas) { c.beginPath(); c.moveTo(g.x, g.y - 11); c.bezierCurveTo(g.x + 12, g.y + 2, g.x + 6, g.y + 11, g.x, g.y + 11); c.bezierCurveTo(g.x - 6, g.y + 11, g.x - 12, g.y + 2, g.x, g.y - 11); c.fillStyle = "#1b2a6b"; c.fill(); c.strokeStyle = B; c.lineWidth = 1.5; c.stroke(); }
-      // suelo: una regla que corre
-      c.fillStyle = "#ffd84d"; c.fillRect(0, SUE, W, H - SUE); c.fillStyle = B; c.fillRect(0, SUE, W, 2); for (let x = -(scroll % 10); x < W; x += 10) c.fillRect(x, SUE, 1, Math.round((x + scroll) / 10) % 5 === 0 ? 12 : 6);
+      // suelo: una regla que corre o, con O.suelo, algo más de lengua (tipos de imprenta, pauta, lomos de diccionario, teclas)
+      suelo();
       // jugador
       for (const e of estela) { c.globalAlpha = e.t; c.fillStyle = O.jugador === "pluma" && !noche ? "#1b2a6b" : O.tema === "tarde" ? "#ff7a00" : "#fff"; c.beginPath(); c.arc(e.x, e.y, 2.5, 0, 6.3); c.fill(); } c.globalAlpha = 1;
       if (inmune > 0 && Math.floor(G.t * 12) % 2) return;
@@ -592,7 +612,7 @@ export function juegos4(K) {
         if (dentro && !h && !o.chocada && inmune <= 0) { o.chocada = true; golpe("¡Choque!"); }
         if (!o.hecha && o.x + CW / 2 < bx) {
           o.hecha = true; hechas++; const hh = h || o.hs.slice().sort((p, q) => Math.abs(p.y + o.g / 2 - y) - Math.abs(q.y + o.g / 2 - y))[0];
-          const fallo = () => (frases ? fFr(o.f, 1 - o.f.a) : fPar(o.p));
+          const fallo = () => (frases ? fFr(o.f, hh.oi > 0 ? hh.oi : 1 - o.f.a) : fPar(o.p));
           if (hh.ok) { hh.estado = "ok"; G.bien(1, bx + 20, y - 20); } else { hh.estado = "mal"; o.hs.find((q) => q.ok).estado = "ok"; if (o.chocada) G.fallos.push(fallo()); else { G.mal(fallo(), bx + 20, y - 20); inmune = 0.8; } }
           if (cab && !G.acabado) { const bien = o.hs.find((q) => q.ok).txt; if (frases) ponFrase(fraseHTML(o.f, o.f.a), hh.ok ? "v5ok" : "v5mal", 1.5); else ponFrase(hh.ok ? `Bien: <b>${escH(bien)}</b>` : `No: se escribe <b>${escH(bien)}</b>. ${escH(regla(o.p.c))}`, hh.ok ? "v5ok" : "v5mal", hh.ok ? 1 : 2.4); }
         }
@@ -1707,6 +1727,46 @@ export function juegos4(K) {
       ej: "Oleada 1, la hache: tocas «aver» y el lápiz dispara en diagonal sin moverse de su refugio tras la regla.",
       novedad: "El disparo ya no mueve el lápiz (antes se iba debajo de la palabra y te podían dar), el lápiz no comparte color con las palabras y hay una goma que cae para limpiar borrones.",
       run: marcianosRun(false),
+    },
+    {
+      id: "vuelo14", nuevo: 4, color: true, f: "2026-12-12t", h: "14:21", vidas: 3, alto: 470, n: "Avión de papel: tres huecos y teclas", mec: "Vuelo entre columnas, por pantallas", tema: "la hache, b y v, las tildes, g y j, ll e y: la palabra dentro de su frase",
+      desc: "Como Vuelo 10, con otro suelo: una fila de teclas de máquina de escribir.",
+      partes: [["El avión de papel", "Eres tú. Cada toque es un aleteo."], ["Las columnas de lápices", "Tienen dos o tres huecos, cada uno con una forma de la palabra que falta en la frase. Solo una está bien escrita."], ["La franja de arriba", "La frase de la columna que viene, con un hueco."], ["El suelo", "Teclas de máquina de escribir. Si lo tocas, pierdes una vida."]],
+      ej: "Franja: «El ___ llegó tarde.». En la columna, «camion», «camión» y «camíon»: pasas por «camión».",
+      novedad: "Sale de Vuelo 10: el suelo es una fila de teclas de máquina de escribir.",
+      run: vueloRun({ ctrl: "aleteo", jugador: "avion", tema: "dia", datos: "contexto", marco: true, tres: true, suelo: "teclas" }),
+    },
+    {
+      id: "vuelo13", nuevo: 4, color: true, f: "2026-12-12s", h: "14:21", vidas: 3, alto: 470, n: "Avión de papel: tres huecos y diccionario", mec: "Vuelo entre columnas, por pantallas", tema: "la hache, b y v, las tildes, g y j, ll e y: la palabra dentro de su frase",
+      desc: "Como Vuelo 10, con otro suelo: los lomos de los tomos de un diccionario, de la A a la Z.",
+      partes: [["El avión de papel", "Eres tú. Cada toque es un aleteo."], ["Las columnas de lápices", "Tienen dos o tres huecos, cada uno con una forma de la palabra que falta en la frase. Solo una está bien escrita."], ["La franja de arriba", "La frase de la columna que viene, con un hueco."], ["El suelo", "Los lomos de un diccionario por tomos, de la A a la Z. Si lo tocas, pierdes una vida."]],
+      ej: "Franja: «El ___ llegó tarde.». En la columna, «camion», «camión» y «camíon»: pasas por «camión».",
+      novedad: "Sale de Vuelo 10: el suelo son los lomos de un diccionario por tomos.",
+      run: vueloRun({ ctrl: "aleteo", jugador: "avion", tema: "dia", datos: "contexto", marco: true, tres: true, suelo: "lomos" }),
+    },
+    {
+      id: "vuelo12", nuevo: 4, color: true, f: "2026-12-12r", h: "14:21", vidas: 3, alto: 470, n: "Avión de papel: tres huecos y cuaderno", mec: "Vuelo entre columnas, por pantallas", tema: "la hache, b y v, las tildes, g y j, ll e y: la palabra dentro de su frase",
+      desc: "Como Vuelo 10, con otro suelo: una pauta de cuaderno con el abecedario escrito a mano.",
+      partes: [["El avión de papel", "Eres tú. Cada toque es un aleteo."], ["Las columnas de lápices", "Tienen dos o tres huecos, cada uno con una forma de la palabra que falta en la frase. Solo una está bien escrita."], ["La franja de arriba", "La frase de la columna que viene, con un hueco."], ["El suelo", "Una pauta de cuaderno con el abecedario escrito a mano. Si lo tocas, pierdes una vida."]],
+      ej: "Franja: «El ___ llegó tarde.». En la columna, «camion», «camión» y «camíon»: pasas por «camión».",
+      novedad: "Sale de Vuelo 10: el suelo es una pauta de cuaderno con el abecedario.",
+      run: vueloRun({ ctrl: "aleteo", jugador: "avion", tema: "dia", datos: "contexto", marco: true, tres: true, suelo: "pauta" }),
+    },
+    {
+      id: "vuelo11", nuevo: 4, color: true, f: "2026-12-12q", h: "14:21", vidas: 3, alto: 470, n: "Avión de papel: tres huecos y tipos de imprenta", mec: "Vuelo entre columnas, por pantallas", tema: "la hache, b y v, las tildes, g y j, ll e y: la palabra dentro de su frase",
+      desc: "Como Vuelo 10, con otro suelo: una fila de tipos de imprenta, las piezas de metal con una letra cada una.",
+      partes: [["El avión de papel", "Eres tú. Cada toque es un aleteo."], ["Las columnas de lápices", "Tienen dos o tres huecos, cada uno con una forma de la palabra que falta en la frase. Solo una está bien escrita."], ["La franja de arriba", "La frase de la columna que viene, con un hueco."], ["El suelo", "Tipos de imprenta: piezas de metal con una letra cada una. Si lo tocas, pierdes una vida."]],
+      ej: "Franja: «El ___ llegó tarde.». En la columna, «camion», «camión» y «camíon»: pasas por «camión».",
+      novedad: "Sale de Vuelo 10: el suelo es una fila de tipos de imprenta.",
+      run: vueloRun({ ctrl: "aleteo", jugador: "avion", tema: "dia", datos: "contexto", marco: true, tres: true, suelo: "tipos" }),
+    },
+    {
+      id: "vuelo10", nuevo: 4, color: true, f: "2026-12-12p", h: "14:21", vidas: 3, alto: 470, n: "Avión de papel: a veces tres huecos", mec: "Vuelo entre columnas, por pantallas", tema: "la hache, b y v, las tildes, g y j, ll e y: la palabra dentro de su frase",
+      desc: "Sale de Vuelo 9. Las columnas ya no tienen siempre dos huecos: muchas traen tres, con una forma bien escrita y dos faltas, así que hay que elegir camino entre tres. La pantalla de las tildes es casi toda de tres huecos.",
+      partes: [["El avión de papel", "Eres tú. Cada toque es un aleteo."], ["Las columnas de lápices", "Tienen dos o tres huecos, cada uno con una forma de la palabra que falta en la frase. Solo una está bien escrita."], ["La franja de arriba", "La frase de la columna que viene, con un hueco."], ["El suelo", "La regla de siempre. Si lo tocas, pierdes una vida."]],
+      ej: "Franja: «El ___ llegó tarde.». En la columna, «camion», «camión» y «camíon»: pasas por «camión».",
+      novedad: "Sale de Vuelo 9: columnas de tres huecos (una forma buena y dos faltas) mezcladas con las de dos, y pantalla de tildes.",
+      run: vueloRun({ ctrl: "aleteo", jugador: "avion", tema: "dia", datos: "contexto", marco: true, tres: true }),
     },
     {
       id: "vuelo9", nuevo: 4, color: true, f: "2026-12-12f", h: "10:40", vidas: 3, alto: 420, n: "Avión de papel, con frase de contexto", mec: "Vuelo entre columnas, por pantallas", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
