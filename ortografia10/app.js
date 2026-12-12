@@ -2349,12 +2349,8 @@ function objetivoHTML(hoy) {
 }
 // Panel de seguimiento: lo publicado que falta por revisar y lo ya revisado.
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-<<<<<<< HEAD
 const fechaLarga = (f) => { const [, m, d] = f.slice(0, 10).split("-").map(Number); return `${d} de ${MESES[m - 1]}`; };
-=======
-const fechaLarga = (f) => { const [, m, d] = f.split("-").map(Number); return `${d} de ${MESES[m - 1]}`; };
 let segDatos = SEGUIMIENTO, segMirado = 0;
->>>>>>> origin/main
 function seguimientoHTML() {
   const item = (x) => `<li><div class="seg-meta"><b>${esc(x.ap)}</b><span>${fechaLarga(x.f)}</span></div><div class="seg-t">${esc(x.t)}</div>${x.d ? `<div class="seg-d">${esc(x.d)}</div>` : ""}${x.url && x.est !== "revisado" ? `<a class="seg-a" href="${esc(x.url)}">Abrir para revisar</a>` : ""}</li>`;
   const pend = segDatos.filter((x) => x.est !== "revisado"), hechas = segDatos.filter((x) => x.est === "revisado");
@@ -2564,7 +2560,7 @@ function juegosVista() {
   const fila = (f) => {
     const mejor = f.vers.map((j) => [v["juego:" + j.id] || 0, j]).sort((a, b) => b[0] - a[0])[0];
     return `<button class="jfam" data-fam="${f.id}"><span class="jfam-n">${esc(f.n)}${f.f === FAMILIAS[0].f ? ` <span class="jdest" style="background:#ffe600">revisado</span>` : ""}</span>
-      <span class="jfam-s">${f.de ? `Mecánica de <i>${esc(f.de)}</i>. ` : ""}${f.vers.length === 1 ? "Una versión" : `${f.vers.length} versiones`}. Última revisión: ${fechaLarga(f.f)}.${mejor[0] > 0 ? ` Tu preferida: ${esc(mejor[1].n)} (${mejor[0]} de 5).` : ""}</span></button>`;
+      <span class="jfam-s">${f.de ? `Mecánica de <i>${esc(f.de)}</i>. ` : ""}${f.vers.length === 1 ? "Una versión" : `${f.vers.length} versiones`}. Última revisión: ${fechaLarga(f.f)}.${mejor[0] > 0 ? ` Tu preferida: ${esc(etiqueta(mejor[1]))} (${mejor[0]} de 5).` : ""}</span></button>`;
   };
   $main.innerHTML = `
     <h2>Juegos</h2>
@@ -2574,12 +2570,14 @@ function juegosVista() {
   $main.querySelector("#jsnd").onclick = () => { sonidoActivo(!sonidoActivo()); juegosVista(); };
   $main.querySelectorAll("[data-fam]").forEach((b) => b.onclick = () => { famAbierta = b.dataset.fam; juegosVista(); scrollTo(0, 0); });
 }
+// Nombre corto y numerado de una versión dentro de su juego: «Vuelo 1», «Vuelo 2»… (la 1 es la más antigua).
+function etiqueta(j) { const f = familiaDe(j.id); if (!f) return j.n; return f.vers.length === 1 ? f.n : `${f.n} ${f.vers.length - f.vers.indexOf(j)}`; }
 // Menú de arriba mientras se juega: Juegos / el juego / la versión, y las demás versiones a un toque.
 function migas(j) {
   const f = familiaDe(j.id); if (!f) return "";
   const v = votos(), otras = f.vers.filter((x) => x.id !== j.id && v["juego:" + x.id] !== -1);
-  return `<nav class="jmigas"><div class="jmigas-1"><span><button data-mg="lista">Juegos</button> / <button data-mg="fam">${esc(f.n)}</button> / <b>${esc(j.n)}</b></span><button id="jdesc">Descartar idea</button></div>
-    ${otras.length ? `<div class="jmigas-v"><span>Otras versiones:</span>${otras.map((x) => `<button data-mgj="${x.id}">${esc(x.n)}</button>`).join("")}</div>` : ""}</nav>`;
+  return `<nav class="jmigas"><div class="jmigas-1"><span><button data-mg="lista">Juegos</button> / <button data-mg="fam">${esc(f.n)}</button> / <b>${esc(etiqueta(j))}</b></span><button id="jdesc">Descartar idea</button></div>
+    ${otras.length ? `<div class="jmigas-v"><span>Otras versiones:</span>${otras.map((x) => `<button data-mgj="${x.id}">${esc(etiqueta(x))}</button>`).join("")}</div>` : ""}</nav>`;
 }
 function enganchaMigas() {
   $main.querySelectorAll("[data-mg]").forEach((b) => b.onclick = () => { jAbierto = null; if (b.dataset.mg === "lista") famAbierta = null; juegosVista(); scrollTo(0, 0); });
@@ -2589,8 +2587,8 @@ function panelJuego(id) {
   const f = FAMILIAS.find((x) => x.id === id); if (!f) { famAbierta = null; return juegosVista(); }
   const v = votos(), voto = (j) => v["juego:" + j.id] || 0;
   const tarjeta = (j, i) => `<div class="tarjeta ${voto(j) > 0 ? "like" : voto(j) === -1 ? "dislike" : ""}">
-      <div class="orig">Versión ${f.vers.length - i}, del ${fechaLarga(fechaJuego(j))}</div>
-      <h3>${esc(j.n)}${j.color ? ` <span class="jdest" style="background:#ffe600">en color</span>` : ""}</h3>
+      <h3>${esc(etiqueta(j))}${j.color ? ` <span class="jdest" style="background:#ffe600">en color</span>` : ""}</h3>
+      <div class="orig">${esc(j.n)}, del ${fechaLarga(fechaJuego(j))}</div>
       ${j.novedad ? `<p><b>Qué cambia:</b> ${esc(j.novedad)}</p>` : ""}
       <p>${esc(j.desc)}</p><p class="ej">Ejemplo: ${esc(j.ej)}</p>
       <p class="orig">Practica: ${esc(temaFrase(j.tema))}</p>
@@ -2619,7 +2617,7 @@ function abrirJuego(id) {
 // «Descartar idea»: la versión pasa a la sección «Descartados», al final del panel de su juego.
 function descartarJuego(j) {
   if ((votos()["juego:" + j.id] || 0) !== -1) votar("juego:" + j.id, "down");
-  jAbierto = null; juegosVista(); scrollTo(0, 0); toast(`«${j.n}» pasa a Descartados`);
+  jAbierto = null; juegosVista(); scrollTo(0, 0); toast(`${etiqueta(j)} pasa a Descartados`);
 }
 function resultadoJuego(j, r) {
   const rec = recJ(j.id), nuevo = r.puntos > rec; if (nuevo) ls.set("jrec." + j.id, r.puntos);

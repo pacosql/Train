@@ -11,6 +11,22 @@ import { explicarTilde, quitarTildes } from "./silabas.js";
 const CSS = `
 .jz.t4 canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
 .f-pizarra4 { background: radial-gradient(ellipse at 30% 20%, #2f5c4d, #1f4035) !important; }
+.v5cab { border: 2px solid #000; border-bottom: 0; background: #fff; }
+.v5top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; background: #111; color: #fff; font-family: "P10", var(--sans); font-weight: 800; font-size: 15px; }
+.v5top > span { display: inline-flex; align-items: center; gap: 5px; transform-origin: 50% 50%; }
+.v5vid small { font: 700 12px var(--sans); margin-right: 2px; }
+.v5vid i { width: 15px; height: 15px; background: #ff5a5f; border: 2px solid #fff; border-radius: 50% !important; display: inline-block; }
+.v5vid i.v5no { background: transparent; border-style: dashed; opacity: .6; }
+.v5vid i.v5pierde { animation: v5pierde .7s ease; }
+@keyframes v5pierde { 0% { background: #ff5a5f; transform: scale(2.2); } 30% { transform: scale(1.4) translateX(-4px); } 50% { transform: scale(1.4) translateX(4px); } 100% { transform: none; } }
+.v5pop { animation: v5pop .6s ease; }
+@keyframes v5pop { 0% { transform: scale(1); } 30% { transform: scale(1.45); color: #ffe600; } 100% { transform: scale(1); } }
+.v5frase { min-height: 62px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px 12px; font-size: 18px; font-weight: 700; line-height: 1.25; border-top: 2px solid #000; border-bottom: 2px solid #000; }
+.v5frase div, .v5frase { text-wrap: balance; }
+.v5frase u { text-decoration: none; border-bottom: 3px solid #000; }
+.v5frase.v5ok { background: #7ed957; } .v5frase.v5mal { background: #ff8a8a; }
+.v5frase.v5pop { animation: v5fr .5s ease; }
+@keyframes v5fr { 0% { transform: scale(1); } 35% { transform: scale(1.04); } 100% { transform: scale(1); } }
 .m4halo { width: 60px; height: 92px; border: 3px dashed #58c7ff; border-radius: 30px !important; z-index: 2; pointer-events: none; }
 .m4goma { width: 28px; height: 18px; border: 2px solid #111; border-radius: 4px !important; background: linear-gradient(90deg, #ff9ecb 0 50%, #58c7ff 50%); z-index: 3; box-shadow: 0 0 0 3px rgba(255,255,255,.8); }
 .f-cuaderno4 { background: linear-gradient(90deg, transparent 0 30px, #f3a3a3 30px 32px, transparent 32px), linear-gradient(#cfe6f7 1px, transparent 1px) 0 0 / 20px 20px, linear-gradient(90deg, #cfe6f7 1px, transparent 1px) 0 0 / 20px 20px, #fffef8 !important; }
@@ -154,7 +170,7 @@ function tirachinas(G, M, K, cfg) {
 }
 
 export function juegos4(K) {
-  const { tp, hu, bm, parDe, existe, fBM, regla, sonido, rnd, pick, shuffle, clamp, escH } = K;
+  const { tp, hu, bm, parDe, fr, fFr, existe, fBM, regla, sonido, rnd, pick, shuffle, clamp, escH } = K;
   if (typeof document !== "undefined" && !document.getElementById("j4css")) { const st = document.createElement("style"); st.id = "j4css"; st.textContent = CSS; document.head.appendChild(st); }
   const conFisica = (G, f) => { G.regla("Cargando…"); cargaMatter().then((M) => { if (!G.acabado && G.z.isConnected) f(M); }).catch(() => { G.regla("No se ha podido cargar el juego. Comprueba la conexión."); }); };
   // Palabra con tilde o sin ella, con límites de tamaño.
@@ -350,26 +366,53 @@ export function juegos4(K) {
   // Vuelo por pantallas (familia de «Vuelo»). Cada pantalla son cuatro columnas de una regla y empieza con un cartel.
   // modo "avion": un toque, un aleteo. modo "pluma": mantener pulsado para subir y soltar para bajar.
   const COLS4 = ["#ffc914", "#58c7ff", "#ff9ecb", "#76b041", "#8f5bd6"];
+  // Con opciones (objeto): ctrl "aleteo" o "pulsado"; datos "palabras" o "frases"; tema "dia", "tarde" o "noche";
+  // jugador "avion", "pluma" o "pajarita"; marco: la frase, la pantalla y las vidas van dentro del marco del juego.
   const vueloRun = (modoV) => (G) => {
-    const { W, H } = G, pluma = modoV === "pluma", SUE = H - 22, bx = Math.round(W * 0.22), CW = 86, SEP = 290, POR = 4;
-    G.z.classList.add("jcolor"); G.z.style.background = pluma ? "#fff4d6" : "#dff3ff"; G.ctl.innerHTML = ""; G.el.querySelector(".jregla").style.minHeight = "46px";
+    const O = typeof modoV === "string" ? { ctrl: modoV === "pluma" ? "pulsado" : "aleteo", jugador: modoV === "pluma" ? "pluma" : "avion", tema: modoV === "pluma" ? "papel" : "dia", datos: "palabras", gotas: modoV === "pluma" } : modoV;
+    const frases = O.datos === "frases", noche = O.tema === "noche";
+    const { W, H } = G, pluma = O.ctrl === "pulsado", SUE = H - 22, bx = Math.round(W * 0.22), CW = 86, SEP = frases ? 340 : 290, POR = 4;
+    G.z.classList.add("jcolor"); G.z.style.background = { papel: "#fff4d6", dia: "#dff3ff", tarde: "#ffe3cc", noche: "#1d2a55" }[O.tema]; G.ctl.innerHTML = ""; G.el.querySelector(".jregla").style.minHeight = "46px";
+    // Marco: cabecera propia (pantalla, puntos, vidas) y sección de la frase, pegadas al campo.
+    let cab = null, vidasAntes = G.vidas, ptsAntes = 0, fraseHasta = 0;
+    const pop = (el) => { el.classList.remove("v5pop"); void el.offsetWidth; el.classList.add("v5pop"); };
+    const ponFrase = (html, cls = "", seg = 0) => { if (!cab) return G.regla(html.replace(/<[^>]+>/g, "")); const f = cab.querySelector(".v5frase"); f.innerHTML = html; f.className = "v5frase " + cls; if (cls) pop(f); fraseHasta = seg ? G.t + seg : 0; };
+    const ponPantalla = (n) => { if (!cab) return; const e = cab.querySelector(".v5pant"); e.textContent = `Pantalla ${n}`; if (n > 1) pop(e); };
+    if (O.marco) {
+      G.el.querySelector(".jhud").style.display = "none"; G.el.querySelector(".jregla").style.display = "none";
+      cab = document.createElement("div"); cab.className = "v5cab"; cab.innerHTML = `<div class="v5top"><span class="v5pant">Pantalla 1</span><span class="v5pts">0 puntos</span><span class="v5vid"><small>Vidas</small><i></i><i></i><i></i></span></div><div class="v5frase"></div>`;
+      G.el.insertBefore(cab, G.z); G.z.style.borderTop = "0";
+      const hud0 = G.hud;
+      G.hud = () => {
+        hud0(); const pts = cab.querySelector(".v5pts"); pts.textContent = `${G.puntos} ${G.puntos === 1 ? "punto" : "puntos"}`; if (G.puntos !== ptsAntes) { ptsAntes = G.puntos; pop(pts); }
+        const is = [...cab.querySelectorAll(".v5vid i")]; is.forEach((e, k) => e.classList.toggle("v5no", k >= G.vidas));
+        if (G.vidas < vidasAntes) { const e = is[G.vidas]; if (e) { e.classList.remove("v5pierde"); void e.offsetWidth; e.classList.add("v5pierde"); } pop(cab.querySelector(".v5vid")); } vidasAntes = G.vidas;
+      };
+      G.hud();
+    }
+    const frase2 = () => { let f = null; for (let k = 0; k < 300; k++) { f = fr([""]); if (f.o.length === 2 && f.q.length <= 62 && f.o[0] && f.o[1] && f.o.every((o) => o.length <= 10)) return f; } return f; };
+    const fraseHTML = (f, i) => escH(f.q).replace("___", i == null ? `<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>` : `<b>${escH(f.o[i])}</b>`);
+    const pregunta = (o) => { if (!o) return; if (frases) ponFrase(fraseHTML(o.f)); else ponFrase("¿Cuál está bien escrita?"); };
+    const objetivo = () => cosas.find((o) => o.t === "col" && !o.hecha);
     const cv = document.createElement("canvas"), dpr = Math.min(3, window.devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; cv.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;pointer-events:none`; G.z.appendChild(cv);
     const c = cv.getContext("2d");
     let y = H * 0.42, vy = 0, empezado = false, pulsado = false, inmune = 0, cosas = [], sig = W + 60, hechas = 0, pantalla = 0, scroll = 0, gotas = [], estela = [];
     const fPar = (p) => ({ m: p.alt, b: p.w, p: regla(p.c) });
     const famDe = (k) => FAMS[(k - 1) % FAMS.length];
-    const gh = () => Math.max(104, 128 - pantalla * 3), vel = () => Math.min(150, 92 + pantalla * 6);
-    const aleta = () => { if (G.acabado) return; if (!empezado) { empezado = true; G.regla(`Pantalla 1, ${famDe(1)[1]}: pasa por la palabra bien escrita`); } if (!pluma) { vy = -285; sonido(520, 0.04); } };
+    const gh = () => Math.max(104, 128 - pantalla * 3), vel = () => Math.min(150, (frases ? 84 : 92) + pantalla * 6);
+    const aleta = () => { if (G.acabado) return; if (!empezado) { empezado = true; if (cab) pregunta(objetivo()); else G.regla(`Pantalla 1, ${famDe(1)[1]}: pasa por la palabra bien escrita`); } if (!pluma) { vy = -285; sonido(520, 0.04); } };
     G.z.addEventListener("pointerdown", () => { pulsado = true; aleta(); }); G.z.addEventListener("pointerup", () => (pulsado = false)); G.z.addEventListener("pointercancel", () => (pulsado = false));
     G.teclas({ " ": aleta, ArrowUp: aleta });
-    G.regla(pluma ? "Mantén pulsado para subir y suelta para bajar. Toca para empezar" : "Cada toque es un aleteo. Toca para empezar");
+    ponFrase(pluma ? "Mantén pulsado para subir y suelta para bajar. Toca para empezar" : "Cada toque es un aleteo. Toca para empezar");
     const nuevaCol = (x) => {
       const nPant = Math.floor(nCols / POR) + 1; nCols++;
-      let p = parDe(famDe(nPant)[0]); for (let q = 0; q < 40 && Math.max(p.w.length, p.alt.length) > 9; q++) p = parDe(famDe(nPant)[0]);
+      let p = null, f = null;
+      if (frases) f = frase2(); else { p = parDe(famDe(nPant)[0]); for (let q = 0; q < 40 && Math.max(p.w.length, p.alt.length) > 9; q++) p = parDe(famDe(nPant)[0]); }
+      const t1 = frases ? f.o[f.a] : p.w, t2 = frases ? f.o[1 - f.a] : p.alt;
       const g = gh(), libre = SUE - 2 * g - 44, a = 14 + rnd(Math.max(1, libre * 0.45)), b = a + g + 30 + rnd(Math.max(1, libre - a - 14));
       const arriba = rnd(2) === 0;
-      cosas.push({ t: "col", x, p, g, hs: [{ y: a, txt: arriba ? p.w : p.alt, ok: arriba }, { y: Math.min(b, SUE - g - 4), txt: arriba ? p.alt : p.w, ok: !arriba }], color: COLS4[nCols % COLS4.length], nk: nCols, hecha: false });
-      if (pluma && rnd(2)) gotas.push({ x: x + SEP / 2 + 30, y: 60 + rnd(SUE - 140) });
+      cosas.push({ t: "col", x, p, f, g, hs: [{ y: a, txt: arriba ? t1 : t2, ok: arriba }, { y: Math.min(b, SUE - g - 4), txt: arriba ? t2 : t1, ok: !arriba }], color: COLS4[nCols % COLS4.length], nk: nCols, hecha: false });
+      if (O.gotas && rnd(2)) gotas.push({ x: x + SEP / 2 + 30, y: 60 + rnd(SUE - 140) });
     };
     let nCols = 0;
     const genera = () => {
@@ -392,7 +435,7 @@ export function juegos4(K) {
       c.beginPath(); c.moveTo(x + CW / 2 - 7, ty + (puntaAbajo ? -1 : 1) * pt * 0.3); c.lineTo(x + CW / 2, ty); c.lineTo(x + CW / 2 + 7, ty + (puntaAbajo ? -1 : 1) * pt * 0.3); c.closePath(); c.fillStyle = color; c.fill(); c.stroke();
     };
     const libros = (x, y0, y1, k) => { c.lineWidth = 2; c.strokeStyle = B; let yy = y0, i = k; while (yy < y1 - 1) { const h = Math.min(24, y1 - yy); c.fillStyle = LIBROS[i % LIBROS.length]; c.fillRect(x + 4 + (i % 2) * 4, yy, CW - 12, h); c.strokeRect(x + 4 + (i % 2) * 4, yy, CW - 12, h); if (h > 12) { c.fillStyle = "#fff"; c.fillRect(x + 10 + (i % 2) * 4, yy + h - 8, CW - 20, 5); } yy += h; i++; } };
-    const solido = (o, y0, y1, pos) => { if (pluma) return libros(o.x, y0, y1, o.nk); if (pos === 0) lapiz(o.x, y0, y1, o.color, true); else if (pos === 2) lapiz(o.x, y0, y1, o.color, false); else { c.lineWidth = 2; c.strokeStyle = B; c.fillStyle = "#ff9ecb"; c.fillRect(o.x + 6, y0, CW - 12, y1 - y0); c.strokeRect(o.x + 6, y0, CW - 12, y1 - y0); c.fillStyle = "#58c7ff"; c.fillRect(o.x + 6, y0, CW - 12, (y1 - y0) / 2); c.strokeRect(o.x + 6, y0, CW - 12, (y1 - y0) / 2); } };
+    const solido = (o, y0, y1, pos) => { if (O.jugador === "pluma") return libros(o.x, y0, y1, o.nk); if (pos === 0) lapiz(o.x, y0, y1, o.color, true); else if (pos === 2) lapiz(o.x, y0, y1, o.color, false); else { c.lineWidth = 2; c.strokeStyle = B; c.fillStyle = "#ff9ecb"; c.fillRect(o.x + 6, y0, CW - 12, y1 - y0); c.strokeRect(o.x + 6, y0, CW - 12, y1 - y0); c.fillStyle = "#58c7ff"; c.fillRect(o.x + 6, y0, CW - 12, (y1 - y0) / 2); c.strokeRect(o.x + 6, y0, CW - 12, (y1 - y0) / 2); } };
     const nota = (o, h) => {
       const cx = o.x + CW / 2, cy = h.y + o.g / 2; c.font = `800 15px "P10", system-ui, sans-serif`; const tw = c.measureText(h.txt).width, w = Math.max(CW + 6, tw + 16);
       c.fillStyle = h.estado === "ok" ? "#7ed957" : h.estado === "mal" ? "#ff8a8a" : "#fff"; c.strokeStyle = B; c.lineWidth = 2; c.fillRect(cx - w / 2, cy - 15, w, 30); c.strokeRect(cx - w / 2, cy - 15, w, 30);
@@ -401,13 +444,14 @@ export function juegos4(K) {
     const dibuja = () => {
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
       // fondo: nubes de papel o renglones
-      if (pluma) { c.strokeStyle = "#ecd9a8"; c.lineWidth = 1; for (let yy = 30; yy < SUE; yy += 26) { c.beginPath(); c.moveTo(0, yy); c.lineTo(W, yy); c.stroke(); } }
-      else for (let i = 0; i < 5; i++) { const nx = ((i * 170 - scroll * 0.3) % (W + 200) + W + 200) % (W + 200) - 100, ny = 40 + (i * 83) % (SUE - 140); c.fillStyle = "#fff"; c.beginPath(); c.roundRect(nx, ny, 86, 26, 13); c.fill(); c.beginPath(); c.roundRect(nx + 18, ny - 14, 44, 26, 13); c.fill(); }
+      if (O.tema === "papel") { c.strokeStyle = "#ecd9a8"; c.lineWidth = 1; for (let yy = 30; yy < SUE; yy += 26) { c.beginPath(); c.moveTo(0, yy); c.lineTo(W, yy); c.stroke(); } }
+      else if (noche) { c.fillStyle = "#fff"; for (let i = 0; i < 26; i++) { const nx = ((i * 97 - scroll * 0.15) % W + W) % W, ny = (i * 53) % (SUE - 20); c.fillRect(nx, ny, i % 3 ? 2 : 3, i % 3 ? 2 : 3); } c.beginPath(); c.arc(W - 50, 46, 20, 0, 6.3); c.fillStyle = "#ffe600"; c.fill(); }
+      else for (let i = 0; i < 5; i++) { const nx = ((i * 170 - scroll * 0.3) % (W + 200) + W + 200) % (W + 200) - 100, ny = 40 + (i * 83) % (SUE - 140); c.fillStyle = O.tema === "tarde" ? "#fff3e6" : "#fff"; c.beginPath(); c.roundRect(nx, ny, 86, 26, 13); c.fill(); c.beginPath(); c.roundRect(nx + 18, ny - 14, 44, 26, 13); c.fill(); }
       for (const o of cosas) {
         if (o.t === "cartel") {
           c.fillStyle = "#8a5a2b"; c.fillRect(o.x + 52, SUE - 96, 8, 96); c.strokeStyle = B; c.lineWidth = 2; c.strokeRect(o.x + 52, SUE - 96, 8, 96);
           c.fillStyle = "#ffe600"; c.fillRect(o.x, SUE - 150, 112, 58); c.strokeRect(o.x, SUE - 150, 112, 58);
-          c.fillStyle = B; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `800 17px "P10", system-ui, sans-serif`; c.fillText(`Pantalla ${o.n}`, o.x + 56, SUE - 131); c.font = `700 12px system-ui, sans-serif`; c.fillText(famDe(o.n)[1], o.x + 56, SUE - 109);
+          c.fillStyle = B; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `800 17px "P10", system-ui, sans-serif`; c.fillText(`Pantalla ${o.n}`, o.x + 56, SUE - 131); c.font = `700 12px system-ui, sans-serif`; c.fillText(frases ? "frases" : famDe(o.n)[1], o.x + 56, SUE - 109);
         } else {
           const [h1, h2] = o.hs; solido(o, -4, h1.y, 0); solido(o, h1.y + o.g, h2.y, 1); solido(o, h2.y + o.g, SUE, 2); nota(o, h1); nota(o, h2);
         }
@@ -416,10 +460,11 @@ export function juegos4(K) {
       // suelo: una regla que corre
       c.fillStyle = "#ffd84d"; c.fillRect(0, SUE, W, H - SUE); c.fillStyle = B; c.fillRect(0, SUE, W, 2); for (let x = -(scroll % 10); x < W; x += 10) c.fillRect(x, SUE, 1, Math.round((x + scroll) / 10) % 5 === 0 ? 12 : 6);
       // jugador
-      for (const e of estela) { c.globalAlpha = e.t; c.fillStyle = pluma ? "#1b2a6b" : "#fff"; c.beginPath(); c.arc(e.x, e.y, 2.5, 0, 6.3); c.fill(); } c.globalAlpha = 1;
+      for (const e of estela) { c.globalAlpha = e.t; c.fillStyle = O.jugador === "pluma" && !noche ? "#1b2a6b" : O.tema === "tarde" ? "#ff7a00" : "#fff"; c.beginPath(); c.arc(e.x, e.y, 2.5, 0, 6.3); c.fill(); } c.globalAlpha = 1;
       if (inmune > 0 && Math.floor(G.t * 12) % 2) return;
       c.save(); c.translate(bx, y); c.rotate(clamp(vy / 600, -0.5, 0.7)); c.lineWidth = 2; c.strokeStyle = B; c.lineJoin = "round";
-      if (pluma) { c.beginPath(); c.moveTo(-22, 8); c.quadraticCurveTo(-4, -18, 22, -8); c.quadraticCurveTo(6, 10, -22, 8); c.fillStyle = "#58c7ff"; c.fill(); c.stroke(); c.beginPath(); c.moveTo(-26, 10); c.lineTo(20, -7); c.stroke(); c.beginPath(); c.moveTo(-26, 10); c.lineTo(-30, 12); c.lineWidth = 3; c.stroke(); }
+      if (O.jugador === "pajarita") { c.fillStyle = "#ffe600"; c.beginPath(); c.moveTo(-18, 6); c.lineTo(6, 6); c.lineTo(22, -10); c.lineTo(12, 6); c.lineTo(0, 14); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-18, 6); c.lineTo(-26, -6); c.lineTo(-8, 6); c.closePath(); c.fill(); c.stroke(); const al = Math.sin(G.t * 14) * 7; c.beginPath(); c.moveTo(-8, 6); c.lineTo(-2, -16 + al); c.lineTo(8, 6); c.closePath(); c.fillStyle = "#ffb300"; c.fill(); c.stroke(); }
+      else if (O.jugador === "pluma") { c.beginPath(); c.moveTo(-22, 8); c.quadraticCurveTo(-4, -18, 22, -8); c.quadraticCurveTo(6, 10, -22, 8); c.fillStyle = "#58c7ff"; c.fill(); c.stroke(); c.beginPath(); c.moveTo(-26, 10); c.lineTo(20, -7); c.stroke(); c.beginPath(); c.moveTo(-26, 10); c.lineTo(-30, 12); c.lineWidth = 3; c.stroke(); }
       else { c.beginPath(); c.moveTo(22, 0); c.lineTo(-20, -13); c.lineTo(-11, 0); c.lineTo(-20, 11); c.closePath(); c.fillStyle = "#fff"; c.fill(); c.stroke(); c.beginPath(); c.moveTo(22, 0); c.lineTo(-11, 0); c.lineTo(-14, 9); c.stroke(); }
       c.restore();
     };
@@ -434,16 +479,19 @@ export function juegos4(K) {
       for (const g of gotas) { g.x -= dx; if (Math.hypot(g.x - bx, g.y - y) < 24) { g.x = -99; G.puntos += 1; G.hud(); G.texto("+1 tinta", bx, y - 30); sonido(900, 0.05); } } gotas = gotas.filter((g) => g.x > -30);
       for (const o of cosas) {
         o.x -= dx;
-        if (o.t === "cartel") { if (!o.hecha && o.x + 56 < bx) { o.hecha = true; if (o.n > 1) { pantalla = o.n - 1; G.puntos += 2; G.hud(); G.texto(`Pantalla ${o.n}: +2`, W / 2 - 60, H / 2 - 60, "jtgrande"); sonido(780, 0.15); G.regla(`Pantalla ${o.n}, ${famDe(o.n)[1]}: pasa por la palabra bien escrita`); } } continue; }
+        if (o.t === "cartel") { if (!o.hecha && o.x + 56 < bx) { o.hecha = true; if (o.n > 1) { pantalla = o.n - 1; G.puntos += 2; G.hud(); G.texto(`Pantalla ${o.n}: +2`, W / 2 - 60, H / 2 - 60, "jtgrande"); sonido(780, 0.15); if (cab) ponPantalla(o.n); else G.regla(`Pantalla ${o.n}, ${famDe(o.n)[1]}: pasa por la palabra bien escrita`); } } continue; }
         const dentro = bx + 14 > o.x + 8 && bx - 14 < o.x + CW - 8;
         const h = o.hs.find((q) => y > q.y + 6 && y < q.y + o.g - 6);
         if (dentro && !h && !o.chocada && inmune <= 0) { o.chocada = true; golpe("¡Choque!"); }
         if (!o.hecha && o.x + CW / 2 < bx) {
           o.hecha = true; hechas++; const hh = h || o.hs.slice().sort((p, q) => Math.abs(p.y + o.g / 2 - y) - Math.abs(q.y + o.g / 2 - y))[0];
-          if (hh.ok) { hh.estado = "ok"; G.bien(1, bx + 20, y - 20); } else { hh.estado = "mal"; o.hs.find((q) => q.ok).estado = "ok"; if (o.chocada) G.fallos.push(fPar(o.p)); else { G.mal(fPar(o.p), bx + 20, y - 20); inmune = 0.8; } }
+          const fallo = () => (frases ? fFr(o.f, 1 - o.f.a) : fPar(o.p));
+          if (hh.ok) { hh.estado = "ok"; G.bien(1, bx + 20, y - 20); } else { hh.estado = "mal"; o.hs.find((q) => q.ok).estado = "ok"; if (o.chocada) G.fallos.push(fallo()); else { G.mal(fallo(), bx + 20, y - 20); inmune = 0.8; } }
+          if (cab && !G.acabado) { const bien = o.hs.find((q) => q.ok).txt; if (frases) ponFrase(fraseHTML(o.f, o.f.a), hh.ok ? "v5ok" : "v5mal", 1.5); else ponFrase(hh.ok ? `Bien: <b>${escH(bien)}</b>` : `No: se escribe <b>${escH(bien)}</b>. ${escH(regla(o.p.c))}`, hh.ok ? "v5ok" : "v5mal", hh.ok ? 1 : 2.4); }
         }
       }
       cosas = cosas.filter((o) => o.x > -140);
+      if (cab && fraseHasta && G.t > fraseHasta) pregunta(objetivo());
       dibuja();
     });
   };
@@ -668,6 +716,27 @@ export function juegos4(K) {
       ej: "Oleada 1, la hache: tocas «aver» y el lápiz dispara en diagonal sin moverse de su refugio tras la regla.",
       novedad: "El disparo ya no mueve el lápiz (antes se iba debajo de la palabra y te podían dar), el lápiz no comparte color con las palabras y hay una goma que cae para limpiar borrones.",
       run: marcianosRun(false),
+    },
+    {
+      id: "vuelo7", nuevo: 4, color: true, f: "2026-12-12d", vidas: 3, alto: 420, n: "Frases de noche, manteniendo pulsado", mec: "Vuelo entre columnas, con frases", tema: "Tú o tu, a ver o haber, porque o por qué…",
+      desc: "Como Vuelo 2, con frases, pero de noche y con otro control: una pluma que sube mientras mantienes pulsado y baja al soltar. La frase con el hueco está dentro del juego, en su propia franja, y al pasar la columna se completa en verde o en rojo. Arriba, la pantalla, los puntos y las tres vidas, que se mueven cuando cambian.",
+      ej: "Frase: «No sé ___ ha venido». Pasos: «porque» y «por qué». Mantienes pulsado para subir al de «por qué».",
+      novedad: "Sale de Vuelo 2: frases dentro del marco del juego, pantalla y vidas animadas, de noche y con control de mantener pulsado.",
+      run: vueloRun({ ctrl: "pulsado", jugador: "pluma", tema: "noche", datos: "frases", marco: true, gotas: true }),
+    },
+    {
+      id: "vuelo6", nuevo: 4, color: true, f: "2026-12-12c", vidas: 3, alto: 420, n: "Frases al atardecer", mec: "Vuelo entre columnas, con frases", tema: "Tú o tu, a ver o haber, porque o por qué…",
+      desc: "Vuelo 2 en color: un avión de papel al atardecer y, en cada columna, las dos formas que se confunden. La frase con el hueco ya no está fuera, junto a las vidas: tiene su propia franja dentro del juego, centrada, y al pasar la columna se completa en verde si acertaste o en rojo si no. Arriba, en la misma pieza, la pantalla, los puntos y las tres vidas; cuando cambian, se mueven para que se note.",
+      ej: "Frase: «¿Has visto ___ móvil?». Paso de arriba «mí», paso de abajo «mi»: pasas por abajo y la frase se completa en verde.",
+      novedad: "Sale de Vuelo 2: la frase va dentro del marco del juego, con pantalla y vidas animadas, en color y con tres vidas.",
+      run: vueloRun({ ctrl: "aleteo", jugador: "avion", tema: "tarde", datos: "frases", marco: true }),
+    },
+    {
+      id: "vuelo5", nuevo: 4, color: true, f: "2026-12-12b", vidas: 3, alto: 420, n: "Pajarita de papel", mec: "Vuelo entre columnas, con palabras", tema: "Bien o mal escrita, regla a regla",
+      desc: "Vuelo 1 en color: una pajarita de papel amarilla entre lápices. Cada columna tiene dos formas de una palabra y hay que pasar por la bien escrita. La franja de dentro del juego te dice al momento si acertaste y, si no, cómo se escribe y por qué. Arriba, en la misma pieza, la pantalla, los puntos y las tres vidas; cuando cambian, se mueven para que se note. Cada cuatro columnas hay cartel de pantalla nueva, con su regla.",
+      ej: "Arriba «hierba», abajo «ierba». Pasas por arriba y la franja se pone verde: «Bien: hierba».",
+      novedad: "Sale de Vuelo 1: la explicación va dentro del marco del juego, con pantalla y vidas animadas, en color y con tres vidas.",
+      run: vueloRun({ ctrl: "aleteo", jugador: "pajarita", tema: "dia", datos: "palabras", marco: true }),
     },
     {
       id: "vuelo4", nuevo: 4, color: true, f: "2026-12-12", vidas: 3, alto: 460, n: "Vuelo: la pluma", mec: "Vuelo entre columnas, manteniendo pulsado", tema: "Bien o mal escrita, regla a regla",
