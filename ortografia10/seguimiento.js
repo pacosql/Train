@@ -11,6 +11,12 @@
 //   url enlace relativo a ortografia10/ para ir a revisarlo
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", ap: "Portada", est: "revisa",
+    t: "El logo de arriba a la izquierda lleva a esta portada",
+    d: "Desde la App, la App 2 e Instagram, al tocar el logo vuelves aquí, donde está este panel. Pruébalo desde cada una.",
+    url: "app/",
+  },
+  {
     f: "2026-12-12", ap: "Juegos: Tirachinas", est: "revisa",
     t: "Tirachinas 8 y 9: la palabra dentro de una frase y sin canasta",
     d: "Frase, pantalla, puntos y vidas dentro del juego. «Sin tilde»: en el 8, darle a una goma de borrar; en el 9, lanzar la tilde fuera por el margen derecho. «Descartar idea» abre ya otra versión del mismo juego. En Vuelo 4 y 7, cada toque salta como en Vuelo 3.",
@@ -86,7 +92,7 @@ export const SEGUIMIENTO = [
     f: "2026-12-12", ap: "Juegos: Tirachinas", est: "revisado",
   },
   {
-    f: "2026-12-12", ap: "Portada", est: "revisa",
+    f: "2026-12-12", ap: "Portada", est: "revisado",
     t: "Botón «Refrescar» en el panel de seguimiento",
     d: "Recarga la página sin caché para que aparezca lo último publicado, sin tener que pulsar Ctrl + F5. Además, el panel busca entradas nuevas por su cuenta al abrir la portada.",
     url: "./",
