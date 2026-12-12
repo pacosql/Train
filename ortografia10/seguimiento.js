@@ -11,6 +11,12 @@
 //   url enlace relativo a ortografia10/ para ir a revisarlo
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", ap: "Instagram", est: "revisa",
+    t: "Filtros que se combinan",
+    d: "Ya puedes marcar a la vez varios apartados (Reels, Stories, Post, Imitar, Firma o «Todo») y varias series, por ejemplo Reels y Post de «Cómo se hizo».",
+    url: "instagram/",
+  },
+  {
     f: "2026-12-12", ap: "Portada", est: "revisa",
     t: "Panel de seguimiento",
     d: "Este panel. Aquí aparece cada mejora en cuanto se publica, con el enlace para revisarla.",

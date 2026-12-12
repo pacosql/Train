@@ -135,8 +135,11 @@ function maqueta(idea, sec, play) {
 
 // ------------------------------------------------------------ vista
 const veredicto = (v) => v >= 9 ? "Muy viral" : v >= 7 ? "Viral" : v >= 6 ? "Puede funcionar" : "No es viral, pero da fondo a la cuenta";
-let tab = ls.get("igtab", "reels"), filtro = null, serie = "";
-if (!SECC[tab]) tab = "reels";
+// Apartados y series se pueden combinar: varios marcados a la vez.
+let filtro = null;
+const tabs = new Set(ls.get("igtabs", [ls.get("igtab", "reels")]).filter((k) => SECC[k]));
+if (!tabs.size) tabs.add("reels");
+const series = new Set();
 
 const nomSerieDe = (idea) => SERIES.find(([k]) => k === idea.serie)[1];
 function tarjeta(idea, sec) {
@@ -209,33 +212,41 @@ const LEGAL = `<details class="legal"><summary>Antes de publicar: once normas pa
 </details>`;
 
 function pintar() {
-  const v = votos(), sec = SECC[tab];
+  const v = votos(), secs = Object.entries(SECC).filter(([k]) => tabs.has(k)).map(([, s]) => s);
   const de = (l) => ({ sin: l.filter((i) => !v[i.id]), nuevas: l.filter((i) => i.t2), si: l.filter((i) => v[i.id] > 0), no: l.filter((i) => v[i.id] < 0), todas: l });
-  const g = de(sec.lista);
-  if (!filtro || !g[filtro]) filtro = g.sin.length ? "sin" : "si";
-  const total = de(TODAS);
-  const lista = g[filtro].filter((i) => !serie || i.serie === serie).sort((a, b) => b.v - a.v);
+  const secDe = new Map(); for (const s of secs) for (const i of s.lista) secDe.set(i, s);
+  const g = de(secs.flatMap((s) => s.lista));
+  if (!filtro || !g[filtro] || (filtro === "nuevas" && !g.nuevas.length)) filtro = g.sin.length ? "sin" : "si";
+  const total = de(TODAS), todo = tabs.size === Object.keys(SECC).length;
+  const lista = g[filtro].filter((i) => !series.size || series.has(i.serie)).sort((a, b) => b.v - a.v);
   const y = scrollY;
   $main.innerHTML = `
     <h1>Instagram</h1>
     <p class="sub">${IDEAS.length} ideas para la cuenta de Instagram de Ortografía10 (@ortografia10app), ordenadas de más a menos virales, ${REFS.length} cuentas conocidas para imitar y ${FIRMA.length} opciones de firma. En cada idea te digo si la veo viral y por qué. Clasifícalas con «Me gusta» o «No me gusta». Te quedan ${total.sin.length} por clasificar; te gustan ${total.si.length} y has descartado ${total.no.length}.</p>
     ${LEGAL}
-    <nav class="tabs">${Object.entries(SECC).map(([k, s]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${s.n}<small>${de(s.lista).sin.length} por clasificar</small></button>`).join("")}</nav>
+    <p class="ayuda">Puedes marcar varios apartados y varias series a la vez.</p>
+    <nav class="tabs"><button data-tab="*" class="${todo ? "on" : ""}">Todo<small>${total.sin.length} por clasificar</small></button>${Object.entries(SECC).map(([k, s]) => `<button data-tab="${k}" class="${tabs.has(k) ? "on" : ""}" aria-pressed="${tabs.has(k)}">${s.n}<small>${de(s.lista).sin.length} por clasificar</small></button>`).join("")}</nav>
     <div class="pegado">
       <div class="filtros">${[["sin", "Por clasificar"], ["nuevas", "Nuevas del 10 de diciembre"], ["si", "Me gustan"], ["no", "No me gustan"], ["todas", "Todas"]].filter(([k]) => k !== "nuevas" || g.nuevas.length).map(([k, n]) => `<button data-f="${k}" class="${filtro === k ? "on" : ""}">${n} (${g[k].length})</button>`).join("")}</div>
-      <div class="filtros fino" ${sec.firma ? "hidden" : ""}>${SERIES.map(([k, n]) => { const c = g[filtro].filter((i) => !k || i.serie === k).length; return `<button data-s="${k}" class="${serie === k ? "on" : ""}">${n} (${c})</button>`; }).join("")}</div>
+      <div class="filtros fino">${SERIES.map(([k, n]) => { const c = g[filtro].filter((i) => !k || i.serie === k).length; return `<button data-s="${k}" class="${(k ? series.has(k) : !series.size) ? "on" : ""}">${n} (${c})</button>`; }).join("")}</div>
     </div>
-    <p class="formato">${sec.formato}</p>
-    ${lista.length ? lista.map((i) => tarjeta(i, sec)).join("") : `<p class="vacio">${filtro === "sin" ? (serie ? "No queda ninguna por clasificar en esta serie." : "Ya las has clasificado todas.") : filtro === "si" ? "Todavía no has marcado ninguna con «Me gusta»." : filtro === "no" ? "Todavía no has descartado ninguna." : "No hay ninguna en esta serie."}</p>`}`;
+    ${secs.length === 1 ? `<p class="formato">${secs[0].formato}</p>` : `<p class="formato">Estás viendo juntos: ${secs.map((s) => s.n).join(", ")}${series.size ? `. Series: ${SERIES.filter(([k]) => series.has(k)).map(([, n]) => n).join(", ")}` : ""}. En cada idea pone a qué apartado pertenece.</p>`}
+    ${lista.length ? lista.map((i) => { const s = secDe.get(i), h = tarjeta(i, s); return secs.length > 1 ? h.replace('<p class="tec">', `<p class="tec">${s.n}. `) : h; }).join("") : `<p class="vacio">${filtro === "sin" ? (series.size ? "No queda ninguna por clasificar con estos filtros." : "Ya las has clasificado todas.") : filtro === "si" ? "Todavía no has marcado ninguna con «Me gusta»." : filtro === "no" ? "Todavía no has descartado ninguna." : "No hay ninguna con estos filtros."}</p>`}`;
   for (const id in relojes) clearTimeout(relojes[id]);
   scrollTo(0, y);
 }
 
 $main.addEventListener("click", (e) => {
   const b = e.target.closest("button"), maq = e.target.closest("[data-maq]");
-  if (b && b.dataset.tab) { tab = b.dataset.tab; ls.set("igtab", tab); filtro = null; serie = ""; pintar(); scrollTo(0, 0); return; }
+  if (b && b.dataset.tab) {
+    const k = b.dataset.tab, todas = Object.keys(SECC);
+    if (k === "*") { const lleno = tabs.size === todas.length; tabs.clear(); (lleno ? ["reels"] : todas).forEach((x) => tabs.add(x)); }
+    else if (tabs.has(k)) { if (tabs.size > 1) tabs.delete(k); }
+    else tabs.add(k);
+    ls.set("igtabs", [...tabs]); pintar(); return;
+  }
   if (b && b.dataset.f) { filtro = b.dataset.f; pintar(); return; }
-  if (b && b.dataset.s != null) { serie = b.dataset.s; pintar(); return; }
+  if (b && b.dataset.s != null) { const k = b.dataset.s; if (!k) series.clear(); else if (series.has(k)) series.delete(k); else series.add(k); pintar(); return; }
   if (b && b.dataset.voto) {
     const art = b.closest(".idea"), id = art.dataset.id, nuevo = votar(id, +b.dataset.voto);
     art.querySelectorAll(".voto").forEach((x) => x.classList.toggle("on", +x.dataset.voto === nuevo));
