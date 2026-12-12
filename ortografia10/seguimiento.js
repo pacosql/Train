@@ -31,6 +31,21 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 72, f: "2026-12-12", h: "13:57", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    t: "Las denuncias las atiende Paco, con un correo de contacto",
+    r: "Las denuncias de fotos y de conversación llegan a un correo de contacto que atiende Paco al principio. La dirección está por definir. Detalle en «Menores» (059).",
+  },
+  {
+    n: 71, f: "2026-12-12", h: "13:57", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    t: "Se juega sin cuenta y la cuenta se ofrece para guardar los resultados",
+    r: "La aplicación se usa sin iniciar sesión. Enseguida, de forma natural, ofrece iniciar sesión para guardar los resultados, tener amigos y retos. Detalle en «Menores» (059).",
+  },
+  {
+    n: 70, f: "2026-12-12", h: "13:57", ap: "Decisión", est: "revisado", dec: "decidido", area: "amigos",
+    t: "Amigos de los menores de 14: los enciende el titular",
+    r: "En un perfil de menos de 14, los amigos vienen apagados. El titular los enciende con un interruptor, ve la lista y puede quitar a cualquiera. No hace falta aprobar cada solicitud. Detalle en «Menores» (059).",
+  },
+  {
     n: 69, f: "2026-12-12", h: "13:55", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
     t: "Cada aplicación se publica en todo el mundo",
     r: "La de español, la de inglés y las siguientes estarán disponibles en todos los países, para quien quiera aprender ese idioma. La edad de los perfiles de menores cambia según el país. Detalle en «Menores» (059).",
@@ -82,7 +97,7 @@ export const SEGUIMIENTO = [
   {
     n: 60, f: "2026-12-12", h: "12:57", ap: "Decisión", est: "revisado", dec: "decidido", area: "amigos",
     t: "Conversación entre amigos, cuando la edad lo permite",
-    r: "Habrá conversación libre siempre que la edad lo permita, y solo entre amigos aceptados: los perfiles de adulto, con adultos; los de 14 a 17, con los de su franja. Los de menos de 14 siguen con mensajes ya escritos. Con filtro, denunciar, bloquear y contacto. Sustituye a la primera decisión del mismo día, que la dejaba fuera. Detalle en «Menores» (059).",
+    r: "Habrá conversación libre siempre que la edad lo permita, y solo entre amigos aceptados: desde los 14 años, con cualquier amigo aceptado. Los de menos de 14 siguen con mensajes ya escritos. Con filtro, denunciar, bloquear y contacto. Sustituye a la primera decisión del mismo día, que la dejaba fuera. Detalle en «Menores» (059).",
   },
   {
     n: 59, f: "2026-12-12", h: "12:53", ap: "Por decidir", est: "revisa", dec: "pendiente", area: "general",
