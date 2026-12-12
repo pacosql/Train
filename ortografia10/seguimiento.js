@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 90, f: "2026-12-12", h: "14:49", ap: "Juegos: clásicos de arcade", est: "revisa",
+    t: "Tres clásicos de arcade nuevos: Peloteo, Aterrizaje y La grúa",
+    d: "Peloteo: dos palas y una pelota con palabra; devuelves las bien escritas y dejas pasar las faltas. Aterrizaje: posas despacio la cápsula con su letra sobre la palabra a la que le falta. La grúa: bajas la pinza a por la palabra bien escrita de una cinta en marcha.",
+    url: "./?juegos=peloteo1",
+  },
+  {
     n: 89, f: "2026-12-12", h: "14:43", ap: "Juegos: La pluma viajera", est: "revisa",
     t: "Juego nuevo: la nave que avanza hacia la derecha",
     d: "La pluma vuela hacia la derecha y las palabras vienen de frente con un hueco. Arrastras por cualquier parte para subir o bajar y pulsas abajo la letra que falta. Desde la segunda pantalla hay borrones que esquivar.",
