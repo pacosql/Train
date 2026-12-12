@@ -31,6 +31,21 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 78, f: "2026-12-12", h: "14:14", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    t: "Estados Unidos: los perfiles de menos de 13, sin funciones sociales",
+    r: "Decidido por delegación de Paco, con el criterio de que sea legal. Allí, el perfil de menos de 13 juega y guarda su progreso, pero no tiene amigos, búsqueda, mensajes ni foto, y en las clasificaciones sale con un nombre inventado. Así no hace falta el permiso verificado de los padres que exige su ley. Detalle en «Menores» (059).",
+  },
+  {
+    n: 77, f: "2026-12-12", h: "14:14", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    t: "La edad de los perfiles cambia según el país",
+    r: "Decidido por delegación de Paco. España e Italia, 14; Francia, 15; Reino Unido y Estados Unidos, 13; resto de la Unión Europea, 16; Brasil, Colombia y los demás, 18, la más exigente. La aplicación toma el país de la tienda. Detalle en «Menores» (059).",
+  },
+  {
+    n: 76, f: "2026-12-12", h: "14:14", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    t: "Tres tipos de perfil y cuenta propia desde la edad legal",
+    r: "Decidido por delegación de Paco. Perfiles de menor que aún no puede consentir, de menor que ya puede y de adulto. Quien tiene la edad legal de su país puede abrir su propia cuenta, como en Instagram; por debajo, su perfil lo crea un adulto. Detalle en «Menores» (059).",
+  },
+  {
     n: 75, f: "2026-12-12", h: "14:01", ap: "Decisiones: Juegos", est: "revisa",
     t: "La 034 reescrita: Competición y Entrenar en todos los juegos",
     d: "La página de la decisión 034 explica ahora los dos modos para todos los juegos, con sugerencias: una sola unidad de puntuación, dos números («Tu mejor de hoy» y «A la primera»), colocación que cambia en cada intento, tarjeta para compartir, nombres y riesgos.",
@@ -120,7 +135,7 @@ export const SEGUIMIENTO = [
   {
     n: 59, f: "2026-12-12", h: "12:53", ap: "Por decidir", est: "revisa", dec: "pendiente", area: "general",
     t: "Menores: quién puede jugar y qué puede hacer cada edad",
-    d: "Tabla por edad con lo que puede hacer cada una y su problema. Tu modelo de cuenta de Google o de Apple con varios perfiles, con sus condiciones. Si hay que preguntar la edad o basta con perfiles de niño y de adulto, amigos de otras cuentas, invitaciones con nombre y apellidos, sugerencias de amigos, foto, compartir, tiendas, anuncios y cómo lo hace Duolingo. Va unida a la 037 (Amigos) y a la 050 (Viralidad). Solo para leer: no se ha cambiado la aplicación.",
+    d: "El modelo está cerrado: cuenta de un adulto con perfiles, y cada perfil hace lo que su edad permite. Solo falta que des la dirección de correo para las denuncias. La página tiene la tabla por edad, lo decidido, lo que hay que tener hecho antes de publicar y los riesgos que quedan. Va unida a la 037 (Amigos) y a la 050 (Viralidad).",
     url: "temas/menores.html",
   },
   {
