@@ -20,6 +20,12 @@
 //         SIEMPRE la primera del panel, por encima de las entradas nuevas
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", ap: "Juegos: Marcianos", est: "revisa",
+    t: "Marcianos 6 y 7: a tu ritmo y en picado",
+    d: "Salen de Marcianos 5. En la 6 tocas debajo de la palabra y el lápiz dispara justo ahí, hay tres disparos a la vez, premio por rapidez y marco con pantalla, puntos y vidas. En la 7, además, las palabras se lanzan en picado: si está mal escrita le disparas y si está bien la esquivas.",
+    url: "./?juegos=marcianos",
+  },
+  {
     f: "2026-12-12", ap: "Juegos: Rompemuros", est: "revisa",
     t: "Rompemuros 5: sin «Rápido» ni «Lento», la base crece al acertar",
     d: "Rompemuros 4 sin los ladrillos «Rápido» y «Lento». Solo caen palabras. La ayuda se gana acertando: cada acierto alarga un poco la base y coger una palabra mal escrita la devuelve a su tamaño. Rompemuros 4 sigue ahí para comparar.",
@@ -152,7 +158,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=vuelo",
   },
   {
-    f: "2026-12-12", h: "09:17", ap: "Juegos: Marcianos", est: "revisa",
+    f: "2026-12-12", h: "09:17", ap: "Juegos: Marcianos", est: "revisado",
     t: "Dos versiones nuevas de Marcianos con el lápiz",
     d: "«Marcianos: lápiz quieto» (dispara sin moverse, palabras de otro color, goma que limpia borrones) y «Marcianos: puntería» (arrastras y sueltas para disparar recto). Ponles nota del 1 al 5.",
     url: "./?juegos=marcianos",
