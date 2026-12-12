@@ -1534,6 +1534,15 @@ export function juegos4(K) {
       run: meteorRun(),
     },
     {
+      id: "disco6", nuevo: 4, color: true, f: "2026-12-12s", h: "18:56", vidas: 3, alto: 430, n: "El disco: reglas de entender", mec: "Lanzar al blanco que gira", tema: "Aguda, llana o esdrújula; hiato o diptongo; tilde diacrítica; número de sílabas",
+      dif: [["disco5", "Aquí solo hay preguntas que piden entender la regla; allí están mezcladas con las de letras, que son de memoria."], ["disco3", "Aquí se añade «¿Aguda, llana o esdrújula?» y el orden es fijo."]],
+      desc: "Como el disco pide poca habilidad de manos, aquí la dificultad está en pensar. Solo salen preguntas que no se resuelven de memoria: «¿Aguda, llana o esdrújula?», «¿Hiato o diptongo?», «¿Con tilde o sin tilde?» (té o te, dentro de una frase) y «¿Cuántas sílabas tiene?». No hay preguntas de b o v ni de g o j. Cambia de pregunta cada cinco aciertos.",
+      partes: [["El disco", "Gira arriba y está partido en colores. Cada color es una respuesta."], ["La pluma", "Toca la pantalla para lanzarla. Tiene que clavarse en el color de la respuesta buena, sin chocar con otra pluma."], ["La franja de arriba", "La pregunta del disco."], ["La palabra de abajo", "La que tienes que resolver."]],
+      ej: "La franja dice «¿Hiato o diptongo?» y abajo sale «toalla»: lanzas a «hiato».",
+      novedad: "Sale de El disco 5: solo preguntas que exigen entender la regla, no recordarla.",
+      run: discoRunOp({ orden: ["tipo", "hd", "dia", "sil"] }),
+    },
+    {
       id: "disco5", nuevo: 4, color: true, f: "2026-12-12r", h: "14:41", vidas: 3, alto: 430, n: "El disco: de todo, al azar", mec: "Lanzar al blanco que gira", tema: "Tipo de palabra, letras, sílabas, hiatos y tildes",
       dif: [["disco2", "Aquí hay nueve preguntas, salen al azar y cambian cada tres aciertos; allí son seis, en orden y cada cinco."]],
       desc: "Las nueve preguntas juntas y en orden al azar. El disco cambia de pregunta cada tres aciertos, así que hay que leer la franja cada poco.",

@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 100, f: "2026-12-12", h: "18:56", ap: "Juegos", est: "revisa",
+    t: "Competición o Entrenamiento se elige al pulsar «Jugar», y la lista de fallos sale siempre",
+    d: "Los dos carteles ya no están arriba del panel: salen debajo del botón «Jugar» de la versión que pulses, y al elegir uno empieza la partida (de momento los dos hacen lo mismo). Al acabar, «Tus fallos» sale siempre; si no fallaste ninguna palabra, lo dice.",
+    url: "./?juegos=rompemuros",
+  },
+  {
     n: 99, f: "2026-12-12", h: "18:54", ap: "Notas de voz y A/B testing", est: "revisa",
     t: "Prueba A/B de la portada de la App, pedida en tus notas de voz 2 y 3",
     d: "A es la portada de hoy con tus datos. B pone «Ver tu progreso» debajo de la nota. C sube la nota arriba y en grande. D pone el reto del día arriba en negro y las cifras en una fila. Compara y pulsa «Me quedo con…».",
@@ -57,13 +63,13 @@ export const SEGUIMIENTO = [
     ],
   },
   {
-    n: 97, f: "2026-12-12", h: "18:25", ap: "Juegos", est: "revisa",
+    n: 97, f: "2026-12-12", h: "18:25", ap: "Juegos", est: "revisado",
     t: "Carteles «Competición» y «Entrenamiento» al abrir un juego (solo diseño)",
     d: "Al abrir un juego de la lista hay dos carteles arriba: «Competición. Todas las personas del mundo, el mismo reto.» y «Entrenamiento. Nos adaptamos a tu nivel para que mejores progresivamente.». De momento los dos abren la misma versión (la publicada o, si no hay, la última): no cambia nada del juego.",
     url: "./?juegos=marcianos",
   },
   {
-    n: 96, f: "2026-12-12", h: "18:25", ap: "Juegos", est: "revisa",
+    n: 96, f: "2026-12-12", h: "18:25", ap: "Juegos", est: "revisado",
     t: "Al acabar la partida, la lista de fallos: tachado y, a la derecha, cómo se escribe en verde",
     d: "Al terminar cualquier juego sale «Tus fallos»: a la izquierda la palabra fallada, tachada, y a la derecha la forma correcta en verde, con la regla debajo en pequeño. Si el fallo fue tachar una bien escrita, a la izquierda lo dice. Está en los juegos de Ortodev y en «Jugar» de la app.",
     url: "./?juegos=marcianos",
@@ -117,7 +123,7 @@ export const SEGUIMIENTO = [
     url: "app/?ir=marcador",
   },
   {
-    n: 87, f: "2026-12-12", h: "14:42", ap: "Juegos: El disco", est: "revisa",
+    n: 87, f: "2026-12-12", h: "14:42", ap: "Juegos: El disco", est: "revisado",
     t: "El disco 5, 6 y 7: hiatos, sílabas, tildes y solo palabras",
     d: "La 5 trae tres preguntas nuevas: hiato o diptongo, cuántas sílabas tiene y con tilde o sin tilde (té o te, dentro de una frase). La 6 es solo de letras: bien o mal escrita, b o v, g o j, hache, ll o y. La 7 mezcla las nueve preguntas al azar y cambia cada tres aciertos.",
     url: "./?juegos=diana",

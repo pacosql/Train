@@ -1143,7 +1143,7 @@ async function jugarApp(m, x) {
     <p class="sub">${nuevo ? (rec ? `Nuevo récord. El anterior era ${rec}.` : "Primer récord apuntado.") : `Tu récord: ${rec}.`} ${r.aciertos} ${r.aciertos === 1 ? "acierto" : "aciertos"}.</p>
     <button class="btn neg big" id="otra">Otra vez</button>
     <button class="btn big" id="mas" style="margin-top:10px">Otros juegos</button>
-    ${r.fallos.length ? `<h3 style="margin:24px 0 8px">Tus fallos</h3>${listaFallos(r.fallos)}` : ""}`;
+    <h3 style="margin:24px 0 8px">Tus fallos</h3>${r.fallos.length ? listaFallos(r.fallos) : `<p>Ninguna palabra fallada en esta partida.</p>`}`;
   $main.querySelector("#vol").onclick = juegosApp; $main.querySelector("#mas").onclick = juegosApp;
   $main.querySelector("#otra").onclick = () => jugarApp(m, x);
 }
