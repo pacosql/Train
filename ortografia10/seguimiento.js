@@ -31,13 +31,10 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 75, f: "2026-12-12", h: "14:16", ap: "Juegos", est: "revisa",
+    n: 79, f: "2026-12-12", h: "14:16", ap: "Juegos", est: "revisa",
     t: "Lista de juegos: miniatura, «publicado» y «visto» o «sin ver»",
     d: "Cada juego lleva una captura de su versión publicada o, si no tiene, de la última. Cartel verde «publicado» si tiene versión en la app. Cartel amarillo «sin ver» si hay versiones de la última revisión que no has abierto en este dispositivo, y «visto» cuando las has abierto todas. Los juegos con algo sin ver van arriba.",
     url: "./?juegos=lista",
-  },
-  {
-    n: 74, f: "2026-12-12", h: "13:58", ap: "Juegos", est: "revisado",
   },
   {
     n: 78, f: "2026-12-12", h: "14:14", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
@@ -59,12 +56,6 @@ export const SEGUIMIENTO = [
     t: "La 034 reescrita: Competición y Entrenar en todos los juegos",
     d: "La página de la decisión 034 explica ahora los dos modos para todos los juegos, con sugerencias: una sola unidad de puntuación, dos números («Tu mejor de hoy» y «A la primera»), colocación que cambia en cada intento, tarjeta para compartir, nombres y riesgos.",
     url: "temas/vuelo.html",
-  },
-  {
-    n: 74, f: "2026-12-12", h: "13:58", ap: "Juegos", est: "revisa",
-    t: "La lista de juegos enseña la hora de la última revisión",
-    d: "Cada juego dice «Última revisión: 12 de diciembre, 13:58» y la lista se ordena por día y hora, con lo último arriba. Cada versión enseña también su hora.",
-    url: "./?juegos=lista",
   },
   {
     n: 73, f: "2026-12-12", h: "13:58", ap: "Juegos: La pluma que avanza", est: "revisa",
