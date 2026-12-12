@@ -1439,14 +1439,14 @@ export function juegos4(K) {
       id: "encaja5", nuevo: 4, color: true, f: "2026-12-12c", vidas: 0, alto: 440, n: "Filas que suben, con frases", mec: "Pila de filas que sube; cada acierto borra una fila", tema: "Tú o tu, a ver o haber, porque o por qué…",
       desc: "Lo mismo que Letras que caen 5, pero cada fila es una frase corta con un hueco y lo que cae es la palabra: «tú» o «tu», «haber» o «a ver»… Toca la frase donde encaja y la fila se borra. Las frases de cada pantalla son de la misma duda, así que hay que leerlas.",
       ej: "Cae «tú». Filas: «___ coche es rojo», «___ y yo vamos», «Es para ___ hermano». Tocas la segunda y se borra.",
-      novedad: "La recuperación del Tetris de verdad, con frases: un fallo ya no deja bloques; cuesta una fila y se remonta borrando filas.",
+      novedad: "La recuperación del clásico de las piezas que caen, con frases: un fallo ya no deja bloques; cuesta una fila y se remonta borrando filas.",
       run: filasRun("frases"),
     },
     {
       id: "encaja4", nuevo: 4, color: true, f: "2026-12-12b", vidas: 0, alto: 440, n: "Filas que suben", mec: "Pila de filas que sube; cada acierto borra una fila", tema: "Tilde en la vocal fuerte, b y v, g y j, ll e y, la hache",
-      desc: "Rehecho como el Tetris de verdad. El campo es una pila de filas, y cada fila es una palabra con un hueco. La pila sube sola: cada pocos segundos entra una fila nueva por abajo. Arriba cae una letra: toca la fila donde encaja, la fila se borra y todo lo que tiene encima baja. Si la mandas a una fila donde no encaja, o se te pasa, no queda nada roto: sube una fila más. Se remonta igual que en el Tetris, borrando filas más deprisa de lo que entran. Siempre hay al menos tres filas. Pierdes cuando la pila llega a la línea roja.",
+      desc: "Rehecho como el clásico de las piezas que caen. El campo es una pila de filas, y cada fila es una palabra con un hueco. La pila sube sola: cada pocos segundos entra una fila nueva por abajo. Arriba cae una letra: toca la fila donde encaja, la fila se borra y todo lo que tiene encima baja. Si la mandas a una fila donde no encaja, o se te pasa, no queda nada roto: sube una fila más. Se remonta igual que en el Tetris, borrando filas más deprisa de lo que entran. Siempre hay al menos tres filas. Pierdes cuando la pila llega a la línea roja.",
       ej: "Cae «b». Filas: «ha_er», «_olver», «llu_ia». Tocas «ha_er», la fila se borra y las de encima bajan.",
-      novedad: "Otra forma de recuperarse, la del Tetris de verdad: un fallo ya no deja bloques que no se quitan; cuesta una fila, y las filas se borran acertando.",
+      novedad: "Otra forma de recuperarse, la del clásico de las piezas que caen: un fallo ya no deja bloques que no se quitan; cuesta una fila, y las filas se borran acertando.",
       run: filasRun("palabras"),
     },
     {

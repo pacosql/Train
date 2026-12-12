@@ -31,6 +31,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", h: "12:29", ap: "App: textos", est: "revisa",
+    t: "App: botón «Volver» sin flecha y pie «Versión»",
+    d: "En todas las pantallas de la app, el botón de volver dice solo «Volver», sin flecha. El pie dice «Versión» y el número, sin punto medio ni «build». En «Errores típicos» de las reglas ya no hay flecha entre la forma mal escrita y la correcta.",
+    url: "./app/",
+  },
+  {
     f: "2026-12-12", h: "12:04", ap: "Juegos: Rompemuros", est: "revisa",
     t: "Rompemuros 6, 7 y 8: mover la base sin puntería",
     d: "Las tres salen de la 5, la publicada en la app. La 6 tiene la base la mitad más ancha. En la 7 la base se arrastra desde cualquier punto del juego o desde una zona rayada de debajo, sin tocarla. La 8 junta las dos cosas.",

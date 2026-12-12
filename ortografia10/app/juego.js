@@ -307,7 +307,7 @@ function ajustes() {
   pararReloj(); sesion = null; scrollTo(0, 0);
   const m = ls.get("modo", "claro");
   const g = ls.get("letra", "normal") === "grande";
-  $main.innerHTML = `<button class="volver" id="vol">← Menú</button><h2>Ajustes</h2>
+  $main.innerHTML = `<button class="volver" id="vol">Volver</button><h2>Ajustes</h2>
     <h3>Modo</h3>
     <div class="modos">
       <button class="modo ${m === "claro" ? "on" : ""}" data-m="claro"><b>Claro</b>Negro sobre blanco</button>
@@ -537,7 +537,7 @@ function versionesMarcador() {
   const ej = { nota: 7.58, dif: 0.5, racha: 7, fx: 8, fm: 4 }, el = marcadorElegido();
   const fuera = ls.get("marcador.descartadas", []).filter((x) => x !== el);
   const ver = MARCADORES.filter((m) => !fuera.includes(m[0]));
-  $main.innerHTML = `<button class="volver" id="vol">← Menú</button>
+  $main.innerHTML = `<button class="volver" id="vol">Volver</button>
     <h2>Versiones del marcador</h2>
     <p class="sub">La primera lleva tus datos; las demás, datos de ejemplo. Elige la que más te guste y la verás en la portada con tus datos.</p>
     ${ver.map(([id, n, nom, des]) => `<div class="mk-caja">
@@ -604,7 +604,7 @@ function progreso() {
   const { filas } = notas();
   const ord = [...filas].sort((a, b) => (b.n > 0) - (a.n > 0) || (a.nota ?? 0) - (b.nota ?? 0));
   const retos = Object.values(ls.get("retos." + U.id, {})).sort((a, b) => (a.fecha < b.fecha ? 1 : -1)).slice(0, 10);
-  $main.innerHTML = `<button class="volver" id="vol">← Menú</button>
+  $main.innerHTML = `<button class="volver" id="vol">Volver</button>
     <h2>Tu progreso</h2>
     ${scorecard(false)}
     <dl class="def">
@@ -686,7 +686,7 @@ function preguntasReto(fecha) {
 function retoIntro() {
   pararReloj(); scrollTo(0, 0);
   const r = retoHecho(), fecha = hoyISO();
-  $main.innerHTML = `<button class="volver" id="vol">← Menú</button>
+  $main.innerHTML = `<button class="volver" id="vol">Volver</button>
     <h2>Reto del día</h2><p class="sub">${esc(mayus(fechaBonita(fecha)))}. ${RETO_N} preguntas, una de cada área, cronometradas. Es el mismo reto para todos los usuarios hoy: compara con Juan, Paco… y compártelo.</p>
     <p>Puntos: <b>100 por acierto</b> + <b>3 por cada segundo que sobre</b>. Solo cuenta el primer intento del día.</p>
     ${r ? `<div class="sube"><span>Ya lo has hecho hoy</span><b>${r.puntos} puntos (${r.aciertos}/${r.total})</b></div>` : ""}
@@ -702,7 +702,7 @@ async function jugarReto(oficial) {
   const fecha = hoyISO(), qs = preguntasReto(fecha);
   const R = { fecha, qs, i: 0, hist: [], fin: false, t0: Date.now(), oficial };
   const restante = () => Math.max(0, RETO_S - (Date.now() - R.t0) / 1000);
-  $main.innerHTML = `<div class="barra"><button class="x" id="salir">← Volver</button><div class="prog tiempo"><i id="pt" style="width:100%"></i></div><span class="reloj" id="rl">2:00</span></div>
+  $main.innerHTML = `<div class="barra"><button class="x" id="salir">Volver</button><div class="prog tiempo"><i id="pt" style="width:100%"></i></div><span class="reloj" id="rl">2:00</span></div>
     <div class="etq" id="cont-n"></div><div id="q"></div>`;
   $main.querySelector("#salir").onclick = () => { R.fin = true; pararReloj(); retoIntro(); };
   const pt = $main.querySelector("#pt"), rl = $main.querySelector("#rl");
@@ -740,7 +740,7 @@ const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 async function resultadoReto(res, recien = false) {
   pararReloj(); scrollTo(0, 0);
   const txt = `Reto del día de Ortografía10.com, ${res.fecha.slice(8, 10)}/${res.fecha.slice(5, 7)}\n${res.puntos} puntos: ${res.aciertos}/${res.total} en ${mmss(res.segundos)}\n${cuadros(res.hist)}\n¿Me superas? ${location.origin}${location.pathname}`;
-  $main.innerHTML = `<button class="volver" id="vol">← Menú</button>
+  $main.innerHTML = `<button class="volver" id="vol">Volver</button>
     <p class="puntos">${res.puntos}</p><p class="sub" style="text-align:center;margin:0">puntos${res.oficial ? "" : " (repetición: no cuenta)"}</p>
     <div class="cuadros">${cuadros(res.hist)}</div>
     <p style="text-align:center;margin:0 0 10px"><b>${res.aciertos}/${res.total}</b> bien en <b>${mmss(res.segundos)}</b></p>
@@ -830,7 +830,7 @@ async function siguiente() {
   for (let k = 0; k < 8 && !q; k++) q = generar(elegirFicha(ses), { formato: ses.formato });
   if (!q) { toast("No hay ejercicios para esto"); return menu(); }
   const autoReel = ls.get("autoReel", true);
-  $main.innerHTML = `<div class="barra"><button class="x" id="salir">← Volver</button><div class="prog"><i style="width:${(100 * ses.n) / PRACT_N}%"></i></div><b>${ses.n + 1} de ${PRACT_N}</b></div>
+  $main.innerHTML = `<div class="barra"><button class="x" id="salir">Volver</button><div class="prog"><i style="width:${(100 * ses.n) / PRACT_N}%"></i></div><b>${ses.n + 1} de ${PRACT_N}</b></div>
     <div id="q"></div><div id="fb"></div>`;
   $main.querySelector("#salir").onclick = () => finSesion();
   const antes = notaArea(q.area);
@@ -887,7 +887,7 @@ function fichas(abrir = null) {
   sesion = null; pararReloj();
   if (abrir) return ficha(abrir);
   scrollTo(0, 0);
-  $main.innerHTML = `<button class="volver" id="vol">← Menú</button><h2>Reglas</h2>
+  $main.innerHTML = `<button class="volver" id="vol">Volver</button><h2>Reglas</h2>
     <p class="sub">Cada regla con lo que dice, ejemplos, excepciones y un truco, con sus vídeos y sus ejercicios. Tu acierto en cada una sale en la barra.</p>
     <input class="txt" id="q" placeholder="Buscar: mb, esdrújula, porque, h…" value="${esc(fTexto)}" style="font-size:17px;font-weight:500">
     <div class="chips"><button class="chip ${fArea === "todas" ? "on" : ""}" data-a="todas">Todas</button>${AREAS.map((a) => `<button class="chip ${fArea === a.id ? "on" : ""}" data-a="${a.id}">${esc(a.n)}</button>`).join("")}</div>
@@ -915,13 +915,13 @@ function ficha(id) {
   const errores = f.pals.slice(0, 6).map((i) => pal(i)).filter((p) => p.alts[0]);
   const frases = [...(f.man.hueco || []).slice(0, 2).map((m) => m.q.replace("___", `«${m.o[m.a]}»`)), ...(f.man.caza || []).filter((m) => m.mal).slice(0, 1).map((m) => `${m.q.replace(m.mal, m.bien)}`)];
   const clasifica = f.formatos.includes("clase");
-  $main.innerHTML = `<button class="volver" id="vol">← Reglas</button>
+  $main.innerHTML = `<button class="volver" id="vol">Volver</button>
     <div class="ficha-d"><div class="etq">${esc(A.n)}, ${esc(f.cursoTxt)}</div><h2>${esc(f.titulo)}</h2>
     <p class="lab">Regla</p><p>${esc(f.regla)}</p>
     ${ejemplos.length ? `<p class="lab">Ejemplos</p><div class="ejs">${ejemplos.map((e) => `<span>${e}</span>`).join("")}</div>` : ""}
     ${frases.length ? `<p class="lab">En frases</p>${frases.map((x) => `<p>${esc(x)}</p>`).join("")}` : ""}
     ${f.exc.length ? `<p class="lab">Ojo</p>${f.exc.map((x) => `<p>${esc(x)}</p>`).join("")}` : ""}
-    ${errores.length ? `<p class="lab">Errores típicos</p><p>${errores.map((p) => `<s>${esc(p.alts[0])}</s> → <b>${esc(p.w)}</b>`).join(", ")}</p>` : ""}
+    ${errores.length ? `<p class="lab">Errores típicos</p><p>${errores.map((p) => `<s>${esc(p.alts[0])}</s>: <b>${esc(p.w)}</b>`).join("; ")}</p>` : ""}
     ${f.truco ? `<div class="truco">${esc(f.truco)}</div>` : ""}
     ${s.n ? `<p class="lab">Tú</p><p>${s.ok} de ${s.n} bien${s.nota != null ? `. Nota reciente: ${f2(s.nota)}` : ""}.</p>` : ""}</div>
     <button class="btn neg big" id="reel" style="margin-top:8px">Ver los vídeos de esta regla</button>
@@ -959,7 +959,7 @@ function reels() {
   const l = recomendados();
   const porArea = AREAS.map((a) => ({ a, fs: l.filter((x) => x.f.area === a.id) })).filter((x) => x.fs.length);
   const etq = (x) => (x.f && statsFicha(x.f.id).fallosRec ? `<span class="tag">${esc(x.por)}</span>` : "");
-  $main.innerHTML = `<button class="volver" id="vol">← Menú</button><h2>Vídeos cortos</h2>
+  $main.innerHTML = `<button class="volver" id="vol">Volver</button><h2>Vídeos cortos</h2>
     <p class="sub">Sin sonido. Desliza hacia arriba para pasar al siguiente; también avanzan solos.</p>
     <button class="btn neg big" id="todo">Empezar a ver para tu nivel</button>
     <p class="sub" style="margin-top:8px">Adaptativo: primero las reglas que has fallado hace poco y las de tu nivel.</p>
@@ -987,7 +987,7 @@ function reels() {
 function verRegla(id) {
   sesion = null; pararReloj(); scrollTo(0, 0);
   const f = FICHAS[id], vs = videosDe(f), st = statsFicha(id);
-  $main.innerHTML = `<button class="volver" id="vol">← Vídeos cortos</button>
+  $main.innerHTML = `<button class="volver" id="vol">Volver</button>
     <p class="lab-a" style="margin-top:12px">${esc(AREA[f.area].n)}</p><h2>${esc(f.titulo)}</h2>
     ${st.fallosRec ? `<p class="sub"><span class="tag">Fallaste ${st.fallosRec} ${st.fallosRec === 1 ? "vez" : "veces"} hace poco</span></p>` : ""}
     <div class="tabla">${vs.map((x, i) => `<button class="fila-r" data-v="${i}"><span class="n">${esc(x.nombre)}</span><span class="v">${esc(x.dur)}</span></button>`).join("")}</div>
@@ -1020,7 +1020,7 @@ async function modJuegos() { if (!JG) { JG = await import("../juegos.js?v=" + V)
 async function juegosElegidos() { try { const f = await leer("app_juegos", "select=familia,juego,ts&order=ts.asc"); ls.set("juegosapp", f); return f; } catch { return ls.get("juegosapp", []); } }
 async function juegosApp() {
   pararReloj(); scrollTo(0, 0);
-  $main.innerHTML = `<button class="volver" id="vol">← Menú</button><h2>Jugar</h2><div id="jlista"><p class="sub">Cargando los juegos.</p></div>`;
+  $main.innerHTML = `<button class="volver" id="vol">Volver</button><h2>Jugar</h2><div id="jlista"><p class="sub">Cargando los juegos.</p></div>`;
   $main.querySelector("#vol").onclick = menu;
   let m, filas;
   try { [m, filas] = await Promise.all([modJuegos(), juegosElegidos()]); } catch (e) { console.error(e); const c = $main.querySelector("#jlista"); if (c) c.innerHTML = `<p class="sub">No se han podido cargar los juegos. Revisa la conexión.</p>`; return; }
@@ -1033,7 +1033,7 @@ async function juegosApp() {
 }
 async function jugarApp(m, x) {
   const { j, f } = x; scrollTo(0, 0);
-  $main.innerHTML = `<button class="volver" id="vol">← Jugar</button>
+  $main.innerHTML = `<button class="volver" id="vol">Volver</button>
     <div id="jesc" class="jescena"></div>
     <div class="jpie">${j.partes ? "" : `<h3>Cómo se juega</h3><p>${esc(j.desc)}</p>`}
       ${j.partes ? `<h3>Qué es cada cosa</h3><ul>${j.partes.map((p) => `<li><b>${esc(p[0])}.</b> ${esc(p[1])}</li>`).join("")}</ul>` : ""}
@@ -1044,7 +1044,7 @@ async function jugarApp(m, x) {
   await espera(600); if (!el.isConnected) return;
   const recs = ls.get("jrec", {}), rec = recs[j.id] || 0, nuevo = r.puntos > rec; if (nuevo) { recs[j.id] = r.puntos; ls.set("jrec", recs); }
   const unidad = r.puntos === 1 ? "punto" : "puntos";
-  $main.innerHTML = `<button class="volver" id="vol">← Jugar</button>
+  $main.innerHTML = `<button class="volver" id="vol">Volver</button>
     <h2>${esc(f.n)}: ${r.puntos} ${unidad}</h2>
     <p class="sub">${nuevo ? (rec ? `Nuevo récord. El anterior era ${rec}.` : "Primer récord apuntado.") : `Tu récord: ${rec}.`} ${r.aciertos} ${r.aciertos === 1 ? "acierto" : "aciertos"}.</p>
     <button class="btn neg big" id="otra">Otra vez</button>
