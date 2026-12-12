@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 97, f: "2026-12-12", h: "18:25", ap: "Juegos", est: "revisa",
+    t: "Carteles «Competición» y «Entrenamiento» al abrir un juego (solo diseño)",
+    d: "Al abrir un juego de la lista hay dos carteles arriba: «Competición. Todas las personas del mundo, el mismo reto.» y «Entrenamiento. Nos adaptamos a tu nivel para que mejores progresivamente.». De momento los dos abren la misma versión (la publicada o, si no hay, la última): no cambia nada del juego.",
+    url: "./?juegos=marcianos",
+  },
+  {
     n: 96, f: "2026-12-12", h: "18:25", ap: "Juegos", est: "revisa",
     t: "Al acabar la partida, la lista de fallos: tachado y, a la derecha, cómo se escribe en verde",
     d: "Al terminar cualquier juego sale «Tus fallos»: a la izquierda la palabra fallada, tachada, y a la derecha la forma correcta en verde, con la regla debajo en pequeño. Si el fallo fue tachar una bien escrita, a la izquierda lo dice. Está en los juegos de Ortodev y en «Jugar» de la app.",
