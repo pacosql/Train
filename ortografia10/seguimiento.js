@@ -11,6 +11,12 @@
 //   url enlace relativo a ortografia10/ para ir a revisarlo
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", ap: "Juegos: Letras que caen", est: "revisa",
+    t: "Letras que caen 5 y 6: recuperación como en el Tetris",
+    d: "Pila de filas que sube sola. Tocas la fila donde encaja la letra, la fila se borra y baja todo. Un fallo ya no deja bloques: cuesta una fila. El 6 es igual con frases.",
+    url: "./?juegos=coma",
+  },
+  {
     f: "2026-12-12", ap: "Juegos: Tirachinas", est: "revisa",
     t: "Tirachinas 8 y 9: la palabra dentro de una frase y sin canasta",
     d: "Frase, pantalla, puntos y vidas dentro del juego. «Sin tilde»: en el 8, darle a una goma de borrar; en el 9, lanzar la tilde fuera por el margen derecho. «Descartar idea» abre ya otra versión del mismo juego. En Vuelo 4 y 7, cada toque salta como en Vuelo 3.",
@@ -29,7 +35,7 @@ export const SEGUIMIENTO = [
     url: "app/?ir=marcador",
   },
   {
-    f: "2026-12-12", ap: "Juegos: Vuelo", est: "revisa",
+    f: "2026-12-12", ap: "Juegos: Vuelo", est: "revisado",
     t: "Vuelo 8 (Vuelo 3 con franja), Vuelo 4 arreglado y juegos sin pantalla de «Empezar»",
     d: "Vuelo 8 es Vuelo 3 con la franja dentro del juego. En Vuelo 4 y Vuelo 7 cada toque ya da impulso. Al abrir una versión, el juego arranca directamente.",
     url: "./?juegos=vuelo",
@@ -77,7 +83,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=marcianos",
   },
   {
-    f: "2026-12-12", ap: "Juegos: Letras que caen", est: "revisa",
+    f: "2026-12-12", ap: "Juegos: Letras que caen", est: "revisado",
     t: "Dos versiones nuevas en las que un fallo se puede recuperar",
     d: "«Encaja la letra: líneas» (completar las tres palabras hace línea y quita bloques) y «Encaja la letra: cada acierto limpia». Ponles nota del 1 al 5.",
     url: "./?juegos=coma",

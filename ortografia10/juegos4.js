@@ -15,10 +15,11 @@ const CSS = `
 .v5top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; background: #111; color: #fff; font-family: "P10", var(--sans); font-weight: 800; font-size: 15px; }
 .v5top > span { display: inline-flex; align-items: center; gap: 5px; transform-origin: 50% 50%; }
 .v5vid small { font: 700 12px var(--sans); margin-right: 2px; }
-.v5vid i { width: 15px; height: 15px; background: #ff5a5f; border: 2px solid #fff; border-radius: 50% !important; display: inline-block; }
+.v5pant { font-size: 20px; } .v5pts { font: 600 12px var(--sans); opacity: .85; }
+.v5vid i { width: 15px; height: 15px; background: #3ddc84; border: 2px solid #fff; border-radius: 50% !important; display: inline-block; }
 .v5vid i.v5no { background: transparent; border-style: dashed; opacity: .6; }
 .v5vid i.v5pierde { animation: v5pierde .7s ease; }
-@keyframes v5pierde { 0% { background: #ff5a5f; transform: scale(2.2); } 30% { transform: scale(1.4) translateX(-4px); } 50% { transform: scale(1.4) translateX(4px); } 100% { transform: none; } }
+@keyframes v5pierde { 0% { background: #3ddc84; transform: scale(2.2); } 30% { transform: scale(1.4) translateX(-4px); } 50% { transform: scale(1.4) translateX(4px); } 100% { transform: none; } }
 .v5pop { animation: v5pop .6s ease; }
 @keyframes v5pop { 0% { transform: scale(1); } 30% { transform: scale(1.45); color: #ffe600; } 100% { transform: scale(1); } }
 .v5frase { min-height: 62px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px 12px; font-size: 18px; font-weight: 700; line-height: 1.25; border-top: 2px solid #000; border-bottom: 2px solid #000; }
@@ -31,6 +32,13 @@ const CSS = `
 .v5frase.v5ok { background: #7ed957; } .v5frase.v5mal { background: #ff8a8a; }
 .v5frase.v5pop { animation: v5fr .5s ease; }
 @keyframes v5fr { 0% { transform: scale(1); } 35% { transform: scale(1.04); } 100% { transform: scale(1); } }
+.f5fila { position: absolute; left: 6px; height: 36px; line-height: 32px; text-align: center; border: 2px solid #111; font-weight: 700; font-size: 17px; cursor: pointer; transition: transform .22s ease; box-shadow: 0 2px 0 rgba(0,0,0,.25); white-space: nowrap; overflow: hidden; }
+.f5fila.f5fr { font-size: 14px; }
+.f5fila.f5ok { background: #7ed957 !important; } .f5fila.f5mal { animation: f5mal .5s ease; }
+@keyframes f5mal { 0%, 100% { background: #ff8a8a; } 25% { margin-left: -6px; } 75% { margin-left: 6px; } }
+.f5pieza { position: absolute; min-width: 46px; height: 46px; padding: 0 10px; display: grid; place-items: center; background: #ffe600; border: 2px solid #111; font-family: "P10", var(--sans); font-weight: 800; font-size: 24px; z-index: 4; box-shadow: 2px 3px 0 rgba(0,0,0,.25); pointer-events: none; white-space: nowrap; }
+.f5pieza.f5larga { font-size: 17px; }
+.f5tope { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed #e02020; }
 .m4halo { width: 60px; height: 92px; border: 3px dashed #58c7ff; border-radius: 30px !important; z-index: 2; pointer-events: none; }
 .m4goma { width: 28px; height: 18px; border: 2px solid #111; border-radius: 4px !important; background: linear-gradient(90deg, #ff9ecb 0 50%, #58c7ff 50%); z-index: 3; box-shadow: 0 0 0 3px rgba(255,255,255,.8); }
 .f-cuaderno4 { background: linear-gradient(90deg, transparent 0 30px, #f3a3a3 30px 32px, transparent 32px), linear-gradient(#cfe6f7 1px, transparent 1px) 0 0 / 20px 20px, linear-gradient(90deg, #cfe6f7 1px, transparent 1px) 0 0 / 20px 20px, #fffef8 !important; }
@@ -44,6 +52,7 @@ function marcoJuego(G, alto) {
   const cab = document.createElement("div"); cab.className = "v5cab"; cab.innerHTML = `<div class="v5top"><span class="v5pant">Pantalla 1</span><span class="v5pts">0 puntos</span><span class="v5vid"><small>Vidas</small><i></i><i></i><i></i></span></div><div class="v5frase"></div>`;
   G.el.insertBefore(cab, G.z); G.z.style.borderTop = "0";
   if (alto) { const f = cab.querySelector(".v5frase"); f.style.height = alto + "px"; f.style.overflow = "hidden"; }
+  if (!G.conVidas) cab.querySelector(".v5vid").style.visibility = "hidden";
   let vidasAntes = G.vidas, ptsAntes = 0; const hud0 = G.hud;
   G.hud = () => {
     hud0(); const pts = cab.querySelector(".v5pts"); pts.textContent = `${G.puntos} ${G.puntos === 1 ? "punto" : "puntos"}`; if (G.puntos !== ptsAntes) { ptsAntes = G.puntos; pop(pts); }
@@ -196,7 +205,7 @@ function tirachinas(G, M, K, cfg) {
 }
 
 export function juegos4(K) {
-  const { tp, hu, bm, parDe, fr, fFr, frasePalabra, existe, fBM, regla, sonido, rnd, pick, shuffle, clamp, escH } = K;
+  const { tp, hu, bm, parDe, fr, fFr, frasesCortas, frasePalabra, existe, fBM, regla, sonido, rnd, pick, shuffle, clamp, escH } = K;
   if (typeof document !== "undefined" && !document.getElementById("j4css")) { const st = document.createElement("style"); st.id = "j4css"; st.textContent = CSS; document.head.appendChild(st); }
   const conFisica = (G, f) => { G.regla("Cargando…"); cargaMatter().then((M) => { if (!G.acabado && G.z.isConnected) f(M); }).catch(() => { G.regla("No se ha podido cargar el juego. Comprueba la conexión."); }); };
   // Palabra con tilde o sin ella, con límites de tamaño.
@@ -397,14 +406,14 @@ export function juegos4(K) {
   const vueloRun = (modoV) => (G) => {
     const O = typeof modoV === "string" ? { ctrl: modoV === "pluma" ? "pulsado" : "aleteo", jugador: modoV === "pluma" ? "pluma" : "avion", tema: modoV === "pluma" ? "papel" : "dia", datos: "palabras", gotas: modoV === "pluma" } : modoV;
     const frases = O.datos === "frases", noche = O.tema === "noche";
-    const { W, H } = G, pluma = O.ctrl === "pulsado", SUE = H - 22, bx = Math.round(W * 0.22), CW = 86, SEP = frases ? 340 : 290, POR = 4;
+    const { W, H } = G, pluma = O.ctrl === "pulsado", SUE = H - 22, bx = Math.round(W * 0.22), CW = 86, SEP = frases ? 380 : 290, POR = 4;
     G.z.classList.add("jcolor"); G.z.style.background = { papel: "#fff4d6", dia: "#dff3ff", tarde: "#ffe3cc", noche: "#1d2a55" }[O.tema]; G.ctl.innerHTML = ""; G.el.querySelector(".jregla").style.minHeight = "46px";
     // Marco: cabecera propia (pantalla, puntos, vidas) y sección de la frase, pegadas al campo.
     let cab = null, fraseHasta = 0; const mk = O.marco ? marcoJuego(G) : null; if (mk) cab = mk.cab;
     const pop = mk ? mk.pop : () => {};
     const ponFrase = (html, cls = "", seg = 0) => { if (!cab) return G.regla(html.replace(/<[^>]+>/g, "")); mk.ponFrase(html, cls); fraseHasta = seg ? G.t + seg : 0; };
     const ponPantalla = (n) => { if (mk) mk.ponPantalla(n); };
-    const frase2 = () => { let f = null; for (let k = 0; k < 300; k++) { f = fr([""]); if (f.o.length === 2 && f.q.length <= 62 && f.o[0] && f.o[1] && f.o.every((o) => o.length <= 10)) return f; } return f; };
+    const frase2 = () => { let f = null; for (let k = 0; k < 300; k++) { f = fr([""]); if (f.o.length === 2 && f.q.length <= (k < 220 ? 40 : 62) && f.o[0] && f.o[1] && f.o.every((o) => o.length <= 10)) return f; } return f; };
     const fraseHTML = (f, i) => escH(f.q).replace("___", i == null ? `<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>` : `<b>${escH(f.o[i])}</b>`);
     const pregunta = (o) => { if (!o) return; if (frases) ponFrase(fraseHTML(o.f)); else ponFrase(`${O.conRegla ? `<small>${escH(famDe(Math.floor(o.nk / POR - 0.01) + 1)[1].replace(/^./, (ch) => ch.toUpperCase()))}</small>` : ""}¿Cuál está bien escrita?`); };
     const objetivo = () => cosas.find((o) => o.t === "col" && !o.hecha);
@@ -431,7 +440,7 @@ export function juegos4(K) {
     let nCols = 0;
     const genera = () => {
       while (sig < W + 400) {
-        if (nCols % POR === 0) { cosas.push({ t: "cartel", x: sig, n: nCols / POR + 1 }); sig += 150; }
+        if (nCols % POR === 0) { cosas.push({ t: "cartel", x: sig, n: nCols / POR + 1 }); sig += 250; }
         nuevaCol(sig); sig += SEP;
       }
     };
@@ -463,9 +472,9 @@ export function juegos4(K) {
       else for (let i = 0; i < 5; i++) { const nx = ((i * 170 - scroll * 0.3) % (W + 200) + W + 200) % (W + 200) - 100, ny = 40 + (i * 83) % (SUE - 140); c.fillStyle = O.tema === "tarde" ? "#fff3e6" : "#fff"; c.beginPath(); c.roundRect(nx, ny, 86, 26, 13); c.fill(); c.beginPath(); c.roundRect(nx + 18, ny - 14, 44, 26, 13); c.fill(); }
       for (const o of cosas) {
         if (o.t === "cartel") {
-          c.fillStyle = "#8a5a2b"; c.fillRect(o.x + 52, SUE - 96, 8, 96); c.strokeStyle = B; c.lineWidth = 2; c.strokeRect(o.x + 52, SUE - 96, 8, 96);
-          c.fillStyle = "#ffe600"; c.fillRect(o.x, SUE - 150, 112, 58); c.strokeRect(o.x, SUE - 150, 112, 58);
-          c.fillStyle = B; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `800 17px "P10", system-ui, sans-serif`; c.fillText(`Pantalla ${o.n}`, o.x + 56, SUE - 131); c.font = `700 12px system-ui, sans-serif`; c.fillText(frases ? "frases" : famDe(o.n)[1], o.x + 56, SUE - 109);
+          c.fillStyle = "#8a5a2b"; c.fillRect(o.x + 52, SUE - 40, 8, 40); c.strokeStyle = B; c.lineWidth = 2; c.strokeRect(o.x + 52, SUE - 40, 8, 40);
+          c.fillStyle = "#ffe600"; c.fillRect(o.x + 4, SUE - 84, 104, 46); c.strokeRect(o.x + 4, SUE - 84, 104, 46);
+          c.fillStyle = B; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `800 15px "P10", system-ui, sans-serif`; c.fillText(`Pantalla ${o.n}`, o.x + 56, SUE - 68); c.font = `700 11px system-ui, sans-serif`; c.fillText(frases ? "frases" : famDe(o.n)[1], o.x + 56, SUE - 50);
         } else {
           const [h1, h2] = o.hs; solido(o, -4, h1.y, 0); solido(o, h1.y + o.g, h2.y, 1); solido(o, h2.y + o.g, SUE, 2); nota(o, h1); nota(o, h2);
         }
@@ -565,6 +574,78 @@ export function juegos4(K) {
           else { c.fillStyle = "rgba(255,158,203,.35)"; c.fillRect(W - 26, 0, 26, SUE); c.setLineDash([7, 6]); c.lineWidth = 3; c.strokeStyle = "#e02020"; c.beginPath(); c.moveTo(W - 26, 0); c.lineTo(W - 26, SUE); c.stroke(); c.setLineDash([]); c.save(); c.translate(W - 12, SUE / 2); c.rotate(-Math.PI / 2); api.texto("Sin tilde: lánzala fuera, por aquí", 0, 0, 13, "#111", "system-ui, sans-serif", 800); c.restore(); }
         },
       });
+    });
+  };
+
+  // Letras que caen, al modo del Tetris de verdad: el campo es una pila de filas (palabras con hueco) que sube sola.
+  // Cae una letra: tocas la fila donde encaja; la fila se borra y todo lo de arriba baja. Un fallo no deja nada roto:
+  // cuesta una fila más. Se remonta como en el Tetris, borrando filas. datos: "palabras" o "frases".
+  const filasRun = (datos) => (G) => {
+    const { W, H, z } = G, RH = 42, MAX = Math.floor((H - 96) / RH), frs = datos === "frases", mk = marcoJuego(G, 66);
+    z.classList.add("jcolor", "f-cuadricula"); G.ctl.innerHTML = "";
+    const tope = document.createElement("div"); tope.className = "f5tope"; tope.style.top = H - 4 - MAX * RH - 4 + "px"; z.appendChild(tope);
+    const SIN = { á: "a", é: "e", í: "i", ó: "o", ú: "u" }, MODOS = ["BV", "TIL", "H", "GJ", "TIL", "LLY"], NOM = { BV: "b y v", H: "la hache", GJ: "g y j", LLY: "ll e y", TIL: "con tilde o sin ella" };
+    const grupos = frs ? shuffle(frasesCortas(40)) : null;
+    let filas = [], pieza = null, pant = 0, modo = "", vocal = "o", borradas = 0, sube = 0, espera = 0.6, hold = 0, cnt = 0;
+    const conVocal = () => {
+      for (let q = 0; q < 400; q++) {
+        const d = tp(), w = d.w; if (w.length > 9) continue;
+        let k = [...w].findIndex((ch) => SIN[ch]);
+        if (k < 0) { const sl = d.a.silabas[d.a.tonica], vs = [...sl].map((ch, i) => (/[aeiou]/.test(ch) ? i : -1)).filter((i) => i >= 0); if (vs.length !== 1) continue; k = d.a.silabas.slice(0, d.a.tonica).join("").length + vs[0]; }
+        const ok = w[k], base = SIN[ok] || ok; if (base !== vocal) continue;
+        return { w, pre: w.slice(0, k), post: w.slice(k + 1), ok, p: explicarTilde(w) };
+      }
+      return null;
+    };
+    const dato = () => {
+      if (frs) { const f = pick(grupos[(pant - 1) % grupos.length]), [pre, post] = f.q.split("___"); return { w: f.q.replace("___", f.o[f.a]), pre, post, ok: f.o[f.a], mal: f.o[1 - f.a], p: f.x || "" }; }
+      if (modo === "TIL") { const d = conVocal(); if (d) return d; }
+      const fam = modo === "TIL" ? "BV" : modo; let d = hu(fam); for (let q = 0; q < 60 && d.w.length > 9; q++) d = hu(fam);
+      return { w: d.w, pre: d.pre, post: d.post, ok: d.ok, p: regla(d.c) };
+    };
+    const coloca = () => filas.forEach((f, i) => { f.s.style.transform = `translate(0px,${H - 4 - (i + 1) * RH}px)`; f.y = H - 4 - (i + 1) * RH; });
+    const pantalla = () => { pant++; modo = MODOS[(pant - 1) % MODOS.length]; if (modo === "TIL") { vocal = pick(["a", "e", "i", "o"]); if (!conVocal()) vocal = "o"; } mk.ponPantalla(pant); pregunta(); };
+    const pregunta = () => { mk.ponFrase(frs ? "Toca la frase donde encaja la palabra que cae" : `<small>${modo === "TIL" ? `La «${vocal}», ${NOM.TIL}` : NOM[modo].replace(/^./, (ch) => ch.toUpperCase())}</small>Toca la palabra donde encaja la letra que cae`); hold = 0; };
+    const empuja = () => {
+      let d = dato(); for (let q = 0; q < 15 && filas.some((f) => f.d.w === d.w); q++) d = dato();
+      const s = document.createElement("div"); s.className = "f5fila" + (frs ? " f5fr" : ""); s.style.width = W - 16 + "px"; s.style.background = NOTAS[cnt++ % NOTAS.length];
+      s.innerHTML = `${escH(d.pre)}<span class="jgap">${frs ? "____" : "_"}</span>${escH(d.post)}`; s.style.transform = `translate(0px,${H}px)`; z.appendChild(s);
+      const f = { s, d }; filas.unshift(f);
+      s.addEventListener("pointerdown", (e) => { e.preventDefault(); if (pieza && !pieza.va && !f.fuera && !G.acabado) { pieza.va = f; sonido(480, 0.04, "square"); } });
+      void s.offsetWidth; coloca();
+      if (filas.length > MAX) G.tras(450, () => G.fin());
+    };
+    const suelta = () => {
+      const vivas = filas.filter((f) => !f.fuera); if (!vivas.length) return;
+      const letra = pick(vivas).d.ok, s = document.createElement("div"); s.className = "f5pieza" + (letra.length > 2 || letra === "" ? " f5larga" : ""); s.textContent = letra === "" ? "sin h" : letra; z.appendChild(s);
+      pieza = { s, letra, x: W / 2 - s.offsetWidth / 2, y: -50, va: null }; s.style.transform = `translate(${pieza.x}px,-50px)`;
+    };
+    const borra = (f) => {
+      f.fuera = true; f.s.innerHTML = escH(f.d.pre) + `<b>${escH(f.d.ok)}</b>` + escH(f.d.post); f.s.classList.add("f5ok"); borradas++;
+      G.bien(1, W / 2 - 10, f.y - 6); mk.ponFrase(`Bien: <b>${escH(f.d.w)}</b>`, "v5ok"); hold = G.t + 1;
+      G.tras(260, () => { f.s.remove(); filas.splice(filas.indexOf(f), 1); coloca(); while (filas.length < 3) empuja(); if (borradas % 8 === 0) pantalla(); });
+    };
+    const falla = (f) => {
+      const mal = f.d.pre + pieza.letra + f.d.post; G.fallos.push({ m: frs ? mal : mal + (pieza.letra === "" ? " (sin h)" : ""), b: f.d.w, p: f.d.p }); G.combo = 0; G.hud(); sonido(150, 0.15, "square");
+      f.s.classList.remove("f5mal"); void f.s.offsetWidth; f.s.classList.add("f5mal");
+      mk.ponFrase(`<div class="v5exp">No encaja ahí: <s>${escH(mal.replace(/[.!?…]+$/, ""))}</s>. ${escH(f.d.p).slice(0, 150)} Sube una fila.</div>`, "v5mal"); hold = G.t + 3;
+      empuja();
+    };
+    pantalla(); empuja(); empuja(); empuja();
+    G.loop((dt) => {
+      if (hold && G.t > hold) pregunta();
+      sube += dt; const cada = Math.max(4.5, 10 - pant * 0.8); if (sube > cada) { sube = 0; empuja(); }
+      if (!pieza) { espera -= dt; if (espera <= 0 && !G.acabado) suelta(); return; }
+      const p = pieza;
+      if (p.va) {
+        const f = p.va, tx = W / 2 - p.s.offsetWidth / 2, ty = f.y - 6, dx = tx - p.x, dy = ty - p.y, L = Math.hypot(dx, dy), paso = 1100 * dt;
+        if (L > paso && !f.fuera) { p.x += (dx / L) * paso; p.y += (dy / L) * paso; p.s.style.transform = `translate(${p.x}px,${p.y}px)`; return; }
+        p.s.remove(); pieza = null; espera = 0.45; if (f.fuera) return;
+        if (p.letra === f.d.ok) borra(f); else { pieza = p; falla(f); pieza = null; }
+        return;
+      }
+      const cima = H - 4 - filas.length * RH - 50; p.y += (30 + pant * 4) * dt; p.s.style.transform = `translate(${p.x}px,${p.y}px)`;
+      if (p.y >= cima) { p.s.remove(); pieza = null; espera = 0.45; G.combo = 0; G.hud(); mk.ponFrase("Se te pasó la letra: sube una fila", "v5mal"); hold = G.t + 1.6; sonido(150, 0.15, "square"); empuja(); }
     });
   };
 
@@ -774,6 +855,20 @@ export function juegos4(K) {
           });
         });
       },
+    },
+    {
+      id: "encaja5", nuevo: 4, color: true, f: "2026-12-12c", vidas: 0, alto: 440, n: "Filas que suben, con frases", mec: "Pila de filas que sube; cada acierto borra una fila", tema: "Tú o tu, a ver o haber, porque o por qué…",
+      desc: "Lo mismo que Letras que caen 5, pero cada fila es una frase corta con un hueco y lo que cae es la palabra: «tú» o «tu», «haber» o «a ver»… Toca la frase donde encaja y la fila se borra. Las frases de cada pantalla son de la misma duda, así que hay que leerlas.",
+      ej: "Cae «tú». Filas: «___ coche es rojo», «___ y yo vamos», «Es para ___ hermano». Tocas la segunda y se borra.",
+      novedad: "La recuperación del Tetris de verdad, con frases: un fallo ya no deja bloques; cuesta una fila y se remonta borrando filas.",
+      run: filasRun("frases"),
+    },
+    {
+      id: "encaja4", nuevo: 4, color: true, f: "2026-12-12b", vidas: 0, alto: 440, n: "Filas que suben", mec: "Pila de filas que sube; cada acierto borra una fila", tema: "Tilde en la vocal fuerte, b y v, g y j, ll e y, la hache",
+      desc: "Rehecho como el Tetris de verdad. El campo es una pila de filas, y cada fila es una palabra con un hueco. La pila sube sola: cada pocos segundos entra una fila nueva por abajo. Arriba cae una letra: toca la fila donde encaja, la fila se borra y todo lo que tiene encima baja. Si la mandas a una fila donde no encaja, o se te pasa, no queda nada roto: sube una fila más. Se remonta igual que en el Tetris, borrando filas más deprisa de lo que entran. Siempre hay al menos tres filas. Pierdes cuando la pila llega a la línea roja.",
+      ej: "Cae «b». Filas: «ha_er», «_olver», «llu_ia». Tocas «ha_er», la fila se borra y las de encima bajan.",
+      novedad: "Otra forma de recuperarse, la del Tetris de verdad: un fallo ya no deja bloques que no se quitan; cuesta una fila, y las filas se borran acertando.",
+      run: filasRun("palabras"),
     },
     {
       id: "encaja3", nuevo: 4, color: true, f: "2026-12-12", vidas: 0, n: "Encaja la letra: líneas", mec: "Letras que caen y líneas que limpian", tema: "Tilde en la vocal fuerte, b y v, g y j, ll e y, la hache",
