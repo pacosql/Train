@@ -37,6 +37,11 @@ export const SEGUIMIENTO = [
     url: "?juegos=rompemuros",
   },
   {
+    n: 64, f: "2026-12-12", h: "13:51", ap: "Decisión", est: "revisado", dec: "decidido", area: "amigos",
+    t: "Se puede buscar a un usuario concreto",
+    r: "Búsqueda por apodo exacto o código, sin listados ni aproximaciones. El resultado enseña solo apodo y dibujo, y el otro tiene que aceptar. Cada tipo de perfil encuentra solo a los de su tipo. Detalle en «Menores» (059).",
+  },
+  {
     n: 63, f: "2026-12-12", h: "13:45", ap: "Juegos: Tirachinas", est: "revisa",
     t: "Tirachinas 18, 19 y 20: papelera «Sin tilde», y nota y publicar al jugar",
     d: "La 18 lleva una papelera de rejilla junto al tirachinas; la 19, un cubo azul al final de la fila; la 20 junta papelera, colocación que cambia (fila, torre, escalera) y regla de techo en la escalera, sin viento. Además, al jugar cualquier versión de cualquier juego, arriba puedes ponerle nota del 1 al 5, publicarla en la app o descartarla.",
