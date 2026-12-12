@@ -23,6 +23,7 @@ const CSS = `
 @keyframes v5pop { 0% { transform: scale(1); } 30% { transform: scale(1.45); color: #ffe600; } 100% { transform: scale(1); } }
 .v5frase { min-height: 62px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px 12px; font-size: 18px; font-weight: 700; line-height: 1.25; border-top: 2px solid #000; border-bottom: 2px solid #000; }
 .v5frase div, .v5frase { text-wrap: balance; }
+.v5frase small { display: block; font-size: 12px; font-weight: 700; text-transform: none; }
 .v5frase u { text-decoration: none; border-bottom: 3px solid #000; }
 .v5frase.v5ok { background: #7ed957; } .v5frase.v5mal { background: #ff8a8a; }
 .v5frase.v5pop { animation: v5fr .5s ease; }
@@ -392,7 +393,7 @@ export function juegos4(K) {
     }
     const frase2 = () => { let f = null; for (let k = 0; k < 300; k++) { f = fr([""]); if (f.o.length === 2 && f.q.length <= 62 && f.o[0] && f.o[1] && f.o.every((o) => o.length <= 10)) return f; } return f; };
     const fraseHTML = (f, i) => escH(f.q).replace("___", i == null ? `<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>` : `<b>${escH(f.o[i])}</b>`);
-    const pregunta = (o) => { if (!o) return; if (frases) ponFrase(fraseHTML(o.f)); else ponFrase("¿Cuál está bien escrita?"); };
+    const pregunta = (o) => { if (!o) return; if (frases) ponFrase(fraseHTML(o.f)); else ponFrase(`${O.conRegla ? `<small>${escH(famDe(Math.floor(o.nk / POR - 0.01) + 1)[1].replace(/^./, (ch) => ch.toUpperCase()))}</small>` : ""}¿Cuál está bien escrita?`); };
     const objetivo = () => cosas.find((o) => o.t === "col" && !o.hecha);
     const cv = document.createElement("canvas"), dpr = Math.min(3, window.devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; cv.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;pointer-events:none`; G.z.appendChild(cv);
     const c = cv.getContext("2d");
@@ -400,7 +401,7 @@ export function juegos4(K) {
     const fPar = (p) => ({ m: p.alt, b: p.w, p: regla(p.c) });
     const famDe = (k) => FAMS[(k - 1) % FAMS.length];
     const gh = () => Math.max(104, 128 - pantalla * 3), vel = () => Math.min(150, (frases ? 84 : 92) + pantalla * 6);
-    const aleta = () => { if (G.acabado) return; if (!empezado) { empezado = true; if (cab) pregunta(objetivo()); else G.regla(`Pantalla 1, ${famDe(1)[1]}: pasa por la palabra bien escrita`); } if (!pluma) { vy = -285; sonido(520, 0.04); } };
+    const aleta = () => { if (G.acabado) return; if (!empezado) { empezado = true; if (cab) pregunta(objetivo()); else G.regla(`Pantalla 1, ${famDe(1)[1]}: pasa por la palabra bien escrita`); } if (!pluma) { vy = -285; sonido(520, 0.04); } else { vy = Math.min(vy, -215); sonido(520, 0.03); } };
     G.z.addEventListener("pointerdown", () => { pulsado = true; aleta(); }); G.z.addEventListener("pointerup", () => (pulsado = false)); G.z.addEventListener("pointercancel", () => (pulsado = false));
     G.teclas({ " ": aleta, ArrowUp: aleta });
     ponFrase(pluma ? "Mantén pulsado para subir y suelta para bajar. Toca para empezar" : "Cada toque es un aleteo. Toca para empezar");
@@ -470,7 +471,7 @@ export function juegos4(K) {
     };
     G.loop((dt) => {
       if (!empezado) { y = H * 0.42 + Math.sin(G.t * 3) * 6; return dibuja(); }
-      if (pluma) { vy += (pulsado ? -900 : 760) * dt; vy = clamp(vy, -250, 270); } else vy += 820 * dt;
+      if (pluma) { vy += (pulsado ? -1100 : 760) * dt; vy = clamp(vy, -270, 270); } else vy += 820 * dt;
       y += vy * dt; if (inmune > 0) inmune -= dt;
       if (y < 12) { y = 12; vy = Math.max(0, vy); }
       if (y > SUE - 12) { golpe("¡Al suelo!"); y = SUE - 14; vy = -260; }
@@ -716,6 +717,13 @@ export function juegos4(K) {
       ej: "Oleada 1, la hache: tocas «aver» y el lápiz dispara en diagonal sin moverse de su refugio tras la regla.",
       novedad: "El disparo ya no mueve el lápiz (antes se iba debajo de la palabra y te podían dar), el lápiz no comparte color con las palabras y hay una goma que cae para limpiar borrones.",
       run: marcianosRun(false),
+    },
+    {
+      id: "vuelo8", nuevo: 4, color: true, f: "2026-12-12e", vidas: 3, alto: 420, n: "Avión de papel, con franja", mec: "Vuelo entre columnas, por pantallas", tema: "Bien o mal escrita, regla a regla",
+      desc: "Vuelo 3 tal cual (avión de papel, lápices de colores, cartel en cada pantalla), con la franja dentro del juego: dice la regla de la pantalla y, al pasar cada columna, si acertaste o cómo se escribe y por qué. Arriba, en la misma pieza, la pantalla, los puntos y las tres vidas, que se mueven cuando cambian.",
+      ej: "Franja: «la hache. ¿Cuál está bien escrita?». Pasas por «hierba» y se pone verde: «Bien: hierba».",
+      novedad: "Vuelo 3 con la franja de la frase dentro del marco del juego y con pantalla, puntos y vidas animados.",
+      run: vueloRun({ ctrl: "aleteo", jugador: "avion", tema: "dia", datos: "palabras", marco: true, conRegla: true }),
     },
     {
       id: "vuelo7", nuevo: 4, color: true, f: "2026-12-12d", vidas: 3, alto: 420, n: "Frases de noche, manteniendo pulsado", mec: "Vuelo entre columnas, con frases", tema: "Tú o tu, a ver o haber, porque o por qué…",

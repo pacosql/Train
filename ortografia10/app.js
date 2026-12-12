@@ -2613,6 +2613,8 @@ function abrirJuego(id) {
     if (!el.isConnected || jAbierto !== id) return;
     setTimeout(() => { if (el.isConnected) resultadoJuego(j, r); }, 600);
   };
+  // Sin pantalla intermedia: el juego arranca al abrir la versión.
+  $main.querySelector("#jgo").click();
 }
 // «Descartar idea»: la versión pasa a la sección «Descartados», al final del panel de su juego.
 function descartarJuego(j) {
@@ -2631,7 +2633,7 @@ function resultadoJuego(j, r) {
   const volver = () => { jAbierto = null; juegosVista(); scrollTo(0, 0); };
   $main.querySelector("#jsig").onclick = volver;
   $main.querySelector("#jdesc").onclick = () => descartarJuego(j); enganchaMigas();
-  $main.querySelector("#jotra").onclick = () => { abrirJuego(j.id); $main.querySelector("#jgo").click(); };
+  $main.querySelector("#jotra").onclick = () => { abrirJuego(j.id); };
   enganchaVotos($main);
 }
 

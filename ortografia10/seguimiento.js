@@ -12,6 +12,12 @@
 export const SEGUIMIENTO = [
   {
     f: "2026-12-12", ap: "Juegos: Vuelo", est: "revisa",
+    t: "Vuelo 8 (Vuelo 3 con franja), Vuelo 4 arreglado y juegos sin pantalla de «Empezar»",
+    d: "Vuelo 8 es Vuelo 3 con la franja dentro del juego. En Vuelo 4 y Vuelo 7 cada toque ya da impulso. Al abrir una versión, el juego arranca directamente.",
+    url: "./?juegos=vuelo",
+  },
+  {
+    f: "2026-12-12", ap: "Juegos: Vuelo", est: "revisado",
     t: "Vuelo 5, 6 y 7, con la frase dentro del juego",
     d: "Salen de Vuelo 1 y Vuelo 2. La frase tiene su franja dentro del marco, y la pantalla, los puntos y las vidas se mueven al cambiar. Las versiones de todos los juegos van ya numeradas.",
     url: "./?juegos=vuelo",
