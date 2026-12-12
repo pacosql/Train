@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 86, f: "2026-12-12", h: "14:43", ap: "Juegos: La pluma viajera", est: "revisa",
+    t: "Juego nuevo: la nave que avanza hacia la derecha",
+    d: "La pluma vuela hacia la derecha y las palabras vienen de frente con un hueco. Arrastras por cualquier parte para subir o bajar y pulsas abajo la letra que falta. Desde la segunda pantalla hay borrones que esquivar.",
+    url: "./?juegos=ruta1",
+  },
+  {
     n: 85, f: "2026-12-12", h: "14:37", ap: "Juegos", est: "revisa",
     t: "Al pie de cada versión, la diferencia con las versiones cercanas",
     d: "Debajo de «cómo se juega» hay un apartado «Diferencias con otras versiones», con una frase sencilla por versión. Está en Tirachinas 17 a 20, Rompemuros 9 a 13, Vuelo 10 a 14, La pluma que avanza 3 a 9 y Gotas de tinta 3 a 6.",
