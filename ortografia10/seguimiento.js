@@ -18,10 +18,17 @@
 //   url enlace relativo a ortografia10/ para ir a revisarlo
 //   pasos (opcional) lista numerada que se pinta debajo del detalle
 //   nota  (opcional) párrafo final, debajo de los pasos
-//   Las propuestas con fijo: true llevan en url una página de lectura propia
-//   en temas/ (plantilla: temas/letra.html, estilos en temas/tema.css).
-//   fijo  (opcional) true = propuesta pendiente de que Paco decida: se pinta
-//         SIEMPRE la primera del panel, por encima de las entradas nuevas
+//
+// DECISIONES. Las entradas con dec se pintan en el apartado «Decisiones» del
+// panel, no en «Seguimiento»:
+//   dec: "pendiente"  por decidir. Lleva en url una página de lectura propia
+//                     en temas/ (plantilla: temas/letra.html; estilos en
+//                     temas/tema.css) que muestra arriba el número de la entrada.
+//   dec: "decidido"   ya decidido por Paco. f es la fecha de la decisión y
+//                     r (obligatorio) dice en una o dos frases qué se decidió.
+//   area (obligatorio en las decisiones): "juegos", "viralidad", "amigos",
+//                     "instagram" o "general". La portada las agrupa por área.
+//   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
     f: "2026-12-12", h: "11:57", ap: "Juegos: Tirachinas", est: "revisa",
@@ -31,24 +38,106 @@ export const SEGUIMIENTO = [
   },
   {
     f: "2026-12-12", h: "11:31", ap: "Juegos: Tirachinas", est: "revisado",
+  },
+  {
+    n: 54, f: "2026-12-12", h: "11:44", ap: "Portada", est: "revisa",
+    t: "Entrada nueva: decisiones por áreas, accesos y seguimiento",
+    d: "La portada empieza ahora por «Decisiones», con cinco áreas (Juegos, Viralidad, Amigos, Instagram y Toda la aplicación): en cada una, lo que falta por decidir y lo ya decidido, con su número. Debajo, «Entrar», con accesos a todo lo que había. El seguimiento sigue a la derecha. La versión anterior está guardada en «Versiones anteriores».",
+    url: "./",
+  },
+  {
+    n: 53, f: "2026-12-12", h: "11:43", ap: "Por decidir", est: "revisa", dec: "pendiente", area: "instagram",
+    t: "Qué firma llevan todas las publicaciones",
+    d: "En el apartado «Firma» de Instagram hay doce opciones del bloque que cierra cada publicación. Falta que elijas una para aplicarla a todas las maquetas.",
+    url: "instagram/",
+  },
+  {
+    n: 52, f: "2026-12-12", h: "11:43", ap: "Decisión", est: "revisado", dec: "decidido", area: "instagram",
+    t: "Todo lleva a descargar la aplicación",
+    r: "Lo que siempre se pide en las publicaciones es descargar la aplicación, que estará en App Store y en Google Play.",
+  },
+  {
+    n: 51, f: "2026-12-12", h: "11:43", ap: "Decisión", est: "revisado", dec: "decidido", area: "instagram",
+    t: "La cuenta es @ortografia10app",
+    r: "Ese nombre va en las maquetas, en los documentos y en las tarjetas de compartir.",
+  },
+  {
+    n: 50, f: "2026-12-12", h: "11:42", ap: "Por decidir", est: "revisa", dec: "pendiente", area: "viralidad",
+    t: "Viralidad: reto del día y aprendizaje adaptativo",
+    d: "Los dos modos de toda la aplicación, con un esquema de qué alimenta qué: el reto del día (igual para todos) lleva a la clasificación y a compartir; el adaptativo lleva a tu nota global. Cómo quedaría en los juegos, qué falta por decidir y cómo ordenar el laboratorio frente a la aplicación definitiva.",
+    url: "temas/viralidad.html",
+  },
+  {
+    n: 49, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", area: "viralidad",
+    t: "Dos modos en toda la aplicación",
+    r: "Reto del día, igual para todos los usuarios, y aprendizaje adaptativo, que es tu nota global. Los juegos tendrán también su reto del día y se podrá elegir el adaptativo. Los detalles están por decidir en «Viralidad».",
+  },
+  {
+    n: 48, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    t: "Laboratorio y aplicación definitiva",
+    r: "La portada de Ortografía10 es el laboratorio, donde se prueban ideas y se ve qué gusta. La App es la definitiva, la que saldrá a producción.",
+  },
+  {
+    n: 47, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", area: "juegos",
+    t: "Una versión por juego en la App",
+    r: "De cada juego se publica en la App una sola versión, la que Paco elige en el laboratorio, y se juega desde la opción «Jugar».",
+  },
+  {
+    n: 46, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", area: "juegos",
+    t: "Frases de contexto con hueco",
+    r: "En los juegos, la palabra va dentro de una frase muy corta con un hueco, en lugar de preguntar «¿Cuál está bien escrita?».",
+  },
+  {
+    n: 45, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", area: "juegos",
+    t: "Los juegos, en color",
+    r: "Los juegos pueden ir en color, con motivos de escritura (subrayadores, plumas, lápices). El resto de Ortografía10 sigue en blanco y negro, con estilo de periódico.",
+  },
+  {
+    n: 44, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    t: "Sin voz",
+    r: "Ortografía10 no tiene voz, ni en los vídeos ni en los ejercicios. Los efectos de sonido de los juegos sí se quedan.",
+  },
+  {
+    n: 43, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    t: "El nombre se escribe junto: Ortografía10",
+    r: "Siempre «Ortografía10», nunca «Ortografía 10», en la aplicación, en los informes y en lo que se comparte.",
+  },
+  {
+    n: 42, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    t: "Sin extranjerismos",
+    r: "En la aplicación no aparecen extranjerismos: «clasificación», «vídeo», «publicación».",
+  },
+  {
+    n: 41, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    t: "Ortografía y ortotipografía de la RAE en todo",
+    r: "«Buscamos ser perfectos»: todo texto cumple las normas de la RAE, y cualquier duda se avisa.",
+  },
+  {
+    n: 40, f: "2026-12-12", h: "11:38", ap: "App", est: "revisa",
+    t: "Tamaño de letra: «Normal» y «Grande» en Ajustes",
+    d: "Toca tu nombre para abrir Ajustes y elige «Grande». Crecen la portada, el marcador, el reto, Entrenar, las reglas y el progreso; las respuestas pasan a ir una debajo de otra. Los juegos y los vídeos cortos no cambian. Se recuerda en el dispositivo. La página del 023 explica lo decidido.",
+    url: "app/",
+  },
+  {
+    n: 39, f: "2026-12-12", h: "11:31", ap: "Juegos: Tirachinas", est: "revisa",
     t: "Tirachinas 11 y 12: otra forma de decir «sin tilde», y franja más baja",
     d: "Las dos salen de la 10, con los libros nuevos y las tres tildes. En la 11, «sin tilde» es una nota blanca más al final de la fila. En la 12 es un botón «No lleva tilde», sin lanzar nada. La franja de la frase es más baja en las tres (10, 11 y 12) y la explicación cabe en una o dos líneas.",
     url: "./?juegos=tildesling",
   },
   {
-    f: "2026-12-12", h: "11:27", ap: "App: Jugar", est: "revisa",
+    n: 38, f: "2026-12-12", h: "11:27", ap: "App: Jugar", est: "revisa",
     t: "Opción «Jugar» en la app, con los juegos que publiques",
     d: "En el panel de versiones de cada juego hay un botón «Publicar en la app»: una versión por juego (publicar otra sustituye a la anterior; «Quitar de la app» la retira). En la app, la opción nueva «Jugar», entre «Entrenar» y «Reglas», enseña solo esos juegos. Se guarda en la nube, así que vale desde cualquier dispositivo.",
     url: "./?juegos=vuelo",
   },
   {
-    n: 37, f: "2026-12-12", h: "11:26", ap: "Para revisar", est: "revisa", fijo: true,
+    n: 37, f: "2026-12-12", h: "11:26", ap: "Para revisar", est: "revisa", dec: "pendiente", area: "amigos",
     t: "Amigos: invitarse y verse en la clasificación",
     d: "Cómo se invitaría a un amigo, cómo se acepta, la clasificación de amigos y la regla de privacidad: la nota global de alguien solo la ven sus amigos aceptados. Qué hace falta, alternativas y decisiones. Solo para leer: no se ha cambiado la aplicación.",
     url: "temas/amigos.html",
   },
   {
-    n: 36, f: "2026-12-12", h: "11:22", ap: "Portada", est: "revisa",
+    n: 36, f: "2026-12-12", h: "11:22", ap: "Portada", est: "revisado",
     t: "Número de referencia en cada entrada y aclaraciones en la página de Vuelo",
     d: "Cada entrada lleva un número fijo de tres cifras para que puedas decir «sobre el 034». Las páginas de lectura lo muestran arriba. La de Vuelo (034) tiene al final «Aclaraciones» con la respuesta a si se elige entre Entrenar y Competir.",
     url: "temas/vuelo.html",
@@ -60,7 +149,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=tildesling",
   },
   {
-    n: 34, f: "2026-12-12", h: "11:13", ap: "Para revisar", est: "revisa", fijo: true,
+    n: 34, f: "2026-12-12", h: "11:13", ap: "Para revisar", est: "revisa", dec: "pendiente", area: "juegos",
     t: "Vuelo: cómo hacer que enganche y que todos jueguen a lo mismo",
     d: "Por qué enganchaba el original, qué conviene subir (velocidad y dificultad de las palabras), la misma pista para todos frente a adaptarse al nivel, y cómo medir la progresión. Solo para leer y decidir: no se ha cambiado ningún juego.",
     url: "temas/vuelo.html",
@@ -126,7 +215,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=vuelo",
   },
   {
-    n: 23, f: "2026-12-12", h: "10:40", ap: "Para revisar", est: "revisa", fijo: true,
+    n: 23, f: "2026-12-12", h: "10:40", ap: "Para revisar", est: "revisado", dec: "decidido", area: "general",
     t: "Tamaño de letra",
     d: "Hay gente que ve el móvil muy pequeño. Propuesta para que se lea bien, sin tocar todavía la aplicación:",
     pasos: [
@@ -135,7 +224,7 @@ export const SEGUIMIENTO = [
       "Botón «Aa» en Ajustes con tres tamaños: normal, grande y muy grande.",
       "En los juegos, palabras grandes, frases cortas y contraste alto.",
     ],
-    nota: "Propuesta: hacer los puntos 1, 2 y 3 juntos. Pendiente de que Paco lo apruebe.",
+    r: "Dos tamaños, «Normal» y «Grande», solo en la App y sin tocar los juegos. Hecho en la 040.",
     url: "temas/letra.html",
   },
   {

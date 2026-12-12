@@ -447,9 +447,20 @@
     .et { font-size: 14px; font-weight: 700; border: 2px solid currentColor; padding: 2px 8px; opacity: 0; animation: w .3s ease forwards; }
     /* Jugar: los juegos van en color también en modo oscuro (se deshace la inversión de la página) */
     html.oscuro .jescena { filter: invert(1); }
+    /* Tamaño de letra «Grande» (Ajustes, 2026-12-12): crece toda la app salvo los vídeos (.rp), que van fuera de .wrap, y los juegos */
+    html.grande .wrap:not(:has(.jescena)), html.grande .toast { zoom: 1.25; }
+    html.grande .score { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+    html.grande .sc-v { flex-wrap: wrap; }
+    html.grande .mk-b, html.grande .mk-f { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    html.grande .mk b { overflow-wrap: anywhere; }
+    html.grande .ops.dos, html.grande .ops.tres { grid-template-columns: 1fr; }
+    html.grande .ops.tres .op { font-size: 19px; padding: 14px 10px; }
+    html.grande .palabra { font-size: 34px; }
+    html.grande .score .sc b { font-size: 20px; }
+    @media (max-width: 340px) { html.grande .score .sc b { font-size: 18px; } }
   </style>
   <link rel="stylesheet" href="../juegos.css?v=__BUILD_ID__">
-  <script>try { if (JSON.parse(localStorage.getItem("o10app.modo")) === "oscuro") document.documentElement.classList.add("oscuro"); } catch (e) {}</script>
+  <script>try { if (JSON.parse(localStorage.getItem("o10app.modo")) === "oscuro") document.documentElement.classList.add("oscuro"); if (JSON.parse(localStorage.getItem("o10app.letra")) === "grande") document.documentElement.classList.add("grande"); } catch (e) {}</script>
 </head>
 <body>
   <div class="wrap">

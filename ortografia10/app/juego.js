@@ -302,9 +302,11 @@ function pintarYo() {
 
 // ------------------------------------------------------------ pantalla: ajustes (al tocar el nombre)
 function ponModo(m) { ls.set("modo", m); document.documentElement.classList.toggle("oscuro", m === "oscuro"); }
+function ponLetra(l) { ls.set("letra", l); document.documentElement.classList.toggle("grande", l === "grande"); }
 function ajustes() {
   pararReloj(); sesion = null; scrollTo(0, 0);
   const m = ls.get("modo", "claro");
+  const g = ls.get("letra", "normal") === "grande";
   $main.innerHTML = `<button class="volver" id="vol">← Menú</button><h2>Ajustes</h2>
     <h3>Modo</h3>
     <div class="modos">
@@ -312,12 +314,19 @@ function ajustes() {
       <button class="modo ${m === "oscuro" ? "on" : ""}" data-m="oscuro"><b>Oscuro</b>Blanco sobre negro</button>
     </div>
     <p class="sub">Los vídeos cortos también cambian: en modo claro se ven en blanco y en modo oscuro, en negro.</p>
+    <h3>Tamaño de letra</h3>
+    <div class="modos">
+      <button class="modo ${g ? "" : "on"}" data-l="normal"><b>Normal</b>Como hasta ahora</button>
+      <button class="modo ${g ? "on" : ""}" data-l="grande"><b>Grande</b>Textos y botones mayores</button>
+    </div>
+    <p class="sub">Se aplica a la portada, el reto, Entrenar, las reglas y el progreso. Los juegos y los vídeos cortos no cambian.</p>
     <h3>Usuario</h3>
     <p>Has entrado como <b>${esc(U.nombre)}</b>.</p>
     <button class="btn big" id="cambiar-u">Cambiar de usuario</button>`;
   $main.querySelector("#vol").onclick = menu;
   $main.querySelector("#cambiar-u").onclick = () => usuarios();
   $main.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { ponModo(b.dataset.m); ajustes(); });
+  $main.querySelectorAll("[data-l]").forEach((b) => b.onclick = () => { ponLetra(b.dataset.l); ajustes(); });
 }
 
 // ------------------------------------------------------------ pantalla: usuarios
