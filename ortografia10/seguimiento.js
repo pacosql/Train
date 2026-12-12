@@ -36,7 +36,17 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 98, f: "2026-12-12", h: "18:28", ap: "Notas de voz y A/B testing", est: "revisa",
+    n: 99, f: "2026-12-12", h: "18:54", ap: "Notas de voz y A/B testing", est: "revisa",
+    t: "Prueba A/B de la portada de la App, pedida en tus notas de voz 2 y 3",
+    d: "A es la portada de hoy con tus datos. B pone «Ver tu progreso» debajo de la nota. C sube la nota arriba y en grande. D pone el reto del día arriba en negro y las cifras en una fila. Compara y pulsa «Me quedo con…».",
+    url: "ab.html?p=portada",
+    pasos: [
+      "La portada de la App no ha cambiado: las opciones solo se ven dentro de la prueba.",
+      "Las notas de voz guardan ahora en qué pestaña, juego y versión estabas, y el recuadro sale en su sitio en la captura.",
+    ],
+  },
+  {
+    n: 98, f: "2026-12-12", h: "18:28", ap: "Notas de voz y A/B testing", est: "revisado",
     t: "Notas de voz sobre cualquier pantalla y sección «A/B testing»",
     d: "Arriba hay un cuadrado. Lo pulsas, marcas con el dedo un recuadro sobre lo que quieres comentar (o tocas una cosa) y se abre una ventana que graba tu voz. En «Notas de voz» ves tus notas y lo que se ha hecho con cada una. En «A/B testing» comparas cómo está ahora (A) con cada opción y eliges; hay una prueba de ejemplo.",
     url: "notas.html",

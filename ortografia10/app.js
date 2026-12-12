@@ -2587,6 +2587,8 @@ function resumen() {
 // ------------------------------------------------------------ juegos arcade (juegos.js)
 // Como Ejercicios: se juega y se vota Sí/No (1-5). Voto en ortografia10_votos con tipo "juego:<id>".
 let jAbierto = null, famAbierta = null;
+// Para las notas de voz (notas.js): dónde está Paco exactamente al grabar.
+window.O10_CONTEXTO = () => `pestaña «${tab}»` + (document.getElementById("jesc") && jAbierto ? `, jugando la versión ${jAbierto} (enlace: ?juegos=${jAbierto})` : famAbierta && tab === "juegos" ? `, familia de juegos ${famAbierta}` : "");
 window.addEventListener("o10-voto", (e) => { try { votar(e.detail.tipo, e.detail.accion); } catch {} });
 const recJ = (id) => ls.get("jrec." + id, 0);
 // La pestaña es una lista de juegos (familias), ordenada por la última vez que

@@ -624,6 +624,62 @@ function menu() {
     <p class="lema"><b>Ortografía10</b> rinde homenaje a quienes escriben bien en español.</p>`;
   $main.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ({ reto: retoIntro, compartir: () => resultadoReto(r), practicar: () => practicar(), juegos: () => juegosApp(), fichas: () => fichas(), reels })[b.dataset.ir]());
   $main.querySelectorAll(".sc-a").forEach((a) => a.onclick = (e) => { e.preventDefault(); ({ jugar: retoIntro, compartir: () => resultadoReto(r), progreso, versiones: versionesMarcador })[a.dataset.sc](); });
+  if (AB_PORTADA) abPortada(AB_PORTADA);
+}
+// Prueba A/B de la portada (ab.js, prueba «portada»): solo con ?ab=b, c o d en la
+// dirección. Sin ese parámetro la portada no cambia. Recoloca lo ya pintado.
+const AB_PORTADA = (() => { try { const v = new URLSearchParams(location.search).get("ab"); return ["b", "c", "d"].includes(v) ? v : null; } catch { return null; } })();
+function abPortada(v) {
+  if (!document.getElementById("ab-portada-css")) {
+    const st = document.createElement("style"); st.id = "ab-portada-css";
+    st.textContent = `
+      .ab-prog { font-size: 13px; }
+      .ab-c.score, .ab-d.score { border-top: 0 !important; margin-top: 4px !important; }
+      .ab-c.score { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+      .ab-c.score .sc { border-right: 1px solid #000 !important; padding: 12px 10px !important; border-bottom: 0 !important; min-height: 0; }
+      .ab-c.score .sc:nth-child(2) { padding-left: 10px !important; }
+      .ab-c.score .sc:last-child { border-right: 0 !important; padding-right: 0 !important; }
+      .ab-c.score .sc.ab-nota { grid-column: 1 / -1; order: -1; border-right: 0 !important; border-bottom: 1px solid #000 !important; padding: 14px 0 !important; }
+      .ab-c.score .sc:first-child { padding-left: 0 !important; }
+      .ab-c.score .sc.ab-nota b { font-size: 52px; }
+      .ab-c.score .sc.ab-nota b .sobre { font-size: 20px; }
+      .ab-c.score .sc.ab-nota .spark { width: 120px; height: 44px; flex: 0 1 120px; }
+      .ab-c.score .sc.ab-nota .ab-pie { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .ab-c.score .sc:not(.ab-nota) b { font-size: 21px; }
+      .ab-c.score .sc:not(.ab-nota) .k { font-size: 12px !important; }
+      .ab-d-reto { display: block; width: 100%; text-align: left; background: #000; color: #fff; border: 0; padding: 16px 14px; margin: 14px 0 0; cursor: pointer; font: inherit; }
+      .ab-d-reto b { display: block; font-family: var(--disp); font-weight: 800; font-size: 24px; line-height: 1.15; }
+      .ab-d-reto small { display: block; font-size: 14px; margin-top: 4px; color: #fff !important; }
+      .ab-d.score { margin-top: 0 !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; border-bottom: 1px solid #000 !important; }
+      .ab-d.score .sc { border-bottom: 0 !important; border-right: 1px solid #000 !important; padding: 12px 10px !important; min-height: 0; }
+      .ab-d.score .sc:first-child { padding-left: 0 !important; }
+      .ab-d.score .sc:last-child { border-right: 0 !important; padding-right: 0 !important; }
+      .ab-d.score .sc b { font-size: 21px; }
+      .ab-d.score .sc .k { font-size: 12px !important; }
+      .ab-d.score .spark { display: none; }
+      .ab-d-ver { margin: 8px 0 18px !important; }`;
+    document.head.appendChild(st);
+  }
+  const sc = $main.querySelector(".score"), celdas = sc ? [...sc.querySelectorAll(".sc")] : [], prog = $main.querySelector('.ver-prog [data-sc="progreso"]');
+  if (!sc || celdas.length < 4 || !prog) return;
+  const nota = celdas[1]; nota.classList.add("ab-nota");
+  if (v === "b") {
+    const sm = document.createElement("small"); sm.className = "ab-prog"; sm.appendChild(prog); nota.appendChild(sm);
+  } else if (v === "c") {
+    sc.classList.add("ab-c");
+    const pie = document.createElement("div"); pie.className = "ab-pie"; const tend = nota.querySelector("small");
+    const sm = document.createElement("small"); sm.className = "ab-prog"; sm.appendChild(prog);
+    nota.appendChild(pie); if (tend) pie.appendChild(tend); pie.appendChild(sm);
+  } else {
+    // D: primero se juega (reto en negro arriba); debajo, las cifras en una fila.
+    sc.classList.add("ab-d");
+    const reto = $main.querySelector(".mnu .mi");
+    if (reto) { reto.classList.add("ab-d-reto"); reto.classList.remove("mi"); sc.before(reto); }
+    celdas[0].remove();
+    const sm = document.createElement("small"); sm.className = "ab-prog"; sm.appendChild(prog); nota.appendChild(sm);
+    $main.querySelector(".ver-prog")?.classList.add("ab-d-ver");
+  }
+  ajustarMarcador();
 }
 
 // ------------------------------------------------------------ pantalla: progreso
@@ -1065,7 +1121,11 @@ function listaFallos(fallos) {
   const motivo = (f) => { const t = (f.p || "").split(/(?<=[.!?])\s/)[0]; return t && t.length <= 40 ? t : "No acertaste:"; };
   return `<div class="jfallos">${l.map((f) => `<div class="jfallo"><div class="jfallo-f">${f.m ? `<s>${esc(f.m)}</s>` : `<i>${esc(motivo(f))}</i>`}<b>${esc(f.b)}</b></div>${f.p && (f.m || motivo(f) !== (f.p || "").trim()) ? `<small>${esc(f.m ? f.p : f.p.replace(motivo(f), "").trim())}</small>` : ""}</div>`).join("")}</div>`;
 }
+let ctxJuego = null;
+// Para las notas de voz (../notas.js): en qué pantalla de la App está Paco al grabar.
+window.O10_CONTEXTO = () => { const h = $main.querySelector("h2"); return "App, " + ($main.querySelector(".mnu") ? "portada" : $main.querySelector("canvas, .jescena, .jz") && ctxJuego ? `jugando ${ctxJuego}` : h ? `pantalla «${h.textContent.trim().slice(0, 80)}»` : "pantalla sin título") + (AB_PORTADA ? `, variante ${AB_PORTADA} de la prueba de portada` : ""); };
 async function jugarApp(m, x) {
+  ctxJuego = (x && x.j && (x.j.id || x.j.n)) || null;
   const { j, f } = x; scrollTo(0, 0);
   $main.innerHTML = `<button class="volver" id="vol">Volver</button>
     <div id="jesc" class="jescena"></div>

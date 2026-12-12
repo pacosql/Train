@@ -17,6 +17,18 @@
 //         real con un parámetro, o una maqueta en ab/<id>/); img, una imagen.
 export const PRUEBAS = [
   {
+    id: "portada", n: 2, f: "2026-12-12", nota: 2,
+    t: "Portada de la App: dónde va el progreso y cómo se ordena",
+    d: "Pedida en las notas de voz 2 y 3. A es la portada de hoy, con tus datos. En B solo cambia de sitio «Ver tu progreso». C y D reorganizan la portada y quitan la doble raya de arriba del marcador.",
+    alto: 760,
+    v: [
+      { k: "A", t: "Como está ahora", url: "app/" },
+      { k: "B", t: "«Ver tu progreso», debajo de la nota", url: "app/?ab=b" },
+      { k: "C", t: "La nota manda: arriba y en grande, con su progreso", url: "app/?ab=c" },
+      { k: "D", t: "Primero jugar: el reto arriba y las cifras en una fila", url: "app/?ab=d" },
+    ],
+  },
+  {
     id: "nombre", n: 1, f: "2026-12-12",
     t: "Nombre de esta sección",
     d: "Prueba de ejemplo para ver cómo funciona. «A/B testing» es un extranjerismo: aquí puedes compararlo con tres nombres en español y quedarte con el que prefieras.",

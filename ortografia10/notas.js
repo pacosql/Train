@@ -11,6 +11,7 @@
 (function () {
   "use strict";
   if (window.__o10notas) return; window.__o10notas = true;
+  try { if (window.top !== window) return; } catch (e) { return; } // dentro de un marco (pruebas A/B) no hay cuadrado
   var C = window.ORTOGRAFIA10_CONFIG; if (!C) return;
   var yo = document.currentScript && document.currentScript.src;
   var BASE = yo ? yo.replace(/notas\.js.*$/, "") : "./";
@@ -126,6 +127,8 @@
       if (textos.length) out.push("Dentro: " + textos.join(" | ").slice(0, 900));
       var h = [].slice.call(document.querySelectorAll("h1, h2, .activa, .on, [aria-current], [aria-selected='true']")).filter(function (n) { var r = n.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight && !n.closest(".o10n"); }).map(function (n) { return (n.innerText || "").replace(/\s+/g, " ").trim().slice(0, 60); }).filter(Boolean);
       if (h.length) out.push("En pantalla: " + h.slice(0, 8).join(" | "));
+      var ctx = typeof window.O10_CONTEXTO === "function" ? window.O10_CONTEXTO() : null;
+      if (ctx) out.unshift("Dónde: " + String(ctx).slice(0, 300));
     } catch (e) {}
     return out.join("\n");
   }
@@ -137,11 +140,11 @@
     if (!cargaH2C) cargaH2C = new Promise(function (ok, mal) { if (window.html2canvas) return ok(); var s = document.createElement("script"); s.src = BASE + "vendor/html2canvas.min.js"; s.onload = ok; s.onerror = mal; document.head.appendChild(s); });
     var limite = new Promise(function (ok) { setTimeout(function () { ok(null); }, 12000); });
     var foto = cargaH2C.then(function () {
-      var esc = Math.min(1, 520 / innerWidth);
+      var esc = Math.min(1, 1100 / innerWidth);
       return window.html2canvas(document.documentElement, { x: scrollX, y: scrollY, width: innerWidth, height: innerHeight, windowWidth: innerWidth, windowHeight: innerHeight, scale: esc, logging: false, useCORS: true, backgroundColor: "#ffffff", ignoreElements: function (n) { return n.classList && n.classList.contains("o10n"); } })
         .then(function (cv) {
-          var g = cv.getContext("2d"); g.lineWidth = 3; g.strokeStyle = "#ff0000"; g.strokeRect(z.x * esc, z.y * esc, z.w * esc, z.h * esc);
-          return cv.toDataURL("image/jpeg", 0.6);
+          var g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.lineWidth = 3; g.strokeStyle = "#ff0000"; g.strokeRect(z.x * esc, z.y * esc, z.w * esc, z.h * esc);
+          return cv.toDataURL("image/jpeg", 0.55);
         });
     }).catch(function () { return null; });
     return Promise.race([foto, limite]);
