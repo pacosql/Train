@@ -31,6 +31,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 59, f: "2026-12-12", h: "12:53", ap: "Por decidir", est: "revisa", dec: "pendiente", area: "general",
+    t: "Menores: quién puede jugar y qué puede hacer cada edad",
+    d: "Tabla por edad con lo que puede hacer cada una y su problema. Tu modelo de cuenta de Google o de Apple con varios perfiles, con sus condiciones. Si hay que preguntar la edad, amigos de otras cuentas, foto, compartir, tiendas, anuncios y cómo lo hace Duolingo. Va unida a la 037 (Amigos) y a la 050 (Viralidad). Solo para leer: no se ha cambiado la aplicación.",
+    url: "temas/menores.html",
+  },
+  {
     n: 58, f: "2026-12-12", h: "12:41", ap: "Portada", est: "revisa",
     t: "Botón «Abrir la App» arriba del todo",
     d: "Es lo primero que se ve al entrar en la portada, también en el móvil, para ir a la App con un toque.",
