@@ -2350,16 +2350,39 @@ function objetivoHTML(hoy) {
 // Panel de seguimiento: lo publicado que falta por revisar y lo ya revisado.
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const fechaLarga = (f) => { const [, m, d] = f.split("-").map(Number); return `${d} de ${MESES[m - 1]}`; };
+let segDatos = SEGUIMIENTO, segMirado = 0;
 function seguimientoHTML() {
   const item = (x) => `<li><div class="seg-meta"><b>${esc(x.ap)}</b><span>${fechaLarga(x.f)}</span></div><div class="seg-t">${esc(x.t)}</div>${x.d ? `<div class="seg-d">${esc(x.d)}</div>` : ""}${x.url && x.est !== "revisado" ? `<a class="seg-a" href="${esc(x.url)}">Abrir para revisar</a>` : ""}</li>`;
-  const pend = SEGUIMIENTO.filter((x) => x.est !== "revisado"), hechas = SEGUIMIENTO.filter((x) => x.est === "revisado");
+  const pend = segDatos.filter((x) => x.est !== "revisado"), hechas = segDatos.filter((x) => x.est === "revisado");
   return `<aside class="seg" aria-label="Seguimiento">
-    <div class="seg-h">Seguimiento</div>
+    <div class="seg-h"><span>Seguimiento</span><button type="button" class="seg-r" id="segref">Refrescar</button></div>
     <div class="seg-s">Hecho, revisa${pend.length ? ` (${pend.length})` : ""}</div>
     ${pend.length ? `<ul>${pend.map(item).join("")}</ul>` : `<p class="seg-v">No hay nada pendiente de revisar.</p>`}
     ${hechas.length ? `<details><summary>Revisado (${hechas.length})</summary><ul>${hechas.map(item).join("")}</ul></details>` : ""}
   </aside>`;
 }
+// «Refrescar»: recarga la página entera saltándose la caché del navegador y la
+// del service worker (dirección nueva con ?r=), para que entren a la vez las
+// entradas nuevas del panel y el código recién publicado.
+async function refrescarTodo() {
+  const b = document.getElementById("segref"); if (b) { b.disabled = true; b.textContent = "Refrescando…"; }
+  try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch {}
+  location.replace(`${location.pathname}?r=${Date.now()}`);
+}
+// Además, al abrir la portada (y al volver a la pestaña) se piden por detrás
+// los datos del panel sin caché; si hay entradas nuevas, se pintan solas.
+async function mirarSeguimiento() {
+  if (Date.now() - segMirado < 20000) return; segMirado = Date.now();
+  try {
+    const m = await import(`./seguimiento.js?v=r${Date.now()}&fresco=1`);
+    if (JSON.stringify(m.SEGUIMIENTO) === JSON.stringify(segDatos)) return;
+    segDatos = m.SEGUIMIENTO;
+    const el = document.querySelector(".seg"); if (el) { el.outerHTML = seguimientoHTML(); enlazarSeguimiento(); }
+  } catch {}
+}
+function enlazarSeguimiento() { const b = document.getElementById("segref"); if (b) b.onclick = refrescarTodo; }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && document.querySelector(".seg")) mirarSeguimiento(); });
+try { const q = new URLSearchParams(location.search); if (q.has("r")) { q.delete("r"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "")); } } catch {}
 function inicio() {
   const s = ls.get("stats", { n: 0, ok: 0, tipos: {}, dias: [] }); const v = Object.fromEntries(Object.entries(votos()).filter(([k]) => TIPO[k]));
   const hoy = s.hoyFecha === new Date().toISOString().slice(0, 10) ? s.hoy || 0 : 0;
@@ -2380,6 +2403,7 @@ function inicio() {
     </div>
     <p class="sub">${nUp || nDown ? `Has valorado ${nUp + nDown} tipos: los que te gustan (${nUp}) te salen más, cuanto más alta la nota más, y los que no (${nDown}) ya no te salen.` : "Aún no has valorado ningún tipo de ejercicio: puedes hacerlo mientras juegas o en «Ejercicios»."}</p>
     <button class="btn" style="width:100%" id="val">Ejercicios: valora los ${TIPOS.length} tipos</button>`;
+  enlazarSeguimiento(); mirarSeguimiento();
   $main.querySelector("#go").onclick = () => empezar();
   $main.querySelector("#val").onclick = () => irA("valorar");
   $main.querySelectorAll("[data-obj]").forEach((b) => b.onclick = () => { ls.set("objetivo", +b.dataset.obj); inicio(); });
