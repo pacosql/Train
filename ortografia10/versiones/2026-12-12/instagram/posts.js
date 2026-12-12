@@ -1,0 +1,382 @@
+// Ideas de publicaciones (Post) para la cuenta de Instagram de Ortografía10.
+// Mismo formato que reels.js. Cuando una idea tiene varias láminas en «s», es un carrusel.
+export const POSTS = [
+  {
+    id: "p-animales", n: "Animales que acaban de leer una falta", tec: "Carrusel de fotos con rótulo", serie: "hum", v: 10,
+    vt: "Es la fórmula del ciervo de la Letroteca convertida en serie: animal con cara de espanto y una falta que todos hemos visto. En carrusel se comparte todavía más, porque cada persona elige «su» animal y lo envía.",
+    s: [
+      { k: "Animales que acaban de leer", h: "«Haber si quedamos»", foto: "Ciervo inmóvil, con los ojos muy abiertos" },
+      { h: "«Te hecho de menos»", foto: "Búho con la cabeza girada" },
+      { h: "«Ola, ¿k ase?»", foto: "Gato mirando de reojo" },
+      { h: "«Haiga paz»", foto: "Alpaca con gesto serio" },
+      { neg: 1, k: "Para que no te miren así", l: ["A ver si quedamos", "Te echo de menos", "Hola, ¿qué haces?", "Haya paz"] },
+    ],
+    g: "Cuatro fotos con una sola frase cada una y una última lámina con las formas correctas. Siempre el mismo tipo de letra y la foto en blanco y negro, para que se reconozca la serie.",
+    txt: "¿Cuál es tu cara cuando lees una falta? Elige animal y envíaselo a quien tú sabes.",
+    leg: "Fotos propias o de bancos de imágenes con licencia para uso comercial, guardando la licencia de cada una. No se deben reutilizar los memes o las fotos de otras cuentas.",
+  },
+  {
+    id: "p-querias", n: "Lo que escribes y lo que estás diciendo", tec: "Imagen única en dos mitades", serie: "hum", v: 9,
+    vt: "Explica la falta con un chiste, que es como mejor se recuerda. Una sola imagen, legible en un segundo, muy fácil de enviar.",
+    s: [
+      { k: "Lo que escribes", h: "«Te hecho de menos»", p: "Lo que estás diciendo: que has fabricado a alguien, pero poco." },
+      { neg: 1, k: "Lo que querías decir", h: "«Te echo de menos»", p: "«Echar» va sin hache. Truco: quítale la hache y échala fuera." },
+    ],
+    g: "Serie con una frase cada vez: «Voy ha comer», «Haber si vienes», «Ay un problema», «No se nada» (que, sin tilde, habla de nadar).",
+    txt: "Con hache, has fabricado a alguien. Sin hache, lo echas de menos.",
+  },
+  {
+    id: "p-tilde", n: "La tilde lo cambia todo", tec: "Tres palabras, tres sentidos", serie: "reg", v: 9,
+    vt: "Se entiende al instante, sorprende y enseña. Los profesores lo guardan para clase y lo comparten con sus alumnos.",
+    s: [
+      { k: "Una tilde, tres significados", l: ["**público**: la gente que mira", "**publico**: lo hago yo, ahora", "**publicó**: lo hizo otra persona, ayer"] },
+      { l: ["**término**: el final", "**termino**: acabo yo", "**terminó**: acabó él"] },
+      { neg: 1, h: "La tilde no es un adorno.", p: "Dice cómo se pronuncia y, a veces, qué significa." },
+    ],
+    g: "Carrusel de tres láminas. Más tríos: «médico, medico, medicó»; «cálculo, calculo, calculó»; «ánimo, animo, animó».",
+    txt: "Guárdalo para la próxima vez que alguien te diga que las tildes dan igual.",
+  },
+  {
+    id: "p-diez", n: "Diez faltas que se ven todos los días en los mensajes", tec: "Carrusel para guardar", serie: "reg", v: 9,
+    vt: "Las listas útiles son lo que más se guarda en Instagram, y los guardados pesan mucho en el alcance. Cada lámina, además, se puede compartir suelta.",
+    s: [
+      { k: "Carrusel", h: "Diez faltas que se ven todos los días en los mensajes", p: "Desliza y cuenta las tuyas." },
+      { k: "1 de 10", mal: "Haber si vienes", bien: "A ver si vienes" },
+      { k: "2 de 10", mal: "Voy ha salir", bien: "Voy a salir" },
+      { k: "3 de 10", mal: "Te hecho de menos", bien: "Te echo de menos" },
+      { k: "4 de 10", mal: "Ahí mucha gente", bien: "Hay mucha gente" },
+      { neg: 1, h: "¿Cuántas cometías?", p: "Dínoslo en los comentarios. Sin vergüenza: para eso estamos." },
+    ],
+    g: "Portada, diez láminas con el mismo diseño (tachado arriba, correcto abajo) y un cierre con pregunta. Las otras seis: «tambien», «valla» por «vaya», «iva» por «iba», «porque» por «por qué», «para tí», «echo» por «hecho».",
+    txt: "Guárdalo, que siempre hace falta. ¿Cuántas de las diez cometías?",
+  },
+  {
+    id: "p-diccionario", n: "Sí, está en el diccionario", tec: "Carrusel de sorpresas", serie: "hum", v: 9,
+    vt: "Provoca la indignación de siempre («¡cómo va a estar almóndiga!») y la resuelve con una explicación seria. Mucho comentario y mucho envío.",
+    s: [
+      { k: "Sí, está en el diccionario", g: "toballa" },
+      { g: "murciégalo" },
+      { g: "almóndiga" },
+      { neg: 1, h: "Antes de enfadarte", p: "El diccionario recoge palabras que se usan o se usaron, y avisa cuando son vulgares o están en desuso. Que aparezcan no significa que se recomienden." },
+    ],
+    g: "Una palabra enorme por lámina y la explicación en la última. Se puede repetir con «asín», «cederrón», «güisqui» y «bluyín».",
+    txt: "Respira. Y lee la última lámina.",
+  },
+  {
+    id: "p-mapa", n: "El mapa de la ortografía", tec: "Mapa con datos propios", serie: "com", v: 9,
+    vt: "Los mapas por provincias se comparten por orgullo o por pique, y los medios locales los publican. Es la idea con más opciones de salir en prensa.",
+    s: [
+      { k: "Nota media por comunidades", foto: "Mapa de España en escala de grises, más oscuro cuanto mejor es la nota", p: "Datos de ejemplo." },
+      { neg: 1, k: "Las tres primeras", l: ["1. Región de Murcia", "2. Castilla y León", "3. Asturias"], p: "¿Y la tuya? Juega y súmale puntos." },
+    ],
+    g: "Mapa en blanco, negro y tramas, sin colores. Se actualiza cada mes. Debajo, cuántas personas han participado.",
+    txt: "¿Dónde se escribe mejor? Si no te gusta el puesto de tu comunidad, ya sabes qué hacer.",
+    leg: "Solo con datos reales, agregados y anónimos, y diciendo cuánta gente ha participado. Con pocos jugadores el mapa no es serio y podría considerarse engañoso.",
+  },
+  {
+    id: "p-mismo", n: "¿Es lo mismo?", tec: "Imagen única minimalista", serie: "reg", v: 8,
+    vt: "Dos frases casi iguales con sentidos opuestos. Limpia, elegante y muy reconocible como serie propia.",
+    s: [
+      { k: "¿Es lo mismo?", l: ["No, espere.", "No espere."] },
+      { neg: 1, h: "No es lo mismo.", p: "Con coma, le piden que espere. Sin coma, que no lo haga." },
+    ],
+    g: "Fondo blanco, dos líneas y nada más. La explicación va en la segunda lámina y en el texto.",
+    txt: "Una coma y cambia todo. ¿Se te ocurre otra pareja?",
+  },
+  {
+    id: "p-portada", n: "Última hora", tec: "Portada de periódico", serie: "hum", v: 8,
+    vt: "El contraste entre la seriedad de un periódico y una «noticia» de ortografía hace gracia y encaja con la estética de la cuenta. Muy reconocible.",
+    s: [
+      { k: "Última hora", h: "«Haber» y «a ver» siguen sin ser lo mismo", p: "Los expertos piden calma a la población: «Llevamos siglos diciéndolo»." },
+      { neg: 1, k: "En páginas interiores", l: ["La tilde de «ti» sigue sin aparecer", "«Iba» nunca fue con uve", "Cierra un bar por escribir «vocadillos»"] },
+    ],
+    g: "Maqueta de portada con cabecera, fecha y doble filete, igual que la app. Un titular por semana.",
+    txt: "Seguiremos informando.",
+    leg: "La cabecera debe ser la propia de Ortografía10. No se imita el diseño ni el nombre de un periódico real.",
+  },
+  {
+    id: "p-examen", n: "Examen sorpresa", tec: "Carrusel con pregunta y respuesta", serie: "ret", v: 8,
+    vt: "Deslizar para ver la respuesta mantiene a la gente dentro de la publicación, y el tiempo de permanencia sube el alcance.",
+    s: [
+      { k: "Pregunta 1", h: "Me dijo ___ vendría", dos: ["que", "qué"] },
+      { neg: 1, k: "Respuesta", g: "que", p: "Sin tilde: no pregunta ni exclama." },
+      { k: "Pregunta 2", h: "No sé ___ hacer", dos: ["que", "qué"] },
+      { neg: 1, k: "Respuesta", g: "qué", p: "Con tilde: es una pregunta indirecta." },
+    ],
+    g: "Cinco preguntas, cada una seguida de su respuesta en negativo. Última lámina: «¿Cuántas has acertado?».",
+    txt: "Apunta tu nota y dila en los comentarios. No vale deslizar antes de pensar.",
+  },
+  {
+    id: "p-porques", n: "La chuleta de los porqués", tec: "Lámina única para guardar", serie: "reg", v: 8,
+    vt: "Es la duda más buscada de la ortografía. Una lámina clara se guarda, se imprime y se pega en clase.",
+    s: [
+      { k: "La chuleta de los porqués", l: ["**porque**: la causa. «Voy porque quiero»", "**por qué**: la pregunta. «¿Por qué vas?»", "**porqué**: el motivo. «Dime el porqué»", "**por que**: por el que. «La razón por que voy»"] },
+    ],
+    g: "Una sola imagen muy ordenada, pensada para captura de pantalla. Misma plantilla para otras chuletas: «hay, ahí, ay»; «haya, halla, allá»; «a ver, haber».",
+    txt: "Guárdala. La vas a necesitar esta misma semana.",
+  },
+  {
+    id: "p-noexiste", n: "No, esta no existe", tec: "Carrusel de palabras tachadas", serie: "reg", v: 8,
+    vt: "Mucha gente descubre que lleva años diciendo mal una palabra. Esa sorpresa se comenta y se envía.",
+    s: [
+      { k: "No existe", mal: "preveer", bien: "prever" },
+      { mal: "idiosincracia", bien: "idiosincrasia" },
+      { mal: "inflacción", bien: "inflación" },
+      { mal: "espúreo", bien: "espurio" },
+      { neg: 1, h: "¿Cuál decías tú?", p: "Aquí no se juzga a nadie." },
+    ],
+    g: "Una palabra por lámina, tachada, con la forma correcta debajo. Más: «convalescencia», «disgresión», «transplante».",
+    txt: "Confiesa: ¿cuál de estas decías?",
+  },
+  {
+    id: "p-comas", n: "Comas que cambian la historia", tec: "Carrusel de parejas", serie: "reg", v: 8,
+    vt: "Reúne los mejores ejemplos de coma en una sola publicación, así que se guarda y se usa en clase.",
+    s: [
+      { l: ["Vamos a comer, niños.", "Vamos a comer niños."] },
+      { l: ["No tenga clemencia.", "No, tenga clemencia."] },
+      { l: ["Perdón, imposible que cumpla su condena.", "Perdón imposible, que cumpla su condena."] },
+      { neg: 1, h: "La coma no es una pausa para respirar.", p: "Ordena la frase y decide quién hace qué." },
+    ],
+    g: "Dos frases por lámina, una encima de otra, con la coma marcada en negrita.",
+    txt: "Tres comas que salvan vidas, indultos y cenas.",
+  },
+  {
+    id: "p-meme", n: "Declaración de amor", tec: "Humor tipográfico", serie: "hum", v: 8,
+    vt: "Texto solo, sin imagen: barato de hacer y muy compartible si la frase es buena. Depende por completo de la gracia del texto.",
+    s: [
+      { h: "No busco a alguien perfecto.", p: "Busco a alguien que distinga «hay», «ahí» y «ay»." },
+      { neg: 1, h: "El amor verdadero pone las tildes." },
+    ],
+    g: "Una frase centrada, con mucho aire, en la letra del logo. Otras: «Dime que me quieres, pero con todas las letras»; «Mi tipo de persona: la que escribe “a ver”».",
+    txt: "Envíaselo a quien cumple el requisito.",
+  },
+  {
+    id: "p-dictado", n: "El dictado del domingo", tec: "Reto semanal con solución aplazada", serie: "ret", v: 8,
+    vt: "La solución al día siguiente obliga a volver, y los comentarios se llenan de recuentos distintos. Crea una cita fija.",
+    s: [
+      { k: "El dictado del domingo", p: "Aller por la tarde, mi ermano y yo fuimos ha ver una pelicula. Havia tanta jente que casi no encontramos haciento, pero al final nos sentamos hallí, en la ultima fila, y nos gusto mucho." },
+      { neg: 1, h: "¿Cuántas faltas hay?", p: "Mañana, la solución en las historias." },
+    ],
+    g: "Un párrafo corto con diez faltas. El lunes se publica el texto corregido y se menciona a quienes acertaron el número.",
+    txt: "Escribe solo el número. La solución, mañana.",
+  },
+  {
+    id: "p-dato", n: "El dato de la semana", tec: "Cifra propia", serie: "com", v: 8,
+    vt: "Un dato propio y sorprendente es lo que citan los periodistas y otras cuentas. Da autoridad y enlaces.",
+    s: [
+      { k: "El dato", g: "7 de 10", p: "fallan esta pregunta en Ortografía10. Cifra de ejemplo." },
+      { neg: 1, h: "«Sobre todo» se escribe separado.", p: "«Sobretodo», junto, es un abrigo." },
+    ],
+    g: "Cada semana, la pregunta más fallada de la app con su porcentaje real y la explicación.",
+    txt: "¿Estás en el grupo de los siete o en el de los tres?",
+    leg: "El dato debe ser real y hay que indicar sobre cuántas respuestas se ha calculado.",
+  },
+  {
+    id: "p-pau", n: "La lámina de selectividad", tec: "Lámina imprimible", serie: "reg", v: 8,
+    vt: "Muy compartida en temporada de exámenes, sobre todo por profesores y academias. Fuera de mayo y junio pierde fuerza.",
+    s: [
+      { k: "Para el examen", h: "Las cinco comprobaciones antes de entregar", l: ["Tildes en los pasados: llegó, pensó", "a ver / haber", "porque / por qué", "Mayúsculas después de punto", "Comas antes de «pero»"] },
+    ],
+    g: "Una lámina limpia que quepa en una captura y se pueda imprimir en un folio.",
+    txt: "Cinco comprobaciones, dos minutos, y te ahorras el disgusto. Guárdala.",
+  },
+  {
+    id: "p-profes", n: "Para tu clase", tec: "Lámina descargable para docentes", serie: "com", v: 7,
+    vt: "Los profesores son quienes más comparten material útil y llevan la cuenta a aulas enteras. Menos explosivo, pero muy constante.",
+    s: [
+      { k: "Para la pared de clase", h: "hay, ahí, ay", l: ["**hay**: del verbo haber", "**ahí**: un lugar", "**ay**: un quejido"], p: "«Ahí hay un niño que dice ¡ay!»." },
+      { neg: 1, h: "Profe, es tuya.", p: "Descárgala en buena calidad desde el enlace del perfil." },
+    ],
+    g: "Una lámina al mes pensada para imprimir, con la versión en buena calidad en la web.",
+    txt: "Si eres profe, es para ti. Si conoces a un profe, envíasela.",
+  },
+  {
+    id: "p-enye", n: "La historia de la eñe", tec: "Carrusel de divulgación", serie: "reg", v: 7,
+    vt: "La curiosidad histórica gusta y da prestigio. Se comparte menos que el humor, pero atrae a un público fiel.",
+    s: [
+      { k: "¿De dónde sale la eñe?", g: "ñ" },
+      { h: "Los copistas medievales escribían dos enes: «anno».", p: "Para ahorrar pergamino, pusieron una encima de la otra." },
+      { neg: 1, h: "La rayita se llama virgulilla.", p: "Y es una ene pequeña, aplastada." },
+    ],
+    g: "Tres o cuatro láminas con una idea por lámina. Otras historias: por qué la hache es muda, de dónde viene el signo de interrogación de apertura.",
+    txt: "La letra que nos distingue nació para ahorrar espacio.",
+  },
+  {
+    id: "p-latam", n: "Las dos valen", tec: "Lámina para España y América", serie: "reg", v: 7,
+    vt: "Reconocer las formas americanas abre la cuenta a un público diez veces mayor y evita las discusiones de «eso está mal».",
+    s: [
+      { k: "Las dos están bien", l: ["vídeo / video", "período / periodo", "chófer / chofer", "fútbol / futbol"] },
+      { neg: 1, h: "La ortografía del español es la misma en todos los países.", p: "Cambia la pronunciación, y por eso algunas palabras admiten dos formas." },
+    ],
+    g: "Parejas de palabras con doble acentuación, sin decir que una sea mejor que la otra.",
+    txt: "¿Cómo lo dices tú? Dinos desde dónde nos lees.",
+  },
+  {
+    id: "p-cita", n: "La frase del día", tec: "Cita de autor", serie: "com", v: 6,
+    vt: "Las citas dan elegancia y se comparten en historias, pero todas las cuentas las publican. Funcionan si el diseño es muy propio.",
+    s: [
+      { h: "«El que lee mucho y anda mucho, ve mucho y sabe mucho»", p: "Miguel de Cervantes, *Quijote*" },
+    ],
+    g: "Las citas que has elegido en la pestaña «Citas», una por semana, siempre con autor y obra.",
+    txt: "Ortografía10 rinde homenaje a quienes escriben bien en español.",
+    leg: "Sin problema con autores en dominio público. De autores recientes solo se cita una frase breve, con su nombre y la obra. No se publican frases «atribuidas» sin comprobar.",
+  },
+  {
+    id: "p-colab", n: "Publicación compartida con otra cuenta", tec: "Colaboración", serie: "com", v: 7,
+    vt: "Una publicación compartida aparece en los dos perfiles y llega al público de la otra cuenta. Es la forma legítima más rápida de crecer al principio.",
+    s: [
+      { k: "Ortografía10 y una librería", h: "Cinco libros para escribir mejor", p: "Elegidos por quienes los venden." },
+      { neg: 1, h: "¿Cuál añadirías?", p: "Te leemos." },
+    ],
+    g: "Colaboraciones reales con librerías, profesores con cuenta propia, editoriales o bibliotecas. Se propone de forma abierta: qué se quiere hacer y para qué.",
+    txt: "Hoy escribimos a cuatro manos.",
+    leg: "La propuesta debe ser sincera: no se escribe a nadie fingiendo una colaboración para conseguir que visite el perfil. Si hay pago o regalo, la publicación lleva la etiqueta de colaboración pagada.",
+  },
+  {
+    id: "p-sorteo", n: "Sorteo de libros", tec: "Sorteo con bases", serie: "com", v: 7,
+    vt: "Los sorteos suben seguidores deprisa, pero parte se va al terminar. Sirve si el premio solo interesa a quien le gusta la lengua.",
+    s: [
+      { k: "Sorteo", h: "Tres ejemplares de la *Ortografía básica*", l: ["Sigue la cuenta", "Comenta tu palabra favorita"] },
+      { neg: 1, h: "Bases completas en el enlace del perfil.", p: "Instagram no patrocina ni administra este sorteo." },
+    ],
+    g: "Premio pequeño y muy afín. Ganadores elegidos con una herramienta que deje constancia.",
+    txt: "Para participar: seguir la cuenta y comentar tu palabra favorita. Bases en el enlace del perfil.",
+    leg: "Hacen falta unas bases publicadas (quién organiza, fechas, premio, cómo se elige al ganador y protección de datos), la frase que desvincula a Instagram y no pedir que se etiquete a gente en fotos donde no sale. Un premio de valor alto tiene además obligaciones fiscales.",
+  },
+  {
+    id: "p-fijadas", n: "Las tres publicaciones fijadas", tec: "Estructura del perfil", serie: "csh", v: 3,
+    vt: "No son virales: son lo que ve quien llega al perfil y decide en cinco segundos si sigue la cuenta.",
+    s: [
+      { k: "Fijada 1", h: "Qué es Ortografía10", p: "Aprende a escribir sin faltas, diez preguntas al día." },
+      { k: "Fijada 2", h: "Empieza por aquí", p: "El reto de hoy, en el enlace del perfil." },
+      { neg: 1, k: "Fijada 3", h: "Lo más compartido" },
+    ],
+    g: "Tres publicaciones fijas arriba del perfil: presentación, cómo empezar y el mayor éxito hasta la fecha.",
+    txt: "Bienvenida, bienvenido. Aquí se viene a escribir bien y a pasarlo mejor.",
+  },
+  // ---------------------------------------------------------------- Cómo se hizo
+  {
+    id: "p-csh-obra", n: "Cómo se hizo: el logo en obras", tec: "Plano de construcción", serie: "csh", v: 6,
+    vt: "Las imágenes de proceso llaman la atención en la cuadrícula porque rompen el ritmo. No se hace viral, pero es de lo que más mira quien visita el perfil.",
+    s: [
+      { logo: 1, giro: -90, k: "Plano 01" },
+      { logo: 1, giro: -12, k: "Plano 02", p: "Alineado a la izquierda. Tres líneas." },
+      { neg: 1, logo: 1, k: "Plano 03", p: "Terminado." },
+    ],
+    g: "El logo girado noventa grados sobre una retícula, con cotas y líneas discontinuas, como el plano de una obra. Carrusel que lo va enderezando.",
+    txt: "Ortografía10, en obras. Así se colocó cada letra.",
+  },
+  {
+    id: "p-csh-negro", n: "Cómo se hizo: el negro", tec: "Ficha de color girada", serie: "csh", v: 5,
+    vt: "Una ficha de color es un clásico del diseño que queda muy bien en la cuadrícula. Explica la decisión más visible de la marca.",
+    s: [
+      { chip: "Negro", cod: "#000000" },
+      { neg: 1, h: "¿Por qué solo negro?", p: "Porque así se han impreso siempre las palabras. Y porque no distrae." },
+    ],
+    g: "Ficha de color propia, ligeramente girada, sobre fondo blanco. Segunda lámina con el motivo.",
+    txt: "Nuestro único color. No necesitamos más.",
+    leg: "Se puede escribir el código del color, pero no conviene copiar el diseño de las fichas de Pantone ni usar su nombre como reclamo: es una marca registrada.",
+  },
+  {
+    id: "p-csh-guion", n: "Cómo se hizo: por qué el logo lleva guion", tec: "Lección escondida en el logo", serie: "csh", v: 7,
+    vt: "Es la mejor publicación de la serie: el propio logo enseña una regla. A los profesores les encanta y se comparte como curiosidad.",
+    s: [
+      { logo: 1, k: "¿Has visto el guion?" },
+      { h: "or-to-gra-fí-a", p: "Las palabras solo se pueden partir entre sílabas, y el guion va al final de la línea." },
+      { neg: 1, h: "Nuestro logo cumple la norma.", p: "Faltaría más." },
+    ],
+    g: "Primer plano del guion del logo y explicación de la división de palabras a final de línea.",
+    txt: "Un logo que hace lo que predica.",
+  },
+  {
+    id: "p-csh-antes", n: "Cómo se hizo: la primera versión", tec: "Antes y después", serie: "csh", v: 7,
+    vt: "Los «antes y después» funcionan en cualquier sector. Enseñar una primera versión fea genera simpatía y comentarios.",
+    s: [
+      { k: "Noviembre", foto: "Captura de la primera versión de la app, con colores e iconos", h: "Así empezó." },
+      { neg: 1, k: "Hoy", foto: "Captura de la portada actual, en blanco y negro", h: "Así está." },
+    ],
+    g: "Dos capturas reales: la primera versión guardada en «Versiones anteriores» y la actual.",
+    txt: "Nadie acierta a la primera. Nosotros tampoco.",
+  },
+  {
+    id: "p-csh-errata", n: "Cómo se hizo: nuestra primera falta", tec: "Confesión", serie: "csh", v: 7,
+    vt: "Una cuenta de ortografía que cuenta su propia falta rompe lo esperado. Genera confianza y muchas respuestas del tipo «a mí me pasó igual».",
+    s: [
+      { k: "Confesión", h: "A nosotros también se nos escapó una.", mal: "«Hola.»", bien: "«Hola»." },
+      { neg: 1, h: "Desde entonces, cada pantalla se revisa montada, no solo el texto." },
+    ],
+    g: "La historia real del punto dentro de las comillas y lo que se cambió para que no volviera a pasar.",
+    txt: "Buscamos ser perfectos. Por eso contamos cuándo no lo fuimos.",
+  },
+  {
+    id: "p-csh-descartes", n: "Cómo se hizo: los logos que no fueron", tec: "Carrusel de descartes", serie: "csh", v: 6,
+    vt: "Enseñar lo descartado despierta curiosidad y opiniones («a mí me gustaba más el tercero»). Buen generador de comentarios para una publicación de marca.",
+    s: [
+      { k: "Descartado", h: "Ortografía 10", p: "Con espacio. Demasiado normal." },
+      { k: "Descartado", h: "ORTOGRAFÍA10", p: "Todo en mayúsculas. Gritaba." },
+      { neg: 1, k: "Elegido", logo: 1 },
+    ],
+    g: "Cinco o seis logos reales descartados y, al final, el elegido. Pregunta: «¿Habrías elegido el mismo?».",
+    txt: "Probamos muchos antes de dar con este. ¿Habrías elegido otro?",
+  },
+  {
+    id: "p-csh-ia", n: "Cómo se hizo: con inteligencia artificial y con la norma en la mano", tec: "Transparencia", serie: "csh", v: 6,
+    vt: "Decir con claridad que se usa inteligencia artificial y cómo se revisa evita críticas futuras y despierta curiosidad.",
+    s: [
+      { h: "Sí, usamos inteligencia artificial.", p: "Para programar y para proponer ejercicios." },
+      { neg: 1, h: "Y no, no decide ella.", p: "Cada frase se comprueba con la *Ortografía de la lengua española* antes de publicarse." },
+    ],
+    g: "Dos láminas sinceras sobre cómo se construye el proyecto.",
+    txt: "Sin trampa ni cartón: así trabajamos.",
+  },
+  {
+    id: "p-csh-manifiesto", n: "Cómo se hizo: el manifiesto", tec: "Texto de marca", serie: "csh", v: 6,
+    vt: "No se comparte en masa, pero quien lo lee entiende a qué viene la cuenta. Sirve como publicación fijada.",
+    s: [
+      { h: "Escribir bien no es de pedantes.", p: "Es respetar a quien te lee." },
+      { neg: 1, h: "Ortografía10 rinde homenaje a quienes escriben bien en español." },
+    ],
+    g: "Dos láminas con el lema de la app y la razón del proyecto.",
+    txt: "Por esto existimos.",
+  },
+  {
+    id: "p-csh-diez", n: "Cómo se hizo: por qué «10»", tec: "Origen del nombre", serie: "csh", v: 5,
+    vt: "Curiosidad de marca: interesa a quien ya sigue la cuenta. Da fondo.",
+    s: [
+      { g: "10", p: "La nota a la que queremos que llegues." },
+      { neg: 1, h: "Y las preguntas de cada reto.", p: "Diez preguntas, dos minutos, todos los días." },
+    ],
+    g: "El «10» del logo a tamaño gigante y sus dos significados.",
+    txt: "Dos cifras con dos significados.",
+  },
+  {
+    id: "p-csh-cifras", n: "Cómo se hizo: el proyecto en cifras", tec: "Cifras reales", serie: "csh", v: 5,
+    vt: "Las cifras dan sensación de trabajo serio. No emociona, pero convence a profesores y colegios.",
+    s: [
+      { k: "Ortografía10 en cifras", l: ["**76** tipos de ejercicio", "Más de **50** juegos", "Más de **100** citas de autores", "**1** solo color"] },
+    ],
+    g: "Lámina única con las cifras reales del día en que se publique.",
+    txt: "Y un solo color.",
+    leg: "Las cifras deben ser las reales del día de la publicación.",
+  },
+  {
+    id: "p-csh-letra", n: "Cómo se hizo: la letra", tec: "Muestra tipográfica", serie: "csh", v: 4,
+    vt: "Solo interesa a aficionados al diseño. Queda bien en la cuadrícula y completa la serie.",
+    s: [
+      { g: "Aa Ññ", p: "Poppins, en su peso más grueso. Redonda, clara y con buena eñe." },
+      { neg: 1, g: "á é í ó ú", p: "Las tildes, bien visibles. Para nosotros no son opcionales." },
+    ],
+    g: "Muestra de la tipografía del logo con los signos propios del español.",
+    txt: "La elegimos por la eñe y por las tildes.",
+    leg: "Poppins tiene licencia abierta (SIL Open Font License) y se puede usar con fines comerciales.",
+  },
+  {
+    id: "p-csh-murcia", n: "Cómo se hizo: hecho en Murcia", tec: "Origen", serie: "csh", v: 5,
+    vt: "El origen local atrae a la prensa regional y a los colegios de la zona, que son los primeros seguidores naturales.",
+    s: [
+      { k: "Hecho en", g: "Murcia", p: "Para todo el mundo que escribe en español." },
+    ],
+    g: "Lámina única. Buena para acompañar la primera nota de prensa local.",
+    txt: "De Murcia para todos los que escribimos en español.",
+  },
+];

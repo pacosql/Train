@@ -218,6 +218,19 @@ referencia para todas las publicaciones y la web (icono de la app, «Descarga
 la app», tiendas, ortografia10.com y @ortografia10app). Los distintivos de
 App Store, Google Play e Instagram van como huecos: no se redibujan.
 
+## «Ortodev»: la portada es el entorno de desarrollo
+
+Paco llama «Ortodev» a esta portada (`ortografia10/`, la del logo «Orto- /
+grafía / 10»): es donde se prueban ideas. `app/` es la definitiva y **no se
+toca salvo para publicar lo que él marque**. «Ortodev» es un nombre interno:
+no se muestra en pantalla. La entrada (pestaña «Inicio») tiene tres bloques:
+«Decisiones» por áreas, «Entrar» (accesos a todo) y «Seguimiento».
+
+Las decisiones son entradas de `seguimiento.js` con `dec` ("pendiente" o
+"decidido") y `area` ("juegos", "viralidad", "amigos", "instagram",
+"general"); ver la cabecera de ese archivo. Cada decisión pendiente tiene una
+página de lectura en `temas/`. Cuando Paco decida algo, apúntalo ahí.
+
 ## Panel de seguimiento (`seguimiento.js`)
 
 **Antes de cada commit que toque `seguimiento.js`, ejecuta**

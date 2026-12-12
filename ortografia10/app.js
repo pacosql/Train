@@ -2351,18 +2351,48 @@ function objetivoHTML(hoy) {
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const fechaLarga = (f) => { const [, m, d] = f.slice(0, 10).split("-").map(Number); return `${d} de ${MESES[m - 1]}`; };
 let segDatos = SEGUIMIENTO, segMirado = 0;
+const segNum = (x) => (x.n ? `<span class="seg-n" title="Número de referencia">${String(x.n).padStart(3, "0")}</span>` : "");
+const segClave = (x) => `${x.f} ${x.h || "99:99"}`; // sin hora: se trata como lo último de ese día
+const segOrden = (x, y) => (segClave(x) < segClave(y) ? 1 : segClave(x) > segClave(y) ? -1 : (y.n || 0) - (x.n || 0));
+const segValidas = () => segDatos.filter((x) => x && x.t && x.f); // una entrada rota por una fusión no se pinta
+const esDecision = (x) => x.dec || x.fijo;
 function seguimientoHTML() {
-  const item = (x) => `<li><div class="seg-meta"><b>${x.n ? `<span class="seg-n" title="Número de referencia">${String(x.n).padStart(3, "0")}</span>` : ""}${esc(x.ap)}</b><span>${fechaLarga(x.f)}${x.h ? `, ${esc(x.h)}` : ""}</span></div><div class="seg-t">${esc(x.t)}</div>${x.d ? `<div class="seg-d">${esc(x.d)}</div>` : ""}${x.pasos ? `<ol class="seg-p">${x.pasos.map((y) => `<li>${esc(y)}</li>`).join("")}</ol>` : ""}${x.nota ? `<div class="seg-d">${esc(x.nota)}</div>` : ""}${x.url && x.est !== "revisado" ? `<a class="seg-a" href="${esc(x.url)}">${x.fijo ? "Leer la explicación" : "Abrir para revisar"}</a>` : ""}</li>`;
-  const clave = (x) => `${x.f} ${x.h || "99:99"}`; // sin hora: se trata como lo último de ese día
-  const orden = (x, y) => (y.fijo ? 1 : 0) - (x.fijo ? 1 : 0) || (clave(x) < clave(y) ? 1 : clave(x) > clave(y) ? -1 : 0);
-  const validas = segDatos.filter((x) => x && x.t && x.f); // una entrada rota por una fusión no se pinta
-  const pend = validas.filter((x) => x.est !== "revisado").sort(orden), hechas = validas.filter((x) => x.est === "revisado").sort(orden);
+  const item = (x) => `<li><div class="seg-meta"><b>${segNum(x)}${esc(x.ap)}</b><span>${fechaLarga(x.f)}${x.h ? `, ${esc(x.h)}` : ""}</span></div><div class="seg-t">${esc(x.t)}</div>${x.d ? `<div class="seg-d">${esc(x.d)}</div>` : ""}${x.pasos ? `<ol class="seg-p">${x.pasos.map((y) => `<li>${esc(y)}</li>`).join("")}</ol>` : ""}${x.nota ? `<div class="seg-d">${esc(x.nota)}</div>` : ""}${x.url && x.est !== "revisado" ? `<a class="seg-a" href="${esc(x.url)}">Abrir para revisar</a>` : ""}</li>`;
+  const cosas = segValidas().filter((x) => !esDecision(x));
+  const pend = cosas.filter((x) => x.est !== "revisado").sort(segOrden), hechas = cosas.filter((x) => x.est === "revisado").sort(segOrden);
   return `<aside class="seg" aria-label="Seguimiento">
     <div class="seg-h"><span>Seguimiento</span><button type="button" class="seg-r" id="segref">Refrescar</button></div>
     <div class="seg-s">Hecho, revisa${pend.length ? ` (${pend.length})` : ""}</div>
     ${pend.length ? `<ul>${pend.map(item).join("")}</ul>` : `<p class="seg-v">No hay nada pendiente de revisar.</p>`}
     ${hechas.length ? `<details><summary>Revisado (${hechas.length})</summary><ul>${hechas.map(item).join("")}</ul></details>` : ""}
   </aside>`;
+}
+// Decisiones, por áreas: lo que falta por decidir (con su página de lectura) y lo ya decidido.
+const AREAS = [["juegos", "Juegos"], ["viralidad", "Viralidad"], ["amigos", "Amigos"], ["instagram", "Instagram"], ["general", "Toda la aplicación"]];
+function decisionesHTML() {
+  const todas = segValidas().filter(esDecision);
+  const cuenta = (n, uno, varios) => (n === 1 ? `1 ${uno}` : `${n} ${varios}`);
+  const bloque = ([id, nombre]) => {
+    const mias = todas.filter((x) => (x.area || "general") === id);
+    const pend = mias.filter((x) => x.dec !== "decidido").sort(segOrden), hechas = mias.filter((x) => x.dec === "decidido").sort(segOrden);
+    const resumen = [pend.length ? `${pend.length} por decidir` : "", hechas.length ? cuenta(hechas.length, "decidida", "decididas") : ""].filter(Boolean).join(", ") || "Nada todavía";
+    return `<details class="area"${pend.length ? " open" : ""}><summary><b>${nombre}</b><span>${resumen}</span></summary>
+      ${pend.length ? `<div class="area-k">Por decidir</div><ul>${pend.map((x) => `<li><div class="seg-t">${segNum(x)}${esc(x.t)}</div>${x.d ? `<div class="seg-d">${esc(x.d)}</div>` : ""}${x.url ? `<a class="seg-a" href="${esc(x.url)}">${/^temas\//.test(x.url) ? "Leer la explicación" : "Abrir"}</a>` : ""}</li>`).join("")}</ul>` : ""}
+      ${hechas.length ? `<div class="area-k">Decidido</div><ul>${hechas.map((x) => `<li><div class="seg-t">${segNum(x)}${esc(x.t)}</div><div class="seg-d">${esc(x.r || x.d || "")}</div><div class="area-f">${fechaLarga(x.f)}${x.url ? `. <a href="${esc(x.url)}">Leer la explicación</a>` : ""}</div></li>`).join("")}</ul>` : ""}
+      ${!pend.length && !hechas.length ? `<p class="seg-v">Aún no hay decisiones en esta área.</p>` : ""}
+    </details>`;
+  };
+  return `<section class="dec" aria-label="Decisiones"><h2>Decisiones</h2><p class="sub">Lo que falta por decidir y lo ya decidido, por áreas. Toca un área para abrirla o cerrarla.</p>${AREAS.map(bloque).join("")}</section>`;
+}
+// Accesos: todo lo que había sigue estando; solo cambia la forma de entrar.
+function accesosHTML() {
+  const fuera = [["app/", "App", "La definitiva, la que saldrá a producción. Solo se toca para publicar."], ["app2/", "App 2: retos", "Pruebas de retos entre jugadores por enlace."], ["instagram/", "Instagram", "Ideas de publicaciones para valorar, cuentas de referencia y firma."]];
+  const dentro = [["juegos", "Juegos", "Todas las versiones de cada juego, para valorar y publicar en la App."], ["valorar", "Ejercicios", `Los ${TIPOS.length} tipos de ejercicio, para probar y valorar.`], ["ideas", "Ideas", "Ideas de lanzamiento y de diseño, con maquetas."], ["citas", "Citas", "Frases para elegir la frase del día."], ["fichas", "Fichas", "Las reglas, una a una."], ["nota", "Nota", "La nota por categorías."]];
+  return `<section class="acc" aria-label="Entrar"><h2>Entrar</h2>
+    <div class="acc-g">${fuera.map(([u, n, d], i) => `<a class="acc-c${i ? "" : " neg"}" href="${u}"><b>${n}</b><span>${d}</span></a>`).join("")}</div>
+    <div class="area-k" style="margin-top:16px">Desarrollo</div>
+    <div class="acc-g">${dentro.map(([t, n, d]) => `<button type="button" class="acc-c" data-ir="${t}"><b>${n}</b><span>${d}</span></button>`).join("")}<a class="acc-c" href="versiones/"><b>Versiones anteriores</b><span>Copias congeladas de cómo estaba antes.</span></a></div>
+  </section>`;
 }
 // «Refrescar»: recarga la página entera saltándose la caché del navegador y la
 // del service worker (dirección nueva con ?r=), para que entren a la vez las
@@ -2380,7 +2410,7 @@ async function mirarSeguimiento() {
     const m = await import(`./seguimiento.js?v=r${Date.now()}&fresco=1`);
     if (JSON.stringify(m.SEGUIMIENTO) === JSON.stringify(segDatos)) return;
     segDatos = m.SEGUIMIENTO;
-    const el = document.querySelector(".seg"); if (el) { el.outerHTML = seguimientoHTML(); enlazarSeguimiento(); }
+    const el = document.querySelector(".seg"); if (el) { el.outerHTML = seguimientoHTML(); enlazarSeguimiento(); } const de = document.querySelector(".dec"); if (de) de.outerHTML = decisionesHTML();
   } catch {}
 }
 function enlazarSeguimiento() { const b = document.getElementById("segref"); if (b) b.onclick = refrescarTodo; }
@@ -2391,8 +2421,9 @@ function inicio() {
   const hoy = s.hoyFecha === new Date().toISOString().slice(0, 10) ? s.hoy || 0 : 0;
   const nUp = Object.values(v).filter((x) => x > 0).length, nDown = Object.values(v).filter((x) => x === -1).length;
   $main.innerHTML = `
+    ${decisionesHTML()}
+    ${accesosHTML()}
     ${seguimientoHTML()}
-    <div class="fila" style="margin-bottom:18px"><a class="btn neg big" href="app/" style="text-decoration:none">App</a><a class="btn big" href="app2/" style="text-decoration:none;color:#000">App 2: retos</a><a class="btn big" href="instagram/" style="text-decoration:none;color:#000">Instagram</a></div>
     <h2>Aprende ortografía jugando</h2>
     <p class="sub">Rondas de ${RONDA} ejercicios de ${TIPOS.length} tipos distintos. Si fallas, te explico la regla.</p>
     ${retoHTML()}
@@ -2407,6 +2438,7 @@ function inicio() {
     <p class="sub">${nUp || nDown ? `Has valorado ${nUp + nDown} tipos: los que te gustan (${nUp}) te salen más, cuanto más alta la nota más, y los que no (${nDown}) ya no te salen.` : "Aún no has valorado ningún tipo de ejercicio: puedes hacerlo mientras juegas o en «Ejercicios»."}</p>
     <button class="btn" style="width:100%" id="val">Ejercicios: valora los ${TIPOS.length} tipos</button>`;
   enlazarSeguimiento(); mirarSeguimiento();
+  $main.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => irA(b.dataset.ir));
   $main.querySelector("#go").onclick = () => empezar();
   $main.querySelector("#val").onclick = () => irA("valorar");
   $main.querySelectorAll("[data-obj]").forEach((b) => b.onclick = () => { ls.set("objetivo", +b.dataset.obj); inicio(); });
