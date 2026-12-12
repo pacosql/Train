@@ -31,7 +31,13 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 62, f: "2026-12-12", h: "13:36", ap: "Juegos: Tirachinas", est: "revisa",
+    f: "2026-12-12", h: "13:45", ap: "Juegos: Tirachinas", est: "revisa",
+    t: "Tirachinas 18, 19 y 20: papelera «Sin tilde», y nota y publicar al jugar",
+    d: "La 18 lleva una papelera de rejilla junto al tirachinas; la 19, un cubo azul al final de la fila; la 20 junta papelera, colocación que cambia (fila, torre, escalera) y regla de techo en la escalera, sin viento. Además, al jugar cualquier versión de cualquier juego, arriba puedes ponerle nota del 1 al 5, publicarla en la app o descartarla.",
+    url: "./?juegos=tildesling",
+  },
+  {
+    n: 62, f: "2026-12-12", h: "13:36", ap: "Juegos: Tirachinas", est: "revisado",
     t: "Tirachinas 17: fila, torre y escalera",
     d: "Sale de la 16. La colocación de las sílabas cambia en cada palabra: una vez en fila, otra en torre y otra en escalera.",
     url: "./?juegos=tildesling",

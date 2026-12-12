@@ -2644,10 +2644,19 @@ function tablaVersiones(f, actual, attr) {
 function migas(j) {
   const f = familiaDe(j.id); if (!f) return "";
   const v = votos(), otras = f.vers.filter((x) => x.id !== j.id && v["juego:" + x.id] !== -1);
-  return `<nav class="jmigas"><div class="jmigas-1"><span><button data-mg="lista">Juegos</button> / <button data-mg="fam">${esc(f.n)}</button> / <b>${esc(etiqueta(j))}</b></span><button id="jdesc">Descartar idea</button></div>
+  return `<nav class="jmigas"><div class="jmigas-1"><span><button data-mg="lista">Juegos</button> / <button data-mg="fam">${esc(f.n)}</button> / <b>${esc(etiqueta(j))}</b></span></div>
+    <div class="jacc"><span class="jacc-n"><span>Nota</span>${[1, 2, 3, 4, 5].map((n) => `<button data-nota="${n}"${v["juego:" + j.id] === n ? ` class="jclas-yo"` : ""}>${n}</button>`).join("")}</span><button id="jpub"${enApp[f.id] === j.id ? ` class="jclas-yo"` : ""}>${enApp[f.id] === j.id ? "Publicada: quitar" : "Publicar en la app"}</button><button id="jdesc">Descartar idea</button></div>
     ${f.vers.length > 1 ? tablaVersiones(f, j.id, "data-mgj") : ""}</nav>`;
 }
+// Repinta solo el menú de arriba (nota, publicar, tabla de versiones) sin tocar el juego que está en marcha.
+function refrescaMigas(j) {
+  const nav = $main.querySelector("nav.jmigas"); if (!nav || jAbierto !== j.id) return;
+  const t = document.createElement("div"); t.innerHTML = migas(j); nav.replaceWith(t.firstElementChild); enganchaMigas();
+  const d = $main.querySelector("#jdesc"); if (d) d.onclick = () => descartarJuego(j);
+}
 function enganchaMigas() {
+  $main.querySelectorAll("[data-nota]").forEach((b) => b.onclick = () => { const j = JUEGOS.find((x) => x.id === jAbierto); if (!j) return; const n = +b.dataset.nota; if ((votos()["juego:" + j.id] || 0) === n) { const v = votos(); delete v["juego:" + j.id]; ls.set("votos", v); encolar("votos", { tipo: "juego:" + j.id, valor: 0, dispositivo: DISP }); } else votar("juego:" + j.id, n); refrescaMigas(j); });
+  const pb = $main.querySelector("#jpub"); if (pb) pb.onclick = async () => { const j = JUEGOS.find((x) => x.id === jAbierto), f = j && familiaDe(j.id); if (!f) return; pb.disabled = true; await publicarEnApp(f.id, j.id); refrescaMigas(j); };
   $main.querySelectorAll("[data-mg]").forEach((b) => b.onclick = () => { jAbierto = null; if (b.dataset.mg === "lista") famAbierta = null; juegosVista(); scrollTo(0, 0); });
   $main.querySelectorAll("[data-mgj]").forEach((b) => b.onclick = () => { abrirJuego(b.dataset.mgj); scrollTo(0, 0); });
 }

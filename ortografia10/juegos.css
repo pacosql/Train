@@ -155,3 +155,7 @@
 .jmigas .jclas button.jclas-yo { background: #000; color: #fff; }
 .jclas-d button { text-decoration: line-through !important; }
 .jclas-h { font-family: "P10", var(--sans); margin: 26px 0 6px; padding-top: 6px; border-top: 3px double #000; }
+.jacc { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+.jacc-n { display: inline-flex; gap: 4px; align-items: center; } .jacc-n > span { font-weight: 700; margin-right: 4px; }
+.jmigas .jacc button { border: 1px solid #000; padding: 3px 8px; text-decoration: none; min-width: 30px; text-align: center; white-space: nowrap; }
+.jmigas .jacc button.jclas-yo { background: #000; color: #fff; }
