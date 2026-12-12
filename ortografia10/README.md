@@ -217,3 +217,11 @@ Apartado «Firma» (`instagram/firma.js`, 2026-12-11): opciones del bloque de
 referencia para todas las publicaciones y la web (icono de la app, «Descarga
 la app», tiendas, ortografia10.com y @ortografia10app). Los distintivos de
 App Store, Google Play e Instagram van como huecos: no se redibujan.
+
+## Panel de seguimiento (`seguimiento.js`)
+
+La portada (pestaña Jugar) muestra arriba el panel «Seguimiento»; en pantallas
+anchas queda fijo a la derecha. Cada vez que se publica una mejora de
+Ortografía10 (portada, App, App 2, Instagram, juegos…), añade una entrada al
+principio de `SEGUIMIENTO` con `est: "revisa"`. Cuando Paco pide algo nuevo
+sobre ese mismo apartado, se da por revisada: cámbiala a `est: "revisado"`.

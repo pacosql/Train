@@ -16,6 +16,7 @@ import { IDEAS, CATS_IDEAS } from "./ideas.js?v=__BUILD_ID__";
 import { CITAS } from "./citas.js?v=__BUILD_ID__";
 import { JUEGOS, VIRALES, jugar, prepararJuegos, sonidoActivo } from "./juegos.js?v=__BUILD_ID__";
 import { tipos2 } from "./ejercicios2.js?v=__BUILD_ID__";
+import { SEGUIMIENTO } from "./seguimiento.js?v=__BUILD_ID__";
 
 const CFG = window.ORTOGRAFIA10_CONFIG;
 const $main = document.getElementById("main");
@@ -2346,11 +2347,25 @@ function objetivoHTML(hoy) {
   const pc = Math.min(100, Math.round((100 * hoy) / o));
   return `<div class="obj"><div style="display:flex;justify-content:space-between"><b>Objetivo de hoy: ${Math.min(hoy, o)}/${o}${hoy >= o ? " " : ""}</b><button class="probar" data-obj="0" style="padding:2px 10px;font-size:12px">Cambiar</button></div><div class="barra-t" style="margin-top:8px"><i style="width:${pc}%;transition:none"></i></div></div>`;
 }
+// Panel de seguimiento: lo publicado que falta por revisar y lo ya revisado.
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const fechaLarga = (f) => { const [, m, d] = f.split("-").map(Number); return `${d} de ${MESES[m - 1]}`; };
+function seguimientoHTML() {
+  const item = (x) => `<li><div class="seg-meta"><b>${esc(x.ap)}</b><span>${fechaLarga(x.f)}</span></div><div class="seg-t">${esc(x.t)}</div>${x.d ? `<div class="seg-d">${esc(x.d)}</div>` : ""}${x.url && x.est !== "revisado" ? `<a class="seg-a" href="${esc(x.url)}">Abrir para revisar</a>` : ""}</li>`;
+  const pend = SEGUIMIENTO.filter((x) => x.est !== "revisado"), hechas = SEGUIMIENTO.filter((x) => x.est === "revisado");
+  return `<aside class="seg" aria-label="Seguimiento">
+    <div class="seg-h">Seguimiento</div>
+    <div class="seg-s">Hecho, revisa${pend.length ? ` (${pend.length})` : ""}</div>
+    ${pend.length ? `<ul>${pend.map(item).join("")}</ul>` : `<p class="seg-v">No hay nada pendiente de revisar.</p>`}
+    ${hechas.length ? `<details><summary>Revisado (${hechas.length})</summary><ul>${hechas.map(item).join("")}</ul></details>` : ""}
+  </aside>`;
+}
 function inicio() {
   const s = ls.get("stats", { n: 0, ok: 0, tipos: {}, dias: [] }); const v = Object.fromEntries(Object.entries(votos()).filter(([k]) => TIPO[k]));
   const hoy = s.hoyFecha === new Date().toISOString().slice(0, 10) ? s.hoy || 0 : 0;
   const nUp = Object.values(v).filter((x) => x > 0).length, nDown = Object.values(v).filter((x) => x === -1).length;
   $main.innerHTML = `
+    ${seguimientoHTML()}
     <div class="fila" style="margin-bottom:18px"><a class="btn neg big" href="app/" style="text-decoration:none">App</a><a class="btn big" href="app2/" style="text-decoration:none;color:#000">App 2: retos</a><a class="btn big" href="instagram/" style="text-decoration:none;color:#000">Instagram</a></div>
     <h2>Aprende ortografía jugando</h2>
     <p class="sub">Rondas de ${RONDA} ejercicios de ${TIPOS.length} tipos distintos. Si fallas, te explico la regla.</p>

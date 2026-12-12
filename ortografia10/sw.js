@@ -28,6 +28,7 @@ const SHELL = [
   "./juegos2.js",
   "./juegos3.js",
   "./ejercicios2.js",
+  "./seguimiento.js",
   "./datos.json",
   "./fonts/poppins-800.woff2",
   "./fonts/poppins-600.woff2",
