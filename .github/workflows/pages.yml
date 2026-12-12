@@ -47,6 +47,8 @@ jobs:
           # (carpeta empleo-autofill/ dentro), ya con el build sellado.
           cp -r empleo/extension empleo/empleo-autofill
           (cd empleo && zip -qr empleo-autofill.zip empleo-autofill && rm -rf empleo-autofill)
+      - name: Fill missing times in the Ortografía10 tracking panel
+        run: python3 ortografia10/tools/seguimiento_horas.py
       - name: App activity for the home page
         run: python3 .github/scripts/activity.py
       - name: Setup Pages
