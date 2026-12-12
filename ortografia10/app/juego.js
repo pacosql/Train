@@ -435,9 +435,16 @@ const MARCADORES = [
   ["h", 8, "Actual con cifras más grandes", "Como la 7, con las cifras más grandes."],
   ["i", 9, "Conversación", "La cifra en grande y la frase sigue en pequeño: «8 faltas, y eso quita puntos»."],
   ["j", 10, "Faltas como el «/ 10»", "El número en grande y «faltas» en pequeño, igual que «7,58 / 10»."],
+  ["k", 11, "Con «deslices»", "Como la 7. En el examen son faltas; en los mensajes, deslices."],
+  ["l", 12, "Con «despistes»", "Como la 7. En los mensajes, despistes."],
+  ["m", 13, "Con «gazapos»", "Como la 7. En los mensajes, gazapos."],
+  ["n", 14, "Con «erratas»", "Como la 7. En los mensajes, erratas."],
+  ["o", 15, "Sin sustantivo", "Como la 7. En los mensajes, «te equivocarías 4 veces»."],
 ];
+// Palabra de la casilla de los mensajes, para no repetir «faltas» (singular, plural, rótulo).
+const PALABRA_MSJ = { k: ["desliz", "deslices"], l: ["despiste", "despistes"], m: ["gazapo", "gazapos"], n: ["errata", "erratas"], o: ["vez", "veces", "Si escribieras diez mensajes de texto, hoy te equivocarías"] };
 // Versiones con la rejilla actual de cuatro secciones (reto, nota con gráfica, examen, mensajes).
-const REJILLA = ["g", "h", "i", "j"];
+const REJILLA = ["g", "h", "i", "j", "k", "l", "m", "n", "o"];
 function marcadorRejilla(v, ej) {
   const r = retoHecho(), d = { ...marcadorDatos(), ...(ej || {}) };
   const nRetos = Object.keys(ls.get("retos." + U.id, {})).length;
@@ -447,19 +454,20 @@ function marcadorRejilla(v, ej) {
   const tend = d.dif == null ? (d.nota == null ? "Juega para tener nota." : "Tu primera semana.") : Math.abs(d.dif) < 0.05 ? "Igual que hace una semana." : `${d.dif > 0 ? "Sube" : "Baja"} ${d.dif.toFixed(1).replace("-", "").replace(".", ",")} esta semana.`;
   const sub = d.racha > 1 ? `Llevas ${d.racha} días seguidos` : nRetos ? `Has completado ${nRetos} ${nRetos === 1 ? "reto" : "retos"}` : "Aún no has completado ninguno";
   const celda = (k, v2, s2, extra = "") => `<div class="sc"><span class="k">${k}</span><div class="sc-v"><b>${v2}</b>${extra}</div>${s2 ? `<small>${s2}</small>` : ""}</div>`;
-  const faltas = (n, largo, corto) => {
+  const pm = PALABRA_MSJ[v];
+  const faltas = (n, largo, corto, pal = ["falta", "faltas"]) => {
     if (n == null) return ["—", "Juega para calcularlo."];
-    const u = n === 1 ? "falta" : "faltas";
+    const u = pal[n === 1 ? 0 : 1];
     if (v === "i") return [`<span class="g">${n} ${u}</span>, ${corto}`, ""];
     return [v === "j" ? `${n}<span class="sobre"> ${u}</span>` : `${n} ${u}`, largo];
   };
   const [vx, sx] = faltas(d.fx, d.fx > 2 ? "Y eso quita puntos." : "Con dos o menos no restan.", d.fx > 2 ? "y eso quita puntos." : "y con dos o menos no restan.");
-  const [vm, sm] = faltas(d.fm, d.fm > 0 ? "Y eso dice mucho de ti." : "Y eso habla bien de ti.", d.fm > 0 ? "y eso dice mucho de ti." : "y eso habla bien de ti.");
-  return `<section class="score mk-r mk-${v}">
+  const [vm, sm] = faltas(d.fm, d.fm > 0 ? "Y eso dice mucho de ti." : "Y eso habla bien de ti.", d.fm > 0 ? "y eso dice mucho de ti." : "y eso habla bien de ti.", pm);
+  return `<section class="score mk-r mk-${pm ? "g" : v}">
       ${celda("Reto del día", r ? `${num((10 * r.aciertos) / r.total)}<span class="sobre"> / 10</span>` : "Pendiente", r ? `${sub}. <a href="#" class="sc-a" data-sc="compartir">Compartir</a>` : `<a href="#" class="sc-a" data-sc="jugar">Jugar ahora</a>. ${sub}.`)}
       ${celda("Tu nota a día de hoy", d.nota == null ? "—" : `${f2(d.nota)}<span class="sobre"> / 10</span>`, tend, sparkline(ev))}
       ${celda("En un examen de dos folios, hoy cometerías", vx, sx)}
-      ${celda("Si escribieras diez mensajes de texto, hoy cometerías", vm, sm)}
+      ${celda((pm && pm[2]) || "Si escribieras diez mensajes de texto, hoy cometerías", vm, sm)}
     </section>`;
 }
 function marcadorDatos() {
