@@ -17,7 +17,8 @@ export const SEGUIMIENTO = [
     url: "app/?ir=marcador",
   },
   {
-    f: "2026-12-12", ap: "App: marcador", est: "Seis versiones del marcador de la portada para comparar",
+    f: "2026-12-12", ap: "App: marcador", est: "revisado",
+    t: "Seis versiones del marcador de la portada para comparar",
     d: "Enlace pequeño «Ver versiones de este cuadro» encima de «Ver tu progreso», con el dato nuevo de faltas en diez mensajes de texto.",
     url: "app/?ir=marcador",
   },
