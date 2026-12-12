@@ -39,6 +39,12 @@ const CSS = `
 .f5pieza { position: absolute; min-width: 46px; height: 46px; padding: 0 10px; display: grid; place-items: center; background: #ffe600; border: 2px solid #111; font-family: "P10", var(--sans); font-weight: 800; font-size: 24px; z-index: 4; box-shadow: 2px 3px 0 rgba(0,0,0,.25); pointer-events: none; white-space: nowrap; }
 .f5pieza.f5larga { font-size: 17px; }
 .f5tope { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed #e02020; }
+.r6lad { position: absolute; height: 24px; border: 2px solid #111; font-weight: 700; font-size: 13px; line-height: 20px; text-align: center; white-space: nowrap; overflow: hidden; box-shadow: inset 0 -4px 0 rgba(0,0,0,.14); }
+.r6lad.r6duro { background-image: repeating-linear-gradient(45deg, rgba(0,0,0,.18) 0 4px, transparent 4px 8px) !important; }
+.r6pala { position: absolute; height: 14px; background: #3ddc84; border: 2px solid #111; border-radius: 7px !important; z-index: 3; transition: background .15s, width .2s; }
+.r6pala.r6mal { background: #ff5a5f; } .r6pala.r6bien { background: #b6ff3d; }
+.r6cap { position: absolute; padding: 4px 9px; border: 2px solid #111; background: #fff; font-weight: 800; font-size: 15px; z-index: 3; border-radius: 12px !important; white-space: nowrap; box-shadow: 1px 2px 0 rgba(0,0,0,.3); }
+.r6cap.r6pot { background: #111; color: #fff; font-size: 12px; }
 .m4halo { width: 60px; height: 92px; border: 3px dashed #58c7ff; border-radius: 30px !important; z-index: 2; pointer-events: none; }
 .m4goma { width: 28px; height: 18px; border: 2px solid #111; border-radius: 4px !important; background: linear-gradient(90deg, #ff9ecb 0 50%, #58c7ff 50%); z-index: 3; box-shadow: 0 0 0 3px rgba(255,255,255,.8); }
 .f-cuaderno4 { background: linear-gradient(90deg, transparent 0 30px, #f3a3a3 30px 32px, transparent 32px), linear-gradient(#cfe6f7 1px, transparent 1px) 0 0 / 20px 20px, linear-gradient(90deg, #cfe6f7 1px, transparent 1px) 0 0 / 20px 20px, #fffef8 !important; }
@@ -649,6 +655,77 @@ export function juegos4(K) {
     });
   };
 
+  // Rompemuros con muro de verdad: ladrillos de distintos tamaños (los anchos llevan palabra, los pequeños son de relleno),
+  // ladrillos duros, potenciadores y base verde que se pone roja al fallar.
+  // modo "dos": del ladrillo caen las dos formas y hay que coger la buena. modo "una": cae una sola palabra, bien o mal escrita:
+  // se coge si está bien y se esquiva si está mal.
+  const rompeRun = (modo) => (G) => {
+    const { W, H, z } = G, PY = H - 24, mk = marcoJuego(G, 58), COL = ["#ffe600", "#58c7ff", "#ff9ecb", "#9dff6a", "#ffb14a", "#c9a7ff"], FAMR = [["BV", "b y v"], ["H", "la hache"], ["GJ", "g y j"], ["LLY", "ll e y"]];
+    z.classList.add("jcolor", "f-folio"); G.ctl.innerHTML = "";
+    let PW = 84, px = W / 2, vx = 0, vy = 0, bx = 0, by = 0, lads = [], caps = [], muro = 0, pegada = 1, largo = 0, lento = 0, hold = 0;
+    const el = (cls, txt = "") => { const s = document.createElement("div"); s.className = cls; s.textContent = txt; z.appendChild(s); return s; };
+    const pon = (s, x, y) => { s.x = x; s.y = y; s.style.transform = `translate(${x}px,${y}px)`; };
+    const pala = el("r6pala"), bola = el("jsp c-bola");
+    const luz = (cls) => { pala.classList.remove("r6mal", "r6bien"); void pala.offsetWidth; pala.classList.add(cls); setTimeout(() => pala.classList.remove(cls), 450); };
+    const pregunta = () => { mk.ponFrase(`<small>Muro ${muro}: ${FAMR[(muro - 1) % FAMR.length][1]}</small>${modo === "dos" ? "Rompe y coge la palabra bien escrita" : "Coge la que está bien y esquiva la que está mal"}`); hold = 0; };
+    const levanta = () => {
+      muro++; mk.ponPantalla(muro); const fam = FAMR[(muro - 1) % FAMR.length][0], U = (W - 12) / 6, filas = Math.min(7, 4 + Math.floor(muro / 2)); let k = 0;
+      for (let f = 0; f < filas; f++) {
+        // cada fila reparte seis unidades entre un ladrillo de palabra (tres o cuatro) y ladrillos pequeños (una o dos)
+        const ancho = f % 2 ? 4 : 3, resto = 6 - ancho, partes = resto === 3 ? pick([[1, 2], [2, 1], [1, 1, 1]]) : pick([[1, 1], [2]]), pos = rnd(partes.length + 1);
+        const orden = partes.slice(0, pos).concat([-ancho], partes.slice(pos)); let x = 6;
+        for (const u of orden) {
+          const w = Math.abs(u) * U - 4, s = el("r6lad"); s.style.width = w + "px"; s.style.background = COL[k++ % COL.length]; s.w = w; s.h = 24; pon(s, x + 2, 8 + f * 28);
+          const l = { s, hp: 1 };
+          if (u < 0) { if (modo === "dos") { let d = hu(fam); for (let q = 0; q < 40 && (d.w.length > 9 || lads.some((o) => o.d && o.d.w === d.w)); q++) d = hu(fam); l.d = d; s.innerHTML = `${escH(d.pre)}<span class="jgap">_</span>${escH(d.post)}`; } else { let d = bm(fam); for (let q = 0; q < 40 && d.txt.length > 9; q++) d = bm(fam); l.b = d; s.textContent = "?"; } }
+          else if (muro >= 2 && rnd(4) === 0) { l.hp = 2; s.classList.add("r6duro"); }
+          lads.push(l); x += Math.abs(u) * U;
+        }
+      }
+      pregunta();
+    };
+    const mueve = (e) => { px = clamp(G.xy(e).x, PW / 2, W - PW / 2); };
+    z.addEventListener("pointerdown", mueve); z.addEventListener("pointermove", mueve);
+    G.teclas({ ArrowLeft: () => (px = clamp(px - 36, PW / 2, W - PW / 2)), ArrowRight: () => (px = clamp(px + 36, PW / 2, W - PW / 2)) });
+    const suelta = (l) => {
+      const s = l.s, cxm = clamp(s.x + s.w / 2, 70, W - 70);
+      if (l.d && caps.length < 4) { const d = l.d, mala = d.pre + d.ops.find((o) => o !== d.ok) + d.post, izq = Math.random() < 0.5; [[d.w, true], [mala, false]].forEach(([t, bien], i) => { const c = el("r6cap", t); c.bien = bien; c.f = { m: mala, b: d.w, p: regla(d.c) }; c.w = c.offsetWidth; pon(c, clamp(cxm + ((i === 0) === izq ? -1 : 1) * 62 - c.w / 2, 2, W - c.w - 2), s.y + 20); caps.push(c); }); }
+      else if (l.b) { const d = l.b, c = el("r6cap", d.txt); c.bien = d.bien; c.sola = true; c.f = fBM(d); c.w = c.offsetWidth; pon(c, clamp(cxm - c.w / 2, 2, W - c.w - 2), s.y + 20); caps.push(c); }
+      else if (!l.d && rnd(7) === 0 && !caps.some((c) => c.pot)) { const tipo = pick(["larga", "lenta"]), c = el("r6cap r6pot", tipo === "larga" ? "Base larga" : "Bola lenta"); c.pot = tipo; c.w = c.offsetWidth; pon(c, clamp(cxm - c.w / 2, 2, W - c.w - 2), s.y + 20); caps.push(c); }
+    };
+    levanta();
+    G.loop((dt) => {
+      if (hold && G.t > hold) pregunta();
+      if (largo > 0) { largo -= dt; if (largo <= 0) PW = 84; } if (lento > 0) lento -= dt;
+      pala.style.width = PW + "px"; px = clamp(px, PW / 2, W - PW / 2); pon(pala, px - PW / 2, PY);
+      if (pegada > 0) { pegada -= dt; bx = px - 7; by = PY - 16; pon(bola, bx, by); if (pegada <= 0) { const v = 205 + muro * 16; vx = (Math.random() < 0.5 ? -1 : 1) * v * 0.55; vy = -v * 0.84; } }
+      else {
+        const fr = lento > 0 ? 0.6 : 1; let x = bx + vx * dt * fr, y = by + vy * dt * fr;
+        if (x < 0) { x = 0; vx = Math.abs(vx); } if (x > W - 14) { x = W - 14; vx = -Math.abs(vx); } if (y < 0) { y = 0; vy = Math.abs(vy); }
+        if (vy > 0 && y + 14 >= PY && y + 14 <= PY + 18 && x + 7 > px - PW / 2 - 6 && x + 7 < px + PW / 2 + 6) { const v = Math.hypot(vx, vy), r = clamp((x + 7 - px) / (PW / 2), -1, 1) * 1.05; vx = v * Math.sin(r); vy = -v * Math.cos(r); y = PY - 14; sonido(330, 0.04); }
+        for (const l of lads) {
+          const s = l.s; if (x + 14 < s.x || x > s.x + s.w || y + 14 < s.y || y > s.y + s.h) continue;
+          const ox = Math.min(x + 14 - s.x, s.x + s.w - x), oy = Math.min(y + 14 - s.y, s.y + s.h - y); if (ox < oy) vx = -vx; else vy = -vy;
+          if (--l.hp > 0) { s.classList.remove("r6duro"); sonido(260, 0.05, "square"); break; }
+          lads.splice(lads.indexOf(l), 1); s.classList.add("jpum"); setTimeout(() => s.remove(), 220); sonido(520, 0.05, "square"); suelta(l); break;
+        }
+        bx = x; by = y; pon(bola, x, y);
+        if (y > H + 10) { caps.forEach((c) => c.remove()); caps = []; G.golpe(px - 30, PY - 40, "¡Se escapó!"); luz("r6mal"); if (G.acabado) return; pegada = 0.8; }
+      }
+      for (const c of caps.slice()) {
+        pon(c, c.x, c.y + (c.pot ? 110 : 82 + muro * 4) * dt); const fuera = () => { caps.splice(caps.indexOf(c), 1); c.remove(); };
+        const coge = c.y + 26 >= PY && c.y < PY + 14 && c.x + c.w > px - PW / 2 && c.x < px + PW / 2;
+        if (coge) {
+          fuera();
+          if (c.pot) { if (c.pot === "larga") { PW = 130; largo = 12; } else lento = 10; G.texto(c.pot === "larga" ? "Base larga" : "Bola lenta", px - 40, PY - 40); sonido(880, 0.12); luz("r6bien"); continue; }
+          if (c.bien) { G.bien(2, px - 10, PY - 40); luz("r6bien"); mk.ponFrase(`Bien: <b>${escH(c.f.b)}</b>`, "v5ok"); hold = G.t + 1.2; if (!c.sola) { const o = caps.find((q) => q.f === undefined ? false : q.f.b === c.f.b && !q.bien); if (o) { caps.splice(caps.indexOf(o), 1); o.remove(); } } }
+          else { luz("r6mal"); G.mal(c.f, px - 10, PY - 40); mk.ponFrase(`<div class="v5exp">Cogiste <s>${escH(c.f.m)}</s>: se escribe <b>${escH(c.f.b)}</b>. ${escH(c.f.p).slice(0, 110).replace(/^./, (ch) => ch.toUpperCase())}</div>`, "v5mal"); hold = G.t + 3; if (G.acabado) return; }
+        } else if (c.y > H) { fuera(); if (c.sola && !c.bien) { G.bien(1, c.x, H - 60); mk.ponFrase(`Bien esquivada: se escribe <b>${escH(c.f.b)}</b>`, "v5ok"); hold = G.t + 1.4; } }
+      }
+      if (!lads.length && !G.acabado) { G.puntos += 5; G.hud(); G.texto("¡Muro roto! +5", W / 2 - 70, H / 2, "jtgrande"); G.nivel++; levanta(); pegada = 0.9; }
+    });
+  };
+
   return [
     {
       id: "tirasilabas4", nuevo: 4, color: true, f: "2026-12-12d", vidas: 3, alto: 400, n: "Sílabas en una frase: fuera del cuaderno", mec: "Tirachinas de izquierda a derecha, con física", tema: "Acentuar una palabra dentro de su frase",
@@ -855,6 +932,20 @@ export function juegos4(K) {
           });
         });
       },
+    },
+    {
+      id: "rompemuros3", nuevo: 4, color: true, f: "2026-12-12c", vidas: 3, alto: 440, n: "Coger o esquivar", mec: "Base, bola y muro de ladrillos", tema: "b y v, g y j, ll e y, la hache: bien o mal escrita",
+      desc: "El mismo muro de Rompemuros 2, con otra decisión: de cada ladrillo grande cae una sola palabra, que puede estar bien o mal escrita. Si está bien, cógela con la base: dos puntos. Si está mal, esquívala: un punto. Si coges una mal escrita, la base se pone roja y pierdes una vida. Si dejas caer una bien escrita, no pasa nada, pero no ganas puntos.",
+      ej: "Rompes un ladrillo y cae «haver»: te apartas y la dejas caer. Luego cae «hierba»: la coges.",
+      novedad: "Variante de Rompemuros 2: cae una sola palabra y decides si cogerla o esquivarla.",
+      run: rompeRun("una"),
+    },
+    {
+      id: "rompemuros2", nuevo: 4, color: true, f: "2026-12-12b", vidas: 3, alto: 440, n: "Muro de verdad", mec: "Base, bola y muro de ladrillos", tema: "b y v, g y j, ll e y, la hache: elegir la palabra bien escrita",
+      desc: "Más parecido al juego clásico: el muro tiene ladrillos de distintos tamaños. Los anchos llevan una palabra con hueco; los pequeños son de relleno y algunos, los rayados, necesitan dos golpes. Al romper un ladrillo con palabra caen sus dos formas: coge la bien escrita con la base y esquiva la otra. La base es verde; si coges la mala se pone roja y pierdes una vida. Si no coges ninguna, no pasa nada, pero no ganas puntos. De algunos ladrillos pequeños caen ayudas: «Base larga» y «Bola lenta». Romper el muro entero da cinco puntos y trae otro, de otra regla.",
+      ej: "Rompes el ladrillo «_aca» y caen «vaca» y «baca»: coges «vaca» y la base parpadea en verde claro.",
+      novedad: "Muro con ladrillos de distintos tamaños y ladrillos duros, ayudas que caen, base verde que se pone roja al fallar, y pantalla, puntos y vidas dentro del juego.",
+      run: rompeRun("dos"),
     },
     {
       id: "encaja5", nuevo: 4, color: true, f: "2026-12-12c", vidas: 0, alto: 440, n: "Filas que suben, con frases", mec: "Pila de filas que sube; cada acierto borra una fila", tema: "Tú o tu, a ver o haber, porque o por qué…",

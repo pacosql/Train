@@ -11,6 +11,12 @@
 //   url enlace relativo a ortografia10/ para ir a revisarlo
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", ap: "Juegos: Rompemuros", est: "revisa",
+    t: "Rompemuros 2 y 3, más parecidos al juego clásico",
+    d: "Ladrillos de distintos tamaños, ladrillos duros, ayudas que caen y base verde que se pone roja al fallar. En el 2 caen las dos formas y coges la buena; en el 3 cae una palabra y decides si cogerla o esquivarla.",
+    url: "./?juegos=rompemuros",
+  },
+  {
     f: "2026-12-12", ap: "Juegos: Vuelo", est: "revisa",
     t: "Retoques de Vuelo 5 a 8",
     d: "Cartel de pantalla más pequeño, a ras de suelo y lejos de la columna. «Pantalla N» grande y puntos pequeños. Vidas en verde. Frases más cortas en Vuelo 6 y 7.",
