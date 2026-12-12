@@ -1298,7 +1298,18 @@ JUEGOS.push(...juegos2({ banco: () => banco(), reglaLarga: (c) => (D.C[c] ? D.C[
 // Tanda del 10 de diciembre (en color): el Marcianos nuevo va el primero.
 { const j3 = juegos3({ bm, par, tp, hu, regla, xTipo, fBM, sonido, swipe, rnd, pick, shuffle, clamp, escH }); JUEGOS.unshift(j3[0]); JUEGOS.push(...j3.slice(1)); }
 // Tanda del 12 de diciembre (juegos4.js): versiones nuevas para iterar juego a juego.
-JUEGOS.push(...juegos4({ fr, fFr, existe: (w) => (B.todas || (B.todas = new Set(D.P.map((x) => x[0])))).has(w), parDe: (fam) => { const l = B.bm.filter((x) => x.c.startsWith(fam)); const q = pick(l.length ? l : B.bm); return { w: q.w, alt: pick(q.alts), c: q.c }; }, bm, par, tp, hu, regla, xTipo, fBM, sonido, swipe, rnd, pick, shuffle, clamp, escH }));
+// Frase de prensa con una palabra para acentuar dentro (en minúsculas, de dos a maxSil sílabas, con tilde o sin ella).
+function frasePalabra(quiereTilde, maxSil) {
+  for (let q = 0; q < 500; q++) {
+    const s = pick(D.F)[0]; if (!s || s.length > 76) continue;
+    const toks = [...s.matchAll(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g)].filter((m) => m[0] === m[0].toLowerCase() && m[0].length >= 4 && m[0].length <= 10);
+    const cands = [];
+    for (const m of toks) { try { const a = analizar(m[0]); if (a.coherente && !a.mente && a.conTilde === quiereTilde && a.silabas.length >= 2 && a.silabas.length <= maxSil && a.silabas.join("") === m[0] && a.silabas.every((x) => x.length <= 5) && toks.filter((t) => t[0] === m[0]).length === 1) cands.push({ s, w: m[0], a, i: m.index }); } catch {} }
+    if (cands.length) return pick(cands);
+  }
+  return null;
+}
+JUEGOS.push(...juegos4({ frasePalabra, fr, fFr, existe: (w) => (B.todas || (B.todas = new Set(D.P.map((x) => x[0])))).has(w), parDe: (fam) => { const l = B.bm.filter((x) => x.c.startsWith(fam)); const q = pick(l.length ? l : B.bm); return { w: q.w, alt: pick(q.alts), c: q.c }; }, bm, par, tp, hu, regla, xTipo, fBM, sonido, swipe, rnd, pick, shuffle, clamp, escH }));
 
 // Familias: cada juego con todas sus versiones. Salen de VIRALES (misma
 // mecánica famosa) y de los enlaces v2; el resto son familias de un juego.

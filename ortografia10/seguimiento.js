@@ -11,6 +11,12 @@
 //   url enlace relativo a ortografia10/ para ir a revisarlo
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", ap: "Juegos: Tirachinas", est: "revisa",
+    t: "Tirachinas 8 y 9: la palabra dentro de una frase y sin canasta",
+    d: "Frase, pantalla, puntos y vidas dentro del juego. «Sin tilde»: en el 8, darle a una goma de borrar; en el 9, lanzar la tilde fuera por el margen derecho. «Descartar idea» abre ya otra versión del mismo juego. En Vuelo 4 y 7, cada toque salta como en Vuelo 3.",
+    url: "./?juegos=tildesling",
+  },
+  {
     f: "2026-12-12", ap: "Datos", est: "revisa",
     t: "Quitadas las opciones de letra que formaban otra palabra correcta",
     d: "En 18 palabras («que», «queso», «quinta», «consciente», «intención»…) una de las letras a elegir daba otra palabra que existe («ce», «ceso», «cinta», «consiente», «intensión»). Ya no se ofrecen.",
@@ -47,7 +53,7 @@ export const SEGUIMIENTO = [
     url: "app/?ir=marcador",
   },
   {
-    f: "2026-12-12", ap: "Juegos: Tirachinas", est: "revisa",
+    f: "2026-12-12", ap: "Juegos: Tirachinas", est: "revisado",
     t: "Tirachinas de sílabas 2: la canasta",
     d: "Canasta «sin tilde» arriba a la derecha, palabra sin marcar, tres vidas y la palabra se repite hasta acertarla. Está en Tirachinas, la primera versión.",
     url: "./?juegos=tildesling",
@@ -86,7 +92,7 @@ export const SEGUIMIENTO = [
     url: "./",
   },
   {
-    f: "2026-12-12", ap: "Juegos: Tirachinas", est: "revisa",
+    f: "2026-12-12", ap: "Juegos: Tirachinas", est: "revisado",
     t: "Dos versiones nuevas del tirachinas, de izquierda a derecha y en color",
     d: "«Tirachinas de sílabas» y «Tildes a la pizarra», con física real y material de escritorio. Juega las dos y ponles nota del 1 al 5.",
     url: "./?juegos=tildesling",

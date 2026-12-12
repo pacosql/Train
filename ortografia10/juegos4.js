@@ -24,6 +24,9 @@ const CSS = `
 .v5frase { min-height: 62px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px 12px; font-size: 18px; font-weight: 700; line-height: 1.25; border-top: 2px solid #000; border-bottom: 2px solid #000; }
 .v5frase div, .v5frase { text-wrap: balance; }
 .v5frase small { display: block; font-size: 12px; font-weight: 700; text-transform: none; }
+.v5frase mark { background: #ffe600; color: #000; padding: 0 4px; font-family: "P10", var(--sans); font-weight: 800; }
+.v5frase.v5ok mark { background: #fff; } .v5frase.v5mal mark { background: #fff; }
+.v5frase .v5exp { font-size: 13px; font-weight: 600; line-height: 1.25; }
 .v5frase u { text-decoration: none; border-bottom: 3px solid #000; }
 .v5frase.v5ok { background: #7ed957; } .v5frase.v5mal { background: #ff8a8a; }
 .v5frase.v5pop { animation: v5fr .5s ease; }
@@ -32,6 +35,28 @@ const CSS = `
 .m4goma { width: 28px; height: 18px; border: 2px solid #111; border-radius: 4px !important; background: linear-gradient(90deg, #ff9ecb 0 50%, #58c7ff 50%); z-index: 3; box-shadow: 0 0 0 3px rgba(255,255,255,.8); }
 .f-cuaderno4 { background: linear-gradient(90deg, transparent 0 30px, #f3a3a3 30px 32px, transparent 32px), linear-gradient(#cfe6f7 1px, transparent 1px) 0 0 / 20px 20px, linear-gradient(90deg, #cfe6f7 1px, transparent 1px) 0 0 / 20px 20px, #fffef8 !important; }
 `;
+
+// Marco de juego: pantalla, puntos y vidas en una cabecera pegada al campo, y debajo una franja para la frase.
+// Sustituye al marcador y a la línea de regla de siempre. Lo que cambia se mueve para que se note.
+function marcoJuego(G, alto) {
+  const pop = (el) => { el.classList.remove("v5pop"); void el.offsetWidth; el.classList.add("v5pop"); };
+  G.el.querySelector(".jhud").style.display = "none"; G.el.querySelector(".jregla").style.display = "none";
+  const cab = document.createElement("div"); cab.className = "v5cab"; cab.innerHTML = `<div class="v5top"><span class="v5pant">Pantalla 1</span><span class="v5pts">0 puntos</span><span class="v5vid"><small>Vidas</small><i></i><i></i><i></i></span></div><div class="v5frase"></div>`;
+  G.el.insertBefore(cab, G.z); G.z.style.borderTop = "0";
+  if (alto) { const f = cab.querySelector(".v5frase"); f.style.height = alto + "px"; f.style.overflow = "hidden"; }
+  let vidasAntes = G.vidas, ptsAntes = 0; const hud0 = G.hud;
+  G.hud = () => {
+    hud0(); const pts = cab.querySelector(".v5pts"); pts.textContent = `${G.puntos} ${G.puntos === 1 ? "punto" : "puntos"}`; if (G.puntos !== ptsAntes) { ptsAntes = G.puntos; pop(pts); }
+    const is = [...cab.querySelectorAll(".v5vid i")]; is.forEach((e, k) => e.classList.toggle("v5no", k >= G.vidas));
+    if (G.vidas < vidasAntes) { const e = is[G.vidas]; if (e) { e.classList.remove("v5pierde"); void e.offsetWidth; e.classList.add("v5pierde"); } pop(cab.querySelector(".v5vid")); } vidasAntes = G.vidas;
+  };
+  G.hud();
+  return {
+    cab, pop,
+    ponFrase: (html, cls = "") => { const f = cab.querySelector(".v5frase"); f.innerHTML = `<div>${html}</div>`; f.className = "v5frase " + cls; if (cls) pop(f); },
+    ponPantalla: (n) => { const e = cab.querySelector(".v5pant"); e.textContent = `Pantalla ${n}`; if (n > 1) pop(e); },
+  };
+}
 
 let MP = null;
 const cargaMatter = () => (MP = MP || new Promise((ok, ko) => {
@@ -49,13 +74,13 @@ function tirachinas(G, M, K, cfg) {
   const { Engine, Bodies, Body, Composite, Events } = M, { sonido, clamp } = K;
   const { W, H } = G, SUE = H - 26, sx = Math.max(52, Math.round(W * 0.15)), sy = SUE - 92, R = 11, MAXP = 78, KV = cfg.kv || 0.2, DT = 1000 / 120;
   const piz = cfg.tema === "pizarra";
-  G.z.classList.add("jcolor", "t4", piz ? "f-pizarra4" : "f-cuaderno4"); G.ctl.innerHTML = ""; G.el.querySelector(".jregla").style.minHeight = "68px";
+  G.z.classList.add("jcolor", "t4", piz ? "f-pizarra4" : "f-cuaderno4"); G.ctl.innerHTML = ""; G.el.querySelector(".jregla").style.minHeight = "68px"; if (cfg.antes) cfg.antes();
   const cv = document.createElement("canvas"), dpr = Math.min(3, window.devicePixelRatio || 1);
   cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px"; G.z.appendChild(cv);
   const c = cv.getContext("2d");
   const eng = Engine.create(); eng.gravity.y = 1; eng.positionIterations = 10; eng.velocityIterations = 8;
   const fijos = [Bodies.rectangle(W / 2, SUE + 40, W * 4, 80, { isStatic: true, friction: 1 }), Bodies.rectangle(W + 40, H / 2 - 200, 80, H * 4, { isStatic: true }), Bodies.rectangle(-140, H / 2 - 200, 80, H * 4, { isStatic: true })];
-  Composite.add(eng.world, fijos);
+  Composite.add(eng.world, cfg.sinPared ? [fijos[0], fijos[2]] : fijos);
   let cuerpos = [], tiro = null, cargada = false, tildes = 0, pull = null, p0 = null, previa = [], rastro = [], rastroNuevo = [], chispas = [], colas = [], bloqueo = false, acc = 0;
   const api = { W, H, SUE, sx, sy, R, c, eng, get cuerpos() { return cuerpos; }, get tildes() { return tildes; }, cartel: null };
   // Cuerpo rectangular con su dibujo. tipo: libro, regla, goma, lapiz, tiza, madera, nota.
@@ -171,7 +196,7 @@ function tirachinas(G, M, K, cfg) {
 }
 
 export function juegos4(K) {
-  const { tp, hu, bm, parDe, fr, fFr, existe, fBM, regla, sonido, rnd, pick, shuffle, clamp, escH } = K;
+  const { tp, hu, bm, parDe, fr, fFr, frasePalabra, existe, fBM, regla, sonido, rnd, pick, shuffle, clamp, escH } = K;
   if (typeof document !== "undefined" && !document.getElementById("j4css")) { const st = document.createElement("style"); st.id = "j4css"; st.textContent = CSS; document.head.appendChild(st); }
   const conFisica = (G, f) => { G.regla("Cargando…"); cargaMatter().then((M) => { if (!G.acabado && G.z.isConnected) f(M); }).catch(() => { G.regla("No se ha podido cargar el juego. Comprueba la conexión."); }); };
   // Palabra con tilde o sin ella, con límites de tamaño.
@@ -375,22 +400,10 @@ export function juegos4(K) {
     const { W, H } = G, pluma = O.ctrl === "pulsado", SUE = H - 22, bx = Math.round(W * 0.22), CW = 86, SEP = frases ? 340 : 290, POR = 4;
     G.z.classList.add("jcolor"); G.z.style.background = { papel: "#fff4d6", dia: "#dff3ff", tarde: "#ffe3cc", noche: "#1d2a55" }[O.tema]; G.ctl.innerHTML = ""; G.el.querySelector(".jregla").style.minHeight = "46px";
     // Marco: cabecera propia (pantalla, puntos, vidas) y sección de la frase, pegadas al campo.
-    let cab = null, vidasAntes = G.vidas, ptsAntes = 0, fraseHasta = 0;
-    const pop = (el) => { el.classList.remove("v5pop"); void el.offsetWidth; el.classList.add("v5pop"); };
-    const ponFrase = (html, cls = "", seg = 0) => { if (!cab) return G.regla(html.replace(/<[^>]+>/g, "")); const f = cab.querySelector(".v5frase"); f.innerHTML = `<div>${html}</div>`; f.className = "v5frase " + cls; if (cls) pop(f); fraseHasta = seg ? G.t + seg : 0; };
-    const ponPantalla = (n) => { if (!cab) return; const e = cab.querySelector(".v5pant"); e.textContent = `Pantalla ${n}`; if (n > 1) pop(e); };
-    if (O.marco) {
-      G.el.querySelector(".jhud").style.display = "none"; G.el.querySelector(".jregla").style.display = "none";
-      cab = document.createElement("div"); cab.className = "v5cab"; cab.innerHTML = `<div class="v5top"><span class="v5pant">Pantalla 1</span><span class="v5pts">0 puntos</span><span class="v5vid"><small>Vidas</small><i></i><i></i><i></i></span></div><div class="v5frase"></div>`;
-      G.el.insertBefore(cab, G.z); G.z.style.borderTop = "0";
-      const hud0 = G.hud;
-      G.hud = () => {
-        hud0(); const pts = cab.querySelector(".v5pts"); pts.textContent = `${G.puntos} ${G.puntos === 1 ? "punto" : "puntos"}`; if (G.puntos !== ptsAntes) { ptsAntes = G.puntos; pop(pts); }
-        const is = [...cab.querySelectorAll(".v5vid i")]; is.forEach((e, k) => e.classList.toggle("v5no", k >= G.vidas));
-        if (G.vidas < vidasAntes) { const e = is[G.vidas]; if (e) { e.classList.remove("v5pierde"); void e.offsetWidth; e.classList.add("v5pierde"); } pop(cab.querySelector(".v5vid")); } vidasAntes = G.vidas;
-      };
-      G.hud();
-    }
+    let cab = null, fraseHasta = 0; const mk = O.marco ? marcoJuego(G) : null; if (mk) cab = mk.cab;
+    const pop = mk ? mk.pop : () => {};
+    const ponFrase = (html, cls = "", seg = 0) => { if (!cab) return G.regla(html.replace(/<[^>]+>/g, "")); mk.ponFrase(html, cls); fraseHasta = seg ? G.t + seg : 0; };
+    const ponPantalla = (n) => { if (mk) mk.ponPantalla(n); };
     const frase2 = () => { let f = null; for (let k = 0; k < 300; k++) { f = fr([""]); if (f.o.length === 2 && f.q.length <= 62 && f.o[0] && f.o[1] && f.o.every((o) => o.length <= 10)) return f; } return f; };
     const fraseHTML = (f, i) => escH(f.q).replace("___", i == null ? `<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>` : `<b>${escH(f.o[i])}</b>`);
     const pregunta = (o) => { if (!o) return; if (frases) ponFrase(fraseHTML(o.f)); else ponFrase(`${O.conRegla ? `<small>${escH(famDe(Math.floor(o.nk / POR - 0.01) + 1)[1].replace(/^./, (ch) => ch.toUpperCase()))}</small>` : ""}¿Cuál está bien escrita?`); };
@@ -401,10 +414,10 @@ export function juegos4(K) {
     const fPar = (p) => ({ m: p.alt, b: p.w, p: regla(p.c) });
     const famDe = (k) => FAMS[(k - 1) % FAMS.length];
     const gh = () => Math.max(104, 128 - pantalla * 3), vel = () => Math.min(150, (frases ? 84 : 92) + pantalla * 6);
-    const aleta = () => { if (G.acabado) return; if (!empezado) { empezado = true; if (cab) pregunta(objetivo()); else G.regla(`Pantalla 1, ${famDe(1)[1]}: pasa por la palabra bien escrita`); } if (!pluma) { vy = -285; sonido(520, 0.04); } else { vy = Math.min(vy, -215); sonido(520, 0.03); } };
+    const aleta = () => { if (G.acabado) return; if (!empezado) { empezado = true; if (cab) pregunta(objetivo()); else G.regla(`Pantalla 1, ${famDe(1)[1]}: pasa por la palabra bien escrita`); } vy = -285; sonido(520, 0.04); };
     G.z.addEventListener("pointerdown", () => { pulsado = true; aleta(); }); G.z.addEventListener("pointerup", () => (pulsado = false)); G.z.addEventListener("pointercancel", () => (pulsado = false));
     G.teclas({ " ": aleta, ArrowUp: aleta });
-    ponFrase(pluma ? "Mantén pulsado para subir y suelta para bajar. Toca para empezar" : "Cada toque es un aleteo. Toca para empezar");
+    ponFrase(pluma ? "Cada toque es un aleteo; si mantienes pulsado, sigue subiendo. Toca para empezar" : "Cada toque es un aleteo. Toca para empezar");
     const nuevaCol = (x) => {
       const nPant = Math.floor(nCols / POR) + 1; nCols++;
       let p = null, f = null;
@@ -471,7 +484,7 @@ export function juegos4(K) {
     };
     G.loop((dt) => {
       if (!empezado) { y = H * 0.42 + Math.sin(G.t * 3) * 6; return dibuja(); }
-      if (pluma) { vy += (pulsado ? -1100 : 760) * dt; vy = clamp(vy, -270, 270); } else vy += 820 * dt;
+      if (pluma && pulsado) vy = Math.max(-285, vy - 620 * dt); else vy += 820 * dt;
       y += vy * dt; if (inmune > 0) inmune -= dt;
       if (y < 12) { y = 12; vy = Math.max(0, vy); }
       if (y > SUE - 12) { golpe("¡Al suelo!"); y = SUE - 14; vy = -260; }
@@ -497,7 +510,79 @@ export function juegos4(K) {
     });
   };
 
+  // Tirachinas de sílabas con la palabra dentro de una frase y con marco (pantalla, puntos, vidas).
+  // fuera: cómo se dice «sin tilde». "goma": darle a la goma de la repisa. "margen": lanzar la tilde fuera, por la derecha.
+  const silabasFrase = (fuera) => (G) => {
+    conFisica(G, (M) => {
+      let mk = null, d, sil = [], hecha = false, n = 0, intentos = 0, gx = 0, gy = 0;
+      const marcada = (txt, cls = "") => { if (!d.s) return `¿Lleva tilde <mark>${escH(txt)}</mark>?`; return `${escH(d.s.slice(0, d.i))}<mark>${escH(txt)}</mark>${escH(d.s.slice(d.i + d.w.length))}`; };
+      const juzga = (api, k, x, y) => {
+        if (hecha) return; hecha = true; api.finTiro(); api.bloquea();
+        const lleva = d.a.conTilde, ok = lleva ? k === d.a.tonica : k === -1;
+        if (ok) {
+          const pts = Math.max(1, 3 - intentos); if (k >= 0) { sil[k].o10.txt = d.a.silabas[k]; sil[k].o10.estado = "ok"; }
+          api.salpica(x, y, k >= 0 ? "#1b2a6b" : "#ff9ecb"); G.bien(pts, clamp(x - 10, 10, G.W - 50), y - 30);
+          mk.ponFrase(`${marcada(d.w)}<div class="v5exp">${lleva ? "" : "No lleva tilde. "}${escH(explicarTilde(d.w))}</div>`, "v5ok"); api.empuja(0.012);
+          G.tras(2200, () => ronda(api, false));
+        } else {
+          intentos++; if (k >= 0) sil[k].o10.estado = "mal";
+          const m = k === -1 ? "" : d.a.silabas.map((s, i) => (i === k ? acentua(quitarTildes(s)) : quitarTildes(s))).join("");
+          G.mal({ m: m === d.w ? "" : m, b: d.w, p: explicarTilde(d.w) }, clamp(x - 10, 10, G.W - 50), y - 30);
+          mk.ponFrase(`<div class="v5exp">No. ${escH(explicarTilde(d.w))} Repítela.</div>`, "v5mal");
+          if (!G.acabado) G.tras(3400, () => ronda(api, true));
+        }
+      };
+      const ronda = (api, misma) => {
+        api.limpia(); hecha = false; const { W, SUE, sx } = api;
+        const maxSil = W < 430 ? 3 : 4;
+        if (!misma) {
+          n++; intentos = 0; const conT = Math.random() < 0.62; const f = frasePalabra(conT, maxSil);
+          d = f ? { w: f.w, a: f.a, s: f.s, i: f.i } : (() => { const x = palabra(conT, maxSil, 10, 5); return { w: x.w, a: x.a }; })();
+          mk.ponPantalla(n);
+        }
+        mk.ponFrase(marcada(quitarTildes(d.w)));
+        const N = d.a.silabas.length, xa = Math.max(sx + 74, W * 0.36), ancho = (fuera === "margen" ? W - 34 : W - 10) - xa, col = ancho / N;
+        if (fuera === "goma") { gx = W - 40; gy = 150; api.caja(gx, gy + 6, 70, 10, "regla", { fijo: true }); api.caja(gx, gy - 16, 40, 30, "goma", { diana: true, k: -1 }); }
+        if (n >= 4) { const h = Math.min(100, 40 + n * 5); api.caja(xa - 16, SUE - h / 2, 10, h, "lapiz"); }
+        const alturas = n < 2 ? [1, 1, 1, 1] : shuffle([0, 1, 2, 3]).slice(0, N).map((a) => (n < 4 ? Math.min(a, 2) : a));
+        sil = d.a.silabas.map((s, i) => {
+          const cx = xa + col * (i + 0.5), bw = Math.min(col - 8, 46); let y = SUE;
+          for (let k = 0; k < alturas[i]; k++) { api.caja(cx + (k % 2 ? 2 : -2), y - 11, bw, 22, "libro", { color: LIBROS[(i * 2 + k + n) % LIBROS.length] }); y -= 22; }
+          const t = quitarTildes(s), w = clamp(api.ancho(t, 17) + 16, 34, col - 4);
+          return api.caja(cx, y - 15, w, 30, "nota", { txt: t, tam: 17, diana: true, k: i });
+        });
+        api.carga(99);
+      };
+      tirachinas(G, M, K, {
+        tema: "cuaderno", kv: 0.215, sinCola: true, sinPared: fuera === "margen", antes: () => { mk = marcoJuego(G, 92); },
+        ronda: (api) => ronda(api, false),
+        toca: (api, o, b) => juzga(api, o.o10.k, b.position.x, b.position.y),
+        paso: (api, b) => { if (fuera === "margen" && b.position.x > api.W + 12 && b.position.y < api.SUE - 10) juzga(api, -1, api.W - 30, clamp(b.position.y, 40, api.SUE - 40)); },
+        sinDiana: () => { if (!hecha) G.texto("Sin tocar nada: otra vez", G.W / 2 - 80, 120); },
+        fondo: (api) => {
+          const { c, W, SUE } = api;
+          if (fuera === "goma") { c.fillStyle = "#ffe600"; c.fillRect(gx - 36, gy - 66, 72, 24); c.lineWidth = 2; c.strokeStyle = "#111"; c.strokeRect(gx - 36, gy - 66, 72, 24); api.texto("sin tilde", gx, gy - 53, 13, "#111", "system-ui, sans-serif", 800); }
+          else { c.fillStyle = "rgba(255,158,203,.35)"; c.fillRect(W - 26, 0, 26, SUE); c.setLineDash([7, 6]); c.lineWidth = 3; c.strokeStyle = "#e02020"; c.beginPath(); c.moveTo(W - 26, 0); c.lineTo(W - 26, SUE); c.stroke(); c.setLineDash([]); c.save(); c.translate(W - 12, SUE / 2); c.rotate(-Math.PI / 2); api.texto("Sin tilde: lánzala fuera, por aquí", 0, 0, 13, "#111", "system-ui, sans-serif", 800); c.restore(); }
+        },
+      });
+    });
+  };
+
   return [
+    {
+      id: "tirasilabas4", nuevo: 4, color: true, f: "2026-12-12d", vidas: 3, alto: 400, n: "Sílabas en una frase: fuera del cuaderno", mec: "Tirachinas de izquierda a derecha, con física", tema: "Acentuar una palabra dentro de su frase",
+      desc: "Como Tirachinas 7, pero la palabra viene dentro de una frase real, en una franja dentro del juego, y encima están la pantalla, los puntos y las tres vidas. Si la palabra lleva tilde, dale a su sílaba. Si no lleva, aquí no hay canasta: lanza la tilde fuera del cuaderno, por el margen derecho, por encima de los libros. Si fallas pierdes una vida, lees por qué y repites la misma palabra.",
+      ej: "Frase: «Ellos fueron los cuatro unicos». Lanzas la tilde a la sílaba «u» y queda «únicos». Con «examen», la tilde va fuera por la derecha.",
+      novedad: "Sale de Tirachinas 7: frase dentro del juego, marco con pantalla, puntos y vidas, y «sin tilde» se dice lanzando la tilde fuera por el margen derecho.",
+      run: silabasFrase("margen"),
+    },
+    {
+      id: "tirasilabas3", nuevo: 4, color: true, f: "2026-12-12c", vidas: 3, alto: 400, n: "Sílabas en una frase: la goma", mec: "Tirachinas de izquierda a derecha, con física", tema: "Acentuar una palabra dentro de su frase",
+      desc: "Como Tirachinas 7, pero la palabra viene dentro de una frase real, en una franja dentro del juego, y encima están la pantalla, los puntos y las tres vidas. Si la palabra lleva tilde, dale a su sílaba. Si no lleva, aquí no hay canasta: derriba la goma de borrar que hay en la repisa de arriba a la derecha, con el cartel «sin tilde». Si fallas pierdes una vida, lees por qué y repites la misma palabra.",
+      ej: "Frase: «Ellos fueron los cuatro unicos». Lanzas la tilde a la sílaba «u» y queda «únicos». Con «examen», le das a la goma.",
+      novedad: "Sale de Tirachinas 7: frase dentro del juego, marco con pantalla, puntos y vidas, y «sin tilde» se dice dándole a una goma de borrar.",
+      run: silabasFrase("goma"),
+    },
     {
       id: "tirasilabas2", nuevo: 4, color: true, f: "2026-12-12b", vidas: 3, alto: 440, n: "Tirachinas de sílabas 2: la canasta", mec: "Tirachinas de izquierda a derecha, con física", tema: "Acentuar: si la palabra lleva tilde y en qué sílaba",
       desc: "El tirachinas de lápices lanza tildes de tinta contra la palabra, partida en sílabas sobre pilas de libros. Arriba se lee la palabra sin tilde y sin ninguna pista: tú decides cuál es la sílaba fuerte y si lleva tilde. Si la lleva, dale a esa sílaba; si no, encesta la tilde en la canasta «sin tilde», arriba a la derecha. Tienes tres vidas. Si te equivocas pierdes una, lees la explicación y repites la misma palabra: no se pasa a la siguiente hasta acertarla. Los tiros que no tocan nada no cuestan vida. Acertar a la primera vale tres puntos; a la segunda, dos; después, uno.",
@@ -727,7 +812,7 @@ export function juegos4(K) {
     },
     {
       id: "vuelo7", nuevo: 4, color: true, f: "2026-12-12d", vidas: 3, alto: 420, n: "Frases de noche, manteniendo pulsado", mec: "Vuelo entre columnas, con frases", tema: "Tú o tu, a ver o haber, porque o por qué…",
-      desc: "Como Vuelo 2, con frases, pero de noche y con otro control: una pluma que sube mientras mantienes pulsado y baja al soltar. La frase con el hueco está dentro del juego, en su propia franja, y al pasar la columna se completa en verde o en rojo. Arriba, la pantalla, los puntos y las tres vidas, que se mueven cuando cambian.",
+      desc: "Como Vuelo 2, con frases, pero de noche y con una pluma: cada toque es un aleteo, igual que en Vuelo 3, y si además mantienes pulsado, sigue subiendo. La frase con el hueco está dentro del juego, en su propia franja, y al pasar la columna se completa en verde o en rojo. Arriba, la pantalla, los puntos y las tres vidas, que se mueven cuando cambian.",
       ej: "Frase: «No sé ___ ha venido». Pasos: «porque» y «por qué». Mantienes pulsado para subir al de «por qué».",
       novedad: "Sale de Vuelo 2: frases dentro del marco del juego, pantalla y vidas animadas, de noche y con control de mantener pulsado.",
       run: vueloRun({ ctrl: "pulsado", jugador: "pluma", tema: "noche", datos: "frases", marco: true, gotas: true }),
@@ -748,7 +833,7 @@ export function juegos4(K) {
     },
     {
       id: "vuelo4", nuevo: 4, color: true, f: "2026-12-12", vidas: 3, alto: 460, n: "Vuelo: la pluma", mec: "Vuelo entre columnas, manteniendo pulsado", tema: "Bien o mal escrita, regla a regla",
-      desc: "Una pluma azul vuela sobre el cuaderno entre pilas de libros. Aquí no hay aleteo: mantén pulsado para subir y suelta para bajar, que es más suave y más fácil de controlar. Cada columna tiene dos pasos con dos formas de una palabra: pasa por la bien escrita. Cada cuatro columnas cambia la pantalla, con su cartel y su regla, y por el camino hay gotas de tinta que valen un punto. Empiezas con tres vidas; tras un golpe, la pluma parpadea un momento y no puede recibir otro.",
+      desc: "Una pluma azul vuela sobre el cuaderno entre pilas de libros. Cada toque es un aleteo, igual que en Vuelo 3, y si además mantienes pulsado, la pluma sigue subiendo. Cada columna tiene dos pasos con dos formas de una palabra: pasa por la bien escrita. Cada cuatro columnas cambia la pantalla, con su cartel y su regla, y por el camino hay gotas de tinta que valen un punto. Empiezas con tres vidas; tras un golpe, la pluma parpadea un momento y no puede recibir otro.",
       ej: "Cartel «Pantalla 3, las tildes». En la columna, arriba «arbol» y abajo «árbol»: sueltas para bajar y pasas por abajo.",
       novedad: "En color, por pantallas con cartel, tres vidas y un control distinto: mantener pulsado para subir. Añade gotas de tinta para recoger.",
       run: vueloRun("pluma"),

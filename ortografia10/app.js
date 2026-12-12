@@ -2619,7 +2619,12 @@ function abrirJuego(id) {
 // «Descartar idea»: la versión pasa a la sección «Descartados», al final del panel de su juego.
 function descartarJuego(j) {
   if ((votos()["juego:" + j.id] || 0) !== -1) votar("juego:" + j.id, "down");
-  jAbierto = null; juegosVista(); scrollTo(0, 0); toast(`${etiqueta(j)} pasa a Descartados`);
+  // Tras descartar, se abre otra versión del mismo juego (la siguiente sin descartar); si no queda ninguna, su panel.
+  const f = familiaDe(j.id), v = votos(), txt = `${etiqueta(j)} pasa a Descartados`;
+  const resto = f ? f.vers.filter((x) => x.id !== j.id && v["juego:" + x.id] !== -1) : [];
+  const i = f ? f.vers.indexOf(j) : -1, sig = resto.find((x) => f.vers.indexOf(x) > i) || resto[0];
+  if (sig) abrirJuego(sig.id); else { jAbierto = null; juegosVista(); }
+  scrollTo(0, 0); toast(txt);
 }
 function resultadoJuego(j, r) {
   const rec = recJ(j.id), nuevo = r.puntos > rec; if (nuevo) ls.set("jrec." + j.id, r.puntos);
