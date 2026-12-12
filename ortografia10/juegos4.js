@@ -681,7 +681,9 @@ export function juegos4(K) {
     const { W, H, z } = G, PY = H - 24, mk = marcoJuego(G, 58), COL = ["#ffe600", "#58c7ff", "#ff9ecb", "#9dff6a", "#ffb14a", "#c9a7ff"], FAMR = [["BV", "b y v"], ["H", "la hache"], ["GJ", "g y j"], ["LLY", "ll e y"]];
     z.classList.add("jcolor", "f-folio"); G.ctl.innerHTML = "";
     let PW = 84, px = W / 2, vx = 0, vy = 0, bx = 0, by = 0, lads = [], caps = [], muro = 0, pegada = 1, largo = 0, lento = 0, rapido = 0, hold = 0, objetivo = null, usadas = new Set();
-    const conFrase = modo === "frase";
+    const conFrase = modo === "frase" || modo === "racha", conVel = modo === "frase";
+    // modo "racha": sin fichas de ayuda. La ayuda se gana acertando: cada decisión buena alarga la base un tramo; coger una mal escrita la devuelve a su tamaño.
+    let racha = 0; const crece = (x) => { if (modo !== "racha") return; racha++; const n = Math.min(132, 84 + racha * 12); if (n > PW) { PW = n; G.texto("Base más larga", clamp(x - 60, 4, W - 150), PY - 64); } };
     const fraseDe = (c, resuelta) => escH(c.q).replace("___", resuelta ? `<b>${escH(c.f.b)}</b>` : `<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>`);
     const el = (cls, txt = "") => { const s = document.createElement("div"); s.className = cls; s.textContent = txt; z.appendChild(s); return s; };
     const pon = (s, x, y) => { s.x = x; s.y = y; s.style.transform = `translate(${x}px,${y}px)`; };
@@ -698,14 +700,14 @@ export function juegos4(K) {
           const w = Math.abs(u) * U - 4, s = el("r6lad"); s.style.width = w + "px"; s.style.background = COL[k++ % COL.length]; s.w = w; s.h = 24; pon(s, x + 2, 8 + f * 28);
           const l = { s, hp: 1 };
           if (u < 0) { if (modo === "dos") { let d = hu(fam); for (let q = 0; q < 40 && (d.w.length > 9 || lads.some((o) => o.d && o.d.w === d.w)); q++) d = hu(fam); l.d = d; s.innerHTML = `${escH(d.pre)}<span class="jgap">_</span>${escH(d.post)}`; } else if (conFrase) { let e = pick(FRASES_CORTAS[fam]); for (let q = 0; q < 40 && usadas.has(e[1]); q++) e = pick(FRASES_CORTAS[fam]); usadas.add(e[1]); if (usadas.size > 14) usadas.clear(); l.fr = e; s.textContent = "abc"; s.classList.add("r6abc"); } else { let d = bm(fam); for (let q = 0; q < 40 && d.txt.length > 9; q++) d = bm(fam); l.b = d; s.textContent = "?"; } }
-          else if (conFrase && u === 2 && !lads.some((o) => o.vel === "rapida")) { l.vel = "rapida"; s.textContent = "Rápido"; s.classList.add("r6vel"); }
-          else if (conFrase && u === 2 && !lads.some((o) => o.vel === "lenta")) { l.vel = "lenta"; s.textContent = "Lento"; s.classList.add("r6vel"); }
+          else if (conVel && u === 2 && !lads.some((o) => o.vel === "rapida")) { l.vel = "rapida"; s.textContent = "Rápido"; s.classList.add("r6vel"); }
+          else if (conVel && u === 2 && !lads.some((o) => o.vel === "lenta")) { l.vel = "lenta"; s.textContent = "Lento"; s.classList.add("r6vel"); }
           else if (muro >= 2 && rnd(4) === 0) { l.hp = 2; s.classList.add("r6duro"); }
           lads.push(l); x += Math.abs(u) * U;
         }
       }
       // que en cada muro haya siempre un «Rápido» y un «Lento»
-      if (conFrase) for (const [v, t] of [["rapida", "Rápido"], ["lenta", "Lento"]]) if (!lads.some((o) => o.vel === v)) { const o = pick(lads.filter((q) => !q.fr && !q.vel && q.hp === 1)); if (o) { o.vel = v; o.s.textContent = t; o.s.classList.add("r6vel"); } }
+      if (conVel) for (const [v, t] of [["rapida", "Rápido"], ["lenta", "Lento"]]) if (!lads.some((o) => o.vel === v)) { const o = pick(lads.filter((q) => !q.fr && !q.vel && q.hp === 1)); if (o) { o.vel = v; o.s.textContent = t; o.s.classList.add("r6vel"); } }
       pregunta();
     };
     const mueve = (e) => { px = clamp(G.xy(e).x, PW / 2, W - PW / 2); };
@@ -746,9 +748,9 @@ export function juegos4(K) {
         if (coge) {
           fuera();
           if (c.pot) { if (c.pot === "larga") { PW = 130; largo = 12; } else if (c.pot === "rapida") { rapido = 12; lento = 0; } else { lento = 12; rapido = 0; } G.texto({ larga: "Base larga", lenta: conFrase ? "Lento, 12 segundos" : "Bola lenta", rapida: "Rápido: puntos dobles" }[c.pot], clamp(px - 70, 4, W - 170), PY - 40); sonido(880, 0.12); luz("r6bien"); continue; }
-          if (c.bien) { G.bien(rapido > 0 ? 4 : 2, px - 10, PY - 40); luz("r6bien"); mk.ponFrase(c.q ? fraseDe(c, true) : `Bien: <b>${escH(c.f.b)}</b>`, "v5ok"); hold = G.t + 1.2; if (!c.sola) { const o = caps.find((q) => q.f === undefined ? false : q.f.b === c.f.b && !q.bien); if (o) { caps.splice(caps.indexOf(o), 1); o.remove(); } } }
-          else { luz("r6mal"); G.mal(c.f, px - 10, PY - 40); mk.ponFrase(c.q ? `<small>Cogiste <s>${escH(c.f.m)}</s></small>${fraseDe(c, true)}` : `<div class="v5exp">Cogiste <s>${escH(c.f.m)}</s>: se escribe <b>${escH(c.f.b)}</b>. ${escH(c.f.p).slice(0, 110).replace(/^./, (ch) => ch.toUpperCase())}</div>`, "v5mal"); hold = G.t + 3; if (G.acabado) return; }
-        } else if (c.y > H) { fuera(); if (c.sola && !c.bien) { G.bien(rapido > 0 ? 2 : 1, c.x, H - 60); mk.ponFrase(c.q ? `<small>Bien esquivada</small>${fraseDe(c, true)}` : `Bien esquivada: se escribe <b>${escH(c.f.b)}</b>`, "v5ok"); hold = G.t + 1.4; } }
+          if (c.bien) { G.bien(rapido > 0 ? 4 : 2, px - 10, PY - 40); luz("r6bien"); crece(px); mk.ponFrase(c.q ? fraseDe(c, true) : `Bien: <b>${escH(c.f.b)}</b>`, "v5ok"); hold = G.t + 1.2; if (!c.sola) { const o = caps.find((q) => q.f === undefined ? false : q.f.b === c.f.b && !q.bien); if (o) { caps.splice(caps.indexOf(o), 1); o.remove(); } } }
+          else { luz("r6mal"); if (modo === "racha") { racha = 0; PW = 84; } G.mal(c.f, px - 10, PY - 40); mk.ponFrase(c.q ? `<small>Cogiste <s>${escH(c.f.m)}</s></small>${fraseDe(c, true)}` : `<div class="v5exp">Cogiste <s>${escH(c.f.m)}</s>: se escribe <b>${escH(c.f.b)}</b>. ${escH(c.f.p).slice(0, 110).replace(/^./, (ch) => ch.toUpperCase())}</div>`, "v5mal"); hold = G.t + 3; if (G.acabado) return; }
+        } else if (c.y > H) { fuera(); if (c.sola && !c.bien) { G.bien(rapido > 0 ? 2 : 1, c.x, H - 60); crece(px); mk.ponFrase(c.q ? `<small>Bien esquivada</small>${fraseDe(c, true)}` : `Bien esquivada: se escribe <b>${escH(c.f.b)}</b>`, "v5ok"); hold = G.t + 1.4; } }
       }
       if (!lads.length && !G.acabado) { G.puntos += 5; G.hud(); G.texto("¡Muro roto! +5", W / 2 - 70, H / 2, "jtgrande"); G.nivel++; levanta(); pegada = 0.9; }
     });
@@ -963,6 +965,14 @@ export function juegos4(K) {
           });
         });
       },
+    },
+    {
+      id: "rompemuros5", nuevo: 4, color: true, f: "2026-12-12g", vidas: 3, alto: 440, n: "Coger o esquivar: la base crece", mec: "Base, bola y muro de ladrillos", tema: "b y v, la hache, g y j, ll e y: bien o mal escrita, con su frase",
+      desc: "Rompemuros 4 sin los ladrillos «Rápido» y «Lento». Aquí no cae nada más que palabras. Los ladrillos «abc» sueltan una palabra, bien o mal escrita, y la franja enseña su frase con un hueco. Si está bien escrita, cógela: dos puntos. Si está mal, esquívala: un punto. La ayuda te la ganas tú: cada acierto alarga un poco la base, y coger una palabra mal escrita la devuelve a su tamaño. Pierdes una vida si coges una mal escrita o si se te escapa la bola.",
+      partes: [["La base", "La barra verde de abajo. La mueves con el dedo. Se pone roja un momento cuando te equivocas."], ["La bola", "Rebota y rompe los ladrillos. Si se te escapa por abajo, pierdes una vida."], ["Los ladrillos «abc»", "Llevan una palabra dentro. Al romperlos cae esa palabra, bien o mal escrita."], ["Los ladrillos rayados", "Son duros: hacen falta dos golpes."], ["La palabra que cae", "Si está bien escrita, cógela con la base. Si está mal, apártate y déjala caer."], ["La franja de arriba", "La frase de la palabra que cae, con un hueco donde va."], ["La base que crece", "Cada vez que aciertas, la base se alarga un poco, hasta cuatro veces. Si coges una palabra mal escrita, vuelve a su tamaño."]],
+      ej: "Cae «biaje» y la franja dice «Hicimos un ___ a Barcelona.»: te apartas, ganas un punto y la base se alarga.",
+      novedad: "Sale de Rompemuros 4: fuera «Rápido» y «Lento». La única ayuda es la base, que crece con cada acierto seguido.",
+      run: rompeRun("racha"),
     },
     {
       id: "rompemuros4", nuevo: 4, color: true, f: "2026-12-12d", vidas: 3, alto: 440, n: "Coger o esquivar, con frase", mec: "Base, bola y muro de ladrillos", tema: "b y v, la hache, g y j, ll e y: bien o mal escrita, con su frase",

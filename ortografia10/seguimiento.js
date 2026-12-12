@@ -15,6 +15,12 @@
 //         SIEMPRE la primera del panel, por encima de las entradas nuevas
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", ap: "Juegos: Rompemuros", est: "revisa",
+    t: "Rompemuros 5: sin «Rápido» ni «Lento», la base crece al acertar",
+    d: "Rompemuros 4 sin los ladrillos «Rápido» y «Lento». Solo caen palabras. La ayuda se gana acertando: cada acierto alarga un poco la base y coger una palabra mal escrita la devuelve a su tamaño. Rompemuros 4 sigue ahí para comparar.",
+    url: "./?juegos=rompemuros",
+  },
+  {
     f: "2026-12-12", ap: "Juegos: Tirachinas", est: "revisa",
     t: "Tirachinas 8 y 9: la palabra va en hueco, y explicación al pie de cada juego",
     d: "La frase ya no enseña la palabra sin tilde: lleva un hueco y son frases muy cortas («Echa ___ al café.»). Debajo de cada versión de cada juego hay ahora una explicación: cómo se juega, qué es cada cosa, un ejemplo y qué cambia. Los libros y la goma de borrar se han redibujado para que se reconozcan.",
@@ -39,7 +45,7 @@ export const SEGUIMIENTO = [
     nota: "Propuesta: hacer los puntos 1, 2 y 3 juntos. Pendiente de que Paco lo apruebe.",
   },
   {
-    f: "2026-12-12", ap: "Juegos: Rompemuros", est: "revisa",
+    f: "2026-12-12", ap: "Juegos: Rompemuros", est: "revisado",
     t: "Rompemuros 4: frase de contexto y ladrillos «Rápido» y «Lento»",
     d: "Sale de Rompemuros 3. La franja enseña una frase muy corta con el hueco de la palabra que cae; los ladrillos con palabra llevan «abc»; «Rápido» y «Lento» son fichas que tú decides coger.",
     url: "./?juegos=rompemuros",
