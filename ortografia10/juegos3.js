@@ -116,8 +116,8 @@ const CSS = `
 
 // Juego famoso (título en cursiva en la lista), año y los juegos nuestros que usan su mecánica.
 export const VIRALES = [
-  ["Tetris", "1984", ["encaja5", "encaja4", "encaja3", "encaja2", "encaja", "coma"]],
-  ["Space Invaders", "1978", ["marcianos7", "marcianos6", "marcianos5", "marcianos4", "marcianos3", "marcianos2", "marcianos"]],
+  ["Tetris", "1984", ["encaja8", "encaja7", "encaja6", "encaja5", "encaja4", "encaja3", "encaja2", "encaja", "coma"]],
+  ["Space Invaders", "1978", ["marcianos8", "marcianos7", "marcianos6", "marcianos5", "marcianos4", "marcianos3", "marcianos2", "marcianos"]],
   ["Angry Birds", "2009", ["tirasilabas15", "tirasilabas14", "tirasilabas13", "tirasilabas12", "tirasilabas11", "tirasilabas10", "tirasilabas9", "tirasilabas8", "tirasilabas7", "tirasilabas6", "tirasilabas5", "tirasilabas4", "tirasilabas3", "tirasilabas2", "tirasilabas", "tirapizarra", "pluma", "tildesling2", "tirachinas", "tildesling"]],
   ["Flappy Bird", "2013", ["vuelo14", "vuelo13", "vuelo12", "vuelo11", "vuelo10", "vuelo9", "vuelo8", "vuelo7", "vuelo6", "vuelo5", "vuelo4", "vuelo3", "vuelo2", "vuelo"]],
   ["Breakout", "1976", ["rompemuros13", "rompemuros12", "rompemuros11", "rompemuros10", "rompemuros9", "rompemuros8", "rompemuros7", "rompemuros6", "rompemuros5", "rompemuros4", "rompemuros3", "rompemuros2", "rompemuros"]],

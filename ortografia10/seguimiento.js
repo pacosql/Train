@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 88, f: "2026-12-12", h: "14:46", ap: "Juegos: Letras que caen", est: "revisa",
+    t: "Letras que caen 7, 8 y 9: bloques de varios tamaños que se acumulan",
+    d: "Las palabras ya no son filas de todo el ancho: cada una es un bloque de su tamaño y se apilan como ladrillos. Cae una letra y tocas el bloque donde encaja. La 8 añade un premio: cuatro aciertos seguidos borran la fila de abajo. En la 9 los bloques son frases cortas y cae la palabra.",
+    url: "./?juegos=coma",
+  },
+  {
     n: 87, f: "2026-12-12", h: "14:42", ap: "Juegos: El disco", est: "revisa",
     t: "El disco 5, 6 y 7: hiatos, sílabas, tildes y solo palabras",
     d: "La 5 trae tres preguntas nuevas: hiato o diptongo, cuántas sílabas tiene y con tilde o sin tilde (té o te, dentro de una frase). La 6 es solo de letras: bien o mal escrita, b o v, g o j, hache, ll o y. La 7 mezcla las nueve preguntas al azar y cambia cada tres aciertos.",
@@ -361,7 +367,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=diana",
   },
   {
-    n: 28, f: "2026-12-12", h: "10:57", ap: "Juegos: Marcianos", est: "revisa",
+    n: 28, f: "2026-12-12", h: "10:57", ap: "Juegos: Marcianos", est: "revisado",
     t: "Marcianos 6 y 7: a tu ritmo y en picado",
     d: "Salen de Marcianos 5. En la 6 tocas debajo de la palabra y el lápiz dispara justo ahí, hay tres disparos a la vez, premio por rapidez y marco con pantalla, puntos y vidas. En la 7, además, las palabras se lanzan en picado: si está mal escrita le disparas y si está bien la esquivas.",
     url: "./?juegos=marcianos",
@@ -422,7 +428,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=vuelo",
   },
   {
-    n: 19, f: "2026-12-12", h: "09:52", ap: "Juegos: Letras que caen", est: "revisa",
+    n: 19, f: "2026-12-12", h: "09:52", ap: "Juegos: Letras que caen", est: "revisado",
     t: "Letras que caen 5 y 6: recuperación como en el Tetris",
     d: "Pila de filas que sube sola. Tocas la fila donde encaja la letra, la fila se borra y baja todo. Un fallo ya no deja bloques: cuesta una fila. El 6 es igual con frases.",
     url: "./?juegos=coma",
