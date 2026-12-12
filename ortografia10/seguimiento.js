@@ -11,6 +11,12 @@
 //   url enlace relativo a ortografia10/ para ir a revisarlo
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", ap: "Juegos: Vuelo", est: "revisa",
+    t: "Retoques de Vuelo 5 a 8",
+    d: "Cartel de pantalla más pequeño, a ras de suelo y lejos de la columna. «Pantalla N» grande y puntos pequeños. Vidas en verde. Frases más cortas en Vuelo 6 y 7.",
+    url: "./?juegos=vuelo",
+  },
+  {
     f: "2026-12-12", ap: "Juegos: Letras que caen", est: "revisa",
     t: "Letras que caen 5 y 6: recuperación como en el Tetris",
     d: "Pila de filas que sube sola. Tocas la fila donde encaja la letra, la fila se borra y baja todo. Un fallo ya no deja bloques: cuesta una fila. El 6 es igual con frases.",
