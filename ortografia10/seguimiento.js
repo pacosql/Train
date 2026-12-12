@@ -31,21 +31,21 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    f: "2026-12-12", h: "13:36", ap: "Juegos: Tirachinas", est: "revisa",
+    n: 62, f: "2026-12-12", h: "13:36", ap: "Juegos: Tirachinas", est: "revisa",
     t: "Tirachinas 17: fila, torre y escalera",
     d: "Sale de la 16. La colocación de las sílabas cambia en cada palabra: una vez en fila, otra en torre y otra en escalera.",
     url: "./?juegos=tildesling",
   },
   {
-    f: "2026-12-12", h: "13:33", ap: "Juegos: versiones", est: "revisa",
+    n: 61, f: "2026-12-12", h: "13:33", ap: "Juegos: versiones", est: "revisa",
     t: "Versiones clasificadas por estado, sin barra de desplazamiento",
     d: "Al jugar y en el panel de cada juego, las versiones salen en filas por estado: Publicada, Nota 5 a Nota 1, Sin valorar y Descartadas abajo del todo. Cada versión es su número; la que estás jugando va en negro. En el panel, las tarjetas siguen ese mismo orden.",
     url: "./?juegos=tildesling",
   },
   {
     n: 60, f: "2026-12-12", h: "12:57", ap: "Decisión", est: "revisado", dec: "decidido", area: "amigos",
-    t: "Sin conversación libre entre jugadores",
-    r: "La conversación queda fuera. Entre amigos solo habrá mensajes ya escritos y reacciones. Los motivos están en «Menores» (059).",
+    t: "Conversación entre amigos, cuando la edad lo permite",
+    r: "Habrá conversación libre siempre que la edad lo permita, y solo entre amigos aceptados: los perfiles de adulto, con adultos; los de 14 a 17, con los de su franja. Los de menos de 14 siguen con mensajes ya escritos. Con filtro, denunciar, bloquear y contacto. Sustituye a la primera decisión del mismo día, que la dejaba fuera. Detalle en «Menores» (059).",
   },
   {
     n: 59, f: "2026-12-12", h: "12:53", ap: "Por decidir", est: "revisa", dec: "pendiente", area: "general",
