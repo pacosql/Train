@@ -152,7 +152,7 @@ function tirachinas(G, M, K, cfg) {
 }
 
 export function juegos4(K) {
-  const { tp, sonido, rnd, pick, shuffle, clamp } = K;
+  const { tp, hu, regla, sonido, rnd, pick, shuffle, clamp, escH } = K;
   if (typeof document !== "undefined" && !document.getElementById("j4css")) { const st = document.createElement("style"); st.id = "j4css"; st.textContent = CSS; document.head.appendChild(st); }
   const conFisica = (G, f) => { G.regla("Cargando…"); cargaMatter().then((M) => { if (!G.acabado && G.z.isConnected) f(M); }).catch(() => { G.regla("No se ha podido cargar el juego. Comprueba la conexión."); }); };
   // Palabra con tilde o sin ella, con límites de tamaño.
@@ -162,6 +162,86 @@ export function juegos4(K) {
   };
   const rangoTonica = (d) => { const a = d.a.silabas.slice(0, d.a.tonica).join("").length; return [a, a + d.a.silabas[d.a.tonica].length]; };
   const acentua = (sil) => { const i = [...sil].findIndex((ch) => "aeo".includes(ch)); const k = i >= 0 ? i : [...sil].map((ch) => "iu".includes(ch)).lastIndexOf(true); return k < 0 ? sil : sil.slice(0, k) + TIL[sil[k]] + sil.slice(k + 1); };
+
+  // Letras que caen (familia de «Encaja la letra»), con formas de recuperarse de un fallo.
+  // modo "limpia": cada acierto en una columna quita un bloque de esa columna.
+  // modo "lineas": las tres palabras completadas hacen línea y la línea quita un bloque de cada columna.
+  const encajaRun = (modoV) => (G) => {
+    const { W, H } = G, N = 3, cw = W / N, YB = H - 40, BL = 40, TOPE = 4, lineas = modoV === "lineas";
+    const SIN = { á: "a", é: "e", í: "i", ó: "o", ú: "u" };
+    const MODOS = ["TIL", "BV", "H", "GJ", "TIL", "LLY"]; let mi = -1, modo = "", vocal = "o", cols = [], pieza = null, enModo = 0, espera = 0, nLineas = 0;
+    for (let c = 1; c < N; c++) { const l = G.spr("", "c-col", c * cw, 0); l.style.height = H + "px"; }
+    const tope = G.spr("", "c-tope", 0, YB - TOPE * BL - 4); tope.style.width = W + "px";
+    G.z.classList.add("jcolor", lineas ? "f-rayado" : "f-milimetrado");
+    const apunta = (f, x, y) => { G.fallos.push(f); G.combo = 0; G.hud(); sonido(150, 0.15, "square"); G.z.classList.remove("jfallo"); void G.z.offsetWidth; G.z.classList.add("jfallo"); G.texto("fallo", x, y, "jtm"); };
+    const conVocal = () => {
+      for (let q = 0; q < 400; q++) {
+        const d = tp(), w = d.w; if (w.length > 8) continue;
+        let k = [...w].findIndex((ch) => SIN[ch]);
+        if (k < 0) { const sl = d.a.silabas[d.a.tonica], vs = [...sl].map((ch, i) => (/[aeiou]/.test(ch) ? i : -1)).filter((i) => i >= 0); if (vs.length !== 1) continue; k = d.a.silabas.slice(0, d.a.tonica).join("").length + vs[0]; }
+        const ok = w[k], base = SIN[ok] || ok; if (base !== vocal) continue;
+        return { w, pre: w.slice(0, k), post: w.slice(k + 1), ok, ops: [base, TIL[base]], p: explicarTilde(w) };
+      }
+      return null;
+    };
+    const nueva = () => {
+      if (modo === "TIL") return conVocal();
+      let d = hu(modo); for (let q = 0; q < 60 && d.w.length > 8; q++) d = hu(modo);
+      return { w: d.w, pre: d.pre, post: d.post, ok: d.ok, ops: d.ops, p: regla(d.c) };
+    };
+    const pinta = (c) => { const o = cols[c]; o.hecha = false; o.s.innerHTML = `${escH(o.d.pre)}<span class="jgap">_</span>${escH(o.d.post)}`; o.s.classList.remove("c-hecha"); };
+    const pon = (c) => { let d = nueva(); for (let q = 0; q < 12 && d && cols.some((o, i) => i !== c && o.d && o.d.w === d.w); q++) d = nueva(); cols[c].d = d; pinta(c); };
+    const NOM = { BV: "b y v", H: "la hache", GJ: "g y j", LLY: "ll e y" };
+    const ronda = () => {
+      mi++; modo = MODOS[mi % MODOS.length]; enModo = 0;
+      if (modo === "TIL") { vocal = pick(["a", "e", "i", "o"]); if (!conVocal()) vocal = "o"; }
+      for (let c = 0; c < N; c++) { if (!cols[c]) { const s = G.spr("", "c-ficha", c * cw + 4, YB); s.style.width = cw - 8 + "px"; cols[c] = { s, pila: [] }; } pon(c); }
+      for (let q = 0; q < 10 && new Set(cols.map((o) => o.d.ok)).size < 2; q++) pon(rnd(N));
+      const fin = lineas ? "Completa las tres para hacer línea" : "Cada acierto quita un bloque de su columna";
+      G.regla(modo === "TIL" ? `Ronda de la «${vocal}», con tilde o sin ella. ${fin}` : `Ronda de ${NOM[modo]}. ${fin}`);
+    };
+    const libres = () => cols.map((o, i) => i).filter((i) => !cols[i].hecha);
+    const suelta = () => {
+      const lib = libres(); if (!lib.length) return;
+      const d = cols[pick(lib)].d, letra = Math.random() < 0.7 ? d.ok : pick(d.ops);
+      const usable = lib.some((i) => cols[i].d.ok === letra) ? letra : d.ok;
+      const s = G.spr(usable === "" ? "sin h" : usable, "c-pieza" + (usable === "" ? " c-peq" : "") + (rnd(2) ? " c-azul" : ""));
+      pieza = { s, letra: usable, c: pick(lib), y: -44, rapida: false }; s.w = 44; G.mueve(s, pieza.c * cw + cw / 2 - 22, -44);
+    };
+    const recoloca = (o, c) => o.pila.forEach((b, i) => G.mueve(b, c * cw + 4, YB - (i + 1) * BL));
+    const quitaDe = (c, abajo) => { const o = cols[c]; if (!o.pila.length) return false; G.quita(abajo ? o.pila.shift() : o.pila.pop(), "jpum"); recoloca(o, c); return true; };
+    const aterriza = () => {
+      const p = pieza, c = p.c, o = cols[c], d = o.d; pieza = null; espera = 0.35;
+      if (p.letra === d.ok) {
+        p.s.remove(); o.s.textContent = d.w; o.s.classList.add("c-hecha"); o.hecha = true; G.bien(1, c * cw + cw / 2 - 10, YB - 30);
+        if (!lineas) {
+          if (quitaDe(c)) G.texto("Bloque fuera", c * cw + 6, YB - 70);
+          enModo++; G.tras(420, () => { if (enModo >= 7) ronda(); else pon(c); });
+        } else if (!libres().length) {
+          nLineas++; espera = 1; G.puntos += 3; G.hud(); G.texto("¡Línea! +3", W / 2 - 50, YB - 80, "jtgrande"); sonido(880, 0.2);
+          let quitados = 0; for (let i = 0; i < N; i++) if (quitaDe(i, true)) quitados++;
+          if (quitados) G.texto(quitados === 1 ? "Un bloque menos" : `${quitados} bloques menos`, W / 2 - 60, 60);
+          G.tras(700, () => { if (nLineas % 2 === 0) ronda(); else { for (let i = 0; i < N; i++) pon(i); for (let q = 0; q < 10 && new Set(cols.map((x) => x.d.ok)).size < 2; q++) pon(rnd(N)); } });
+        }
+      } else {
+        const mal = d.pre + p.letra + d.post;
+        apunta({ m: mal + (p.letra === "" ? " (sin h)" : ""), b: d.w, p: d.p }, c * cw + cw / 2 - 20, YB - 40 - o.pila.length * BL);
+        p.s.className = "jsp c-bloque"; p.s.textContent = mal; p.s.style.width = cw - 8 + "px"; o.pila.push(p.s); recoloca(o, c);
+        if (o.pila.length >= TOPE) return G.tras(500, () => G.fin());
+      }
+    };
+    const mover = (c) => { c = clamp(c, 0, N - 1); if (pieza && !cols[c].hecha) { pieza.c = c; return true; } return false; };
+    G.z.addEventListener("pointerdown", (e) => { if (!pieza) return; if (mover(Math.floor(G.xy(e).x / cw))) pieza.rapida = true; });
+    G.teclas({ ArrowLeft: () => pieza && mover(pieza.c - 1), ArrowRight: () => pieza && mover(pieza.c + 1), ArrowDown: () => pieza && (pieza.rapida = true), " ": () => pieza && (pieza.rapida = true) });
+    G.ctl.innerHTML = ""; ronda();
+    G.loop((dt) => {
+      if (!pieza) { espera -= dt; if (espera <= 0 && !G.acabado) suelta(); return; }
+      const p = pieza, fin = YB - cols[p.c].pila.length * BL - 46;
+      p.y += (p.rapida ? 950 : 42 + G.nivel * 8) * dt;
+      const tx = p.c * cw + cw / 2 - 22, x = p.s.x == null ? tx : p.s.x + clamp(tx - p.s.x, -900 * dt, 900 * dt);
+      if (p.y >= fin) { G.mueve(p.s, tx, fin); aterriza(); } else G.mueve(p.s, x, p.y);
+    });
+  };
 
   return [
     {
@@ -287,6 +367,20 @@ export function juegos4(K) {
           });
         });
       },
+    },
+    {
+      id: "encaja3", nuevo: 4, color: true, f: "2026-12-12", vidas: 0, n: "Encaja la letra: líneas", mec: "Letras que caen y líneas que limpian", tema: "Tilde en la vocal fuerte, b y v, g y j, ll e y, la hache",
+      desc: "Cae una letra y abajo hay tres palabras con un hueco. Toca la columna de la palabra donde encaja. Las palabras completadas se quedan en amarillo y, cuando están las tres, haces línea: tres puntos extra y desaparece un bloque de cada columna. Un fallo deja un bloque, pero con cada línea recuperas terreno, así que siempre puedes remontar. Pierdes si una pila llega a la línea roja.",
+      ej: "Has completado «camión» y «carro»; cae una «o» y la llevas a «t_ro»: línea, tres puntos y un bloque menos en cada columna.",
+      novedad: "Ahora un fallo se puede recuperar: al completar las tres palabras se hace línea y la línea quita un bloque de cada columna.",
+      run: encajaRun("lineas"),
+    },
+    {
+      id: "encaja2", nuevo: 4, color: true, f: "2026-12-12", vidas: 0, n: "Encaja la letra: cada acierto limpia", mec: "Letras que caen y aciertos que limpian", tema: "Tilde en la vocal fuerte, b y v, g y j, ll e y, la hache",
+      desc: "Cae una letra y abajo hay tres palabras con un hueco. Toca la columna de la palabra donde encaja. Si fallas, la letra se queda como bloque en esa columna; pero cada acierto en una columna con bloques quita el de arriba. Para remontar hay que acertar justo donde fallaste. Pierdes si una pila llega a la línea roja.",
+      ej: "Tienes dos bloques en la columna de «cami_n». Cae «ó», la llevas ahí: la palabra se completa y desaparece un bloque.",
+      novedad: "Ahora un fallo se puede recuperar: cada acierto quita un bloque de su columna (antes hacían falta cinco aciertos seguidos).",
+      run: encajaRun("limpia"),
     },
   ];
 }
