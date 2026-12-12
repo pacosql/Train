@@ -24,6 +24,12 @@
 //         SIEMPRE la primera del panel, por encima de las entradas nuevas
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", h: "11:27", ap: "App: Jugar", est: "revisa",
+    t: "Opción «Jugar» en la app, con los juegos que publiques",
+    d: "En el panel de versiones de cada juego hay un botón «Publicar en la app»: una versión por juego (publicar otra sustituye a la anterior; «Quitar de la app» la retira). En la app, la opción nueva «Jugar», entre «Entrenar» y «Reglas», enseña solo esos juegos. Se guarda en la nube, así que vale desde cualquier dispositivo.",
+    url: "./?juegos=vuelo",
+  },
+  {
     n: 36, f: "2026-12-12", h: "11:22", ap: "Portada", est: "revisa",
     t: "Número de referencia en cada entrada y aclaraciones en la página de Vuelo",
     d: "Cada entrada lleva un número fijo de tres cifras para que puedas decir «sobre el 034». Las páginas de lectura lo muestran arriba. La de Vuelo (034) tiene al final «Aclaraciones» con la respuesta a si se elige entre Entrenar y Competir.",

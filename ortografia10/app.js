@@ -2557,13 +2557,31 @@ const recJ = (id) => ls.get("jrec." + id, 0);
 // La pestaña es una lista de juegos (familias), ordenada por la última vez que
 // se revisó cada uno. Al tocar un juego se abre su panel, con todas sus
 // versiones en vertical (la más reciente arriba) y nota del 1 al 5 por versión.
+// Juegos publicados en la app (ortografia10/app/, opción «Jugar»): una versión por juego. Se guarda en la nube
+// (tabla ortografia10_app_juegos: familia → juego) para que la app lo lea desde cualquier dispositivo.
+let enApp = ls.get("enapp", {});
+async function cargarEnApp() {
+  try { const r = await fetch(`${CFG.url}/rest/v1/${T("app_juegos")}?select=familia,juego`, { headers: H }); if (!r.ok) return; enApp = Object.fromEntries((await r.json()).map((x) => [x.familia, x.juego])); ls.set("enapp", enApp); if (tab === "juegos" && !jAbierto) { const y = scrollY; juegosVista(); scrollTo(0, y); } } catch {}
+}
+async function publicarEnApp(fam, juego) {
+  const quitar = enApp[fam] === juego, antes = { ...enApp };
+  if (quitar) delete enApp[fam]; else enApp[fam] = juego; ls.set("enapp", enApp);
+  try {
+    const r = quitar
+      ? await fetch(`${CFG.url}/rest/v1/${T("app_juegos")}?familia=eq.${encodeURIComponent(fam)}`, { method: "DELETE", headers: H })
+      : await fetch(`${CFG.url}/rest/v1/${T("app_juegos")}?on_conflict=familia`, { method: "POST", headers: { ...H, Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ familia: fam, juego, ts: new Date().toISOString() }) });
+    if (!r.ok) throw new Error(r.status);
+    toast(quitar ? "Quitado de la app" : "Publicado en la app");
+  } catch { enApp = antes; ls.set("enapp", enApp); toast("No se ha podido guardar. Revisa la conexión."); }
+}
+cargarEnApp();
 function juegosVista() {
   if (famAbierta) return panelJuego(famAbierta);
   const v = votos();
   const fila = (f) => {
     const mejor = f.vers.map((j) => [v["juego:" + j.id] || 0, j]).sort((a, b) => b[0] - a[0])[0];
     return `<button class="jfam" data-fam="${f.id}"><span class="jfam-n">${esc(f.n)}${f.f === FAMILIAS[0].f ? ` <span class="jdest" style="background:#ffe600">revisado</span>` : ""}</span>
-      <span class="jfam-s">${f.de ? `Mecánica de <i>${esc(f.de)}</i>. ` : ""}${f.vers.length === 1 ? "Una versión" : `${f.vers.length} versiones`}. Última revisión: ${fechaLarga(f.f)}.${mejor[0] > 0 ? ` Tu preferida: ${esc(etiqueta(mejor[1]))} (${mejor[0]} de 5).` : ""}</span></button>`;
+      <span class="jfam-s">${f.de ? `Mecánica de <i>${esc(f.de)}</i>. ` : ""}${f.vers.length === 1 ? "Una versión" : `${f.vers.length} versiones`}. Última revisión: ${fechaLarga(f.f)}.${mejor[0] > 0 ? ` Tu preferida: ${esc(etiqueta(mejor[1]))} (${mejor[0]} de 5).` : ""}${enApp[f.id] && f.vers.some((j) => j.id === enApp[f.id]) ? ` <b>En la app: ${esc(etiqueta(f.vers.find((j) => j.id === enApp[f.id])))}.</b>` : ""}</span></button>`;
   };
   $main.innerHTML = `
     <h2>Juegos</h2>
@@ -2590,18 +2608,20 @@ function panelJuego(id) {
   const f = FAMILIAS.find((x) => x.id === id); if (!f) { famAbierta = null; return juegosVista(); }
   const v = votos(), voto = (j) => v["juego:" + j.id] || 0;
   const tarjeta = (j, i) => `<div class="tarjeta ${voto(j) > 0 ? "like" : voto(j) === -1 ? "dislike" : ""}">
-      <h3>${esc(etiqueta(j))}${j.color ? ` <span class="jdest" style="background:#ffe600">en color</span>` : ""}</h3>
+      <h3>${esc(etiqueta(j))}${j.color ? ` <span class="jdest" style="background:#ffe600">en color</span>` : ""}${enApp[f.id] === j.id ? ` <span class="jdest" style="background:#000;color:#fff">en la app</span>` : ""}</h3>
       <div class="orig">${esc(j.n)}, del ${fechaLarga(fechaJuego(j))}</div>
       ${j.novedad ? `<p><b>Qué cambia:</b> ${esc(j.novedad)}</p>` : ""}
       <p>${esc(j.desc)}</p><p class="ej">Ejemplo: ${esc(j.ej)}</p>
       <p class="orig">Practica: ${esc(temaFrase(j.tema))}</p>
-      <div class="pie"><button class="probar" data-jj="${j.id}">Jugar</button>${recJ(j.id) ? `<small>Récord: ${recJ(j.id)}</small>` : ""}${botonesVoto("juego:" + j.id, voto(j), true)}</div></div>`;
+      <div class="pie"><button class="probar" data-jj="${j.id}">Jugar</button>${recJ(j.id) ? `<small>Récord: ${recJ(j.id)}</small>` : ""}${botonesVoto("juego:" + j.id, voto(j), true)}</div>
+      <p class="japp"><button data-app="${j.id}">${enApp[f.id] === j.id ? "Quitar de la app" : enApp[f.id] ? `Publicar esta en la app (sustituye a ${esc(etiqueta(f.vers.find((x) => x.id === enApp[f.id]) || j))})` : "Publicar en la app"}</button></p></div>`;
   $main.innerHTML = `<nav class="jmigas"><div><button data-mg="lista">Juegos</button> / <b>${esc(f.n)}</b></div></nav><div class="barra"><button class="x" id="jx">Volver</button><b style="flex:1;font-family:'P10',var(--sans);font-size:20px">${esc(f.n)}</b></div>
-    <p class="sub">${f.de ? `Mecánica de <i>${esc(f.de)}</i> (${esc(f.anio)}). ` : ""}${f.vers.length === 1 ? "De momento hay una sola versión." : `${f.vers.length} versiones, la más reciente arriba.`} Juega y pon nota del 1 al 5 a cada una (o No si la descartas): así sé cuál seguir mejorando.</p>
+    <p class="sub">${f.de ? `Mecánica de <i>${esc(f.de)}</i> (${esc(f.anio)}). ` : ""}${f.vers.length === 1 ? "De momento hay una sola versión." : `${f.vers.length} versiones, la más reciente arriba.`} Juega y pon nota del 1 al 5 a cada una (o No si la descartas): así sé cuál seguir mejorando. Con «Publicar en la app» eliges la versión de este juego que sale en la opción «Jugar» de la app: solo una por juego.</p>
     ${f.vers.map((j, i) => (voto(j) === -1 ? "" : tarjeta(j, i))).join("")}
     ${f.vers.some((j) => voto(j) === -1) ? `<h3 style="font-family:'P10',var(--sans);margin:26px 0 4px">Descartados</h3><p class="sub">Las versiones que has descartado. Toca No otra vez para recuperar una.</p>${f.vers.map((j, i) => (voto(j) === -1 ? tarjeta(j, i) : "")).join("")}` : ""}`;
   $main.querySelector("#jx").onclick = () => { famAbierta = null; juegosVista(); scrollTo(0, 0); };
   $main.querySelectorAll("[data-jj]").forEach((b) => b.onclick = () => abrirJuego(b.dataset.jj)); enganchaMigas();
+  $main.querySelectorAll("[data-app]").forEach((b) => b.onclick = async () => { b.disabled = true; await publicarEnApp(id, b.dataset.app); if (tab === "juegos" && !jAbierto && famAbierta === id) { const y = scrollY; panelJuego(id); scrollTo(0, y); } });
   enganchaVotos($main, () => { if (tab === "juegos" && !jAbierto && famAbierta === id) { const y = scrollY; panelJuego(id); scrollTo(0, y); } });
 }
 function abrirJuego(id) {

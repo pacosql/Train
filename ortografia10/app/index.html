@@ -445,7 +445,10 @@
     .rp .tacha::after { background: currentColor !important; height: 5px; }
     .fila-vs { display: flex; align-items: center; gap: 14px; }
     .et { font-size: 14px; font-weight: 700; border: 2px solid currentColor; padding: 2px 8px; opacity: 0; animation: w .3s ease forwards; }
+    /* Jugar: los juegos van en color también en modo oscuro (se deshace la inversión de la página) */
+    html.oscuro .jescena { filter: invert(1); }
   </style>
+  <link rel="stylesheet" href="../juegos.css?v=__BUILD_ID__">
   <script>try { if (JSON.parse(localStorage.getItem("o10app.modo")) === "oscuro") document.documentElement.classList.add("oscuro"); } catch (e) {}</script>
 </head>
 <body>

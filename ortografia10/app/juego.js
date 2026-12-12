@@ -575,6 +575,7 @@ function menu() {
     <nav class="mnu">
       ${r ? item("compartir", "Compartir el reto del día", `Has sacado ${r.aciertos} de ${r.total}. Rétalos a superarlo.`) : item("reto", "Reto del día", "Diez preguntas cronometradas. El mismo para todos.")}
       ${item("practicar", "Entrenar", "Método adaptativo. Preguntas y explicaciones.")}
+      ${item("juegos", "Jugar", "Juegos de habilidad para practicar la ortografía.")}
       ${item("fichas", "Reglas", `${Object.keys(FICHAS).length} reglas con ejemplos y trucos.`)}
       ${item("reels", "Vídeos cortos", "Para aprender sin esfuerzo, en un rato de descanso.")}
     </nav>
@@ -584,7 +585,7 @@ function menu() {
       <figcaption>${refCita(autor, obra)}</figcaption>
     </figure>
     <p class="lema"><b>Ortografía10</b> rinde homenaje a quienes escriben bien en español.</p>`;
-  $main.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ({ reto: retoIntro, compartir: () => resultadoReto(r), practicar: () => practicar(), fichas: () => fichas(), reels })[b.dataset.ir]());
+  $main.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ({ reto: retoIntro, compartir: () => resultadoReto(r), practicar: () => practicar(), juegos: () => juegosApp(), fichas: () => fichas(), reels })[b.dataset.ir]());
   $main.querySelectorAll(".sc-a").forEach((a) => a.onclick = (e) => { e.preventDefault(); ({ jugar: retoIntro, compartir: () => resultadoReto(r), progreso, versiones: versionesMarcador })[a.dataset.sc](); });
 }
 
@@ -1002,6 +1003,48 @@ function verReel(id, o = {}) {
   });
 }
 
+// ------------------------------------------------------------ Jugar
+// Solo salen los juegos que Paco publica desde el panel de versiones de la portada de construcción
+// (tabla ortografia10_app_juegos: una versión por juego). El motor es el mismo de ../juegos.js.
+let JG = null;
+async function modJuegos() { if (!JG) { JG = await import("../juegos.js?v=" + V); JG.prepararJuegos(D); } return JG; }
+async function juegosElegidos() { try { const f = await leer("app_juegos", "select=familia,juego,ts&order=ts.asc"); ls.set("juegosapp", f); return f; } catch { return ls.get("juegosapp", []); } }
+async function juegosApp() {
+  pararReloj(); scrollTo(0, 0);
+  $main.innerHTML = `<button class="volver" id="vol">← Menú</button><h2>Jugar</h2><div id="jlista"><p class="sub">Cargando los juegos.</p></div>`;
+  $main.querySelector("#vol").onclick = menu;
+  let m, filas;
+  try { [m, filas] = await Promise.all([modJuegos(), juegosElegidos()]); } catch (e) { console.error(e); const c = $main.querySelector("#jlista"); if (c) c.innerHTML = `<p class="sub">No se han podido cargar los juegos. Revisa la conexión.</p>`; return; }
+  const caja = $main.querySelector("#jlista"); if (!caja) return;
+  const lista = filas.map((x) => { const j = m.JUEGOS.find((q) => q.id === x.juego), f = j && m.familiaDe(j.id); return j && f ? { j, f } : null; }).filter(Boolean);
+  if (!lista.length) { caja.innerHTML = `<p class="sub">Todavía no hay ningún juego publicado. Aparecerán aquí en cuanto se elijan.</p>`; return; }
+  const recs = ls.get("jrec", {});
+  caja.innerHTML = `<nav class="mnu">${lista.map(({ j, f }, i) => `<button class="mi" data-j="${i}"><b>${esc(f.n)}</b><small>${esc(j.tema)}.${recs[j.id] ? ` Tu récord: ${recs[j.id]}.` : ""}</small></button>`).join("")}</nav>`;
+  caja.querySelectorAll("[data-j]").forEach((b) => b.onclick = () => jugarApp(m, lista[+b.dataset.j]));
+}
+async function jugarApp(m, x) {
+  const { j, f } = x; scrollTo(0, 0);
+  $main.innerHTML = `<button class="volver" id="vol">← Jugar</button>
+    <div id="jesc" class="jescena"></div>
+    <div class="jpie">${j.partes ? "" : `<h3>Cómo se juega</h3><p>${esc(j.desc)}</p>`}
+      ${j.partes ? `<h3>Qué es cada cosa</h3><ul>${j.partes.map((p) => `<li><b>${esc(p[0])}.</b> ${esc(p[1])}</li>`).join("")}</ul>` : ""}
+      ${j.ej ? `<h3>Ejemplo</h3><p>${esc(j.ej)}</p>` : ""}</div>`;
+  $main.querySelector("#vol").onclick = juegosApp;
+  const el = $main.querySelector("#jesc"), r = await m.jugar(el, j);
+  if (!el.isConnected) return;
+  await espera(600); if (!el.isConnected) return;
+  const recs = ls.get("jrec", {}), rec = recs[j.id] || 0, nuevo = r.puntos > rec; if (nuevo) { recs[j.id] = r.puntos; ls.set("jrec", recs); }
+  const unidad = r.puntos === 1 ? "punto" : "puntos";
+  $main.innerHTML = `<button class="volver" id="vol">← Jugar</button>
+    <h2>${esc(f.n)}: ${r.puntos} ${unidad}</h2>
+    <p class="sub">${nuevo ? (rec ? `Nuevo récord. El anterior era ${rec}.` : "Primer récord apuntado.") : `Tu récord: ${rec}.`} ${r.aciertos} ${r.aciertos === 1 ? "acierto" : "aciertos"}.</p>
+    <button class="btn neg big" id="otra">Otra vez</button>
+    <button class="btn big" id="mas" style="margin-top:10px">Otros juegos</button>
+    ${r.fallos.length ? `<h3 style="margin:24px 0 8px">Para repasar</h3>${r.fallos.slice(-8).map((q) => `<p style="margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid #000">${q.m ? `<s>${esc(q.m)}</s>: se escribe ` : ""}<b>${esc(q.b)}</b>${q.p ? `<br>${esc(q.p)}` : ""}</p>`).join("")}` : ""}`;
+  $main.querySelector("#vol").onclick = juegosApp; $main.querySelector("#mas").onclick = juegosApp;
+  $main.querySelector("#otra").onclick = () => jugarApp(m, x);
+}
+
 // ------------------------------------------------------------ arranque
 try {
   await cargarDatos();
@@ -1009,7 +1052,7 @@ try {
   vaciarCola();
   pintarYo();
   const q = new URLSearchParams(location.search);
-  if (U) { await cargarRespuestas(); menu(); if (q.get("ir") === "reto") retoIntro(); if (q.get("ir") === "marcador") versionesMarcador(); } else usuarios();
+  if (U) { await cargarRespuestas(); menu(); if (q.get("ir") === "reto") retoIntro(); if (q.get("ir") === "marcador") versionesMarcador(); if (q.get("ir") === "jugar") juegosApp(); } else usuarios();
   cargarUsuarios();
 } catch (e) {
   console.error(e);
