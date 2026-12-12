@@ -16,9 +16,17 @@
 //   url enlace relativo a ortografia10/ para ir a revisarlo
 //   pasos (opcional) lista numerada que se pinta debajo del detalle
 //   nota  (opcional) párrafo final, debajo de los pasos
+//   Las propuestas con fijo: true llevan en url una página de lectura propia
+//   en temas/ (plantilla: temas/letra.html, estilos en temas/tema.css).
 //   fijo  (opcional) true = propuesta pendiente de que Paco decida: se pinta
 //         SIEMPRE la primera del panel, por encima de las entradas nuevas
 export const SEGUIMIENTO = [
+  {
+    f: "2026-12-12", h: "11:13", ap: "Para revisar", est: "revisa", fijo: true,
+    t: "Vuelo: cómo hacer que enganche y que todos jueguen a lo mismo",
+    d: "Por qué enganchaba el original, qué conviene subir (velocidad y dificultad de las palabras), la misma pista para todos frente a adaptarse al nivel, y cómo medir la progresión. Solo para leer y decidir: no se ha cambiado ningún juego.",
+    url: "temas/vuelo.html",
+  },
   {
     f: "2026-12-12", ap: "Juegos: marco común", est: "revisa",
     t: "Punto final en las franjas y un solo tamaño en «Pantalla», puntos y «Vidas»",
@@ -93,6 +101,7 @@ export const SEGUIMIENTO = [
       "En los juegos, palabras grandes, frases cortas y contraste alto.",
     ],
     nota: "Propuesta: hacer los puntos 1, 2 y 3 juntos. Pendiente de que Paco lo apruebe.",
+    url: "temas/letra.html",
   },
   {
     f: "2026-12-12", h: "10:40", ap: "Juegos: Rompemuros", est: "revisado",

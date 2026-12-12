@@ -1,0 +1,28 @@
+/* Páginas de lectura de las propuestas del panel «Seguimiento».
+   Blanco y negro, letra grande y en unidades relativas (respeta el tamaño
+   de letra que la persona tenga puesto en su móvil). */
+@font-face { font-family: "P10"; src: url("../fonts/poppins-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+* { box-sizing: border-box; }
+html { font-size: 100%; }
+body { margin: 0; padding: 1.2rem 1.1rem 3rem; background: #fff; color: #000; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 1.25rem; line-height: 1.55; }
+.wrap { max-width: 40rem; margin: 0 auto; }
+header { border-bottom: 3px double #000; padding-bottom: .8rem; margin-bottom: 1.4rem; display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; }
+.logo { font-family: "P10", sans-serif; font-weight: 800; font-size: 1.5rem; line-height: 1.02; letter-spacing: -.02em; display: flex; flex-direction: column; color: #000; text-decoration: none; }
+.volver { font-size: 1rem; color: #000; }
+.ante { font-size: 1rem; font-weight: 700; margin: 0; }
+h1 { font-family: "P10", sans-serif; font-weight: 800; font-size: 2.1rem; line-height: 1.1; letter-spacing: -.01em; margin: .2rem 0 .8rem; }
+.entrada { font-size: 1.35rem; line-height: 1.45; margin: 0 0 1.6rem; }
+h2 { font-family: "P10", sans-serif; font-weight: 800; font-size: 1.45rem; line-height: 1.15; border-bottom: 1px solid #000; padding-bottom: .35rem; margin: 2.2rem 0 .8rem; }
+h3 { font-size: 1.25rem; margin: 1.4rem 0 .3rem; }
+p { margin: 0 0 1rem; }
+ul, ol { margin: 0 0 1rem; padding-left: 1.5rem; }
+li { margin-bottom: .5rem; }
+.caja { border: 2px solid #000; padding: 1rem 1.1rem; margin: 1.4rem 0; }
+.caja > :last-child { margin-bottom: 0; }
+.caja h2 { border: 0; margin: 0 0 .5rem; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 0 0 1.2rem; font-size: 1.05rem; line-height: 1.4; }
+th, td { border: 1px solid #000; padding: .55rem .6rem; text-align: left; vertical-align: top; }
+th { font-weight: 700; }
+.pie { margin-top: 2.5rem; border-top: 1px solid #000; padding-top: .8rem; font-size: 1rem; }
+.pie a { color: #000; }
+.build { font-size: .75rem; margin-top: 1.5rem; }
