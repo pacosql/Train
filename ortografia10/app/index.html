@@ -379,6 +379,37 @@
     .sc-v b { white-space: nowrap; }
     .sc-a { font-weight: 700; color: #000; text-underline-offset: 3px; }
     .ver-prog { margin: -14px 0 22px; text-align: right; font-size: 14px; }
+    /* Versiones del marcador (2026-12-12): maquetaciones a comparar */
+    .ver-prog .sc-mini { display: block; font-size: 12px; font-weight: 400; margin-bottom: 4px; }
+    .mk { border-top: 2px solid #000; border-bottom: 2px solid #000; margin: 14px 0 22px; }
+    .mk b { font-family: var(--disp); font-weight: 800; }
+    .mk-b, .mk-f { display: grid; grid-template-columns: 1fr 1fr; }
+    .mk-b > div, .mk-f > div { padding: 12px 0; display: flex; flex-direction: column; gap: 4px; }
+    .mk-b > div:nth-child(odd), .mk-f > div:nth-child(odd) { padding-right: 12px; border-right: 1px solid #000; }
+    .mk-b > div:nth-child(even), .mk-f > div:nth-child(even) { padding-left: 14px; }
+    .mk-b > div:nth-child(-n+2), .mk-f > div:nth-child(-n+2) { border-bottom: 1px solid #000; }
+    .mk-b b { font-size: 40px; line-height: 1; letter-spacing: -.02em; }
+    .mk-b span, .mk-f span { font-size: 14px; line-height: 1.3; }
+    .mk-f > div { justify-content: space-between; }
+    .mk-f b { font-size: 34px; line-height: 1.05; letter-spacing: -.02em; white-space: nowrap; }
+    .mk-c p { margin: 0; padding: 11px 0; font-size: 17px; line-height: 1.35; }
+    .mk-c p + p, .mk-d > div + div { border-top: 1px solid #000; }
+    .mk-c b { font-family: inherit; font-weight: 700; }
+    .mk-d > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; font-size: 16px; }
+    .mk-d b { font-size: 24px; line-height: 1; }
+    .mk-e { display: grid; grid-template-columns: auto 1fr; }
+    .mk-e1 { padding: 12px 16px 12px 0; border-right: 1px solid #000; display: flex; flex-direction: column; justify-content: center; gap: 4px; font-size: 14px; }
+    .mk-e1 b { font-size: 52px; line-height: 1; letter-spacing: -.02em; }
+    .mk-e2 { padding-left: 14px; display: flex; flex-direction: column; justify-content: center; }
+    .mk-e2 p { margin: 0; padding: 9px 0; font-size: 14px; line-height: 1.25; }
+    .mk-e2 p + p { border-top: 1px solid #000; }
+    .mk-e2 b { font-size: 20px; margin-right: 2px; }
+    .mk-caja { margin-top: 26px; }
+    .mk-caja h3 { margin-bottom: 2px; }
+    .mk-caja .sub { margin-bottom: 0; }
+    .mk-caja .score, .mk-caja .mk { margin-bottom: 10px; }
+    .mk-usar { margin: 0; font-size: 14px; }
+    h2 + .mk { margin-top: 0; }
     /* Vídeos pasivos y modo oscuro (2026-12-08) */
     .rp-st { height: 100dvh !important; width: min(100vw, calc(100dvh * 9 / 16)) !important; }
     .rp-bars span { height: 3px; }

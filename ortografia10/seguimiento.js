@@ -11,6 +11,12 @@
 //   url enlace relativo a ortografia10/ para ir a revisarlo
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", ap: "App: marcador", est: "revisa",
+    t: "Seis versiones del marcador de la portada para comparar",
+    d: "Encima de «Ver tu progreso» hay un enlace pequeño, «Ver versiones de este cuadro». Incluyen el dato nuevo de faltas en diez mensajes de texto. Elige una y se queda en la portada.",
+    url: "app/?ir=marcador",
+  },
+  {
     f: "2026-12-12", ap: "Juegos: Tirachinas", est: "revisa",
     t: "Dos versiones nuevas del tirachinas, de izquierda a derecha y en color",
     d: "«Tirachinas de sílabas» y «Tildes a la pizarra», con física real y material de escritorio. Juega las dos y ponles nota del 1 al 5.",
