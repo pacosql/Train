@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 83, f: "2026-12-12", h: "14:32", ap: "Juegos: Rompemuros", est: "revisa",
+    t: "Rompemuros 9 a 13: base pegada abajo, con tope de tamaño, y bola más rápida al final",
+    d: "Arreglos sobre las mismas versiones. La base vuelve a estar pegada abajo, como en Rompemuros 5. Crece con los aciertos solo hasta un tope, para que se pueda esquivar. Cuando quedan siete ladrillos o menos la bola va algo más rápida, y con tres o menos, un poco más.",
+    url: "./?juegos=rompemuros",
+  },
+  {
     n: 82, f: "2026-12-12", h: "14:30", ap: "Juegos: La pluma que avanza", est: "revisa",
     t: "La pluma que avanza 7 a 9: elige con qué escribes y dos dinámicas que construyen",
     d: "Debajo del juego se elige el dibujo: pluma, lápiz, portaminas (gasta ocho minas y recarga), bolígrafo o rotulador. La 7 es la 6 con una sola frase. En la 8 las palabras bajan con un hueco y disparas la letra que falta. En la 9 bajan sin tilde y lanzas la tilde a su vocal; las que no la llevan se dejan pasar.",
@@ -122,7 +128,7 @@ export const SEGUIMIENTO = [
     r: "Una sola vez, antes de iniciar sesión con Google o con Apple. Los perfiles se crean después por tipo, sin fechas. Es lo que pide Google Play cuando hay niños y mayores en la misma aplicación. Detalle en «Menores» (059).",
   },
   {
-    n: 65, f: "2026-12-12", h: "13:53", ap: "Juegos: Rompemuros", est: "revisa",
+    n: 65, f: "2026-12-12", h: "13:53", ap: "Juegos: Rompemuros", est: "revisado",
     t: "Rompemuros 9 a 13: la base sigue al dedo y el muro no se hace pesado",
     d: "La base va donde esté el dedo, toques a la altura que toques, y el título ocupa una sola línea. La palabra espera a que la bola no esté bajando, para que no haya que elegir. Rompemuros 9 solo trae ese control. En la 10 el muro se derrumba con cinco aciertos; en la 11 el muro baja poco a poco; en la 12 la bola se parte en tres cuando quedan pocos ladrillos; la 13 junta cinco aciertos y muro que baja.",
     url: "./?juegos=rompemuros",
