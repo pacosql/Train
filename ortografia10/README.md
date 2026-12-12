@@ -249,3 +249,7 @@ principio de `SEGUIMIENTO` con `est: "revisa"`. Cada entrada lleva `f` (fecha) y
 `h` (hora de España, `TZ=Europe/Madrid date +%H:%M`): el panel muestra la hora
 y se ordena solo por fecha y hora, con las entradas `fijo: true` siempre primero. Cuando Paco pide algo nuevo
 sobre ese mismo apartado, se da por revisada: cámbiala a `est: "revisado"`.
+
+## Miniaturas de los juegos
+
+La lista de la pestaña Juegos enseña una captura de cada juego (la versión publicada en la app o, si no hay, la última). Las capturas están en `capturas/<id>.jpg` y se generan con `node ortografia10/tools/capturas.js` (todas) o `node ortografia10/tools/capturas.js <id> …` (solo esas), con un servidor local en el puerto 8765. Al crear una versión nueva hay que generar su captura.
