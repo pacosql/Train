@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 93, f: "2026-12-12", h: "14:59", ap: "Juegos: clásicos de arcade", est: "revisa",
+    t: "Cinco clásicos más: El mostrador, La escalera, El ciempiés, Empuja la letra y La cadena",
+    d: "El mostrador: mandas la letra por el carril de la palabra a la que le falta. La escalera: subes por la escalera de la palabra bien escrita y saltas los borrones. El ciempiés: pones la tilde a una palabra que baja renglón a renglón. Empuja la letra: tablero de cajas. La cadena: sacas de la cadena las agudas, llanas o esdrújulas que se piden.",
+    url: "./?juegos=mostrador1",
+  },
+  {
     n: 92, f: "2026-12-12", h: "14:49", ap: "Juegos: clásicos de arcade", est: "revisa",
     t: "Tres clásicos de arcade nuevos: Peloteo, Aterrizaje y La grúa",
     d: "Peloteo: dos palas y una pelota con palabra; devuelves las bien escritas y dejas pasar las faltas. Aterrizaje: posas despacio la cápsula con su letra sobre la palabra a la que le falta. La grúa: bajas la pinza a por la palabra bien escrita de una cinta en marcha.",

@@ -8,7 +8,7 @@
 // sus personajes ni su aspecto. Y la acción tiene sentido ortográfico: se pone
 // la letra que falta o se elige la forma bien escrita, no se destruye nada.
 import { marcoJuego } from "./juegos4.js";
-import { FRASES_CORTAS } from "./frases4.js";
+import { FRASES_CORTAS, FRASES_TILDE } from "./frases4.js";
 
 // Juego famoso, año, versiones nuestras y nombre de la familia en la lista.
 export const VIRALES5 = [
@@ -16,6 +16,11 @@ export const VIRALES5 = [
   ["Pong", "1972", ["peloteo1"], "Peloteo"],
   ["Lunar Lander", "1979", ["aterriza1"], "Aterrizaje"],
   ["la grúa de feria", "años ochenta", ["grua1"], "La grúa"],
+  ["Tapper", "1983", ["mostrador1"], "El mostrador"],
+  ["Donkey Kong", "1981", ["escalera1"], "La escalera"],
+  ["Centipede", "1980", ["ciempies1"], "El ciempiés"],
+  ["Sokoban", "1982", ["empuja1"], "Empuja la letra"],
+  ["Puzz Loop y Zuma", "1998 y 2003", ["cadena1"], "La cadena"],
 ];
 
 const CSS = `
@@ -45,6 +50,26 @@ const CSS = `
 .j5cable { width: 4px; background: #111; z-index: 3; }
 .j5cinta { left: 0; right: 0; height: 16px; background: repeating-linear-gradient(90deg, #111 0 10px, #666 10px 20px); border-top: 2px solid #111; z-index: 1; }
 .j5rail { left: 0; right: 0; height: 6px; background: #111; z-index: 3; }
+.j5barra { left: 0; height: 12px; background: repeating-linear-gradient(90deg, #111 0 1px, transparent 1px 10px) top / 100% 5px no-repeat, #ffd84d; border: 2px solid #111; border-left: 0; z-index: 1; }
+.j5jarra { width: 46px; height: 46px; border: 3px solid #111; border-radius: 8px !important; background: #ffe600; display: grid; place-items: center; font-family: "P10", var(--sans); font-weight: 800; font-size: 24px; line-height: 1; z-index: 3; transition: transform .12s; }
+.j5jarra.j5vacia { background: #fff; border-style: dashed; }
+.j5piso { left: 0; right: 0; height: 10px; background: #ffd84d; border: 2px solid #111; border-left: 0; border-right: 0; z-index: 1; }
+.j5esc { width: 44px; border-left: 5px solid #111; border-right: 5px solid #111; background: repeating-linear-gradient(transparent 0 14px, #111 14px 19px); z-index: 1; }
+.j5esc.j5rota { opacity: 0; transition: opacity .4s; }
+.j5gota { width: 26px; height: 30px; background: #1b2a6b; border: 2px solid #111; border-radius: 50% 50% 46% 46% / 62% 62% 38% 38% !important; z-index: 4; }
+.j5gota::after { content: ""; position: absolute; left: 6px; top: 9px; width: 10px; height: 5px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 0 #fff; }
+.j5mundo { position: absolute; inset: 0; }
+.j5seg { width: 28px; height: 28px; border: 2px solid #111; border-radius: 8px !important; background: #c9f2c7; display: grid; place-items: center; font-weight: 800; font-size: 18px; line-height: 1; z-index: 2; }
+.j5seg.j5ok { background: #7ed957; } .j5seg.j5cab { background: #ffd6e0; }
+.j5tilde { width: 8px; height: 18px; background: #111; border-radius: 3px !important; transform-origin: 50% 50%; z-index: 3; }
+.j5celda { border: 2px solid #111; display: grid; place-items: center; font-weight: 800; font-size: 20px; line-height: 1; background: #fff; z-index: 2; }
+.j5muro { background: repeating-linear-gradient(135deg, #fff 0 6px, #bbb 6px 8px); border: 1px solid #999; z-index: 1; }
+.j5hoyo { border: 3px dashed #111; background: #fff; z-index: 1; }
+.j5caja { border: 2px solid #111; border-radius: 8px !important; display: grid; place-items: center; font-family: "P10", var(--sans); font-weight: 800; font-size: 22px; line-height: 1; z-index: 3; transition: transform .12s; box-shadow: 2px 3px 0 rgba(0,0,0,.2); }
+.j5goma { border: 2px solid #111; border-radius: 8px !important; background: linear-gradient(90deg, #ff9ecb 0 50%, #58c7ff 50%); z-index: 4; transition: transform .12s; }
+.j5via { background: #e8e8e8; border-radius: 10px !important; z-index: 0; }
+.j5fin { width: 40px; height: 44px; border: 3px solid #111; border-top-width: 7px; border-radius: 3px 3px 10px 10px !important; background: repeating-linear-gradient(90deg, #fff 0 7px, #bbb 7px 9px); z-index: 1; }
+.j5bolsa { padding: 9px 18px; border: 3px solid #111; border-radius: 24px !important; font-family: "P10", var(--sans); font-weight: 800; font-size: 19px; line-height: 1; z-index: 4; }
 .j5estela { position: absolute; left: 0; width: 26px; height: 3px; background: #1b2a6b; opacity: .35; z-index: 1; }
 `;
 
@@ -63,7 +88,7 @@ for (const fam of Object.keys(LETRAS)) {
 const mayus = (t) => t.replace(/^./, (ch) => ch.toUpperCase());
 
 export function juegos5(K) {
-  const { sonido, rnd, pick, clamp, escH } = K;
+  const { sonido, rnd, pick, clamp, escH, tp, xTipo } = K;
   if (typeof document !== "undefined" && !document.getElementById("j5css")) { const st = document.createElement("style"); st.id = "j5css"; st.textContent = CSS; document.head.appendChild(st); }
   const NOTAS = ["#bfe9ff", "#ffd6e0", "#c9f2c7", "#e3d0ff"], COL = ["#ffe600", "#58c7ff"];
   const frase = (q, r) => escH(q).replace("___", r ? `<b>${escH(r)}</b>` : `<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>`);
@@ -278,6 +303,206 @@ export function juegos5(K) {
     });
   };
 
+  // El mostrador: las palabras avanzan por cuatro carriles hacia el final. Tienes una letra: tocas el carril de la palabra a la que le falta.
+  const mostradorRun = (G) => {
+    const mk = marcoJuego(G, 44), { W, H, z } = G, N = 4, AL = (H - 8) / N, X1 = W - 62, FM = ["BV", "GJ", "LLY"]; z.classList.add("jcolor", "f-cuadricula"); G.ctl.innerHTML = ""; z.style.touchAction = "none";
+    let pant = 0, hechos = 0, fam = "BV", pals = [], envios = [], letra = null, fila = 1, acc = 9, cnt = 0, base = "", vuelve = 0; const usadas = new Set();
+    for (let k = 0; k < N; k++) { const b = G.spr("", "j5barra", 0, (k + 1) * AL - 16); b.style.width = X1 + "px"; }
+    const jarra = G.spr("", "j5jarra j5vacia", X1 + 8, fila * AL + AL - 16 - 50);
+    const franja = (html, cls, seg) => { mk.ponFrase(html, cls); vuelve = seg ? G.t + seg : 0; };
+    const elige = () => { const l = pals.filter((o) => !o.hecha && !envios.some((q) => q.o === o)); letra = l.length ? pick(l).d.l : null; jarra.textContent = letra || ""; jarra.classList.toggle("j5vacia", !letra); if (letra) jarra.style.background = COL[LETRAS[fam].indexOf(letra)]; else jarra.style.background = ""; };
+    const pantalla = () => { pant++; const nueva = FM[(pant - 1) % FM.length]; if (nueva !== fam) { pals.forEach((o) => G.quita(o.s)); pals = []; letra = null; } fam = nueva; mk.ponPantalla(pant); base = `${mayus(NOMBRES[fam])}: toca el carril de su palabra`; franja(base); if (pant > 1) G.texto(`Pantalla ${pant}`, W / 2 - 60, H / 2 - 30, "jtgrande"); elige(); };
+    const nueva = () => {
+      const libres = [...Array(N).keys()].filter((k) => !pals.some((o) => o.k === k && o.s.x < 100)); if (!libres.length) return;
+      const k = pick(libres), l = pick(LETRAS[fam]), d = saca(HUECOS[fam], usadas, (x) => x.l === l), s = G.spr(conHueco(d), "j5pal", 0, 0, true); s.style.background = NOTAS[cnt++ % NOTAS.length];
+      G.mueve(s, -s.w - 2, (k + 1) * AL - 16 - s.h); pals.push({ s, d, k, v: (15 + pant * 2.6) * (0.85 + Math.random() * 0.3) }); if (!letra) elige();
+    };
+    z.addEventListener("pointerdown", (e) => {
+      if (G.acabado || !letra) return; const k = clamp(Math.floor(G.xy(e).y / AL), 0, N - 1); fila = k; G.mueve(jarra, X1 + 8, k * AL + AL - 16 - 50);
+      const o = pals.filter((q) => q.k === k && !q.hecha && !envios.some((x) => x.o === q)).sort((a, q) => q.s.x - a.s.x)[0] || null; if (!o) return;
+      const s = G.spr(letra, "j5tiro", X1 - 20, (k + 1) * AL - 16 - 28); s.style.background = COL[LETRAS[fam].indexOf(letra)];
+      envios.push({ s, k, l: letra, o }); sonido(600, 0.04, "square"); elige();
+    });
+    pantalla();
+    G.loop((dt) => {
+      if (vuelve && G.t > vuelve) { vuelve = 0; mk.ponFrase(base); }
+      acc += dt; if ((acc > Math.max(2, 3.8 - pant * 0.25) && pals.length < 6) || (!pals.length && acc > 0.8)) { acc = 0; nueva(); }
+      if (letra && !pals.some((o) => !o.hecha && o.d.l === letra && !envios.some((q) => q.o === o))) elige(); if (!letra && pals.some((o) => !o.hecha && !envios.some((q) => q.o === o))) elige();
+      for (const o of pals.slice()) {
+        if (o.hecha) continue; G.mueve(o.s, o.s.x + o.v * dt, o.s.y);
+        if (o.s.x + o.s.w < X1) continue;
+        pals.splice(pals.indexOf(o), 1); envios.forEach((q) => q.o === o && (q.o = null)); G.quita(o.s, "jmalq");
+        G.mal({ m: "", b: o.d.w, p: "Llegó al final del carril sin su letra." }, X1 - 80, o.s.y - 20); franja(`Llegó al final: ${frase(o.d.q, o.d.w)}`, "v5mal", 2.4); if (G.acabado) return;
+      }
+      for (const q of envios.slice()) {
+        G.mueve(q.s, q.s.x - 520 * dt, q.s.y); const o = q.o, fuera = () => { envios.splice(envios.indexOf(q), 1); q.s.remove(); };
+        if (!o) { fuera(); continue; }
+        if (q.s.x > o.s.x + o.s.w - 6) continue;
+        fuera();
+        if (q.l === o.d.l) { o.hecha = true; o.s.innerHTML = resuelta(o.d); o.s.classList.add("j5ok"); G.tras(520, () => { pals.splice(pals.indexOf(o), 1); G.quita(o.s); }); G.bien(1, o.s.x, o.s.y - 24); franja(frase(o.d.q, o.d.w), "v5ok", 1.2); hechos++; if (hechos % 8 === 0) pantalla(); }
+        else { pals.splice(pals.indexOf(o), 1); G.quita(o.s, "jmalq"); G.mal({ m: o.d.mal, b: o.d.w, p: "" }, o.s.x, o.s.y - 24); franja(`Esa va con ${escH(o.d.l)}: ${frase(o.d.q, o.d.w)}`, "v5mal", 2.6); if (G.acabado) return; }
+      }
+    });
+  };
+
+  // La escalera: en cada piso hay dos escaleras, cada una con una forma de la palabra. Se sube por la bien escrita; la otra se rompe.
+  // Por el piso ruedan borrones que se saltan con el botón.
+  const escaleraRun = (G) => {
+    const mk = marcoJuego(G, 44), { W, H, z } = G, P0 = H - 30, DP = 176; z.classList.add("jcolor", "f-cuadricula"); z.style.touchAction = "none";
+    const mundo = document.createElement("div"); mundo.className = "j5mundo"; z.appendChild(mundo); const en = (s) => (mundo.appendChild(s), s);
+    let pant = 0, hechos = 0, fam = "BV", e = null, escs = [], obj = null, cx = W / 2, tx = W / 2, alt = 0, tj = 0, estado = "suelo", blots = [], accB = 0, inm = 0, vuelve = 0, cnt = 0, pausa = 0; const usadas = new Set();
+    [0, 1, 2].forEach((k) => en(G.spr("", "j5piso", 0, P0 - k * DP)));
+    const gota = en(G.spr("", "j5gota", cx - 13, P0 - 30));
+    const pantalla = () => { pant++; fam = FM4[(pant - 1) % FM4.length]; mk.ponPantalla(pant); if (pant > 1) G.texto(`Pantalla ${pant}`, W / 2 - 60, 40, "jtgrande"); };
+    const ronda = () => {
+      escs.forEach((o) => { o.s.remove(); o.r.remove(); }); escs = []; blots.forEach((s) => s.remove()); blots = []; obj = null; alt = 0; estado = "suelo"; tx = cx; accB = 0;
+      e = sacaFrase(fam, usadas); const izq = Math.random() < 0.5;
+      [[W * 0.26, izq], [W * 0.74, !izq]].forEach(([x, bien]) => { const s = en(G.spr("", "j5esc", x - 27, P0 - DP + 10)); s.style.height = DP - 10 + "px"; const r = en(G.spr(bien ? e[1] : e[2], "j5pal")); r.style.background = NOTAS[cnt++ % NOTAS.length]; G.mueve(r, clamp(x - r.w / 2, 2, W - r.w - 2), P0 - DP / 2 - 30); escs.push({ s, r, x, bien }); });
+      mk.ponFrase(frase(e[0]));
+    };
+    const salta = () => { if (estado === "suelo" && !tj) { tj = 0.001; sonido(500, 0.05); } };
+    G.botones(["Saltar"], salta);
+    z.addEventListener("pointerdown", (ev) => { if (G.acabado || estado !== "suelo") return; const p = G.xy(ev); tx = clamp(p.x, 14, W - 14); obj = escs.find((o) => !o.rota && Math.abs(p.x - o.x) < 46) || null; if (obj) tx = obj.x; });
+    G.teclas({ ArrowLeft: () => { if (estado === "suelo") { tx = clamp(cx - 40, 14, W - 14); obj = null; } }, ArrowRight: () => { if (estado === "suelo") { tx = clamp(cx + 40, 14, W - 14); obj = null; } }, " ": salta, ArrowUp: () => { if (estado === "suelo") { obj = escs.find((o) => !o.rota && Math.abs(cx - o.x) < 50) || null; if (obj) tx = obj.x; } } });
+    pantalla(); ronda(); mk.ponFrase("Sube por la escalera de la palabra bien escrita"); vuelve = 2.4;
+    G.loop((dt) => {
+      if (pausa > 0) { pausa -= dt; if (pausa <= 0) { mundo.style.transition = "none"; mundo.style.transform = ""; ronda(); } return; }
+      if (vuelve && G.t > vuelve) { vuelve = 0; mk.ponFrase(frase(e[0])); }
+      if (inm > 0) inm -= dt;
+      if (estado === "suelo") {
+        const dx = tx - cx; cx += Math.sign(dx) * Math.min(Math.abs(dx), 125 * dt);
+        if (tj) { tj += dt; alt = Math.sin(Math.min(1, tj / 0.62) * Math.PI) * 48; if (tj >= 0.62) { tj = 0; alt = 0; } }
+        else if (obj && Math.abs(cx - obj.x) < 2) { estado = "sube"; sonido(440, 0.04); }
+        accB += dt; if (accB > Math.max(1.9, 3.6 - pant * 0.25)) { accB = 0; const izq = Math.random() < 0.5, s = en(G.spr("", "j5mancha", izq ? -32 : W + 2, P0 - 30)); s.v = (izq ? 1 : -1) * (92 + pant * 8); blots.push(s); }
+      } else if (estado === "sube") {
+        alt += 150 * dt;
+        if (!obj.bien && alt > DP * 0.42) { obj.rota = true; obj.s.classList.add("j5rota"); G.quita(obj.r, "jmalq"); G.mal({ m: e[2], b: e[1], p: "" }, clamp(cx - 20, 4, W - 60), P0 - alt - 60); mk.ponFrase(`<s>${escH(e[2])}</s> ${frase(e[0], e[1])}`, "v5mal"); vuelve = G.t + 2.4; if (G.acabado) return; obj = null; estado = "cae"; }
+        else if (alt >= DP) { alt = DP; G.bien(1, clamp(cx - 10, 4, W - 40), P0 - DP - 60); mk.ponFrase(frase(e[0], e[1]), "v5ok"); vuelve = 0; hechos++; if (hechos % 5 === 0) pantalla(); mundo.style.transition = "transform .4s"; mundo.style.transform = `translateY(${DP}px)`; pausa = 0.75; G.mueve(gota, cx - 13, P0 - 30 - alt); return; }
+      } else if (estado === "cae") { alt -= 320 * dt; if (alt <= 0) { alt = 0; estado = "suelo"; tx = cx; inm = 0.8; } }
+      for (const s of blots.slice()) {
+        G.mueve(s, s.x + s.v * dt, s.y); if (s.x < -40 || s.x > W + 10) { blots.splice(blots.indexOf(s), 1); s.remove(); continue; }
+        if (estado === "suelo" && inm <= 0 && alt < 20 && Math.abs(s.x + 15 - cx) < 20) { blots.splice(blots.indexOf(s), 1); G.quita(s, "jpum"); inm = 1; G.golpe(clamp(cx - 20, 4, W - 80), P0 - 80, "¡Borrón!"); if (G.acabado) return; }
+      }
+      G.mueve(gota, cx - 13, P0 - 30 - alt);
+    });
+  };
+
+  // El ciempiés: una palabra recorre el cuaderno letra a letra, renglón a renglón, sin su tilde. Hay que acertar con la tilde en su vocal.
+  const SIN = { á: "a", é: "e", í: "i", ó: "o", ú: "u" }, CON = { a: "á", e: "é", i: "í", o: "ó", u: "ú" };
+  const TILDES = FRASES_TILDE.filter((x) => x[1].length <= 8 && [...x[1]].filter((ch) => SIN[ch]).length === 1);
+  const ciempiesRun = (G) => {
+    const mk = marcoJuego(G, 44), { W, H, z } = G, PY = H - 84, PASO = 30, ALTO = 38, L = W + PASO; z.classList.add("jcolor", "f-cuadricula"); G.ctl.innerHTML = ""; z.style.touchAction = "none";
+    let pant = 0, hechos = 0, e = null, segs = [], idx = 0, u = 0, cx = W / 2, tx = W / 2, dedo = false, tiro = null, espera = 2.2; const usadas = new Set();
+    const pluma = G.spr("", "m3arma a-pluma", cx - 16, PY); pluma.style.setProperty("--tinta", "#1b2a6b");
+    const filas = Math.floor((PY - 20) / ALTO);
+    const pantalla = () => { pant++; mk.ponPantalla(pant); if (pant > 1) G.texto(`Pantalla ${pant}`, W / 2 - 60, H / 2 - 30, "jtgrande"); };
+    const ronda = () => { segs.forEach((s) => s.remove()); let x = pick(TILDES); for (let q = 0; q < 40 && usadas.has(x[1]); q++) x = pick(TILDES); usadas.add(x[1]); if (usadas.size > 12) usadas.clear(); e = x; const ls = [...e[1]]; idx = ls.findIndex((ch) => SIN[ch]); segs = ls.map((ch, i) => G.spr(SIN[ch] || ch, "j5seg" + (i === ls.length - 1 ? " j5cab" : ""), -40, 0)); u = 0; mk.ponFrase(frase(e[0])); };
+    const coloca = () => segs.forEach((s, i) => { const d = u - (segs.length - 1 - i) * PASO; if (d < 0) return G.mueve(s, -40, 8); const r = Math.floor(d / L); G.mueve(s, -PASO + (d % L), 8 + r * ALTO); });
+    const fin = (seg) => { e = null; espera = seg; if (tiro) { tiro.remove(); tiro = null; } };
+    const dispara = () => { if (G.acabado || tiro || !e) return; tiro = G.spr("", "j5tilde", cx - 4, PY - 16); tiro.rot = 30; G.mueve(tiro, cx - 4, PY - 16); sonido(700, 0.04, "square"); };
+    const aX = (ev) => clamp(G.xy(ev).x, 16, W - 16);
+    z.addEventListener("pointerdown", (ev) => { dedo = true; tx = aX(ev); try { z.setPointerCapture(ev.pointerId); } catch {} });
+    z.addEventListener("pointermove", (ev) => { if (dedo) tx = aX(ev); });
+    z.addEventListener("pointerup", () => { if (dedo) dispara(); dedo = false; }); z.addEventListener("pointercancel", () => { dedo = false; });
+    G.teclas({ ArrowLeft: () => (tx = clamp(tx - 30, 16, W - 16)), ArrowRight: () => (tx = clamp(tx + 30, 16, W - 16)), " ": dispara, ArrowUp: dispara });
+    pantalla(); mk.ponFrase("Apunta, suelta y pon la tilde en su vocal");
+    G.loop((dt) => {
+      const dx = tx - cx; cx += Math.sign(dx) * Math.min(Math.abs(dx), 900 * dt); G.mueve(pluma, cx - 16, PY);
+      if (!e) { espera -= dt; if (espera <= 0) ronda(); return; }
+      u += (84 + pant * 12) * dt; coloca();
+      if (Math.floor(u / L) >= filas) { const q = e; segs.forEach((s) => G.quita(s, "jmalq")); segs = []; G.mal({ m: "", b: q[1], p: "Llegó abajo sin su tilde." }, W / 2 - 20, PY - 60); mk.ponFrase(`Se escapó: ${frase(q[0], q[1])}`, "v5mal"); if (G.acabado) return; return fin(2.2); }
+      if (!tiro) return;
+      G.mueve(tiro, tiro.x, tiro.y - 760 * dt); if (tiro.y < -20) { tiro.remove(); tiro = null; return; }
+      const i = segs.findIndex((s) => Math.abs(tiro.x + 4 - (s.x + 14)) < 15 && tiro.y < s.y + 28 && tiro.y + 18 > s.y); if (i < 0) return;
+      tiro.remove(); tiro = null; const q = e, ls = [...q[1]];
+      if (i === idx) { segs.forEach((s, k) => { s.classList.add("j5ok"); if (k === idx) s.textContent = ls[k]; }); const viejos = segs; segs = []; G.tras(700, () => viejos.forEach((s) => G.quita(s))); setTimeout(() => viejos.forEach((s) => s.remove()), 1200); mk.ponFrase(frase(q[0], q[1]), "v5ok"); G.bien(1, clamp(viejos[idx].x, 4, W - 40), viejos[idx].y - 30); hechos++; if (hechos % 5 === 0) pantalla(); return fin(1.2); }
+      const vocal = CON[SIN[ls[i]] || ls[i]], mala = vocal ? ls.map((ch, k) => (k === i ? vocal : SIN[ch] || ch)).join("") : "";
+      G.mal({ m: mala, b: q[1], p: "" }, clamp(segs[i].x, 4, W - 60), segs[i].y - 30); mk.ponFrase(`La tilde va en la ${escH(SIN[ls[idx]])}: ${frase(q[0], q[1])}`, "v5mal"); if (G.acabado) return; segs.forEach((s) => G.quita(s, "jmalq")); segs = []; fin(2.4);
+    });
+  };
+
+  // Empuja la letra: tablero de casillas. La palabra está arriba con un hueco; se empuja hasta él la letra que le falta.
+  const empujaRun = (G) => {
+    const mk = marcoJuego(G, 44), { W, H, z } = G, C = 8, R = 7, T = Math.min(Math.floor((W - 4) / C), Math.floor((H - 12) / R)), OX = (W - C * T) / 2, OY = (H - R * T) / 2, FM = ["BV", "GJ", "LLY"]; z.classList.add("jcolor", "f-cuadricula"); z.style.touchAction = "none";
+    let pant = 0, hechos = 0, fam = "BV", d = null, cajas = [], fijo = [], hc = 0, jug = { c: 0, r: R - 1 }, ini = null, bloqueo = 0, p0 = null; const usadas = new Set();
+    const px = (c) => OX + c * T + 2, py = (r) => OY + r * T + 2;
+    const celda = (txt, cls, c, r) => { const s = G.spr(txt, cls, 0, 0); s.style.width = s.style.height = T - 4 + "px"; G.mueve(s, px(c), py(r)); return s; };
+    const goma = celda("", "j5goma", 0, R - 1);
+    const pantalla = () => { pant++; fam = FM[(pant - 1) % FM.length]; mk.ponPantalla(pant); if (pant > 1) G.texto(`Pantalla ${pant}`, W / 2 - 60, H / 2 - 30, "jtgrande"); };
+    const coloca = () => { cajas.forEach((b, k) => { b.c = ini.cajas[k][0]; b.r = ini.cajas[k][1]; G.mueve(b.s, px(b.c), py(b.r)); }); jug = { c: ini.jug, r: R - 1 }; G.mueve(goma, px(jug.c), py(jug.r)); };
+    const ronda = () => {
+      fijo.forEach((s) => s.remove()); cajas.forEach((b) => b.s.remove()); fijo = []; cajas = [];
+      d = saca(HUECOS[fam], usadas, (x) => x.pre.length + x.post.length <= C - 1); const n = d.pre.length + 1 + d.post.length, c0 = Math.floor((C - n) / 2); hc = c0 + d.pre.length;
+      for (let c = 0; c < C; c++) { const k = c - c0; if (k < 0 || k >= n) fijo.push(celda("", "j5muro", c, 0)); else if (c === hc) fijo.push(celda("", "j5hoyo", c, 0)); else fijo.push(celda(k < d.pre.length ? d.pre[k] : d.post[k - d.pre.length - 1], "j5celda", c, 0)); }
+      const cols = [1, 2, 3, 4, 5, 6].map((c) => [c, Math.random()]).sort((a, q) => a[1] - q[1]).map((x) => x[0]);
+      ini = { cajas: LETRAS[fam].map((l, k) => [cols[k], 2 + rnd(3)]), jug: cols[2] };
+      cajas = LETRAS[fam].map((l, k) => { const b = { l, s: celda(l, "j5caja", 0, 0) }; b.s.style.background = COL[k]; return b; });
+      coloca(); mk.ponFrase(frase(d.q)); bloqueo = 0;
+    };
+    const mueve = (dc, dr) => {
+      if (G.acabado || bloqueo || !d) return; const c = jug.c + dc, r = jug.r + dr; if (c < 0 || c >= C || r < 1 || r >= R) return;
+      const b = cajas.find((q) => q.c === c && q.r === r);
+      if (b) {
+        const bc = c + dc, br = r + dr; if (bc < 0 || bc >= C || br >= R || cajas.some((q) => q.c === bc && q.r === br)) return; if (br < 1 && bc !== hc) return;
+        b.c = bc; b.r = br; G.mueve(b.s, px(bc), py(br)); sonido(300, 0.03, "square");
+        if (br === 0) {
+          bloqueo = 1; const q = d;
+          if (b.l === q.l) { fijo.forEach((s) => s.classList.contains("j5celda") && (s.style.background = "#7ed957")); b.s.style.background = "#7ed957"; mk.ponFrase(frase(q.q, q.w), "v5ok"); G.bien(1, px(hc), py(0) + T); hechos++; if (hechos % 4 === 0) pantalla(); G.tras(1200, ronda); }
+          else { G.mal({ m: q.mal, b: q.w, p: "" }, px(hc), py(0) + T); mk.ponFrase(`Esa va con ${escH(q.l)}: ${frase(q.q, q.w)}`, "v5mal"); if (G.acabado) return; G.tras(2300, ronda); }
+        }
+      }
+      jug = { c, r }; G.mueve(goma, px(c), py(r));
+    };
+    G.botones(["Recolocar las letras"], () => { if (!bloqueo && d) coloca(); });
+    z.addEventListener("pointerdown", (ev) => { p0 = G.xy(ev); });
+    z.addEventListener("pointerup", (ev) => {
+      if (!p0) return; const p = G.xy(ev); let dx = p.x - p0.x, dy = p.y - p0.y; p0 = null;
+      if (Math.hypot(dx, dy) < 22) { dx = p.x - (px(jug.c) + T / 2); dy = p.y - (py(jug.r) + T / 2); if (Math.hypot(dx, dy) < T / 2) return; }
+      if (Math.abs(dx) > Math.abs(dy)) mueve(Math.sign(dx), 0); else mueve(0, Math.sign(dy));
+    });
+    G.teclas({ ArrowLeft: () => mueve(-1, 0), ArrowRight: () => mueve(1, 0), ArrowUp: () => mueve(0, -1), ArrowDown: () => mueve(0, 1) });
+    pantalla(); ronda();
+  };
+
+  // La cadena: una fila de palabras avanza por un camino en zigzag hacia la papelera. Abajo sale una clase de palabra
+  // (aguda, llana o esdrújula): se toca una palabra de esa clase y sale de la cadena.
+  const cadenaRun = (G) => {
+    const mk = marcoJuego(G, 44), { W, H, z } = G, YS = [34, 142, 250], X0 = 52, X1 = W - 52, L = X1 - X0, DV = 108, TOT = 3 * L + 2 * DV, GAP = 100, TIPOS = ["aguda", "llana", "esdrújula"], COLT = { aguda: "#ffe600", llana: "#58c7ff", "esdrújula": "#ff9ecb" }; z.classList.add("jcolor", "f-cuadricula"); G.ctl.innerHTML = ""; z.style.touchAction = "none";
+    let pant = 0, hechos = 0, items = [], tipo = null, cnt = 0, vuelve = 0, vol = null;
+    YS.forEach((y) => { const v = G.spr("", "j5via", X0 - 20, y + 8); v.style.width = L + 40 + "px"; v.style.height = "20px"; });
+    [[X1 + 10, YS[0]], [X0 - 30, YS[1]]].forEach(([x, y]) => { const v = G.spr("", "j5via", x, y + 8); v.style.width = "20px"; v.style.height = DV + 20 + "px"; });
+    G.spr("", "j5fin", X1 + 4, YS[2] - 6);
+    const bolsa = G.spr("", "j5bolsa", 0, H - 62);
+    const pos = (u) => { u = clamp(u, 0, TOT); if (u < L) return [X0 + u, YS[0]]; u -= L; if (u < DV) return [X1, YS[0] + u]; u -= DV; if (u < L) return [X1 - u, YS[1]]; u -= L; if (u < DV) return [X0, YS[1] + u]; u -= DV; return [X0 + u, YS[2]]; };
+    const elige = () => { tipo = items.length ? pick(items).d.tipo : null; bolsa.textContent = tipo || ""; bolsa.style.background = tipo ? COLT[tipo] : "#fff"; bolsa.style.visibility = tipo ? "" : "hidden"; bolsa.w = bolsa.offsetWidth; G.mueve(bolsa, W / 2 - bolsa.w / 2, H - 62); if (!vuelve) pinta(); };
+    const pinta = () => mk.ponFrase(tipo ? `Toca una palabra <b>${tipo}</b>` : "Toca una palabra de la clase que sale abajo");
+    const mete = (u) => { let d = tp(); for (let q = 0; q < 60 && (d.w.length > 8 || d.w.length < 3 || items.some((o) => o.d.w === d.w)); q++) d = tp(); const s = G.spr(d.w, "j5pal"); s.style.background = "#fff"; s.style.cursor = "pointer"; const o = { s, d, u }; s.addEventListener("pointerdown", (ev) => { ev.stopPropagation(); toca(o); }); items.push(o); };
+    const pantalla = () => { pant++; mk.ponPantalla(pant); if (pant > 1) G.texto(`Pantalla ${pant}`, W / 2 - 60, H - 130, "jtgrande"); };
+    const toca = (o) => {
+      if (G.acabado || !tipo || vol || !items.includes(o)) return; const t = tipo, s = G.spr("", "j5tiro", W / 2 - 12, H - 60); s.style.background = COLT[t]; vol = { s, o, t, k: 0, x0: W / 2 - 12, y0: H - 60 }; sonido(600, 0.04, "square");
+    };
+    pantalla(); for (let k = 3; k >= 0; k--) mete(k * GAP + 20); elige();
+    G.loop((dt) => {
+      if (vuelve && G.t > vuelve) { vuelve = 0; pinta(); }
+      const v = 13 + pant * 2.2;
+      // la última empuja; las de delante solo avanzan cuando las alcanza la de detrás
+      const cola = items[items.length - 1]; if (cola) cola.u += v * dt; for (let i = items.length - 2; i >= 0; i--) items[i].u = Math.max(items[i].u, items[i + 1].u + GAP);
+      if (!cola || cola.u >= GAP) mete(cola ? cola.u - GAP : 0);
+      const cab = items[0];
+      if (cab && cab.u >= TOT) { items.shift(); G.quita(cab.s, "jmalq"); if (vol && vol.o === cab) { vol.s.remove(); vol = null; } G.mal({ m: "", b: cab.d.w, p: `Llegó a la papelera. ${xTipo(cab.d)}` }, X1 - 80, YS[2] - 40); mk.ponFrase(`A la papelera: <b>${escH(cab.d.w)}</b> es ${cab.d.tipo}`, "v5mal"); vuelve = G.t + 2.2; if (G.acabado) return; }
+      for (const o of items) { const [x, y] = pos(o.u); G.mueve(o.s, clamp(x - o.s.w / 2, 2, W - o.s.w - 2), y); }
+      if (tipo && !items.some((o) => o.d.tipo === tipo)) elige(); if (!tipo && items.length) elige();
+      if (vol) {
+        vol.k = Math.min(1, vol.k + dt / 0.18); const o = vol.o; G.mueve(vol.s, vol.x0 + (o.s.x + o.s.w / 2 - 12 - vol.x0) * vol.k, vol.y0 + (o.s.y + 4 - vol.y0) * vol.k);
+        if (vol.k >= 1) {
+          const t = vol.t; vol.s.remove(); vol = null;
+          if (o.d.tipo === t) { items.splice(items.indexOf(o), 1); o.s.classList.add("j5ok"); G.quita(o.s); G.bien(1, o.s.x, o.s.y - 24); hechos++; if (hechos % 8 === 0) pantalla(); tipo = null; elige(); }
+          else { G.mal({ m: "", b: o.d.w, p: xTipo(o.d) }, o.s.x, o.s.y - 24); mk.ponFrase(`<b>${escH(o.d.w)}</b> es ${o.d.tipo}, no ${t}`, "v5mal"); vuelve = G.t + 2.4; if (G.acabado) return; }
+        }
+      }
+    });
+  };
+
   return [
     {
       id: "ruta1", nuevo: 4, color: true, f: "2026-12-12t", h: "14:42", vidas: 3, alto: 440, n: "La pluma viajera", mec: "Vuelo lateral con disparo", tema: "b y v, g y j, ll e y: la palabra dentro de su frase",
@@ -310,6 +535,46 @@ export function juegos5(K) {
       ej: "Franja: «Vamos a la ___.». Pasan «plalla», «playa», «plalla»: sueltas la pinza cuando «playa» va a pasar por debajo.",
       novedad: "Juego nuevo: la pinza de feria sobre una cinta en marcha.",
       run: gruaRun,
+    },
+    {
+      id: "mostrador1", nuevo: 4, color: true, f: "2026-12-12x", h: "14:58", vidas: 3, alto: 440, n: "El mostrador", mec: "Servir por carriles", tema: "b y v, g y j, ll e y",
+      desc: "El clásico de servir a los clientes que avanzan por las barras. Aquí son palabras con un hueco las que avanzan por cuatro carriles hacia la derecha. A la derecha tienes una letra: toca el carril de una palabra a la que le falte y la letra sale disparada hacia ella. Enseguida te llega otra letra. Ninguna palabra puede llegar al final sin la suya.",
+      partes: [["La letra de la derecha", "La que tienes para servir. Siempre le hace falta a alguna de las palabras que hay en pantalla."], ["Los cuatro carriles", "Toca cualquier punto de un carril para mandar la letra por él. Va a la palabra más adelantada de ese carril."], ["Las notas", "Palabras con un hueco que avanzan despacio hacia la derecha."], ["La franja de arriba", "La frase de la última palabra que has completado o fallado."], ["Cuidado", "Pierdes una vida si mandas la letra a una palabra que lleva la otra o si una palabra llega al final sin su letra. Tocar un carril vacío no hace nada."]],
+      ej: "Tienes la v. Por el segundo carril avanza «a_rigo» y por el cuarto «_iento»: tocas el cuarto. Queda «viento».",
+      novedad: "Juego nuevo: servir la letra por carriles antes de que las palabras lleguen al final.",
+      run: mostradorRun,
+    },
+    {
+      id: "escalera1", nuevo: 4, color: true, f: "2026-12-12y", h: "14:58", vidas: 3, alto: 440, n: "La escalera", mec: "Subir pisos esquivando", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
+      desc: "El clásico de subir pisos por las escaleras mientras ruedan obstáculos. Tu gota de tinta está en un piso con dos escaleras: una lleva la palabra bien escrita y la otra, la falta. Toca una escalera y la gota va hasta ella y sube. La de la falta se rompe a mitad de camino. Por el piso ruedan borrones: se saltan con el botón «Saltar».",
+      partes: [["La gota de tinta", "Va a donde toques. Si tocas una escalera, camina hasta ella y sube sola."], ["Las dos escaleras", "Cada una lleva una forma de la palabra. Solo la bien escrita aguanta."], ["El botón «Saltar»", "Salta en el sitio para que el borrón pase por debajo."], ["La franja de arriba", "La frase del piso, con un hueco."], ["Cuidado", "Pierdes una vida si subes por la escalera de la falta o si te da un borrón. Mientras subes, los borrones no te alcanzan."]],
+      ej: "Franja: «Tengo mucha ___.». Las escaleras dicen «hambre» y «ambre»: tocas la de «hambre», saltas el borrón que viene y subes.",
+      novedad: "Juego nuevo: pisos, escaleras que se rompen y borrones que se saltan.",
+      run: escaleraRun,
+    },
+    {
+      id: "ciempies1", nuevo: 4, color: true, f: "2026-12-12z", h: "14:58", vidas: 3, alto: 440, n: "El ciempiés", mec: "Fila que baja renglón a renglón", tema: "las tildes: la palabra dentro de su frase",
+      desc: "El clásico del ciempiés que baja en zigzag. Aquí el ciempiés es una palabra: sus letras recorren el cuaderno de izquierda a derecha, renglón a renglón, como cuando se escribe. Le falta la tilde. Arrastra para apuntar con la pluma y, al soltar, lanza la tilde: tiene que caer en la vocal que la lleva.",
+      partes: [["La pluma", "Va a donde pongas el dedo, toques a la altura que toques. Al levantar el dedo, lanza una tilde."], ["El ciempiés", "Las letras de una palabra, sin su tilde. La última letra va en rosa, delante."], ["La franja de arriba", "La frase de la palabra, con un hueco."], ["Si la tilde no da en ninguna letra", "No pasa nada: puedes volver a lanzar."], ["Cuidado", "Pierdes una vida si la tilde cae en otra letra o si la palabra llega abajo sin tilde."]],
+      ej: "Franja: «El ___ llegó tarde.». Pasan las letras c, a, m, i, o, n: sueltas cuando la o va a pasar por encima de la pluma. Queda «camión».",
+      novedad: "Juego nuevo: una palabra que baja renglón a renglón y a la que hay que ponerle la tilde en marcha.",
+      run: ciempiesRun,
+    },
+    {
+      id: "empuja1", nuevo: 4, color: true, f: "2026-12-12za", h: "14:58", vidas: 3, alto: 440, n: "Empuja la letra", mec: "Empujar cajas por un tablero", tema: "b y v, g y j, ll e y: la palabra dentro de su frase",
+      desc: "El clásico de empujar cajas hasta su sitio. Arriba está la palabra, con una casilla vacía. En el tablero hay dos cajas, cada una con una letra. Mueves la goma casilla a casilla y, al chocar con una caja, la empujas. Hay que meter en el hueco la letra que le falta a la palabra. Sin prisa: aquí se piensa.",
+      partes: [["La goma", "Se mueve una casilla cada vez. Desliza el dedo en una dirección, o toca a un lado de la goma, por cualquier parte del tablero."], ["Las dos cajas", "Cada una lleva una letra. Solo se pueden empujar, no tirar de ellas."], ["La palabra de arriba", "Tiene una casilla de rayas: es el hueco. La caja entra empujándola desde abajo."], ["El botón «Recolocar las letras»", "Devuelve las cajas y la goma a su sitio si se han quedado atascadas."], ["Cuidado", "Pierdes una vida si metes en el hueco la letra equivocada."]],
+      ej: "Arriba: «via_e». En el tablero, las cajas g y j: llevas la j debajo del hueco y la empujas hacia arriba. Queda «viaje».",
+      novedad: "Juego nuevo: tablero de casillas con cajas que se empujan.",
+      run: empujaRun,
+    },
+    {
+      id: "cadena1", nuevo: 4, color: true, f: "2026-12-12zb", h: "14:58", vidas: 3, alto: 440, n: "La cadena", mec: "Cadena que avanza hacia el final", tema: "agudas, llanas y esdrújulas",
+      desc: "El clásico de la cadena de bolas que avanza por un camino. Aquí la cadena es de palabras y va en zigzag hacia la papelera. Abajo sale una clase de palabra: aguda, llana o esdrújula. Toca en la cadena una palabra de esa clase y sale de ella; las de delante esperan a que las de detrás las alcancen. Ninguna puede llegar a la papelera.",
+      partes: [["La etiqueta de abajo", "La clase de palabra que toca ahora. Siempre hay alguna así en la cadena."], ["La cadena", "Palabras bien escritas que avanzan por el camino gris. Toca directamente la que quieras sacar."], ["El hueco que dejas", "Las palabras de delante se paran hasta que las de detrás llegan a ellas: sacar palabras del final da tiempo."], ["La papelera", "El final del camino, abajo a la derecha."], ["Cuidado", "Pierdes una vida si tocas una palabra de otra clase o si una palabra llega a la papelera."]],
+      ej: "Abajo pone «esdrújula». En la cadena van «camión», «música» y «mesa»: tocas «música».",
+      novedad: "Juego nuevo: cadena de palabras en zigzag; se sacan las de la clase que se pide.",
+      run: cadenaRun,
     },
   ];
 }
