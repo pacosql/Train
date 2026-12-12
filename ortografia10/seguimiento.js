@@ -31,6 +31,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", h: "13:33", ap: "Juegos: versiones", est: "revisa",
+    t: "Versiones clasificadas por estado, sin barra de desplazamiento",
+    d: "Al jugar y en el panel de cada juego, las versiones salen en filas por estado: Publicada, Nota 5 a Nota 1, Sin valorar y Descartadas abajo del todo. Cada versión es su número; la que estás jugando va en negro. En el panel, las tarjetas siguen ese mismo orden.",
+    url: "./?juegos=tildesling",
+  },
+  {
     n: 60, f: "2026-12-12", h: "12:57", ap: "Decisión", est: "revisado", dec: "decidido", area: "amigos",
     t: "Sin conversación libre entre jugadores",
     r: "La conversación queda fuera. Entre amigos solo habrá mensajes ya escritos y reacciones. Los motivos están en «Menores» (059).",

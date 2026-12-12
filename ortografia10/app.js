@@ -2627,11 +2627,25 @@ function juegosVista() {
 // Nombre corto y numerado de una versión dentro de su juego: «Vuelo 1», «Vuelo 2»… (la 1 es la más antigua).
 function etiqueta(j) { const f = familiaDe(j.id); if (!f) return j.n; return f.vers.length === 1 ? f.n : `${f.n} ${f.vers.length - f.vers.indexOf(j)}`; }
 // Menú de arriba mientras se juega: Juegos / el juego / la versión, y las demás versiones a un toque.
+// Las versiones de un juego clasificadas por estado, en este orden: publicada en la app, nota 5 a 1, sin valorar y descartadas.
+function clasifica(f) {
+  const v = votos(), nota = (x) => v["juego:" + x.id] || 0, pub = enApp[f.id];
+  const g = [["Publicada", f.vers.filter((x) => x.id === pub)]];
+  for (let n = 5; n >= 1; n--) g.push([`Nota ${n}`, f.vers.filter((x) => x.id !== pub && nota(x) === n)]);
+  g.push(["Sin valorar", f.vers.filter((x) => x.id !== pub && (nota(x) === 0 || nota(x) === -2))]);
+  g.push(["Descartadas", f.vers.filter((x) => x.id !== pub && nota(x) === -1)]);
+  return g.filter((x) => x[1].length);
+}
+// Tabla pequeña con esa clasificación: una fila por estado y, en cada una, los números de versión. `actual` va recuadrada.
+function tablaVersiones(f, actual, attr) {
+  const num = (x) => f.vers.length - f.vers.indexOf(x);
+  return `<div class="jclas">${clasifica(f).map(([t, l]) => `<div class="jclas-f${t === "Descartadas" ? " jclas-d" : ""}"><span>${t}</span><span>${l.map((x) => `<button ${attr}="${x.id}"${x.id === actual ? ` class="jclas-yo"` : ""} title="${esc(x.n)}">${num(x)}</button>`).join("")}</span></div>`).join("")}</div>`;
+}
 function migas(j) {
   const f = familiaDe(j.id); if (!f) return "";
   const v = votos(), otras = f.vers.filter((x) => x.id !== j.id && v["juego:" + x.id] !== -1);
   return `<nav class="jmigas"><div class="jmigas-1"><span><button data-mg="lista">Juegos</button> / <button data-mg="fam">${esc(f.n)}</button> / <b>${esc(etiqueta(j))}</b></span><button id="jdesc">Descartar idea</button></div>
-    ${otras.length ? `<div class="jmigas-v"><span>Otras versiones:</span>${otras.map((x) => `<button data-mgj="${x.id}">${esc(etiqueta(x))}</button>`).join("")}</div>` : ""}</nav>`;
+    ${f.vers.length > 1 ? tablaVersiones(f, j.id, "data-mgj") : ""}</nav>`;
 }
 function enganchaMigas() {
   $main.querySelectorAll("[data-mg]").forEach((b) => b.onclick = () => { jAbierto = null; if (b.dataset.mg === "lista") famAbierta = null; juegosVista(); scrollTo(0, 0); });
@@ -2640,7 +2654,7 @@ function enganchaMigas() {
 function panelJuego(id) {
   const f = FAMILIAS.find((x) => x.id === id); if (!f) { famAbierta = null; return juegosVista(); }
   const v = votos(), voto = (j) => v["juego:" + j.id] || 0;
-  const tarjeta = (j, i) => `<div class="tarjeta ${voto(j) > 0 ? "like" : voto(j) === -1 ? "dislike" : ""}">
+  const tarjeta = (j, i) => `<div id="jv-${j.id}" class="tarjeta ${voto(j) > 0 ? "like" : voto(j) === -1 ? "dislike" : ""}">
       <h3>${esc(etiqueta(j))}${j.color ? ` <span class="jdest" style="background:#ffe600">en color</span>` : ""}${enApp[f.id] === j.id ? ` <span class="jdest" style="background:#000;color:#fff">en la app</span>` : ""}</h3>
       <div class="orig">${esc(j.n)}, del ${fechaLarga(fechaJuego(j))}</div>
       ${j.novedad ? `<p><b>Qué cambia:</b> ${esc(j.novedad)}</p>` : ""}
@@ -2649,11 +2663,12 @@ function panelJuego(id) {
       <div class="pie"><button class="probar" data-jj="${j.id}">Jugar</button>${recJ(j.id) ? `<small>Récord: ${recJ(j.id)}</small>` : ""}${botonesVoto("juego:" + j.id, voto(j), true)}</div>
       <p class="japp"><button data-app="${j.id}">${enApp[f.id] === j.id ? "Quitar de la app" : enApp[f.id] ? `Publicar esta en la app (sustituye a ${esc(etiqueta(f.vers.find((x) => x.id === enApp[f.id]) || j))})` : "Publicar en la app"}</button></p></div>`;
   $main.innerHTML = `<nav class="jmigas"><div><button data-mg="lista">Juegos</button> / <b>${esc(f.n)}</b></div></nav><div class="barra"><button class="x" id="jx">Volver</button><b style="flex:1;font-family:'P10',var(--sans);font-size:20px">${esc(f.n)}</b></div>
-    <p class="sub">${f.de ? `Mecánica de <i>${esc(f.de)}</i> (${esc(f.anio)}). ` : ""}${f.vers.length === 1 ? "De momento hay una sola versión." : `${f.vers.length} versiones, la más reciente arriba.`} Juega y pon nota del 1 al 5 a cada una (o No si la descartas): así sé cuál seguir mejorando. Con «Publicar en la app» eliges la versión de este juego que sale en la opción «Jugar» de la app: solo una por juego.</p>
-    ${f.vers.map((j, i) => (voto(j) === -1 ? "" : tarjeta(j, i))).join("")}
-    ${f.vers.some((j) => voto(j) === -1) ? `<h3 style="font-family:'P10',var(--sans);margin:26px 0 4px">Descartados</h3><p class="sub">Las versiones que has descartado. Toca No otra vez para recuperar una.</p>${f.vers.map((j, i) => (voto(j) === -1 ? tarjeta(j, i) : "")).join("")}` : ""}`;
+    <p class="sub">${f.de ? `Mecánica de <i>${esc(f.de)}</i> (${esc(f.anio)}). ` : ""}${f.vers.length === 1 ? "De momento hay una sola versión." : `${f.vers.length} versiones, clasificadas por estado: la publicada en la app, las que tienen nota (de 5 a 1), las que están sin valorar y, abajo del todo, las descartadas. Toca un número para ir a esa versión.`} Juega y pon nota del 1 al 5 a cada una (o No si la descartas): así sé cuál seguir mejorando. Con «Publicar en la app» eliges la versión de este juego que sale en la opción «Jugar» de la app: solo una por juego.</p>
+    ${f.vers.length > 1 ? `<nav class="jmigas" style="border-bottom:0;margin-bottom:0">${tablaVersiones(f, "", "data-vv")}</nav>` : ""}
+    ${clasifica(f).map(([t, l]) => `<h3 class="jclas-h">${t === "Publicada" ? "Publicada en la app" : t}</h3>${t === "Descartadas" ? `<p class="sub">Toca No otra vez para recuperar una.</p>` : ""}${l.map(tarjeta).join("")}`).join("")}`;
   $main.querySelector("#jx").onclick = () => { famAbierta = null; juegosVista(); scrollTo(0, 0); };
   $main.querySelectorAll("[data-jj]").forEach((b) => b.onclick = () => abrirJuego(b.dataset.jj)); enganchaMigas();
+  $main.querySelectorAll("[data-vv]").forEach((b) => b.onclick = () => { const c = document.getElementById("jv-" + b.dataset.vv); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); });
   $main.querySelectorAll("[data-app]").forEach((b) => b.onclick = async () => { b.disabled = true; await publicarEnApp(id, b.dataset.app); if (tab === "juegos" && !jAbierto && famAbierta === id) { const y = scrollY; panelJuego(id); scrollTo(0, y); } });
   enganchaVotos($main, () => { if (tab === "juegos" && !jAbierto && famAbierta === id) { const y = scrollY; panelJuego(id); scrollTo(0, y); } });
 }
