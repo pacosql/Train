@@ -782,7 +782,59 @@ export function juegos4(K) {
     });
   };
 
+  // El disco, con el problema cambiando: cada cinco aciertos el disco se limpia y pasa a otra duda
+  // (tipo de palabra, b o v, bien o mal escrita, g o j, con hache o sin ella, ll o y). Los sectores cambian con la duda.
+  const discoRun = (G) => {
+    const mk = marcoJuego(G, 44), { W, H } = G, R = Math.min(112, W * 0.3), CXD = W / 2, CYD = R + 24, YP = H - 96; let rot = 0, sent = 1, d = null, vuelo = null, clavadas = [], n = 0, ronda = 0, P = null, vuelve = 0;
+    G.z.classList.add("jcolor", "f-rayado");
+    const COL = ["#ffe600", "#58c7ff", "#9dff6a"];
+    const hueco = (fam, nom) => () => { let h = hu(fam); for (let q = 0; q < 30 && h.w.length > 10; q++) h = hu(fam); const otra = h.ops.find((o) => o !== h.ok); return { html: `${escH(h.pre)}<span class="jgap">_</span>${escH(h.post)}`, ok: nom(h.ok), f: { m: h.pre + otra + h.post, b: h.w, p: regla(h.c) } }; };
+    const igual = (x) => x, hache = (x) => (x === "" ? "sin h" : "con h");
+    const PROB = [
+      { q: "¿Aguda, llana o esdrújula?", sec: ["aguda", "llana", "esdrújula"], gen: () => { let t = tp(); for (let q = 0; q < 30 && t.w.length > 10; q++) t = tp(); return { html: escH(t.w), ok: t.tipo, f: { m: "", b: t.w, p: K.xTipo(t) } }; } },
+      { q: "¿Con b o con v?", sec: ["b", "v"], gen: hueco("BV", igual) },
+      { q: "¿Está bien o mal escrita?", sec: ["bien", "mal"], gen: () => { let t = bm(); for (let q = 0; q < 30 && t.txt.length > 10; q++) t = bm(); return { html: escH(t.txt), ok: t.bien ? "bien" : "mal", f: fBM(t) }; } },
+      { q: "¿Con g o con j?", sec: ["g", "j"], gen: hueco("GJ", igual) },
+      { q: "¿Con hache o sin hache?", sec: ["con h", "sin h"], gen: hueco("H", hache) },
+      { q: "¿Con ll o con y?", sec: ["ll", "y"], gen: hueco("LLY", igual) },
+    ];
+    const disco = G.spr("", "c-disco", CXD - R, CYD - R, true); disco.style.width = disco.style.height = R * 2 + "px";
+    const cartel = G.spr("", "c-ficha c-cartel", 0, YP + 34); const pluma = G.spr("", "m3arma a-pluma", CXD - 16, YP - 50); pluma.style.setProperty("--tinta", "#1b2a6b");
+    const monta = () => {
+      ronda++; P = PROB[(ronda - 1) % PROB.length]; const N = P.sec.length, A = 360 / N; clavadas = [];
+      disco.innerHTML = P.sec.map((t, i) => `<b style="transform:rotate(${i * A + A / 2}deg) translateY(-${R * 0.6}px);font-size:${N === 2 ? 20 : 14}px;margin-top:-${N === 2 ? 13 : 9}px">${t}</b>`).join("");
+      disco.style.background = `conic-gradient(${P.sec.map((c, i) => `${COL[i]} ${i * A}deg ${(i + 1) * A}deg`).join(",")})`;
+      mk.ponPantalla(ronda); mk.ponFrase(P.q); vuelve = 0;
+    };
+    const otra = () => { d = P.gen(); cartel.innerHTML = d.html; cartel.w = cartel.offsetWidth; G.mueve(cartel, CXD - cartel.w / 2, YP + 34); G.mueve(pluma, CXD - 16, YP - 50); };
+    const lanza = () => { if (vuelo || G.acabado) return; vuelo = { y: YP - 50 }; sonido(480, 0.04, "square"); };
+    G.z.addEventListener("pointerdown", lanza); G.ctl.innerHTML = ""; G.teclas({ " ": lanza, ArrowUp: lanza });
+    monta(); otra();
+    G.loop((dt) => {
+      if (vuelve && G.t > vuelve) { vuelve = 0; mk.ponFrase(P.q); }
+      rot = (rot + sent * (62 + Math.min(ronda, 9) * 9) * dt + 360) % 360; disco.style.transform = `translate(${CXD - R}px,${CYD - R}px) rotate(${rot}deg)`;
+      if (!vuelo) return; vuelo.y -= 900 * dt; G.mueve(pluma, CXD - 16, vuelo.y);
+      if (vuelo.y > CYD + R - 14) return; vuelo = null;
+      const A = 360 / P.sec.length, local = (180 - rot + 720) % 360, sec = Math.floor(local / A), choca = clavadas.some((a) => Math.min(Math.abs(a - local), 360 - Math.abs(a - local)) < 9);
+      if (choca) { G.golpe(CXD - 40, CYD + R + 10, "¡Pluma contra pluma!"); }
+      else if (P.sec[sec] === d.ok) {
+        G.bien(1, CXD - 10, CYD + R + 6); clavadas.push(local); const c = document.createElement("i"); c.style.transform = `rotate(${local}deg) translateY(-${R + 12}px)`; disco.appendChild(c); n++;
+        mk.ponFrase(`Bien: <b>${escH(d.f.b)}</b>`, "v5ok"); vuelve = G.t + 1.1;
+        if (n % 5 === 0) { sent = -sent; monta(); G.texto("Disco nuevo", CXD - 50, CYD + R + 40); }
+      } else { G.mal(d.f, CXD - 20, CYD + R + 6); mk.ponFrase(`Se escribe <b>${escH(d.f.b)}</b>${P.sec.length === 3 ? `: es ${escH(d.ok)}` : ""}`, "v5mal"); vuelve = G.t + 2.4; }
+      if (!G.acabado) otra();
+    });
+  };
+
   return [
+    {
+      id: "disco2", nuevo: 4, color: true, f: "2026-12-12g", vidas: 3, alto: 430, n: "El disco: la pregunta cambia", mec: "Lanzar al blanco que gira", tema: "Tipo de palabra, b y v, g y j, la hache, ll e y, bien o mal escrita",
+      desc: "El disco de siempre, pero ya no pregunta solo si la palabra es aguda, llana o esdrújula. Cada cinco aciertos el disco se limpia y cambia de pregunta: con b o con v, si está bien o mal escrita, con g o con j, con hache o sin ella, con ll o con y. Los colores del disco son las respuestas de esa pregunta. Abajo sale la palabra: toca para lanzar la pluma cuando la respuesta correcta pase por abajo del disco. Si lanzas contra una pluma ya clavada, pierdes una vida. Cada pantalla gira un poco más rápido.",
+      partes: [["El disco", "Gira arriba y está partido en colores. Cada color es una respuesta."], ["La palabra de abajo", "La que tienes que resolver. A veces le falta una letra y a veces hay que decir de qué tipo es o si está bien escrita."], ["La pluma", "Toca la pantalla para lanzarla. Tiene que clavarse en el color de la respuesta correcta, que es el que en ese momento queda abajo del disco."], ["Las plumas clavadas", "Se quedan en el disco y estorban: si lanzas contra una, pierdes una vida."], ["La franja de arriba", "La pregunta de esta pantalla. Cada cinco aciertos cambia."]],
+      ej: "Pantalla 2, «¿Con b o con v?»: sale «_iaje». Esperas a que la mitad «v» quede abajo y lanzas.",
+      novedad: "Sale de El disco: la pregunta cambia cada cinco aciertos, y lleva pantalla, puntos y vidas dentro del juego.",
+      run: discoRun,
+    },
     {
       id: "tirasilabas4", nuevo: 4, color: true, f: "2026-12-12d", vidas: 3, alto: 400, n: "Sílabas en una frase: fuera del cuaderno", mec: "Tirachinas de izquierda a derecha, con física", tema: "Acentuar una palabra dentro de su frase",
       desc: "Como Tirachinas 7, con contexto: la franja de dentro del juego enseña una frase muy corta con un hueco, y la palabra que falta está abajo, partida en sílabas. Encima van la pantalla, los puntos y las tres vidas. Si la palabra lleva tilde, dale a su sílaba. Si no lleva, aquí no hay canasta: lanza la tilde fuera del cuaderno, por el margen derecho, por encima de los libros. Si fallas pierdes una vida, lees por qué y repites la misma palabra.",

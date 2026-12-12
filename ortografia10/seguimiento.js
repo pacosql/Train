@@ -20,6 +20,12 @@
 //         SIEMPRE la primera del panel, por encima de las entradas nuevas
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", ap: "Juegos: El disco", est: "revisa",
+    t: "El disco 4: la pregunta va cambiando",
+    d: "Cada cinco aciertos el disco se limpia y cambia de pregunta: tipo de palabra, b o v, bien o mal escrita, g o j, con hache o sin ella, ll o y. Lleva pantalla, puntos y vidas dentro del juego.",
+    url: "./?juegos=diana",
+  },
+  {
     f: "2026-12-12", ap: "Juegos: Marcianos", est: "revisa",
     t: "Marcianos 6 y 7: a tu ritmo y en picado",
     d: "Salen de Marcianos 5. En la 6 tocas debajo de la palabra y el lápiz dispara justo ahí, hay tres disparos a la vez, premio por rapidez y marco con pantalla, puntos y vidas. En la 7, además, las palabras se lanzan en picado: si está mal escrita le disparas y si está bien la esquivas.",

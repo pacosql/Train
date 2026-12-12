@@ -138,7 +138,7 @@ export const VIRALES = [
   ["Pac-Man", "1980", ["comefaltas"]],
   ["Puzzle Bobble y Bubble Shooter", "1994", ["burbujas3"]],
   ["2048 y Suika Game", "2014 y 2021", ["fusion"]],
-  ["Knife Hit", "2018", ["disco", "diana", "diana2"]],
+  ["Knife Hit", "2018", ["disco2", "disco", "diana", "diana2"]],
 ];
 
 // 25 versiones de Marcianos: [nombre, fondo, arma, enemigo, efecto al acertar, movimiento, colores de enemigo, color del texto, tinta]
