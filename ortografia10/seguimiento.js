@@ -36,10 +36,16 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 94, f: "2026-12-12", h: "15:31", ap: "Juegos: La pluma viajera", est: "revisa",
+    n: 95, f: "2026-12-12", h: "15:31", ap: "Juegos: La pluma viajera", est: "revisa",
     t: "La pluma viajera 2 a 6: cinco versiones de acción con disparo continuo",
     d: "La pluma dispara sola contra oleadas de faltas, que quedan corregidas al alcanzarlas. 2: todo son faltas. 3: hay palabras bien escritas que no se tocan. 4: una falta gigante cierra cada pantalla. 5: techo y suelo de libros, y gotas que caen. 6: vuelo en los dos sentidos para que las faltas no se lleven las palabras.",
     url: "./?juegos=ruta1",
+  },
+  {
+    n: 94, f: "2026-12-12", h: "15:24", ap: "App: marcador", est: "revisa",
+    t: "Seis remates del marcador que no repiten «Y eso»",
+    d: "Versiones 23 a 28, al final de la lista, con «gazapos»: las dos frases de abajo ya no empiezan igual.",
+    url: "app/?ir=marcador",
   },
   {
     n: 93, f: "2026-12-12", h: "14:59", ap: "Juegos: clásicos de arcade", est: "revisa",
@@ -72,7 +78,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=ruta1",
   },
   {
-    n: 88, f: "2026-12-12", h: "14:42", ap: "App: marcador", est: "revisa",
+    n: 88, f: "2026-12-12", h: "14:42", ap: "App: marcador", est: "revisado",
     t: "Siete palabras más del estilo de «gazapos» en el marcador",
     d: "Versiones 16 a 22, al final de la lista: «se te colarían 4 gazapos», patinazos, resbalones, tropiezos, lapsus, descuidos y borrones.",
     url: "app/?ir=marcador",
