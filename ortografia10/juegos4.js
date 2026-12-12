@@ -7,6 +7,7 @@
 // Como en la tanda anterior, se toma la mecánica de los juegos famosos, nunca
 // su nombre, sus personajes ni su aspecto.
 import { explicarTilde, quitarTildes } from "./silabas.js";
+import { FRASES_CORTAS } from "./frases4.js";
 
 const CSS = `
 .jz.t4 canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
@@ -24,7 +25,7 @@ const CSS = `
 @keyframes v5pop { 0% { transform: scale(1); } 30% { transform: scale(1.45); color: #ffe600; } 100% { transform: scale(1); } }
 .v5frase { min-height: 62px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px 12px; font-size: 18px; font-weight: 700; line-height: 1.25; border-top: 2px solid #000; border-bottom: 2px solid #000; }
 .v5frase div, .v5frase { text-wrap: balance; }
-.v5frase small { display: block; font-size: 12px; font-weight: 700; text-transform: none; }
+.v5frase small { display: block; font-size: inherit; font-weight: 700; }
 .v5frase mark { background: #ffe600; color: #000; padding: 0 4px; font-family: "P10", var(--sans); font-weight: 800; }
 .v5frase.v5ok mark { background: #fff; } .v5frase.v5mal mark { background: #fff; }
 .v5frase .v5exp { font-size: 13px; font-weight: 600; line-height: 1.25; }
@@ -41,6 +42,8 @@ const CSS = `
 .f5tope { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed #e02020; }
 .r6lad { position: absolute; height: 24px; border: 2px solid #111; font-weight: 700; font-size: 13px; line-height: 20px; text-align: center; white-space: nowrap; overflow: hidden; box-shadow: inset 0 -4px 0 rgba(0,0,0,.14); }
 .r6lad.r6duro { background-image: repeating-linear-gradient(45deg, rgba(0,0,0,.18) 0 4px, transparent 4px 8px) !important; }
+.r6lad.r6abc { font-family: "P10", var(--sans); font-weight: 800; letter-spacing: .12em; background-image: repeating-linear-gradient(transparent 0 5px, rgba(0,0,0,.1) 5px 6px) !important; }
+.r6lad.r6vel { background: #111 !important; color: #fff; font-size: 12px; }
 .r6pala { position: absolute; height: 14px; background: #3ddc84; border: 2px solid #111; border-radius: 7px !important; z-index: 3; transition: background .15s, width .2s; }
 .r6pala.r6mal { background: #ff5a5f; } .r6pala.r6bien { background: #b6ff3d; }
 .r6cap { position: absolute; padding: 4px 9px; border: 2px solid #111; background: #fff; font-weight: 800; font-size: 15px; z-index: 3; border-radius: 12px !important; white-space: nowrap; box-shadow: 1px 2px 0 rgba(0,0,0,.3); }
@@ -411,8 +414,8 @@ export function juegos4(K) {
   // jugador "avion", "pluma" o "pajarita"; marco: la frase, la pantalla y las vidas van dentro del marco del juego.
   const vueloRun = (modoV) => (G) => {
     const O = typeof modoV === "string" ? { ctrl: modoV === "pluma" ? "pulsado" : "aleteo", jugador: modoV === "pluma" ? "pluma" : "avion", tema: modoV === "pluma" ? "papel" : "dia", datos: "palabras", gotas: modoV === "pluma" } : modoV;
-    const frases = O.datos === "frases", noche = O.tema === "noche";
-    const { W, H } = G, pluma = O.ctrl === "pulsado", SUE = H - 22, bx = Math.round(W * 0.22), CW = 86, SEP = frases ? 380 : 290, POR = 4;
+    const ctx = O.datos === "contexto", frases = O.datos === "frases" || ctx, noche = O.tema === "noche";
+    const { W, H } = G, pluma = O.ctrl === "pulsado", SUE = H - 22, bx = Math.round(W * 0.22), CW = 86, SEP = ctx ? 310 : frases ? 380 : 290, POR = 4;
     G.z.classList.add("jcolor"); G.z.style.background = { papel: "#fff4d6", dia: "#dff3ff", tarde: "#ffe3cc", noche: "#1d2a55" }[O.tema]; G.ctl.innerHTML = ""; G.el.querySelector(".jregla").style.minHeight = "46px";
     // Marco: cabecera propia (pantalla, puntos, vidas) y sección de la frase, pegadas al campo.
     let cab = null, fraseHasta = 0; const mk = O.marco ? marcoJuego(G) : null; if (mk) cab = mk.cab;
@@ -428,7 +431,7 @@ export function juegos4(K) {
     let y = H * 0.42, vy = 0, empezado = false, pulsado = false, inmune = 0, cosas = [], sig = W + 60, hechas = 0, pantalla = 0, scroll = 0, gotas = [], estela = [];
     const fPar = (p) => ({ m: p.alt, b: p.w, p: regla(p.c) });
     const famDe = (k) => FAMS[(k - 1) % FAMS.length];
-    const gh = () => Math.max(104, 128 - pantalla * 3), vel = () => Math.min(150, (frases ? 84 : 92) + pantalla * 6);
+    const gh = () => Math.max(104, 128 - pantalla * 3), vel = () => Math.min(150, (frases && !ctx ? 84 : 92) + pantalla * 6);
     const aleta = () => { if (G.acabado) return; if (!empezado) { empezado = true; if (cab) pregunta(objetivo()); else G.regla(`Pantalla 1, ${famDe(1)[1]}: pasa por la palabra bien escrita`); } vy = -285; sonido(520, 0.04); };
     G.z.addEventListener("pointerdown", () => { pulsado = true; aleta(); }); G.z.addEventListener("pointerup", () => (pulsado = false)); G.z.addEventListener("pointercancel", () => (pulsado = false));
     G.teclas({ " ": aleta, ArrowUp: aleta });
@@ -436,7 +439,8 @@ export function juegos4(K) {
     const nuevaCol = (x) => {
       const nPant = Math.floor(nCols / POR) + 1; nCols++;
       let p = null, f = null;
-      if (frases) f = frase2(); else { p = parDe(famDe(nPant)[0]); for (let q = 0; q < 40 && Math.max(p.w.length, p.alt.length) > 9; q++) p = parDe(famDe(nPant)[0]); }
+      if (ctx) { const l = FRASES_CORTAS[famDe(nPant)[0]] || FRASES_CORTAS.BV; let e = pick(l); for (let q = 0; q < 30 && cosas.some((o) => o.f && o.f.o[0] === e[1]); q++) e = pick(l); f = { q: e[0], o: [e[1], e[2]], a: 0, x: "" }; }
+      else if (frases) f = frase2(); else { p = parDe(famDe(nPant)[0]); for (let q = 0; q < 40 && Math.max(p.w.length, p.alt.length) > 9; q++) p = parDe(famDe(nPant)[0]); }
       const t1 = frases ? f.o[f.a] : p.w, t2 = frases ? f.o[1 - f.a] : p.alt;
       const g = gh(), libre = SUE - 2 * g - 44, a = 14 + rnd(Math.max(1, libre * 0.45)), b = a + g + 30 + rnd(Math.max(1, libre - a - 14));
       const arriba = rnd(2) === 0;
@@ -480,7 +484,7 @@ export function juegos4(K) {
         if (o.t === "cartel") {
           c.fillStyle = "#8a5a2b"; c.fillRect(o.x + 52, SUE - 40, 8, 40); c.strokeStyle = B; c.lineWidth = 2; c.strokeRect(o.x + 52, SUE - 40, 8, 40);
           c.fillStyle = "#ffe600"; c.fillRect(o.x + 4, SUE - 84, 104, 46); c.strokeRect(o.x + 4, SUE - 84, 104, 46);
-          c.fillStyle = B; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `800 15px "P10", system-ui, sans-serif`; c.fillText(`Pantalla ${o.n}`, o.x + 56, SUE - 68); c.font = `700 11px system-ui, sans-serif`; c.fillText(frases ? "frases" : famDe(o.n)[1], o.x + 56, SUE - 50);
+          c.fillStyle = B; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `800 15px "P10", system-ui, sans-serif`; c.fillText(`Pantalla ${o.n}`, o.x + 56, SUE - 68); c.font = `700 11px system-ui, sans-serif`; c.fillText(frases && !ctx ? "frases" : famDe(o.n)[1], o.x + 56, SUE - 50);
         } else {
           const [h1, h2] = o.hs; solido(o, -4, h1.y, 0); solido(o, h1.y + o.g, h2.y, 1); solido(o, h2.y + o.g, SUE, 2); nota(o, h1); nota(o, h2);
         }
@@ -662,12 +666,14 @@ export function juegos4(K) {
   const rompeRun = (modo) => (G) => {
     const { W, H, z } = G, PY = H - 24, mk = marcoJuego(G, 58), COL = ["#ffe600", "#58c7ff", "#ff9ecb", "#9dff6a", "#ffb14a", "#c9a7ff"], FAMR = [["BV", "b y v"], ["H", "la hache"], ["GJ", "g y j"], ["LLY", "ll e y"]];
     z.classList.add("jcolor", "f-folio"); G.ctl.innerHTML = "";
-    let PW = 84, px = W / 2, vx = 0, vy = 0, bx = 0, by = 0, lads = [], caps = [], muro = 0, pegada = 1, largo = 0, lento = 0, hold = 0;
+    let PW = 84, px = W / 2, vx = 0, vy = 0, bx = 0, by = 0, lads = [], caps = [], muro = 0, pegada = 1, largo = 0, lento = 0, rapido = 0, hold = 0, objetivo = null, usadas = new Set();
+    const conFrase = modo === "frase";
+    const fraseDe = (c, resuelta) => escH(c.q).replace("___", resuelta ? `<b>${escH(c.f.b)}</b>` : `<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>`);
     const el = (cls, txt = "") => { const s = document.createElement("div"); s.className = cls; s.textContent = txt; z.appendChild(s); return s; };
     const pon = (s, x, y) => { s.x = x; s.y = y; s.style.transform = `translate(${x}px,${y}px)`; };
     const pala = el("r6pala"), bola = el("jsp c-bola");
     const luz = (cls) => { pala.classList.remove("r6mal", "r6bien"); void pala.offsetWidth; pala.classList.add(cls); setTimeout(() => pala.classList.remove(cls), 450); };
-    const pregunta = () => { mk.ponFrase(`<small>Muro ${muro}: ${FAMR[(muro - 1) % FAMR.length][1]}</small>${modo === "dos" ? "Rompe y coge la palabra bien escrita" : "Coge la que está bien y esquiva la que está mal"}`); hold = 0; };
+    const pregunta = () => { hold = 0; if (conFrase) { objetivo = null; return mk.ponFrase(`<small>Muro ${muro}: ${FAMR[(muro - 1) % FAMR.length][1]}</small>Rompe un ladrillo con letras`); } mk.ponFrase(`<small>Muro ${muro}: ${FAMR[(muro - 1) % FAMR.length][1]}</small>${modo === "dos" ? "Rompe y coge la palabra bien escrita" : "Coge la que está bien y esquiva la que está mal"}`); };
     const levanta = () => {
       muro++; mk.ponPantalla(muro); const fam = FAMR[(muro - 1) % FAMR.length][0], U = (W - 12) / 6, filas = Math.min(7, 4 + Math.floor(muro / 2)); let k = 0;
       for (let f = 0; f < filas; f++) {
@@ -677,11 +683,15 @@ export function juegos4(K) {
         for (const u of orden) {
           const w = Math.abs(u) * U - 4, s = el("r6lad"); s.style.width = w + "px"; s.style.background = COL[k++ % COL.length]; s.w = w; s.h = 24; pon(s, x + 2, 8 + f * 28);
           const l = { s, hp: 1 };
-          if (u < 0) { if (modo === "dos") { let d = hu(fam); for (let q = 0; q < 40 && (d.w.length > 9 || lads.some((o) => o.d && o.d.w === d.w)); q++) d = hu(fam); l.d = d; s.innerHTML = `${escH(d.pre)}<span class="jgap">_</span>${escH(d.post)}`; } else { let d = bm(fam); for (let q = 0; q < 40 && d.txt.length > 9; q++) d = bm(fam); l.b = d; s.textContent = "?"; } }
+          if (u < 0) { if (modo === "dos") { let d = hu(fam); for (let q = 0; q < 40 && (d.w.length > 9 || lads.some((o) => o.d && o.d.w === d.w)); q++) d = hu(fam); l.d = d; s.innerHTML = `${escH(d.pre)}<span class="jgap">_</span>${escH(d.post)}`; } else if (conFrase) { let e = pick(FRASES_CORTAS[fam]); for (let q = 0; q < 40 && usadas.has(e[1]); q++) e = pick(FRASES_CORTAS[fam]); usadas.add(e[1]); if (usadas.size > 14) usadas.clear(); l.fr = e; s.textContent = "abc"; s.classList.add("r6abc"); } else { let d = bm(fam); for (let q = 0; q < 40 && d.txt.length > 9; q++) d = bm(fam); l.b = d; s.textContent = "?"; } }
+          else if (conFrase && u === 2 && !lads.some((o) => o.vel === "rapida")) { l.vel = "rapida"; s.textContent = "Rápido"; s.classList.add("r6vel"); }
+          else if (conFrase && u === 2 && !lads.some((o) => o.vel === "lenta")) { l.vel = "lenta"; s.textContent = "Lento"; s.classList.add("r6vel"); }
           else if (muro >= 2 && rnd(4) === 0) { l.hp = 2; s.classList.add("r6duro"); }
           lads.push(l); x += Math.abs(u) * U;
         }
       }
+      // que en cada muro haya siempre un «Rápido» y un «Lento»
+      if (conFrase) for (const [v, t] of [["rapida", "Rápido"], ["lenta", "Lento"]]) if (!lads.some((o) => o.vel === v)) { const o = pick(lads.filter((q) => !q.fr && !q.vel && q.hp === 1)); if (o) { o.vel = v; o.s.textContent = t; o.s.classList.add("r6vel"); } }
       pregunta();
     };
     const mueve = (e) => { px = clamp(G.xy(e).x, PW / 2, W - PW / 2); };
@@ -691,16 +701,20 @@ export function juegos4(K) {
       const s = l.s, cxm = clamp(s.x + s.w / 2, 70, W - 70);
       if (l.d && caps.length < 4) { const d = l.d, mala = d.pre + d.ops.find((o) => o !== d.ok) + d.post, izq = Math.random() < 0.5; [[d.w, true], [mala, false]].forEach(([t, bien], i) => { const c = el("r6cap", t); c.bien = bien; c.f = { m: mala, b: d.w, p: regla(d.c) }; c.w = c.offsetWidth; pon(c, clamp(cxm + ((i === 0) === izq ? -1 : 1) * 62 - c.w / 2, 2, W - c.w - 2), s.y + 20); caps.push(c); }); }
       else if (l.b) { const d = l.b, c = el("r6cap", d.txt); c.bien = d.bien; c.sola = true; c.f = fBM(d); c.w = c.offsetWidth; pon(c, clamp(cxm - c.w / 2, 2, W - c.w - 2), s.y + 20); caps.push(c); }
-      else if (!l.d && rnd(7) === 0 && !caps.some((c) => c.pot)) { const tipo = pick(["larga", "lenta"]), c = el("r6cap r6pot", tipo === "larga" ? "Base larga" : "Bola lenta"); c.pot = tipo; c.w = c.offsetWidth; pon(c, clamp(cxm - c.w / 2, 2, W - c.w - 2), s.y + 20); caps.push(c); }
+      else if (l.fr) { const [q, ok, mal] = l.fr, bien = Math.random() < 0.5, c = el("r6cap", bien ? ok : mal); c.bien = bien; c.sola = true; c.q = q; c.f = { m: mal, b: ok, p: "" }; c.w = c.offsetWidth; pon(c, clamp(cxm - c.w / 2, 2, W - c.w - 2), s.y + 20); caps.push(c); }
+      else if (l.vel) { const c = el("r6cap r6pot", l.vel === "rapida" ? "Rápido" : "Lento"); c.pot = l.vel; c.w = c.offsetWidth; pon(c, clamp(cxm - c.w / 2, 2, W - c.w - 2), s.y + 20); caps.push(c); }
+      else if (!l.d && !conFrase && rnd(7) === 0 && !caps.some((c) => c.pot)) { const tipo = pick(["larga", "lenta"]), c = el("r6cap r6pot", tipo === "larga" ? "Base larga" : "Bola lenta"); c.pot = tipo; c.w = c.offsetWidth; pon(c, clamp(cxm - c.w / 2, 2, W - c.w - 2), s.y + 20); caps.push(c); }
     };
     levanta();
     G.loop((dt) => {
       if (hold && G.t > hold) pregunta();
-      if (largo > 0) { largo -= dt; if (largo <= 0) PW = 84; } if (lento > 0) lento -= dt;
+      if (largo > 0) { largo -= dt; if (largo <= 0) PW = 84; } if (lento > 0) lento -= dt; if (rapido > 0) rapido -= dt;
+      // La franja enseña la frase de la palabra que está más cerca de la base.
+      if (conFrase && !hold) { const o = caps.filter((c) => c.q).sort((a, b) => b.y - a.y)[0] || null; if (o !== objetivo) { objetivo = o; if (o) mk.ponFrase(fraseDe(o)); else pregunta(); } }
       pala.style.width = PW + "px"; px = clamp(px, PW / 2, W - PW / 2); pon(pala, px - PW / 2, PY);
       if (pegada > 0) { pegada -= dt; bx = px - 7; by = PY - 16; pon(bola, bx, by); if (pegada <= 0) { const v = 205 + muro * 16; vx = (Math.random() < 0.5 ? -1 : 1) * v * 0.55; vy = -v * 0.84; } }
       else {
-        const fr = lento > 0 ? 0.6 : 1; let x = bx + vx * dt * fr, y = by + vy * dt * fr;
+        const fr = lento > 0 ? 0.6 : rapido > 0 ? 1.4 : 1; let x = bx + vx * dt * fr, y = by + vy * dt * fr;
         if (x < 0) { x = 0; vx = Math.abs(vx); } if (x > W - 14) { x = W - 14; vx = -Math.abs(vx); } if (y < 0) { y = 0; vy = Math.abs(vy); }
         if (vy > 0 && y + 14 >= PY && y + 14 <= PY + 18 && x + 7 > px - PW / 2 - 6 && x + 7 < px + PW / 2 + 6) { const v = Math.hypot(vx, vy), r = clamp((x + 7 - px) / (PW / 2), -1, 1) * 1.05; vx = v * Math.sin(r); vy = -v * Math.cos(r); y = PY - 14; sonido(330, 0.04); }
         for (const l of lads) {
@@ -717,10 +731,10 @@ export function juegos4(K) {
         const coge = c.y + 26 >= PY && c.y < PY + 14 && c.x + c.w > px - PW / 2 && c.x < px + PW / 2;
         if (coge) {
           fuera();
-          if (c.pot) { if (c.pot === "larga") { PW = 130; largo = 12; } else lento = 10; G.texto(c.pot === "larga" ? "Base larga" : "Bola lenta", px - 40, PY - 40); sonido(880, 0.12); luz("r6bien"); continue; }
-          if (c.bien) { G.bien(2, px - 10, PY - 40); luz("r6bien"); mk.ponFrase(`Bien: <b>${escH(c.f.b)}</b>`, "v5ok"); hold = G.t + 1.2; if (!c.sola) { const o = caps.find((q) => q.f === undefined ? false : q.f.b === c.f.b && !q.bien); if (o) { caps.splice(caps.indexOf(o), 1); o.remove(); } } }
-          else { luz("r6mal"); G.mal(c.f, px - 10, PY - 40); mk.ponFrase(`<div class="v5exp">Cogiste <s>${escH(c.f.m)}</s>: se escribe <b>${escH(c.f.b)}</b>. ${escH(c.f.p).slice(0, 110).replace(/^./, (ch) => ch.toUpperCase())}</div>`, "v5mal"); hold = G.t + 3; if (G.acabado) return; }
-        } else if (c.y > H) { fuera(); if (c.sola && !c.bien) { G.bien(1, c.x, H - 60); mk.ponFrase(`Bien esquivada: se escribe <b>${escH(c.f.b)}</b>`, "v5ok"); hold = G.t + 1.4; } }
+          if (c.pot) { if (c.pot === "larga") { PW = 130; largo = 12; } else if (c.pot === "rapida") { rapido = 12; lento = 0; } else { lento = 12; rapido = 0; } G.texto({ larga: "Base larga", lenta: conFrase ? "Lento, 12 segundos" : "Bola lenta", rapida: "Rápido: puntos dobles" }[c.pot], clamp(px - 70, 4, W - 170), PY - 40); sonido(880, 0.12); luz("r6bien"); continue; }
+          if (c.bien) { G.bien(rapido > 0 ? 4 : 2, px - 10, PY - 40); luz("r6bien"); mk.ponFrase(c.q ? fraseDe(c, true) : `Bien: <b>${escH(c.f.b)}</b>`, "v5ok"); hold = G.t + 1.2; if (!c.sola) { const o = caps.find((q) => q.f === undefined ? false : q.f.b === c.f.b && !q.bien); if (o) { caps.splice(caps.indexOf(o), 1); o.remove(); } } }
+          else { luz("r6mal"); G.mal(c.f, px - 10, PY - 40); mk.ponFrase(c.q ? `<small>Cogiste <s>${escH(c.f.m)}</s></small>${fraseDe(c, true)}` : `<div class="v5exp">Cogiste <s>${escH(c.f.m)}</s>: se escribe <b>${escH(c.f.b)}</b>. ${escH(c.f.p).slice(0, 110).replace(/^./, (ch) => ch.toUpperCase())}</div>`, "v5mal"); hold = G.t + 3; if (G.acabado) return; }
+        } else if (c.y > H) { fuera(); if (c.sola && !c.bien) { G.bien(rapido > 0 ? 2 : 1, c.x, H - 60); mk.ponFrase(c.q ? `<small>Bien esquivada</small>${fraseDe(c, true)}` : `Bien esquivada: se escribe <b>${escH(c.f.b)}</b>`, "v5ok"); hold = G.t + 1.4; } }
       }
       if (!lads.length && !G.acabado) { G.puntos += 5; G.hud(); G.texto("¡Muro roto! +5", W / 2 - 70, H / 2, "jtgrande"); G.nivel++; levanta(); pegada = 0.9; }
     });
@@ -934,6 +948,13 @@ export function juegos4(K) {
       },
     },
     {
+      id: "rompemuros4", nuevo: 4, color: true, f: "2026-12-12d", vidas: 3, alto: 440, n: "Coger o esquivar, con frase", mec: "Base, bola y muro de ladrillos", tema: "b y v, la hache, g y j, ll e y: bien o mal escrita, con su frase",
+      desc: "Rompemuros 3 mejorado. Los ladrillos que llevan palabra se reconocen por las letras «abc». Al romper uno cae una palabra, bien o mal escrita, y la franja de dentro del juego enseña una frase muy corta que le da contexto, con el hueco donde va. Si está bien escrita, cógela con la base: dos puntos. Si está mal, esquívala: un punto. Pierdes una vida si coges una palabra mal escrita o si se te escapa la bola; dejar caer una bien escrita no quita nada, pero no da puntos. En cada muro hay dos ladrillos negros, «Rápido» y «Lento»: al romperlos cae su ficha y tú decides si cogerla. «Rápido» acelera la bola doce segundos y dobla los puntos; «Lento» la frena doce segundos.",
+      ej: "Cae «biaje» y la franja dice «Hicimos un ___ a Barcelona.»: te apartas. Si hubiera caído «viaje», la coges.",
+      novedad: "Sale de Rompemuros 3: frase corta de contexto en la franja, «abc» en lugar del signo de interrogación, y ladrillos «Rápido» y «Lento» que tú decides coger.",
+      run: rompeRun("frase"),
+    },
+    {
       id: "rompemuros3", nuevo: 4, color: true, f: "2026-12-12c", vidas: 3, alto: 440, n: "Coger o esquivar", mec: "Base, bola y muro de ladrillos", tema: "b y v, g y j, ll e y, la hache: bien o mal escrita",
       desc: "El mismo muro de Rompemuros 2, con otra decisión: de cada ladrillo grande cae una sola palabra, que puede estar bien o mal escrita. Si está bien, cógela con la base: dos puntos. Si está mal, esquívala: un punto. Si coges una mal escrita, la base se pone roja y pierdes una vida. Si dejas caer una bien escrita, no pasa nada, pero no ganas puntos.",
       ej: "Rompes un ladrillo y cae «haver»: te apartas y la dejas caer. Luego cae «hierba»: la coges.",
@@ -988,6 +1009,13 @@ export function juegos4(K) {
       ej: "Oleada 1, la hache: tocas «aver» y el lápiz dispara en diagonal sin moverse de su refugio tras la regla.",
       novedad: "El disparo ya no mueve el lápiz (antes se iba debajo de la palabra y te podían dar), el lápiz no comparte color con las palabras y hay una goma que cae para limpiar borrones.",
       run: marcianosRun(false),
+    },
+    {
+      id: "vuelo9", nuevo: 4, color: true, f: "2026-12-12f", vidas: 3, alto: 420, n: "Avión de papel, con frase de contexto", mec: "Vuelo entre columnas, por pantallas", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
+      desc: "Vuelo 8 con contexto: la franja ya no pregunta «¿Cuál está bien escrita?», sino que enseña una frase muy corta con un hueco, y en la columna están las dos formas de la palabra que falta. Las frases son de tres a cinco palabras para leerlas de un vistazo sin perder el ritmo. Al pasar, la frase se completa en verde o en rojo. Toda la franja va en un solo tamaño de letra.",
+      ej: "Franja: «Sale ___ de la chimenea.». En la columna, «humo» y «umo»: pasas por «humo».",
+      novedad: "Sale de Vuelo 8: frase corta de contexto en la franja en lugar de la pregunta, y un solo tamaño de letra.",
+      run: vueloRun({ ctrl: "aleteo", jugador: "avion", tema: "dia", datos: "contexto", marco: true }),
     },
     {
       id: "vuelo8", nuevo: 4, color: true, f: "2026-12-12e", vidas: 3, alto: 420, n: "Avión de papel, con franja", mec: "Vuelo entre columnas, por pantallas", tema: "Bien o mal escrita, regla a regla",
