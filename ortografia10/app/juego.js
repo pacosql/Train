@@ -423,7 +423,87 @@ function sparkline(vals) {
   const [li, lv] = pts[pts.length - 1];
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Evolución de tu nota en los últimos 14 días"><path d="${d}" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(li).toFixed(1)}" cy="${Y(lv).toFixed(1)}" r="3" fill="#000"/></svg>`;
 }
-function scorecard(enlace = true) {
+// ------------------------------------------------------------ versiones del marcador (2026-12-12)
+// Paco quiere comparar varias maquetaciones del cuadro de la portada. Cada versión pinta los
+// mismos cuatro datos: nota, racha, faltas en dos folios y faltas en diez mensajes de texto.
+const MARCADORES = [
+  ["a", "Actual", "La que hay ahora en la portada."],
+  ["b", "Cifras grandes", "Solo dos tamaños: la cifra grande y una línea debajo."],
+  ["c", "Frases", "Un solo tamaño de letra; en negrita solo las cifras."],
+  ["d", "Tabla", "Una fila por dato, con la cifra a la derecha."],
+  ["e", "Nota protagonista", "La nota en grande y los otros tres datos al lado."],
+  ["f", "Cuatro cifras", "Rótulo arriba y cifra muy grande, sin texto debajo."],
+];
+function marcadorDatos() {
+  const { global } = notas(), ra = racha();
+  const rec = RESP.slice(-100), okRec = rec.filter((x) => x.acierto).length;
+  const tasa = rec.length >= 10 ? (1 - okRec / rec.length) * 6 / 100 : null;
+  const ev = evolucion(14), hace7 = ev[ev.length - 8];
+  // Dos folios: unas 600 palabras. Diez mensajes de texto: unas 300 palabras (30 por mensaje).
+  return { nota: global, dif: global != null && hace7 != null ? global - hace7 : null, racha: ra, fx: tasa == null ? null : Math.round(tasa * 600), fm: tasa == null ? null : Math.round(tasa * 300) };
+}
+function marcadorHTML(v, d) {
+  const f1 = (x) => x.toFixed(1).replace(".", ",");
+  const nota = d.nota == null ? "—" : f2(d.nota);
+  const tend = d.dif == null ? "" : Math.abs(d.dif) < 0.05 ? "Igual que hace una semana" : `${d.dif > 0 ? "Sube" : "Baja"} ${f1(Math.abs(d.dif))}`;
+  const faltas = (n) => (n == null ? "—" : `${n} ${n === 1 ? "falta" : "faltas"}`);
+  const dias = `${d.racha} ${d.racha === 1 ? "día" : "días"}`, seg = d.racha === 1 ? "seguido" : "seguidos";
+  const pFx = d.fx == null ? "" : d.fx > 2 ? "Y eso quita puntos." : "Con dos o menos no restan.";
+  const pFm = d.fm == null ? "" : d.fm > 0 ? "Y eso dice mucho de ti." : "Y eso habla bien de ti.";
+  const n = (x) => (x == null ? "—" : String(x));
+  if (v === "b") return `<section class="mk mk-b">
+      <div><b>${nota}</b><span>Tu nota a día de hoy.${tend ? ` ${tend}.` : ""}</span></div>
+      <div><b>${d.racha}</b><span>${d.racha === 1 ? "Día seguido" : "Días seguidos"}.</span></div>
+      <div><b>${n(d.fx)}</b><span>${d.fx === 1 ? "Falta" : "Faltas"} en un examen de dos folios. ${pFx}</span></div>
+      <div><b>${n(d.fm)}</b><span>${d.fm === 1 ? "Falta" : "Faltas"} en diez mensajes de texto. ${pFm}</span></div>
+    </section>`;
+  if (v === "c") return `<section class="mk mk-c">
+      <p>Tu nota a día de hoy es <b>${nota}</b>.${tend ? ` ${tend} esta semana.` : ""}</p>
+      <p>Llevas <b>${dias}</b> ${seg}.</p>
+      <p>En un examen de dos folios, hoy cometerías <b>${faltas(d.fx)}</b>. ${pFx}</p>
+      <p>En diez mensajes de texto cometerías <b>${faltas(d.fm)}</b>. ${pFm}</p>
+    </section>`;
+  if (v === "d") return `<section class="mk mk-d">
+      <div><span>Tu nota a día de hoy</span><b>${nota}</b></div>
+      <div><span>Días seguidos</span><b>${d.racha}</b></div>
+      <div><span>Faltas en un examen de dos folios</span><b>${n(d.fx)}</b></div>
+      <div><span>Faltas en diez mensajes de texto</span><b>${n(d.fm)}</b></div>
+    </section>`;
+  if (v === "e") return `<section class="mk mk-e">
+      <div class="mk-e1"><span>Tu nota a día de hoy</span><b>${nota}</b><span>${tend ? `${tend}.` : ""}</span></div>
+      <div class="mk-e2">
+        <p><b>${d.racha}</b> ${d.racha === 1 ? "día seguido" : "días seguidos"}</p>
+        <p><b>${n(d.fx)}</b> ${d.fx === 1 ? "falta" : "faltas"} en dos folios de examen</p>
+        <p><b>${n(d.fm)}</b> ${d.fm === 1 ? "falta" : "faltas"} en diez mensajes de texto</p>
+      </div>
+    </section>`;
+  return `<section class="mk mk-f">
+      <div><span>Tu nota a día de hoy</span><b>${nota}</b></div>
+      <div><span>Días seguidos</span><b>${d.racha}</b></div>
+      <div><span>En un examen de dos folios, hoy cometerías</span><b>${faltas(d.fx)}</b></div>
+      <div><span>En diez mensajes de texto cometerías</span><b>${faltas(d.fm)}</b></div>
+    </section>`;
+}
+const marcadorElegido = () => { const v = ls.get("marcador", "a"); return MARCADORES.some((m) => m[0] === v) ? v : "a"; };
+const enlacesMarcador = () => `<p class="ver-prog"><a href="#" class="sc-a sc-mini" data-sc="versiones">Ver versiones de este cuadro</a><a href="#" class="sc-a" data-sc="progreso">Ver tu progreso</a></p>`;
+function versionesMarcador() {
+  pararReloj(); scrollTo(0, 0);
+  const ej = { nota: 7.58, dif: 0.5, racha: 7, fx: 8, fm: 4 }, el = marcadorElegido();
+  $main.innerHTML = `<button class="volver" id="vol">← Menú</button>
+    <h2>Versiones del marcador</h2>
+    <p class="sub">La primera lleva tus datos; las demás, datos de ejemplo. Elige la que más te guste y la verás en la portada con tus datos.</p>
+    ${MARCADORES.map(([id, nom, des], i) => `<div class="mk-caja">
+      <h3>Versión ${i + 1}. ${nom}</h3>
+      <p class="sub">${des}</p>
+      ${id === "a" ? scorecard(false, true) : marcadorHTML(id, ej)}
+      <p class="mk-usar">${id === el ? "<b>Es la que está en la portada.</b>" : `<a href="#" class="sc-a" data-usar="${id}">Usar esta en la portada</a>`}</p>
+    </div>`).join("")}`;
+  $main.querySelector("#vol").onclick = menu;
+  $main.querySelectorAll("[data-usar]").forEach((a) => a.onclick = (e) => { e.preventDefault(); ls.set("marcador", a.dataset.usar); menu(); });
+  $main.querySelectorAll("[data-sc]").forEach((a) => a.onclick = (e) => e.preventDefault());
+}
+function scorecard(enlace = true, actual = false) {
+  if (!actual && marcadorElegido() !== "a") return marcadorHTML(marcadorElegido(), marcadorDatos()) + (enlace ? enlacesMarcador() : "");
   const { global } = notas(), r = retoHecho(), ra = racha();
   const nRetos = Object.keys(ls.get("retos." + U.id, {})).length;
   const notaReto = r ? (10 * r.aciertos) / r.total : null;
@@ -442,7 +522,7 @@ function scorecard(enlace = true) {
       ${celda("En un examen de dos folios, hoy cometerías", fx == null ? "—" : `${fx} ${fx === 1 ? "falta" : "faltas"}`, fx == null ? "Juega para calcularlo." : fx > 2 ? "Y eso quita puntos." : "Con dos o menos no restan.")}
       ${celda("Racha de días seguidos", String(ra), ra ? (ra === 1 ? "Un día jugando." : `${ra} días jugando.`) : "Juega hoy para empezar.")}
     </section>
-    ${enlace ? `<p class="ver-prog"><a href="#" class="sc-a" data-sc="progreso">Ver tu progreso</a></p>` : ""}`;
+    ${enlace ? enlacesMarcador() : ""}`;
 }
 function menu() {
   pararReloj(); scrollTo(0, 0);
@@ -463,7 +543,7 @@ function menu() {
     </figure>
     <p class="lema"><b>Ortografía10</b> rinde homenaje a quienes escriben bien en español.</p>`;
   $main.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ({ reto: retoIntro, compartir: () => resultadoReto(r), practicar: () => practicar(), fichas: () => fichas(), reels })[b.dataset.ir]());
-  $main.querySelectorAll(".sc-a").forEach((a) => a.onclick = (e) => { e.preventDefault(); ({ jugar: retoIntro, compartir: () => resultadoReto(r), progreso })[a.dataset.sc](); });
+  $main.querySelectorAll(".sc-a").forEach((a) => a.onclick = (e) => { e.preventDefault(); ({ jugar: retoIntro, compartir: () => resultadoReto(r), progreso, versiones: versionesMarcador })[a.dataset.sc](); });
 }
 
 // ------------------------------------------------------------ pantalla: progreso
@@ -479,6 +559,7 @@ function progreso() {
       <dt>Reto del día</dt><dd>Tus aciertos en el reto de hoy, sobre 10, y cuántos retos has completado.</dd>
       <dt>Tu nota a día de hoy</dt><dd>La media de tus áreas con al menos ${MIN} respuestas, sobre 10. La línea muestra cómo ha ido en los últimos 14 días y debajo ves si sube o baja respecto a hace una semana.</dd>
       <dt>En un examen de dos folios</dt><dd>Las faltas que cometerías hoy en un examen de universidad de dos folios (cuatro caras, unas 600 palabras), según tus últimas 100 respuestas. Se calcula como (1 − aciertos) × 6 faltas por cada 100 palabras: la app pregunta por palabras con trampa y un texto real tiene muchas fáciles. Con dos o menos no restan.</dd>
+      <dt>En diez mensajes de texto</dt><dd>Las faltas que cometerías hoy en diez mensajes de texto de unas 30 palabras cada uno, con el mismo cálculo que en el examen.</dd>
       <dt>Racha de días seguidos</dt><dd>Los días seguidos que has jugado, hasta hoy.</dd>
     </dl>
     <h3>Nota por área</h3>
@@ -886,7 +967,7 @@ try {
   vaciarCola();
   pintarYo();
   const q = new URLSearchParams(location.search);
-  if (U) { await cargarRespuestas(); menu(); if (q.get("ir") === "reto") retoIntro(); } else usuarios();
+  if (U) { await cargarRespuestas(); menu(); if (q.get("ir") === "reto") retoIntro(); if (q.get("ir") === "marcador") versionesMarcador(); } else usuarios();
   cargarUsuarios();
 } catch (e) {
   console.error(e);
