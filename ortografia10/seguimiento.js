@@ -38,6 +38,30 @@ export const SEGUIMIENTO = [
   },
   {
     n: 74, f: "2026-12-12", h: "13:58", ap: "Juegos", est: "revisado",
+  },
+  {
+    n: 78, f: "2026-12-12", h: "14:14", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    t: "Estados Unidos: los perfiles de menos de 13, sin funciones sociales",
+    r: "Decidido por delegación de Paco, con el criterio de que sea legal. Allí, el perfil de menos de 13 juega y guarda su progreso, pero no tiene amigos, búsqueda, mensajes ni foto, y en las clasificaciones sale con un nombre inventado. Así no hace falta el permiso verificado de los padres que exige su ley. Detalle en «Menores» (059).",
+  },
+  {
+    n: 77, f: "2026-12-12", h: "14:14", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    t: "La edad de los perfiles cambia según el país",
+    r: "Decidido por delegación de Paco. España e Italia, 14; Francia, 15; Reino Unido y Estados Unidos, 13; resto de la Unión Europea, 16; Brasil, Colombia y los demás, 18, la más exigente. La aplicación toma el país de la tienda. Detalle en «Menores» (059).",
+  },
+  {
+    n: 76, f: "2026-12-12", h: "14:14", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    t: "Tres tipos de perfil y cuenta propia desde la edad legal",
+    r: "Decidido por delegación de Paco. Perfiles de menor que aún no puede consentir, de menor que ya puede y de adulto. Quien tiene la edad legal de su país puede abrir su propia cuenta, como en Instagram; por debajo, su perfil lo crea un adulto. Detalle en «Menores» (059).",
+  },
+  {
+    n: 75, f: "2026-12-12", h: "14:01", ap: "Decisiones: Juegos", est: "revisa",
+    t: "La 034 reescrita: Competición y Entrenar en todos los juegos",
+    d: "La página de la decisión 034 explica ahora los dos modos para todos los juegos, con sugerencias: una sola unidad de puntuación, dos números («Tu mejor de hoy» y «A la primera»), colocación que cambia en cada intento, tarjeta para compartir, nombres y riesgos.",
+    url: "temas/vuelo.html",
+  },
+  {
+    n: 74, f: "2026-12-12", h: "13:58", ap: "Juegos", est: "revisa",
     t: "La lista de juegos enseña la hora de la última revisión",
     d: "Cada juego dice «Última revisión: 12 de diciembre, 13:58» y la lista se ordena por día y hora, con lo último arriba. Cada versión enseña también su hora.",
     url: "./?juegos=lista",
@@ -120,7 +144,7 @@ export const SEGUIMIENTO = [
   {
     n: 59, f: "2026-12-12", h: "12:53", ap: "Por decidir", est: "revisa", dec: "pendiente", area: "general",
     t: "Menores: quién puede jugar y qué puede hacer cada edad",
-    d: "Tabla por edad con lo que puede hacer cada una y su problema. Tu modelo de cuenta de Google o de Apple con varios perfiles, con sus condiciones. Si hay que preguntar la edad o basta con perfiles de niño y de adulto, amigos de otras cuentas, invitaciones con nombre y apellidos, sugerencias de amigos, foto, compartir, tiendas, anuncios y cómo lo hace Duolingo. Va unida a la 037 (Amigos) y a la 050 (Viralidad). Solo para leer: no se ha cambiado la aplicación.",
+    d: "El modelo está cerrado: cuenta de un adulto con perfiles, y cada perfil hace lo que su edad permite. Solo falta que des la dirección de correo para las denuncias. La página tiene la tabla por edad, lo decidido, lo que hay que tener hecho antes de publicar y los riesgos que quedan. Va unida a la 037 (Amigos) y a la 050 (Viralidad).",
     url: "temas/menores.html",
   },
   {
@@ -178,7 +202,7 @@ export const SEGUIMIENTO = [
   {
     n: 49, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", area: "viralidad",
     t: "Dos modos en toda la aplicación",
-    r: "Reto del día, igual para todos los usuarios, y aprendizaje adaptativo, que es tu nota global. Los juegos tendrán también su reto del día y se podrá elegir el adaptativo. Los detalles están por decidir en «Viralidad».",
+    r: "Reto del día, igual para todos los usuarios, y aprendizaje adaptativo, que es tu nota global. Todos los juegos tendrán los dos: Competición, donde todos ven lo mismo ese día y sale una puntuación que se comparte, y Entrenar, adaptado a tu nivel. Los detalles están por decidir en la 034 y en la 050.",
   },
   {
     n: 48, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
@@ -258,8 +282,8 @@ export const SEGUIMIENTO = [
   },
   {
     n: 34, f: "2026-12-12", h: "11:13", ap: "Para revisar", est: "revisa", dec: "pendiente", area: "juegos",
-    t: "Vuelo: cómo hacer que enganche y que todos jueguen a lo mismo",
-    d: "Por qué enganchaba el original, qué conviene subir (velocidad y dificultad de las palabras), la misma pista para todos frente a adaptarse al nivel, y cómo medir la progresión. Solo para leer y decidir: no se ha cambiado ningún juego.",
+    t: "Competición y Entrenar: los dos modos de todos los juegos",
+    d: "Antes hablaba solo de Vuelo; ahora vale para todos los juegos. Cómo se hace la partida del día igual para todos, qué puntuación se comparte y con qué tarjeta, cuántos intentos, clasificaciones, cómo se mide el nivel en Entrenar, nombres, riesgos y ocho preguntas para ti. Solo para leer y decidir: no se ha cambiado ningún juego.",
     url: "temas/vuelo.html",
   },
   {
