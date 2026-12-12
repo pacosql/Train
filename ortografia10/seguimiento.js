@@ -20,28 +20,31 @@
 //         SIEMPRE la primera del panel, por encima de las entradas nuevas
 export const SEGUIMIENTO = [
   {
-    f: "2026-12-12", ap: "Juegos: El disco", est: "revisa",
+    f: "2026-12-12", h: "11:02", ap: "Portada", est: "revisa",
+    t: "Todas las entradas del panel llevan hora",
+    d: "Faltaba la hora en las cuatro últimas entradas de juegos y había tres entradas vacías repetidas. Ya están corregidas, y a partir de ahora la hora se pone sola al publicar si alguna entrada llega sin ella.",
+    url: "./",
+  },
+  {
+    f: "2026-12-12", h: "11:01", ap: "Juegos: El disco", est: "revisa",
     t: "El disco 4: la pregunta va cambiando",
     d: "Cada cinco aciertos el disco se limpia y cambia de pregunta: tipo de palabra, b o v, bien o mal escrita, g o j, con hache o sin ella, ll o y. Lleva pantalla, puntos y vidas dentro del juego.",
     url: "./?juegos=diana",
   },
   {
-    f: "2026-12-12", ap: "Juegos: Marcianos", est: "revisa",
+    f: "2026-12-12", h: "10:57", ap: "Juegos: Marcianos", est: "revisa",
     t: "Marcianos 6 y 7: a tu ritmo y en picado",
     d: "Salen de Marcianos 5. En la 6 tocas debajo de la palabra y el lápiz dispara justo ahí, hay tres disparos a la vez, premio por rapidez y marco con pantalla, puntos y vidas. En la 7, además, las palabras se lanzan en picado: si está mal escrita le disparas y si está bien la esquivas.",
     url: "./?juegos=marcianos",
   },
   {
-    f: "2026-12-12", ap: "Juegos: Rompemuros", est: "revisa",
+    f: "2026-12-12", h: "10:54", ap: "Juegos: Rompemuros", est: "revisa",
     t: "Rompemuros 5: sin «Rápido» ni «Lento», la base crece al acertar",
     d: "Rompemuros 4 sin los ladrillos «Rápido» y «Lento». Solo caen palabras. La ayuda se gana acertando: cada acierto alarga un poco la base y coger una palabra mal escrita la devuelve a su tamaño. Rompemuros 4 sigue ahí para comparar.",
     url: "./?juegos=rompemuros",
   },
   {
-    f: "2026-12-12", ap: "Juegos: Tirachinas", est: "revisa",
-  },
-  {
-    f: "2026-12-12", h: "10:50", ap: "Portada", est: "revisa",
+    f: "2026-12-12", h: "10:50", ap: "Portada", est: "revisado",
     t: "Hora de cada cambio y orden por fecha y hora",
     d: "Cada entrada del panel muestra la hora de España a la que se publicó, y el panel se ordena con lo último arriba. «Tamaño de letra» sigue siempre la primera.",
     url: "./",
@@ -71,10 +74,7 @@ export const SEGUIMIENTO = [
     nota: "Propuesta: hacer los puntos 1, 2 y 3 juntos. Pendiente de que Paco lo apruebe.",
   },
   {
-    f: "2026-12-12", ap: "Juegos: Rompemuros", est: "revisado",
-  },
-  {
-    f: "2026-12-12", h: "10:40", ap: "Juegos: Rompemuros", est: "revisa",
+    f: "2026-12-12", h: "10:40", ap: "Juegos: Rompemuros", est: "revisado",
     t: "Rompemuros 4: frase de contexto y ladrillos «Rápido» y «Lento»",
     d: "Sale de Rompemuros 3. La franja enseña una frase muy corta con el hueco de la palabra que cae; los ladrillos con palabra llevan «abc»; «Rápido» y «Lento» son fichas que tú decides coger.",
     url: "./?juegos=rompemuros",
@@ -174,9 +174,6 @@ export const SEGUIMIENTO = [
     t: "Dos versiones nuevas en las que un fallo se puede recuperar",
     d: "«Encaja la letra: líneas» (completar las tres palabras hace línea y quita bloques) y «Encaja la letra: cada acierto limpia». Ponles nota del 1 al 5.",
     url: "./?juegos=coma",
-  },
-  {
-    f: "2026-12-12", h: "09:00", ap: "Juegos: Tirachinas", est: "revisado",
   },
   {
     f: "2026-12-12", h: "09:16", ap: "Portada", est: "revisado",

@@ -2355,7 +2355,8 @@ function seguimientoHTML() {
   const item = (x) => `<li><div class="seg-meta"><b>${esc(x.ap)}</b><span>${fechaLarga(x.f)}${x.h ? `, ${esc(x.h)}` : ""}</span></div><div class="seg-t">${esc(x.t)}</div>${x.d ? `<div class="seg-d">${esc(x.d)}</div>` : ""}${x.pasos ? `<ol class="seg-p">${x.pasos.map((y) => `<li>${esc(y)}</li>`).join("")}</ol>` : ""}${x.nota ? `<div class="seg-d">${esc(x.nota)}</div>` : ""}${x.url && x.est !== "revisado" ? `<a class="seg-a" href="${esc(x.url)}">Abrir para revisar</a>` : ""}</li>`;
   const clave = (x) => `${x.f} ${x.h || "99:99"}`; // sin hora: se trata como lo último de ese día
   const orden = (x, y) => (y.fijo ? 1 : 0) - (x.fijo ? 1 : 0) || (clave(x) < clave(y) ? 1 : clave(x) > clave(y) ? -1 : 0);
-  const pend = segDatos.filter((x) => x.est !== "revisado").sort(orden), hechas = segDatos.filter((x) => x.est === "revisado").sort(orden);
+  const validas = segDatos.filter((x) => x && x.t && x.f); // una entrada rota por una fusión no se pinta
+  const pend = validas.filter((x) => x.est !== "revisado").sort(orden), hechas = validas.filter((x) => x.est === "revisado").sort(orden);
   return `<aside class="seg" aria-label="Seguimiento">
     <div class="seg-h"><span>Seguimiento</span><button type="button" class="seg-r" id="segref">Refrescar</button></div>
     <div class="seg-s">Hecho, revisa${pend.length ? ` (${pend.length})` : ""}</div>
