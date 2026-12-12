@@ -6,8 +6,8 @@
 //    de escritorio (lápices, libros, reglas, gomas, tizas).
 // Como en la tanda anterior, se toma la mecánica de los juegos famosos, nunca
 // su nombre, sus personajes ni su aspecto.
-import { explicarTilde, quitarTildes } from "./silabas.js";
-import { FRASES_CORTAS } from "./frases4.js";
+import { explicarTilde, quitarTildes, analizar } from "./silabas.js";
+import { FRASES_CORTAS, FRASES_TILDE } from "./frases4.js";
 
 const CSS = `
 .jz.t4 canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
@@ -155,9 +155,22 @@ function tirachinas(G, M, K, cfg) {
   api.ancho = (t, tam, peso = 800) => { c.font = `${peso} ${tam}px "P10", system-ui, sans-serif`; return c.measureText(t).width; };
   const dibCuerpo = (b) => {
     const o = b.o10, w = o.w, h = o.h; c.save(); c.translate(b.position.x, b.position.y); c.rotate(b.angle); c.lineWidth = 2; c.strokeStyle = BORDE;
-    if (o.tipo === "libro") { rr(-w / 2, -h / 2, w, h, 3); c.fillStyle = o.color; c.fill(); c.stroke(); c.fillStyle = "#fff"; c.fillRect(-w / 2 + 5, h / 2 - 7, w - 7, 5); c.strokeRect(-w / 2 + 5, h / 2 - 7, w - 7, 5); c.fillStyle = "rgba(255,255,255,.55)"; c.fillRect(-w / 2 + 6, -h / 2 + 4, w * 0.4, 3); }
+    if (o.tipo === "libro") {
+      // Libro tumbado visto de canto: tapa de color, lomo curvo con dos nervios a la izquierda y el corte blanco de las hojas a la derecha.
+      rr(-w / 2, -h / 2, w, h, 3); c.fillStyle = o.color; c.fill(); c.stroke();
+      const hx = -w / 2 + 9, hw = w - 9; c.fillStyle = "#fff"; c.fillRect(hx, -h / 2 + 4, hw, h - 8); c.lineWidth = 1; c.strokeStyle = "#111";
+      for (let k = 1; k < 4; k++) { const yy = -h / 2 + 4 + ((h - 8) * k) / 4; c.beginPath(); c.moveTo(hx + 2, yy); c.lineTo(w / 2 - 1, yy); c.stroke(); }
+      c.lineWidth = 2; c.strokeStyle = BORDE; c.strokeRect(hx, -h / 2 + 4, hw, h - 8);
+      c.fillStyle = "rgba(0,0,0,.28)"; c.fillRect(-w / 2 + 3, -h / 2 + 1, 2, h - 2); c.fillRect(-w / 2 + 6, -h / 2 + 1, 1.5, h - 2);
+    }
     else if (o.tipo === "regla") { c.fillStyle = "#ffd84d"; c.fillRect(-w / 2, -h / 2, w, h); c.strokeRect(-w / 2, -h / 2, w, h); c.lineWidth = 1; const largo = Math.max(w, h), hor = w >= h; for (let k = 6; k < largo - 2; k += 6) { c.beginPath(); if (hor) { c.moveTo(-w / 2 + k, -h / 2); c.lineTo(-w / 2 + k, -h / 2 + (k % 30 === 0 ? h * 0.7 : h * 0.4)); } else { c.moveTo(-w / 2, -h / 2 + k); c.lineTo(-w / 2 + (k % 30 === 0 ? w * 0.7 : w * 0.4), -h / 2 + k); } c.stroke(); } }
-    else if (o.tipo === "goma") { rr(-w / 2, -h / 2, w, h, 4); c.fillStyle = "#58c7ff"; c.fill(); c.save(); c.clip(); c.fillStyle = "#ff9ecb"; c.fillRect(-w / 2, -h / 2, w / 2, h); c.restore(); rr(-w / 2, -h / 2, w, h, 4); c.stroke(); }
+    else if (o.tipo === "goma") {
+      // Goma de borrar de las de siempre: cuerpo rosa, faja de cartón azul en el centro con la palabra «goma» y una esquina gastada.
+      rr(-w / 2, -h / 2, w, h, 5); c.fillStyle = "#ff9ecb"; c.fill(); c.stroke();
+      c.fillStyle = "#fff"; c.beginPath(); c.moveTo(w / 2 - 9, -h / 2 + 1); c.lineTo(w / 2 - 1, -h / 2 + 1); c.lineTo(w / 2 - 1, -h / 2 + 9); c.closePath(); c.fill();
+      c.fillStyle = "#1f4fd8"; c.fillRect(-w / 2 + 5, -h / 2, w - 16, h); c.strokeRect(-w / 2 + 5, -h / 2, w - 16, h);
+      c.fillStyle = "#fff"; c.font = "800 10px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("goma", -3, 0.5);
+    }
     else if (o.tipo === "lapiz") { c.fillStyle = "#ffc914"; c.fillRect(-w / 2, -h / 2 + 10, w, h - 18); c.strokeRect(-w / 2, -h / 2 + 10, w, h - 18); c.fillStyle = "#ff9ecb"; c.fillRect(-w / 2, h / 2 - 8, w, 8); c.strokeRect(-w / 2, h / 2 - 8, w, 8); c.beginPath(); c.moveTo(-w / 2, -h / 2 + 10); c.lineTo(0, -h / 2); c.lineTo(w / 2, -h / 2 + 10); c.closePath(); c.fillStyle = "#f0d2a8"; c.fill(); c.stroke(); c.beginPath(); c.moveTo(-2, -h / 2 + 4); c.lineTo(0, -h / 2); c.lineTo(2, -h / 2 + 4); c.fillStyle = BORDE; c.fill(); }
     else if (o.tipo === "tiza") { rr(-w / 2, -h / 2, w, h, 5); c.fillStyle = o.color; c.fill(); c.stroke(); c.fillStyle = "rgba(255,255,255,.6)"; c.fillRect(-w / 2 + 5, -h / 2 + 4, w - 10, 3); }
     else if (o.tipo === "madera") { c.fillStyle = "#c99a5f"; c.fillRect(-w / 2, -h / 2, w, h); c.strokeRect(-w / 2, -h / 2, w, h); c.lineWidth = 1; c.strokeStyle = "#8a5a2b"; const hor = w >= h; for (let k = 1; k < 3; k++) { c.beginPath(); if (hor) { c.moveTo(-w / 2 + 4, -h / 2 + (h * k) / 3); c.lineTo(w / 2 - 4, -h / 2 + (h * k) / 3); } else { c.moveTo(-w / 2 + (w * k) / 3, -h / 2 + 4); c.lineTo(-w / 2 + (w * k) / 3, h / 2 - 4); } c.stroke(); } }
@@ -533,8 +546,9 @@ export function juegos4(K) {
   // fuera: cómo se dice «sin tilde». "goma": darle a la goma de la repisa. "margen": lanzar la tilde fuera, por la derecha.
   const silabasFrase = (fuera) => (G) => {
     conFisica(G, (M) => {
-      let mk = null, d, sil = [], hecha = false, n = 0, intentos = 0, gx = 0, gy = 0;
-      const marcada = (txt, cls = "") => { if (!d.s) return `¿Lleva tilde <mark>${escH(txt)}</mark>?`; return `${escH(d.s.slice(0, d.i))}<mark>${escH(txt)}</mark>${escH(d.s.slice(d.i + d.w.length))}`; };
+      let mk = null, d, sil = [], hecha = false, n = 0, intentos = 0, gx = 0, gy = 0; const hechas = new Set();
+      // La palabra va en hueco: solo se ve, en sílabas, en el campo. Cuando se acierta, la frase se completa.
+      const marcada = (txt) => escH(d.s).replace("___", txt ? `<mark>${escH(txt)}</mark>` : `<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>`);
       const juzga = (api, k, x, y) => {
         if (hecha) return; hecha = true; api.finTiro(); api.bloquea();
         const lleva = d.a.conTilde, ok = lleva ? k === d.a.tonica : k === -1;
@@ -555,11 +569,11 @@ export function juegos4(K) {
         api.limpia(); hecha = false; const { W, SUE, sx } = api;
         const maxSil = W < 430 ? 3 : 4;
         if (!misma) {
-          n++; intentos = 0; const conT = Math.random() < 0.62; const f = frasePalabra(conT, maxSil);
-          d = f ? { w: f.w, a: f.a, s: f.s, i: f.i } : (() => { const x = palabra(conT, maxSil, 10, 5); return { w: x.w, a: x.a }; })();
+          n++; intentos = 0; let e = pick(FRASES_TILDE); for (let q = 0; q < 30 && (hechas.has(e[1]) || analizar(e[1]).silabas.length > maxSil); q++) e = pick(FRASES_TILDE);
+          hechas.add(e[1]); if (hechas.size > 30) hechas.clear(); d = { w: e[1], a: analizar(e[1]), s: e[0] };
           mk.ponPantalla(n);
         }
-        mk.ponFrase(marcada(quitarTildes(d.w)));
+        mk.ponFrase(marcada(""));
         const N = d.a.silabas.length, xa = Math.max(sx + 74, W * 0.36), ancho = (fuera === "margen" ? W - 34 : W - 10) - xa, col = ancho / N;
         if (fuera === "goma") { gx = W - 40; gy = 150; api.caja(gx, gy + 6, 70, 10, "regla", { fijo: true }); api.caja(gx, gy - 16, 40, 30, "goma", { diana: true, k: -1 }); }
         if (n >= 4) { const h = Math.min(100, 40 + n * 5); api.caja(xa - 16, SUE - h / 2, 10, h, "lapiz"); }
@@ -743,21 +757,24 @@ export function juegos4(K) {
   return [
     {
       id: "tirasilabas4", nuevo: 4, color: true, f: "2026-12-12d", vidas: 3, alto: 400, n: "Sílabas en una frase: fuera del cuaderno", mec: "Tirachinas de izquierda a derecha, con física", tema: "Acentuar una palabra dentro de su frase",
-      desc: "Como Tirachinas 7, pero la palabra viene dentro de una frase real, en una franja dentro del juego, y encima están la pantalla, los puntos y las tres vidas. Si la palabra lleva tilde, dale a su sílaba. Si no lleva, aquí no hay canasta: lanza la tilde fuera del cuaderno, por el margen derecho, por encima de los libros. Si fallas pierdes una vida, lees por qué y repites la misma palabra.",
-      ej: "Frase: «Ellos fueron los cuatro unicos». Lanzas la tilde a la sílaba «u» y queda «únicos». Con «examen», la tilde va fuera por la derecha.",
+      desc: "Como Tirachinas 7, con contexto: la franja de dentro del juego enseña una frase muy corta con un hueco, y la palabra que falta está abajo, partida en sílabas. Encima van la pantalla, los puntos y las tres vidas. Si la palabra lleva tilde, dale a su sílaba. Si no lleva, aquí no hay canasta: lanza la tilde fuera del cuaderno, por el margen derecho, por encima de los libros. Si fallas pierdes una vida, lees por qué y repites la misma palabra.",
+      ej: "Frase: «Fueron los cuatro ___.». Abajo, «u», «ni» y «cos»: lanzas la tilde a «u» y la frase se completa con «únicos». Con «examen», la tilde va fuera por la derecha.",
       novedad: "Sale de Tirachinas 7: frase dentro del juego, marco con pantalla, puntos y vidas, y «sin tilde» se dice lanzando la tilde fuera por el margen derecho.",
+      partes: [["El tirachinas", "La horquilla amarilla de la izquierda, hecha con lápices. Arrastra la tilde hacia atrás y suelta para lanzarla."], ["La tilde", "La raya de tinta azul que lanzas. Es lo único que disparas."], ["Las notas con letras", "Las sílabas de la palabra. Si la palabra lleva tilde, hay que darle a la sílaba que la lleva."], ["Los libros", "Los bloques de colores de debajo de cada sílaba son libros apilados. Solo sirven de pedestal, para que cada sílaba quede a una altura distinta. Darles no cuenta ni quita nada."], ["La raya roja de la derecha", "Es el margen del cuaderno. Cuando la palabra no lleva tilde, lanza la tilde por encima de todo para que salga por ahí."], ["El lápiz de pie", "Desde la pantalla 4 hay un lápiz delante de la palabra que estorba el tiro. Se puede derribar."], ["La franja de arriba", "La frase que da contexto, con un hueco donde va la palabra. Al acertar se completa; al fallar explica la regla."], ["Pantalla, puntos y vidas", "Cada palabra acertada es una pantalla. Los círculos verdes son las vidas: pierdes una cuando das a la sílaba equivocada."]],
       run: silabasFrase("margen"),
     },
     {
       id: "tirasilabas3", nuevo: 4, color: true, f: "2026-12-12c", vidas: 3, alto: 400, n: "Sílabas en una frase: la goma", mec: "Tirachinas de izquierda a derecha, con física", tema: "Acentuar una palabra dentro de su frase",
-      desc: "Como Tirachinas 7, pero la palabra viene dentro de una frase real, en una franja dentro del juego, y encima están la pantalla, los puntos y las tres vidas. Si la palabra lleva tilde, dale a su sílaba. Si no lleva, aquí no hay canasta: derriba la goma de borrar que hay en la repisa de arriba a la derecha, con el cartel «sin tilde». Si fallas pierdes una vida, lees por qué y repites la misma palabra.",
-      ej: "Frase: «Ellos fueron los cuatro unicos». Lanzas la tilde a la sílaba «u» y queda «únicos». Con «examen», le das a la goma.",
+      desc: "Como Tirachinas 7, con contexto: la franja de dentro del juego enseña una frase muy corta con un hueco, y la palabra que falta está abajo, partida en sílabas. Encima van la pantalla, los puntos y las tres vidas. Si la palabra lleva tilde, dale a su sílaba. Si no lleva, aquí no hay canasta: derriba la goma de borrar que hay en la repisa de arriba a la derecha, con el cartel «sin tilde». Si fallas pierdes una vida, lees por qué y repites la misma palabra.",
+      ej: "Frase: «Fueron los cuatro ___.». Abajo, «u», «ni» y «cos»: lanzas la tilde a «u» y la frase se completa con «únicos». Con «examen», le das a la goma.",
       novedad: "Sale de Tirachinas 7: frase dentro del juego, marco con pantalla, puntos y vidas, y «sin tilde» se dice dándole a una goma de borrar.",
+      partes: [["El tirachinas", "La horquilla amarilla de la izquierda, hecha con lápices. Arrastra la tilde hacia atrás y suelta para lanzarla."], ["La tilde", "La raya de tinta azul que lanzas. Es lo único que disparas."], ["Las notas con letras", "Las sílabas de la palabra. Si la palabra lleva tilde, hay que darle a la sílaba que la lleva."], ["Los libros", "Los bloques de colores de debajo de cada sílaba son libros apilados. Solo sirven de pedestal, para que cada sílaba quede a una altura distinta. Darles no cuenta ni quita nada."], ["La goma de borrar", "El bloque rosa con la faja azul de arriba a la derecha, bajo el cartel «sin tilde». Dale cuando la palabra no lleva tilde."], ["La regla", "La pieza amarilla con rayitas que hay debajo de la goma es una regla que hace de repisa. No se mueve y darle no cuenta."], ["El lápiz de pie", "Desde la pantalla 4 hay un lápiz delante de la palabra que estorba el tiro. Se puede derribar."], ["La franja de arriba", "La frase que da contexto, con un hueco donde va la palabra. Al acertar se completa; al fallar explica la regla."], ["Pantalla, puntos y vidas", "Cada palabra acertada es una pantalla. Los círculos verdes son las vidas: pierdes una cuando das a la sílaba equivocada."]],
       run: silabasFrase("goma"),
     },
     {
       id: "tirasilabas2", nuevo: 4, color: true, f: "2026-12-12b", vidas: 3, alto: 440, n: "Tirachinas de sílabas 2: la canasta", mec: "Tirachinas de izquierda a derecha, con física", tema: "Acentuar: si la palabra lleva tilde y en qué sílaba",
       desc: "El tirachinas de lápices lanza tildes de tinta contra la palabra, partida en sílabas sobre pilas de libros. Arriba se lee la palabra sin tilde y sin ninguna pista: tú decides cuál es la sílaba fuerte y si lleva tilde. Si la lleva, dale a esa sílaba; si no, encesta la tilde en la canasta «sin tilde», arriba a la derecha. Tienes tres vidas. Si te equivocas pierdes una, lees la explicación y repites la misma palabra: no se pasa a la siguiente hasta acertarla. Los tiros que no tocan nada no cuestan vida. Acertar a la primera vale tres puntos; a la segunda, dos; después, uno.",
+      partes: [["El tirachinas", "La horquilla amarilla de la izquierda, hecha con lápices. Arrastra la tilde hacia atrás y suelta para lanzarla."], ["La tilde", "La raya de tinta azul que lanzas. Es lo único que disparas."], ["Las notas con letras", "Las sílabas de la palabra. Si la palabra lleva tilde, hay que darle a la sílaba que la lleva."], ["Los libros", "Los bloques de colores de debajo de cada sílaba son libros apilados. Solo sirven de pedestal, para que cada sílaba quede a una altura distinta. Darles no cuenta ni quita nada."], ["La canasta", "El aro de arriba a la derecha con el cartel «sin tilde». Encesta la tilde ahí cuando la palabra no lleva."], ["La palabra de arriba", "La palabra entera, para leerla y decidir cuál es su sílaba fuerte."], ["Las vidas", "Pierdes una cuando das a la sílaba equivocada o encestas sin que toque."]],
       ej: "Arriba, «creditos». Es esdrújula: lanzas la tilde a la sílaba «cre» y queda «cré». Con «examen», la tilde va a la canasta.",
       novedad: "La papelera pasa a ser una canasta «sin tilde» arriba a la derecha, la palabra ya no lleva marcada la sílaba fuerte, hay tres vidas y la palabra se repite hasta acertarla.",
       run(G) {

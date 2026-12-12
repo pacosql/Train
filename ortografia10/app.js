@@ -2604,7 +2604,7 @@ function panelJuego(id) {
 function abrirJuego(id) {
   const j = JUEGOS.find((x) => x.id === id); jAbierto = id; const fam = familiaDe(id); if (fam) famAbierta = fam.id;
   $main.innerHTML = `${migas(j)}
-    <div id="jesc" class="jescena"><p class="orig" style="font-size:13px;font-weight:700;margin:0 0 6px">${esc(j.mec)}. Practica: ${esc(temaFrase(j.tema))}</p><p>${esc(j.desc)}</p><button class="btn neg big" id="jgo">Empezar</button></div>`;
+    <div id="jesc" class="jescena"><p class="orig" style="font-size:13px;font-weight:700;margin:0 0 6px">${esc(j.mec)}. Practica: ${esc(temaFrase(j.tema))}</p><p>${esc(j.desc)}</p><button class="btn neg big" id="jgo">Empezar</button></div>${pieJuego(j)}`;
   $main.querySelector("#jdesc").onclick = () => descartarJuego(j); enganchaMigas();
   const el = $main.querySelector("#jesc");
   $main.querySelector("#jgo").onclick = async () => {
@@ -2615,6 +2615,13 @@ function abrirJuego(id) {
   };
   // Sin pantalla intermedia: el juego arranca al abrir la versión.
   $main.querySelector("#jgo").click();
+}
+// Al pie de cada versión: cómo se juega, qué es cada cosa que se ve y qué cambia respecto a la anterior.
+function pieJuego(j) {
+  return `<div class="jpie"><h3>${esc(etiqueta(j))}: cómo se juega</h3><p>${esc(j.desc)}</p>
+    ${j.partes ? `<h3>Qué es cada cosa</h3><ul>${j.partes.map((p) => `<li><b>${esc(p[0])}.</b> ${esc(p[1])}</li>`).join("")}</ul>` : ""}
+    ${j.ej ? `<h3>Ejemplo</h3><p>${esc(j.ej)}</p>` : ""}
+    ${j.novedad ? `<h3>Qué cambia en esta versión</h3><p>${esc(j.novedad)}</p>` : ""}</div>`;
 }
 // «Descartar idea»: la versión pasa a la sección «Descartados», al final del panel de su juego.
 function descartarJuego(j) {

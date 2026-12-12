@@ -41,3 +41,23 @@ export const FRASES_CORTAS = {
     ["Comimos ___ el domingo.", "paella", "paeya"],
   ],
 };
+
+// Frases muy cortas de contexto para los tirachinas de acentuar: [frase con hueco, palabra].
+// La palabra nunca se enseña escrita en la frase: va en hueco y solo aparece, en sílabas, en el campo de juego.
+export const FRASES_TILDE = [
+  ["El ___ llegó tarde.", "camión"], ["El gato subió al ___.", "árbol"], ["Tomo un ___ con leche.", "café"], ["Escribe con ___.", "lápiz"],
+  ["Suena la ___.", "música"], ["Tengo un ___ nuevo.", "móvil"], ["Hoy es ___.", "sábado"], ["Fueron los cuatro ___.", "únicos"],
+  ["El ___ canta en la rama.", "pájaro"], ["Vuela un ___.", "avión"], ["Ganó el ___.", "campeón"], ["Pan con ___.", "jamón"],
+  ["El examen fue ___.", "fácil"], ["Es ___ de hacer.", "difícil"], ["Chuta el ___.", "balón"], ["Mi ___ cocina bien.", "mamá"],
+  ["El ___ me curó.", "médico"], ["Juega en el ___.", "jardín"], ["Lee la ___ diez.", "página"], ["Lo haré ___.", "después"],
+  ["Yo ___ voy.", "también"], ["Tiene buen ___.", "corazón"], ["Canta una ___.", "canción"], ["Siéntate en el ___.", "sofá"],
+  ["Echa ___ al café.", "azúcar"], ["Dibuja un ___.", "círculo"], ["El tren cruza el ___.", "túnel"], ["Es el ___ del grupo.", "líder"],
+  ["Apunta mi ___.", "número"], ["Llegó el ___.", "último"], ["Pela un ___.", "plátano"], ["Trabaja en una ___.", "fábrica"],
+  ["Tiene ___.", "razón"], ["Son muy ___.", "fáciles"], ["Hay tres ___.", "árboles"], ["Unos chicos ___.", "jóvenes"],
+  ["Aprobó el ___.", "examen"], ["Es un chico ___.", "joven"], ["Mira esta ___.", "imagen"], ["Sube el ___.", "volumen"],
+  ["Hoy estoy ___.", "feliz"], ["Mira la hora en el ___.", "reloj"], ["Pon la ___.", "mesa"], ["Abre la ___.", "puerta"],
+  ["Leí un ___ entero.", "libro"], ["Cierra la ___.", "ventana"], ["Una hoja de ___.", "papel"], ["Hoy canta ___.", "mejor"],
+  ["Vive en la ___.", "ciudad"], ["En verano hace ___.", "calor"], ["Dime la ___.", "verdad"], ["Es hora de ___.", "comer"],
+  ["Vino el ___.", "doctor"], ["Tiene mucho ___.", "dolor"], ["No sé su ___.", "origen"], ["Un ___ de fútbol.", "equipo"],
+  ["Cantan dos ___.", "canciones"], ["Pasan dos ___.", "camiones"], ["Vuelan dos ___.", "aviones"], ["Compra dos ___.", "lápices"],
+];

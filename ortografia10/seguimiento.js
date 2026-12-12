@@ -15,6 +15,12 @@
 //         SIEMPRE la primera del panel, por encima de las entradas nuevas
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", ap: "Juegos: Tirachinas", est: "revisa",
+    t: "Tirachinas 8 y 9: la palabra va en hueco, y explicación al pie de cada juego",
+    d: "La frase ya no enseña la palabra sin tilde: lleva un hueco y son frases muy cortas («Echa ___ al café.»). Debajo de cada versión de cada juego hay ahora una explicación: cómo se juega, qué es cada cosa, un ejemplo y qué cambia. Los libros y la goma de borrar se han redibujado para que se reconozcan.",
+    url: "./?juegos=tildesling",
+  },
+  {
     f: "2026-12-12", ap: "Juegos: Vuelo", est: "revisa",
     t: "Vuelo 9: Vuelo 8 con frase de contexto",
     d: "La franja enseña una frase muy corta con hueco («Sale ___ de la chimenea.») y en la columna están las dos formas. Un solo tamaño de letra en la franja.",
@@ -63,7 +69,7 @@ export const SEGUIMIENTO = [
     url: "app/",
   },
   {
-    f: "2026-12-12", ap: "Juegos: Tirachinas", est: "revisa",
+    f: "2026-12-12", ap: "Juegos: Tirachinas", est: "revisado",
     t: "Tirachinas 8 y 9: la palabra dentro de una frase y sin canasta",
     d: "Frase, pantalla, puntos y vidas dentro del juego. «Sin tilde»: en el 8, darle a una goma de borrar; en el 9, lanzar la tilde fuera por el margen derecho. «Descartar idea» abre ya otra versión del mismo juego. En Vuelo 4 y 7, cada toque salta como en Vuelo 3.",
     url: "./?juegos=tildesling",
