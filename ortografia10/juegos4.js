@@ -68,6 +68,20 @@ const CSS = `
 .nv-pal.nv-nueva { opacity: .5; border-style: dashed; }
 .nv-cola { width: 100%; } .nv-cola .nv-f1 { font-size: 18px; } .nv-cola .nv-f2 { font-size: 13px; font-weight: 600; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .nv-cola .nv-f2 + .nv-f2 { opacity: .6; }
 .nv-pal i { position: absolute; left: 4px; right: 4px; bottom: 2px; height: 3px; background: #111; transform-origin: 0 50%; }
+.m3arma svg { width: 32px; height: 76px; display: block; }
+.nv-armas { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; justify-content: center; padding: 8px 2px 2px; font-size: 13px; font-weight: 700; }
+.nv-armas span { flex: 0 0 100%; text-align: center; }
+.nv-armas button { background: #fff; color: #000; border: 2px solid #000; padding: 4px 5px; display: flex; flex-direction: column; align-items: center; gap: 2px; font: inherit; font-size: 11px; cursor: pointer; min-width: 62px; }
+.nv-armas button.on { background: #ffe600; }
+.nv-armas svg { width: 24px; height: 57px; display: block; }
+.nv-letras { display: flex; gap: 12px; justify-content: center; padding: 8px 0 0; min-height: 58px; }
+.nv-letras button { min-width: 96px; font-family: "P10", var(--sans); font-weight: 800; font-size: 22px; border: 2px solid #000; background: #fff; color: #000; padding: 8px 14px; cursor: pointer; }
+.nv-letras button.on { background: #ffe600; }
+.nv-pal.nv-g { font-size: 20px; } .nv-pal u { text-decoration: none; border-bottom: 3px solid #111; }
+.nv-pal.nv-ok { background: #7ed957 !important; } .nv-pal.nv-mal { background: #ff8a8a !important; }
+.nv-cel span { display: inline-block; width: 22px; text-align: center; }
+.nv-ltiro { position: absolute; font-family: "P10", var(--sans); font-weight: 800; font-size: 17px; line-height: 1; color: #1b2a6b; z-index: 2; }
+.nv-guia { position: absolute; width: 0; border-left: 2px dashed rgba(0,0,0,.35); z-index: 1; }
 .nv-tiro { position: absolute; width: 4px; height: 12px; background: #1b2a6b; border-radius: 2px !important; z-index: 2; }
 .t4no { position: absolute; right: 8px; top: 8px; z-index: 5; font: 800 15px "P10", system-ui, sans-serif; background: #fff; color: #111; border: 2px solid #111; padding: 8px 12px; box-shadow: 2px 3px 0 rgba(0,0,0,.3); cursor: pointer; }
 .t4no:disabled { opacity: .45; }
@@ -1128,6 +1142,81 @@ export function juegos4(K) {
     });
   };
 
+  // Con qué se escribe: dibujos a elegir para La pluma que avanza (se guarda en el dispositivo).
+  const sv = (d) => `<svg viewBox="0 0 32 76" fill="none" stroke="#111" stroke-width="2" stroke-linejoin="round">${d}</svg>`;
+  const ARMAS = [
+    { id: "pluma", n: "Pluma", c: "#1b2a6b", w: 4, svg: sv(`<path d="M16 2 24 22 16 30 8 22Z" fill="#e2b100"/><path d="M16 8V20"/><rect x="10" y="28" width="12" height="10" fill="#111"/><rect x="9" y="38" width="14" height="36" rx="3" fill="#1b2a6b"/><rect x="9" y="44" width="14" height="3" fill="#e2b100" stroke-width="1"/>`) },
+    { id: "lapiz", n: "Lápiz", c: "#555", w: 4, svg: sv(`<path d="M16 2 23 22H9Z" fill="#f0d2a8"/><path d="M16 2 18.5 9H13.5Z" fill="#333"/><rect x="9" y="22" width="14" height="40" fill="#ffc914"/><rect x="13.5" y="23" width="5" height="38" fill="#ffe27a" stroke="none"/><rect x="9" y="62" width="14" height="5" fill="#c9ccd1"/><rect x="9" y="67" width="14" height="8" rx="2" fill="#ff9ecb"/>`) },
+    { id: "portaminas", n: "Portaminas", c: "#333", w: 2, minas: 8, svg: sv(`<path d="M16 1V8" stroke="#333"/><rect x="14.5" y="7" width="3" height="8" fill="#c9ccd1" stroke-width="1.5"/><path d="M11 24 14 14H18L21 24Z" fill="#c9ccd1"/><rect x="10" y="24" width="12" height="16" fill="#555"/><path d="M10 28H22M10 32H22M10 36H22" stroke-width="1"/><rect x="10" y="40" width="12" height="28" fill="#58a6ff"/><rect x="22" y="44" width="3" height="18" fill="#c9ccd1" stroke-width="1.5"/><rect x="12.5" y="68" width="7" height="7" fill="#c9ccd1"/>`) },
+    { id: "boli", n: "Bolígrafo", c: "#1b4fd6", w: 3, svg: sv(`<path d="M16 3 19 14H13Z" fill="#c9ccd1"/><rect x="11" y="14" width="10" height="48" fill="#eaf6ff"/><rect x="14.5" y="16" width="3" height="40" fill="#1b4fd6" stroke="none"/><rect x="11" y="62" width="10" height="12" rx="2" fill="#1b4fd6"/>`) },
+    { id: "rotulador", n: "Rotulador", c: "#e02020", w: 6, svg: sv(`<path d="M13 4H19L20 14H12Z" fill="#e02020"/><rect x="10" y="14" width="12" height="8" fill="#fff"/><rect x="7" y="22" width="18" height="46" rx="3" fill="#e02020"/><rect x="7" y="34" width="18" height="10" fill="#fff"/><rect x="9" y="68" width="14" height="6" fill="#111"/>`) },
+  ];
+  const eligeArma = (cont, spr) => {
+    let a = ARMAS[0]; try { a = ARMAS.find((x) => x.id === localStorage.getItem("o10.jarma")) || a; } catch {}
+    const pinta = () => { spr.innerHTML = a.svg; cont.innerHTML = `<div class="nv-armas"><span>Elige con qué escribes:</span>${ARMAS.map((x) => `<button data-arma="${x.id}" class="${x.id === a.id ? "on" : ""}">${x.svg}${x.n}</button>`).join("")}</div>`; cont.querySelectorAll("[data-arma]").forEach((b) => (b.onclick = () => { a = ARMAS.find((x) => x.id === b.dataset.arma); try { localStorage.setItem("o10.jarma", a.id); } catch {} pinta(); })); };
+    pinta(); return () => a;
+  };
+  // Dispara un trazo del arma elegida; el portaminas gasta minas y se recarga.
+  const trazo = (G, a, st, cx, y) => { const s = G.spr("", "nv-tiro", cx - a.w / 2, y); s.style.background = a.c; s.style.width = a.w + "px"; if (a.minas && ++st.minas >= a.minas) { st.minas = 0; st.recarga = 0.9; G.texto("Recarga", cx - 26, y - 18); sonido(300, 0.08, "square"); } return s; };
+
+  // La pluma que avanza, dinámicas que construyen en lugar de destruir.
+  // op.modo "letra": las palabras bajan con un hueco; eliges la letra abajo y la disparas al hueco.
+  // op.modo "tilde": las palabras bajan sin tilde; apuntas a la vocal y sueltas para lanzarle la tilde. Algunas no la llevan: se dejan pasar.
+  const nave2Run = (op = {}) => (G) => {
+    const mk = marcoJuego(G, 44), { W, H, z } = G, PY = H - 84, LEER = 56, tilde = op.modo === "tilde"; z.classList.add("jcolor", "f-rayado");
+    const FM = tilde ? [["T", "las tildes"]] : [["BV", "b y v"], ["GJ", "g y j"], ["LLY", "ll e y"]];
+    G.ctl.innerHTML = `<div class="nv-letras"></div><div></div>`; const cLet = G.ctl.firstChild, st = { minas: 0, recarga: 0 };
+    let pals = [], tiros = [], cx = W / 2, tx = W / 2, dedo = false, pant = 0, hechas = 0, vuelve = 0, base = "", accT = 0, fondo = 0, cnt = 0, ultY = 999, obj = null, letra = null; const usadas = new Set();
+    const pluma = G.spr("", "m3arma", cx - 16, PY), arma = eligeArma(G.ctl.lastChild, pluma), guia = tilde ? G.spr("", "nv-guia", cx, 0) : null; if (guia) guia.style.height = PY + "px";
+    const hueco = (q, r) => escH(q).replace("___", r ? `<b>${escH(r)}</b>` : `<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>`);
+    const franja = (html, cls, seg) => { mk.ponFrase(html, cls); vuelve = seg ? G.t + seg : 0; if (seg) obj = null; };
+    const pantalla = () => { pant++; mk.ponPantalla(pant); base = tilde ? "Apunta a la vocal y suelta la tilde" : `${FM[(pant - 1) % FM.length][1].replace(/^./, (ch) => ch.toUpperCase())}: elige la letra y dispara`; franja(base); if (pant > 1) G.texto(`Pantalla ${pant}`, W / 2 - 60, H / 2 - 30, "jtgrande"); };
+    const botones = (o) => { if (tilde) return; letra = null; cLet.innerHTML = o ? o.ops.map((l) => `<button data-l="${escH(l)}">${escH(l)}</button>`).join("") : ""; cLet.querySelectorAll("[data-l]").forEach((b) => (b.onclick = () => { letra = b.dataset.l; cLet.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); })); };
+    const nueva = () => {
+      let o;
+      if (tilde) { let e = pick(FRASES_TILDE); for (let q = 0; q < 40 && (usadas.has(e[1]) || e[1].length > 9); q++) e = pick(FRASES_TILDE); usadas.add(e[1]); const sin = quitarTildes(e[1]), ia = [...e[1]].findIndex((ch, i) => ch !== sin[i]); o = { q: e[0], ok: e[1], ia, html: `<span class="nv-cel">${[...sin].map((ch) => `<span>${escH(ch)}</span>`).join("")}</span>` }; }
+      else { const l = FRASES_CORTAS[FM[(pant - 1) % FM.length][0]]; let e = pick(l); for (let q = 0; q < 40 && usadas.has(e[1]); q++) e = pick(l); usadas.add(e[1]); const [, b, m] = e; let i = 0; while (i < b.length && b[i] === m[i]) i++; let k = 0; while (k < b.length - i && k < m.length - i && b[b.length - 1 - k] === m[m.length - 1 - k]) k++; const lb = b.slice(i, b.length - k), lm = m.slice(i, m.length - k); o = { q: e[0], ok: b, mal: m, lb, ops: Math.random() < 0.5 ? [lb, lm] : [lm, lb], html: `${escH(b.slice(0, i))}<u>&nbsp;&nbsp;&nbsp;</u>${escH(b.slice(b.length - k))}` }; }
+      if (usadas.size > 14) usadas.clear();
+      o.s = G.spr(o.html, "nv-pal nv-g nv-nueva", 0, 0, true); o.s.style.background = NOTAS[cnt++ % NOTAS.length]; o.nueva = true; o.v = 0.85 + Math.random() * 0.4;
+      G.mueve(o.s, 4 + Math.random() * Math.max(0, W - o.s.w - 8), -o.s.h - 4); pals.push(o);
+    };
+    const cierra = () => { hechas++; if (hechas % 6 === 0) pantalla(); };
+    const fuera = (o, cls) => { pals.splice(pals.indexOf(o), 1); o.s.classList.add(cls); setTimeout(() => G.quita(o.s, "jbaja"), 500); };
+    const acierta = (o) => { o.s.innerHTML = escH(o.ok); G.bien(2, o.s.x, o.s.y); franja(hueco(o.q, o.ok), "v5ok", 1.3); fuera(o, "nv-ok"); cierra(); };
+    const falla = (o, m, txt) => { o.s.innerHTML = escH(o.ok); G.mal({ m, b: o.ok, p: txt }, o.s.x, o.s.y); franja(hueco(o.q, o.ok), "v5mal", 2.2); fuera(o, "nv-mal"); if (!G.acabado) cierra(); };
+    const aX = (e) => clamp(G.xy(e).x, 16, W - 16);
+    const lanza = () => { const s = G.spr("´", "nv-ltiro", cx - 4, PY - 14); s.style.fontSize = "26px"; s.style.color = arma().c; tiros.push(s); sonido(700, 0.03, "square"); };
+    z.addEventListener("pointerdown", (e) => { dedo = true; tx = aX(e); try { z.setPointerCapture(e.pointerId); } catch {} });
+    z.addEventListener("pointermove", (e) => { if (dedo) tx = aX(e); });
+    z.addEventListener("pointerup", () => { if (dedo && tilde) { cx = tx; lanza(); } dedo = false; }); z.addEventListener("pointercancel", () => { dedo = false; });
+    G.teclas({ ArrowLeft: () => (tx = clamp(cx - 22, 16, W - 16)), ArrowRight: () => (tx = clamp(cx + 22, 16, W - 16)), " ": () => { if (tilde) lanza(); } });
+    pantalla();
+    G.loop((dt) => {
+      if (vuelve && G.t > vuelve) { vuelve = 0; obj = null; mk.ponFrase(base); }
+      const vy = (tilde ? 30 : 34) + pant * 4; fondo += vy * 1.6 * dt; z.style.backgroundPositionY = fondo + "px";
+      if (tilde) cx = tx; else { const dx = tx - cx; cx += Math.sign(dx) * Math.min(Math.abs(dx), 900 * dt); } G.mueve(pluma, cx - 16, PY); if (guia) G.mueve(guia, cx - 1, 0);
+      ultY += vy * dt; if (ultY > (tilde ? 150 : 135) || (!pals.length && ultY > 20)) { ultY = -40; nueva(); }
+      const bajo = pals.filter((o) => !o.nueva).sort((a, b) => b.s.y - a.s.y)[0] || null;
+      if (bajo !== obj && !vuelve) { obj = bajo; mk.ponFrase(bajo ? hueco(bajo.q) : base); botones(bajo); } else if (bajo !== obj && !tilde && bajo) { botones(bajo); obj = bajo; }
+      if (!tilde) { if (st.recarga > 0) st.recarga -= dt; accT += dt; if (letra != null && st.recarga <= 0 && accT > 0.22) { accT = 0; const a = arma(), s = G.spr(escH(letra), "nv-ltiro", cx - 5, PY - 14); s.style.color = a.c; tiros.push(s); sonido(700, 0.015, "square"); if (a.minas && ++st.minas >= a.minas) { st.minas = 0; st.recarga = 0.9; G.texto("Recarga", cx - 26, PY - 30); } } }
+      for (const o of pals.slice()) {
+        G.mueve(o.s, o.s.x, o.s.y + vy * o.v * dt); if (o.nueva && o.s.y > LEER) { o.nueva = false; o.s.classList.remove("nv-nueva"); }
+        if (o.s.y + o.s.h < PY + 6) continue;
+        if (tilde && o.ia < 0) { G.bien(1, o.s.x, PY - 30); franja(`<b>${escH(o.ok)}</b> no lleva tilde`, "v5ok", 1.3); fuera(o, "nv-ok"); cierra(); }
+        else { falla(o, tilde ? quitarTildes(o.ok) : "", "Se te escapó."); if (G.acabado) return; }
+      }
+      for (const t of tiros.slice()) {
+        G.mueve(t, t.x, t.y - 560 * dt); const quita = () => { tiros.splice(tiros.indexOf(t), 1); t.remove(); }, mx = t.x + 5;
+        const o = pals.find((q) => !q.nueva && (tilde || q === obj) && mx > q.s.x && mx < q.s.x + q.s.w && t.y < q.s.y + q.s.h && t.y > q.s.y - 12);
+        if (!o) { if (t.y < -20) quita(); continue; }
+        quita();
+        if (tilde) { const i = clamp(Math.floor((mx - o.s.x - 12) / 22), 0, o.ok.length - 1), sin = quitarTildes(o.ok); if (i === o.ia) acierta(o); else if (o.ia < 0) { G.mal({ m: "", b: o.ok, p: "No lleva tilde." }, o.s.x, o.s.y); franja(`<b>${escH(o.ok)}</b> no lleva tilde`, "v5mal", 2.2); o.s.innerHTML = escH(o.ok); fuera(o, "nv-mal"); if (G.acabado) return; cierra(); } else { falla(o, "", `La tilde va en la ${sin[o.ia]}.`); if (G.acabado) return; } }
+        else if (t.textContent === o.lb) acierta(o); else { falla(o, o.mal, ""); if (G.acabado) return; }
+      }
+    });
+  };
+
+
   // La pluma que avanza: el cuaderno se desliza hacia abajo y la pluma dispara sola, sin parar. Tú solo la mueves.
   // Las palabras bajan en filas: ponte debajo de las mal escritas para tacharlas y apártate de las bien escritas.
   // op.frase: cada fila son las dos formas de la palabra que falta en la frase de la franja.
@@ -1135,7 +1224,7 @@ export function juegos4(K) {
     const mk = marcoJuego(G, op.cola ? 100 : 44), { W, H, z } = G, PY = H - 84, LEER = 64; z.classList.add("jcolor", "f-rayado"); G.ctl.innerHTML = "";
     const FM = op.frase ? [["BV", "b y v"], ["H", "la hache"], ["GJ", "g y j"], ["LLY", "ll e y"]] : [["BV", "b y v"], ["H", "la hache"], ["ACE", "las tildes"], ["GJ", "g y j"], ["LLY", "ll e y"]];
     let pals = [], tiros = [], cx = W / 2, tx = W / 2, dedo = false, pant = 0, filas = 0, base = "", vuelve = 0, accT = 0, fondo = 0, cnt = 0, ultima = null, objetivo = null, nf = 0, ultY = 999, msg = null; const usadas = new Set();
-    const pluma = G.spr("", "m3arma a-pluma", cx - 16, PY); pluma.style.setProperty("--tinta", "#1b2a6b");
+    const pluma = G.spr("", op.elige ? "m3arma" : "m3arma a-pluma", cx - 16, PY); pluma.style.setProperty("--tinta", "#1b2a6b"); const arma = op.elige ? eligeArma(G.ctl, pluma) : null, st = { minas: 0, recarga: 0 };
     const franja = (html, cls, seg) => { vuelve = seg ? G.t + seg : 0; if (op.cola && pant) { msg = seg ? { html, cls } : null; objetivo = null; return; } mk.ponFrase(html, cls); if (seg) objetivo = null; };
     const qDe = (id) => (pals.find((o) => o.fila === id) || {}).q;
     const pintaCola = (ids) => { const l = ids.map((id) => hueco(qDe(id))), uno = msg ? msg.html : l.length ? l.shift() : base; mk.ponFrase(`<div class="nv-cola"><div class="nv-f1">${conPunto(uno)}</div>${l.slice(0, 2).map((h) => `<div class="nv-f2">${h}</div>`).join("")}</div>`, msg ? msg.cls : ""); };
@@ -1163,7 +1252,7 @@ export function juegos4(K) {
       if (vuelve && G.t > vuelve) { vuelve = 0; objetivo = null; msg = null; if (!op.cola) mk.ponFrase(base); }
       const vy = (op.frase ? 40 : 46) + pant * 6; fondo += vy * 1.6 * dt; z.style.backgroundPositionY = fondo + "px";
       const dx = tx - cx; cx += Math.sign(dx) * Math.min(Math.abs(dx), 900 * dt); G.mueve(pluma, cx - 16, PY);
-      accT += dt; if (accT > 0.17) { accT = 0; const s = G.spr("", "nv-tiro", cx - 2, PY - 10); tiros.push(s); sonido(700, 0.015, "square"); }
+      if (st.recarga > 0) st.recarga -= dt; accT += dt; if (accT > 0.17 && st.recarga <= 0) { accT = 0; const s = arma ? trazo(G, arma(), st, cx, PY - 10) : G.spr("", "nv-tiro", cx - 2, PY - 10); tiros.push(s); sonido(700, 0.015, "square"); }
       ultY += vy * dt; if (ultY > (op.cola ? 112 : op.par ? 150 : Math.max(120, 200 - pant * 8)) || (op.par && !pals.length && ultY > 20)) { ultY = -40; fila(); }
       if (op.cola) { const ids = [...new Set(pals.slice().sort((a, b) => b.s.y - a.s.y).map((o) => o.fila))].slice(0, 3), k = ids.join() + (msg ? "m" : ""); if (k !== objetivo) { objetivo = k; pintaCola(ids); } }
       else if (op.frase && !vuelve) { const o = pals.slice().sort((a, b) => b.s.y - a.s.y)[0] || null; if ((o && o.fila) !== objetivo) { objetivo = o && o.fila; mk.ponFrase(o ? hueco(o.q) : base); } }
@@ -1192,6 +1281,30 @@ export function juegos4(K) {
   };
 
   return [
+    {
+      id: "avanza9", nuevo: 4, color: true, f: "2026-12-12s", h: "14:30", vidas: 3, alto: 440, n: "La pluma que avanza: pon la tilde", mec: "Avanzar apuntando", tema: "las tildes: la palabra dentro de su frase",
+      desc: "Otra dinámica: aquí no se destruye nada, se arregla. Las palabras bajan sin tilde, con las letras separadas. Arrastras para apuntar a una vocal y, al soltar, lanzas la tilde. Si cae en su vocal, la palabra queda bien escrita. Algunas palabras no llevan tilde: esas se dejan pasar.",
+      partes: [["Lo que llevas", "Lanza una tilde cada vez que sueltas el dedo. La línea de rayas marca a qué letra apuntas."], ["Las notas que bajan", "Palabras sin su tilde, letra a letra. Las de borde de rayas acaban de salir y aún no cuentan."], ["La franja de arriba", "La frase de la palabra que va más baja, con un hueco."], ["Con qué escribes", "Debajo del juego eliges el dibujo: pluma, lápiz, portaminas, bolígrafo o rotulador. El portaminas gasta ocho minas y tarda un momento en recargar."], ["Cuidado", "Pierdes una vida si la tilde cae en otra letra, si se la pones a una palabra que no la lleva o si llega abajo sin tilde una que sí la lleva."]],
+      ej: "Franja: «El ___ llegó tarde.». Baja «c a m i o n»: apuntas a la o y sueltas. Queda «camión».",
+      novedad: "Dinámica nueva: en lugar de tachar la falta, pones la tilde en su vocal, como en Tirachinas.",
+      run: nave2Run({ modo: "tilde" }),
+    },
+    {
+      id: "avanza8", nuevo: 4, color: true, f: "2026-12-12r", h: "14:30", vidas: 3, alto: 440, n: "La pluma que avanza: la letra que falta", mec: "Avanzar disparando sin parar", tema: "b y v, g y j, ll e y: la palabra dentro de su frase",
+      desc: "Otra dinámica: aquí no se destruye nada, se completa. Las palabras bajan con un hueco. Debajo del juego eliges la letra y la pluma la dispara sin parar: ponte debajo de la palabra para rellenar el hueco. Los botones son siempre los de la palabra que va más baja.",
+      partes: [["Lo que llevas", "Dispara la letra que hayas elegido. Si no eliges, no dispara."], ["Los dos botones", "Las dos letras posibles para la palabra que va más baja. Cambian con cada palabra."], ["Las notas que bajan", "Palabras con un hueco. Las de borde de rayas acaban de salir y aún no cuentan."], ["La franja de arriba", "La frase de la palabra que va más baja, con un hueco."], ["Con qué escribes", "Debajo del juego eliges el dibujo: pluma, lápiz, portaminas, bolígrafo o rotulador. El portaminas gasta ocho minas y tarda un momento en recargar."], ["Cuidado", "Pierdes una vida si rellenas con la letra que no es o si la palabra llega abajo sin completar."]],
+      ej: "Franja: «Leí un ___ entero.». Baja «li_ro» y los botones son «b» y «v»: eliges «b» y te pones debajo.",
+      novedad: "Dinámica nueva: en lugar de tachar la falta, disparas la letra que falta al hueco.",
+      run: nave2Run({ modo: "letra" }),
+    },
+    {
+      id: "avanza7", nuevo: 4, color: true, f: "2026-12-12q", h: "14:30", vidas: 3, alto: 440, n: "La pluma que avanza: elige con qué escribes", mec: "Avanzar disparando sin parar", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
+      desc: "La pluma que avanza 6 con una sola frase en la franja, la de la pareja que va más baja. Debajo del juego puedes elegir el dibujo: pluma, lápiz, portaminas, bolígrafo o rotulador. Se cambia en cualquier momento y se queda guardado.",
+      partes: [["Con qué escribes", "Debajo del juego eliges el dibujo: pluma, lápiz, portaminas, bolígrafo o rotulador. El portaminas gasta ocho minas y tarda un momento en recargar."], ["Las notas que bajan", "Las dos formas de una palabra. Tacha la mal escrita con tres disparos y la otra desaparece con ella."], ["Las notas con borde de rayas", "Acaban de salir y todavía no cuentan."], ["La franja de arriba", "Una sola frase: la de la pareja que va más baja, con un hueco."], ["Cuidado", "Si tachas la bien escrita o se te cuela abajo la mal escrita, pierdes una vida."]],
+      ej: "Eliges «Portaminas»: dispara ocho minas, recarga y sigue.",
+      novedad: "Sale de La pluma que avanza 6: una sola frase en la franja y cinco dibujos a elegir, con un portaminas que se recarga.",
+      run: naveRun({ frase: true, par: true, leer: true, suelto: true, elige: true }),
+    },
     {
       id: "avanza6", nuevo: 4, color: true, f: "2026-12-12p", h: "13:58", vidas: 3, alto: 440, n: "La pluma que avanza: todo junto", mec: "Avanzar disparando sin parar", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
       desc: "Junta las tres novedades: la pareja desaparece entera al tachar la mal escrita, las palabras recién salidas no reciben disparos hasta que bajan un poco, la franja enseña tres frases y las palabras salen en sitios distintos y a velocidades distintas.",

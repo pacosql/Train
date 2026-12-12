@@ -31,6 +31,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 81, f: "2026-12-12", h: "14:30", ap: "Juegos: La pluma que avanza", est: "revisa",
+    t: "La pluma que avanza 7 a 9: elige con qué escribes y dos dinámicas que construyen",
+    d: "Debajo del juego se elige el dibujo: pluma, lápiz, portaminas (gasta ocho minas y recarga), bolígrafo o rotulador. La 7 es la 6 con una sola frase. En la 8 las palabras bajan con un hueco y disparas la letra que falta. En la 9 bajan sin tilde y lanzas la tilde a su vocal; las que no la llevan se dejan pasar.",
+    url: "./?juegos=avanza1",
+  },
+  {
     n: 80, f: "2026-12-12", h: "14:21", ap: "Juegos: Vuelo", est: "revisa",
     t: "Vuelo 10 a 14: columnas de tres huecos y suelos más de lengua",
     d: "Sale de Vuelo 9. Muchas columnas traen tres huecos (una forma bien escrita y dos faltas) y hay pantalla de tildes. Vuelo 10 conserva la regla en el suelo. La 11 tiene tipos de imprenta, la 12 una pauta de cuaderno con el abecedario, la 13 los lomos de un diccionario y la 14 teclas de máquina de escribir.",
@@ -64,7 +70,7 @@ export const SEGUIMIENTO = [
     url: "temas/vuelo.html",
   },
   {
-    n: 73, f: "2026-12-12", h: "13:58", ap: "Juegos: La pluma que avanza", est: "revisa",
+    n: 73, f: "2026-12-12", h: "13:58", ap: "Juegos: La pluma que avanza", est: "revisado",
     t: "La pluma que avanza 3 a 6: la pareja se va junta, tres frases y palabras sueltas",
     d: "En las cuatro, al tachar la mal escrita desaparece también la bien escrita, y las palabras recién salidas (borde de rayas) no reciben disparos hasta que bajan un poco. La 3 solo trae eso. La 4 enseña tres frases en la franja: la que toca en grande y las dos siguientes en pequeño. En la 5 las palabras salen sin columnas y a velocidades distintas. La 6 lo junta todo.",
     url: "./?juegos=avanza1",
