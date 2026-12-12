@@ -31,24 +31,30 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 68, f: "2026-12-12", h: "13:55", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    n: 69, f: "2026-12-12", h: "13:55", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
     t: "Cada aplicación se publica en todo el mundo",
     r: "La de español, la de inglés y las siguientes estarán disponibles en todos los países, para quien quiera aprender ese idioma. La edad de los perfiles de menores cambia según el país. Detalle en «Menores» (059).",
   },
   {
-    n: 67, f: "2026-12-12", h: "13:54", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    n: 68, f: "2026-12-12", h: "13:54", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
     t: "Foto desde los 14 años; los menores de 14, dibujos",
     r: "Los perfiles de 14 años o más pueden poner foto, con vigilancia y botón de denuncia. Los de menos de 14 usan un dibujo de la colección. Detalle en «Menores» (059).",
   },
   {
-    n: 66, f: "2026-12-12", h: "13:54", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    n: 67, f: "2026-12-12", h: "13:54", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
     t: "En las tiendas no va como aplicación infantil",
     r: "Clasificación para todas las edades (4+ en el App Store), público de niños y mayores en Google Play y fuera de la «Categoría Niños» de Apple. Es lo que hace Duolingo. Detalle en «Menores» (059).",
   },
   {
-    n: 65, f: "2026-12-12", h: "13:54", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
+    n: 66, f: "2026-12-12", h: "13:54", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
     t: "Se pregunta el año de nacimiento al titular de la cuenta",
     r: "Una sola vez, antes de iniciar sesión con Google o con Apple. Los perfiles se crean después por tipo, sin fechas. Es lo que pide Google Play cuando hay niños y mayores en la misma aplicación. Detalle en «Menores» (059).",
+  },
+  {
+    n: 65, f: "2026-12-12", h: "13:53", ap: "Juegos: Rompemuros", est: "revisa",
+    t: "Rompemuros 9 a 13: la base sigue al dedo y el muro no se hace pesado",
+    d: "La base va donde esté el dedo, toques a la altura que toques, y el título ocupa una sola línea. La palabra espera a que la bola no esté bajando, para que no haya que elegir. Rompemuros 9 solo trae ese control. En la 10 el muro se derrumba con cinco aciertos; en la 11 el muro baja poco a poco; en la 12 la bola se parte en tres cuando quedan pocos ladrillos; la 13 junta cinco aciertos y muro que baja.",
+    url: "./?juegos=rompemuros",
   },
   {
     n: 64, f: "2026-12-12", h: "13:51", ap: "Decisión", est: "revisado", dec: "decidido", area: "amigos",
@@ -97,7 +103,7 @@ export const SEGUIMIENTO = [
     url: "./app/",
   },
   {
-    n: 56, f: "2026-12-12", h: "12:04", ap: "Juegos: Rompemuros", est: "revisa",
+    n: 56, f: "2026-12-12", h: "12:04", ap: "Juegos: Rompemuros", est: "revisado",
     t: "Rompemuros 6, 7 y 8: mover la base sin puntería",
     d: "Las tres salen de la 5, la publicada en la app. La 6 tiene la base la mitad más ancha. En la 7 la base se arrastra desde cualquier punto del juego o desde una zona rayada de debajo, sin tocarla. La 8 junta las dos cosas.",
     url: "./?juegos=rompemuros",
