@@ -6,7 +6,7 @@
 //    de escritorio (lápices, libros, reglas, gomas, tizas).
 // Como en la tanda anterior, se toma la mecánica de los juegos famosos, nunca
 // su nombre, sus personajes ni su aspecto.
-import { explicarTilde, quitarTildes, analizar } from "./silabas.js";
+import { explicarTilde, quitarTildes, analizar, silabear } from "./silabas.js";
 import { FRASES_CORTAS, FRASES_TILDE, TERCERA, TILDE_MAL } from "./frases4.js";
 
 const CSS = `
@@ -900,34 +900,42 @@ export function juegos4(K) {
 
   // El disco, con el problema cambiando: cada cinco aciertos el disco se limpia y pasa a otra duda
   // (tipo de palabra, b o v, bien o mal escrita, g o j, con hache o sin ella, ll o y). Los sectores cambian con la duda.
-  const discoRun = (G) => {
+  // op.orden: qué dudas salen y en qué orden (claves de PROB); op.cada: aciertos para cambiar de duda; op.azar: orden al azar.
+  const DIPT = ["aire", "causa", "peine", "reina", "boina", "ciudad", "cuidado", "viaje", "piano", "cielo", "tierra", "radio", "agua", "puerta", "fuego", "antiguo", "cuota", "nieve", "huevo", "pausa", "deuda", "viuda", "ruido", "lengua", "baile"];
+  const HIAT = ["poeta", "teatro", "caos", "aéreo", "héroe", "océano", "toalla", "leer", "creer", "país", "maíz", "raíz", "baúl", "día", "río", "frío", "tío", "oído", "búho", "grúa", "púa", "lío", "poesía", "canoa", "museo", "león", "peor", "caer", "reír"];
+  const DIAC = [["Quiero un ___ caliente.", "té", "te"], ["Ya ___ lo dije.", "te", "té"], ["Fue ___ quien llamó.", "él", "el"], ["Abre ___ libro.", "el", "él"], ["Eso es para ___.", "mí", "mi"], ["Es ___ casa.", "mi", "mí"], ["Ven ___ puedes.", "si", "sí"], ["Dijo que ___ venía.", "sí", "si"], ["Quiero ___ pan.", "más", "mas"], ["No ___ nada.", "sé", "se"], ["Ya ___ fue.", "se", "sé"], ["Hoy vienes ___.", "tú", "tu"], ["Trae ___ abrigo.", "tu", "tú"], ["Quiero que me ___ uno.", "dé", "de"], ["Vengo ___ casa.", "de", "dé"]];
+  const discoRunOp = (op = {}) => (G) => {
     const mk = marcoJuego(G, 44), { W, H } = G, R = Math.min(112, W * 0.3), CXD = W / 2, CYD = R + 24, YP = H - 96; let rot = 0, sent = 1, d = null, vuelo = null, clavadas = [], n = 0, ronda = 0, P = null, vuelve = 0;
     G.z.classList.add("jcolor", "f-rayado");
     const COL = ["#ffe600", "#58c7ff", "#9dff6a"];
     const hueco = (fam, nom) => () => { let h = hu(fam); for (let q = 0; q < 30 && h.w.length > 10; q++) h = hu(fam); const otra = h.ops.find((o) => o !== h.ok); return { html: `${escH(h.pre)}<span class="jgap">_</span>${escH(h.post)}`, ok: nom(h.ok), f: { m: h.pre + otra + h.post, b: h.w, p: regla(h.c) } }; };
     const igual = (x) => x, hache = (x) => (x === "" ? "sin h" : "con h");
-    const PROB = [
-      { q: "¿Aguda, llana o esdrújula?", sec: ["aguda", "llana", "esdrújula"], gen: () => { let t = tp(); for (let q = 0; q < 30 && t.w.length > 10; q++) t = tp(); return { html: escH(t.w), ok: t.tipo, f: { m: "", b: t.w, p: K.xTipo(t) } }; } },
-      { q: "¿Con b o con v?", sec: ["b", "v"], gen: hueco("BV", igual) },
-      { q: "¿Está bien o mal escrita?", sec: ["bien", "mal"], gen: () => { let t = bm(); for (let q = 0; q < 30 && t.txt.length > 10; q++) t = bm(); return { html: escH(t.txt), ok: t.bien ? "bien" : "mal", f: fBM(t) }; } },
-      { q: "¿Con g o con j?", sec: ["g", "j"], gen: hueco("GJ", igual) },
-      { q: "¿Con hache o sin hache?", sec: ["con h", "sin h"], gen: hueco("H", hache) },
-      { q: "¿Con ll o con y?", sec: ["ll", "y"], gen: hueco("LLY", igual) },
+    const TODAS = [
+      { k: "tipo", q: "¿Aguda, llana o esdrújula?", sec: ["aguda", "llana", "esdrújula"], gen: () => { let t = tp(); for (let q = 0; q < 30 && t.w.length > 10; q++) t = tp(); return { html: escH(t.w), ok: t.tipo, f: { m: "", b: t.w, p: K.xTipo(t) } }; } },
+      { k: "bv", q: "¿Con b o con v?", sec: ["b", "v"], gen: hueco("BV", igual) },
+      { k: "bm", q: "¿Está bien o mal escrita?", sec: ["bien", "mal"], gen: () => { let t = bm(); for (let q = 0; q < 30 && t.txt.length > 10; q++) t = bm(); return { html: escH(t.txt), ok: t.bien ? "bien" : "mal", f: fBM(t) }; } },
+      { k: "gj", q: "¿Con g o con j?", sec: ["g", "j"], gen: hueco("GJ", igual) },
+      { k: "h", q: "¿Con hache o sin hache?", sec: ["con h", "sin h"], gen: hueco("H", hache) },
+      { k: "lly", q: "¿Con ll o con y?", sec: ["ll", "y"], gen: hueco("LLY", igual) },
+      { k: "hd", q: "¿Hiato o diptongo?", sec: ["hiato", "diptongo"], gen: () => { const h = Math.random() < 0.5, w = pick(h ? HIAT : DIPT), sl = silabear(w).join("-"); return { html: escH(w), ok: h ? "hiato" : "diptongo", f: { m: "", b: w, p: h ? `Hiato: las dos vocales van en sílabas distintas (${sl}).` : `Diptongo: las dos vocales van en la misma sílaba (${sl}).` }, fin: sl }; } },
+      { k: "sil", q: "¿Cuántas sílabas tiene?", sec: ["2", "3", "4"], gen: () => { let t = tp(), n = 0; for (let q = 0; q < 200; q++) { t = tp(); n = silabear(t.w).length; if (n >= 2 && n <= 4 && t.w.length <= 10 && !t.a.hiato) break; } return { html: escH(t.w), ok: String(n), f: { m: "", b: t.w, p: `Tiene ${n} sílabas: ${silabear(t.w).join("-")}.` }, fin: silabear(t.w).join("-") }; } },
+      { k: "dia", q: "¿Con tilde o sin tilde?", sec: ["con tilde", "sin tilde"], gen: () => { const e = pick(DIAC), con = /[áéíóú]/.test(e[1]); return { html: `${escH(con ? e[1] : e[2])} <small>o</small> ${escH(con ? e[2] : e[1])}`, ok: con ? "con tilde" : "sin tilde", f: { m: "", b: e[0].replace("___", e[1]), p: "" }, q: escH(e[0]).replace("___", `<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>`), fin: e[0].replace("___", e[1]).replace(/\.$/, "") }; } },
     ];
+    let PROB = (op.orden || ["tipo", "bv", "bm", "gj", "h", "lly"]).map((k) => TODAS.find((x) => x.k === k)); if (op.azar) PROB = PROB.sort(() => Math.random() - 0.5); const CADA = op.cada || 5;
     const disco = G.spr("", "c-disco", CXD - R, CYD - R, true); disco.style.width = disco.style.height = R * 2 + "px";
     const cartel = G.spr("", "c-ficha c-cartel", 0, YP + 34); const pluma = G.spr("", "m3arma a-pluma", CXD - 16, YP - 50); pluma.style.setProperty("--tinta", "#1b2a6b");
     const monta = () => {
       ronda++; P = PROB[(ronda - 1) % PROB.length]; const N = P.sec.length, A = 360 / N; clavadas = [];
-      disco.innerHTML = P.sec.map((t, i) => `<b style="transform:rotate(${i * A + A / 2}deg) translateY(-${R * 0.6}px);font-size:${N === 2 ? 20 : 14}px;margin-top:-${N === 2 ? 13 : 9}px">${t}</b>`).join("");
+      disco.innerHTML = P.sec.map((t, i) => `<b style="transform:rotate(${i * A + A / 2}deg) translateY(-${R * 0.6}px);font-size:${N === 2 && t.length < 6 ? 20 : 14}px;margin-top:-${N === 2 && t.length < 6 ? 13 : 9}px">${t}</b>`).join("");
       disco.style.background = `conic-gradient(${P.sec.map((c, i) => `${COL[i]} ${i * A}deg ${(i + 1) * A}deg`).join(",")})`;
       mk.ponPantalla(ronda); mk.ponFrase(P.q); vuelve = 0;
     };
-    const otra = () => { d = P.gen(); cartel.innerHTML = d.html; cartel.w = cartel.offsetWidth; G.mueve(cartel, CXD - cartel.w / 2, YP + 34); G.mueve(pluma, CXD - 16, YP - 50); };
+    const otra = () => { d = P.gen(); cartel.innerHTML = d.html; cartel.w = cartel.offsetWidth; G.mueve(cartel, CXD - cartel.w / 2, YP + 34); G.mueve(pluma, CXD - 16, YP - 50); if (d.q && !vuelve) mk.ponFrase(d.q); };
     const lanza = () => { if (vuelo || G.acabado) return; vuelo = { y: YP - 50 }; sonido(480, 0.04, "square"); };
     G.z.addEventListener("pointerdown", lanza); G.ctl.innerHTML = ""; G.teclas({ " ": lanza, ArrowUp: lanza });
     monta(); otra();
     G.loop((dt) => {
-      if (vuelve && G.t > vuelve) { vuelve = 0; mk.ponFrase(P.q); }
+      if (vuelve && G.t > vuelve) { vuelve = 0; mk.ponFrase(d && d.q ? d.q : P.q); }
       rot = (rot + sent * (62 + Math.min(ronda, 9) * 9) * dt + 360) % 360; disco.style.transform = `translate(${CXD - R}px,${CYD - R}px) rotate(${rot}deg)`;
       if (!vuelo) return; vuelo.y -= 900 * dt; G.mueve(pluma, CXD - 16, vuelo.y);
       if (vuelo.y > CYD + R - 14) return; vuelo = null;
@@ -935,12 +943,13 @@ export function juegos4(K) {
       if (choca) { G.golpe(CXD - 40, CYD + R + 10, "¡Pluma contra pluma!"); }
       else if (P.sec[sec] === d.ok) {
         G.bien(1, CXD - 10, CYD + R + 6); clavadas.push(local); const c = document.createElement("i"); c.style.transform = `rotate(${local}deg) translateY(-${R + 12}px)`; disco.appendChild(c); n++;
-        mk.ponFrase(`Bien: <b>${escH(d.f.b)}</b>`, "v5ok"); vuelve = G.t + 1.1;
-        if (n % 5 === 0) { sent = -sent; monta(); G.texto("Disco nuevo", CXD - 50, CYD + R + 40); }
-      } else { G.mal(d.f, CXD - 20, CYD + R + 6); mk.ponFrase(`Se escribe <b>${escH(d.f.b)}</b>${P.sec.length === 3 ? `: es ${escH(d.ok)}` : ""}`, "v5mal"); vuelve = G.t + 2.4; }
+        mk.ponFrase(`Bien: <b>${escH(d.fin || d.f.b)}</b>`, "v5ok"); vuelve = G.t + 1.1;
+        if (n % CADA === 0) { sent = -sent; monta(); G.texto("Disco nuevo", CXD - 50, CYD + R + 40); }
+      } else { G.mal(d.f, CXD - 20, CYD + R + 6); mk.ponFrase(d.fin ? `<b>${escH(d.fin)}</b>: ${escH(d.ok)}` : `Se escribe <b>${escH(d.f.b)}</b>${P.sec.length === 3 ? `: es ${escH(d.ok)}` : ""}`, "v5mal"); vuelve = G.t + 2.4; }
       if (!G.acabado) otra();
     });
   };
+  const discoRun = discoRunOp();
 
   // Rompemuros, versiones 9 en adelante: siempre con frase, base ancha que crece y control sin puntería
   // (la base va a la x del dedo, se toque a la altura que se toque, y queda sitio libre debajo para el dedo).
@@ -1091,25 +1100,28 @@ export function juegos4(K) {
     const suelo = document.createElement("div"); suelo.className = "mt-suelo"; z.appendChild(suelo);
     const lapiz = G.spr("", "m3arma a-lapiz", cx - 16, FY - 70); lapiz.h = 70;
     const franja = (html, cls, seg) => { mk.ponFrase(html, cls); vuelve = seg ? G.t + seg : 0; };
-    const fondoFr = () => (par && bolas.includes(par.meta) ? escH(par.q).replace("___", `<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>`) : base);
+    const fondoFr = () => { const o = par && bolas.includes(par.meta) ? par.meta : bolas.find((x) => x.tipo === META && x.q); return o ? escH(o.q).replace("___", `<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>`) : base; };
     const bola = (cls, html, x, y, vx, vy, color, tam) => { const s = G.spr(html, "pg-bola " + cls, x, y, true); s.style.background = color; if (tam) { s.style.width = s.style.height = tam + "px"; s.w = s.h = tam; } else { s.w = s.offsetWidth; s.h = 36; } const b = { s, vx, vy, alto: tam ? Math.min(250, H - 150) : 165 }; G.mueve(s, x, y); bolas.push(b); return b; };
-    const grande = (k, n) => {
+    const grande = (k, n, o) => {
       const fam = FM[(pant - 1) % FM.length][0]; let d;
       if (op.frase) { let e = pick(FRASES_CORTAS[fam]); for (let q = 0; q < 30 && usadas.has(e[1]); q++) e = pick(FRASES_CORTAS[fam]); usadas.add(e[1]); if (usadas.size > 12) usadas.clear(); d = { html: "abc", ok: e[1], mal: e[2], q: e[0], p: "" }; }
       else { let h = hu(fam); for (let q = 0; q < 40 && (h.w.length > 8 || bolas.some((o) => o.d && o.d.ok === h.w)); q++) h = hu(fam); d = { html: `${escH(h.pre)}<span class="jgap">_</span>${escH(h.post)}`, ok: h.w, mal: h.pre + h.ops.find((o) => o !== h.ok) + h.post, p: regla(h.c) }; }
-      const tam = op.frase ? 64 : clamp(d.ok.length * 11 + 26, 70, 112), b = bola("pg-g", d.html, ((k + 0.5) * W) / n - tam / 2, 30, (k % 2 ? -1 : 1) * (48 + pant * 5), 0, COLG[cnt++ % COLG.length], tam); b.tipo = "g"; b.d = d;
+      const doble = op.pang && !o, tam = doble ? 92 : op.frase ? 64 : clamp(d.ok.length * 11 + 26, 70, 112), b = o ? bola("pg-g", d.html, clamp(o.x - tam / 2, 2, W - tam - 2), o.y, o.vx, -230, COLG[cnt++ % COLG.length], tam) : bola("pg-g", doble ? "" : d.html, ((k + 0.5) * W) / n - tam / 2, 30, (k % 2 ? -1 : 1) * (48 + pant * 5), 0, COLG[cnt++ % COLG.length], tam); b.tipo = "g"; b.d = d; b.doble = doble;
     };
-    const pantalla = () => { pant++; mk.ponPantalla(pant); base = `${FM[(pant - 1) % FM.length][1].replace(/^./, (ch) => ch.toUpperCase())}: parte la gota y ${META === "b" ? "dale a la bien escrita" : "revienta la mal escrita"}`; par = null; franja(base); const n = Math.min(3, 1 + Math.floor((pant - 1) / 2)); for (let k = 0; k < n; k++) grande(k, n); inm = 1.2; };
+    const pantalla = () => { pant++; mk.ponPantalla(pant); base = `${FM[(pant - 1) % FM.length][1].replace(/^./, (ch) => ch.toUpperCase())}: ${op.pang ? "vacía la pantalla" : `parte la gota y ${META === "b" ? "dale a la bien escrita" : "revienta la mal escrita"}`}`; par = null; franja(base); const n = op.pang ? Math.min(3, 1 + Math.floor(pant / 2)) : Math.min(3, 1 + Math.floor((pant - 1) / 2)); for (let k = 0; k < n; k++) grande(k, n); inm = 1.2; };
     const quita = (b, cls) => { bolas.splice(bolas.indexOf(b), 1); G.quita(b.s, cls); };
     const toca = (b) => {
-      if (b.tipo === "g") {
+      if (b.tipo === "g" && b.doble) {
+        // como en el clásico: la gota grande se parte primero en dos medianas, cada una con su palabra
+        const x = b.s.x + b.s.w / 2, y = b.s.y + b.s.h / 2, v = 56 + pant * 4; quita(b, "jpum"); G.bien(1, x, y); grande(0, 1, { x: x - 34, y: y - 30, vx: -v }); grande(0, 1, { x: x + 34, y: y - 30, vx: v });
+      } else if (b.tipo === "g") {
         const d = b.d, x = b.s.x + b.s.w / 2, y = b.s.y + b.s.h / 2, izq = Math.random() < 0.5; quita(b, "jpum"); G.bien(1, x, y);
         const f = { m: d.mal, b: d.ok, p: d.p }, mk2 = (txt, bien, dir) => { const o = bola("pg-p", escH(txt), 0, y - 18, dir * (62 + pant * 4), -250, NOTAS[cnt++ % NOTAS.length]); G.mueve(o.s, clamp(x + dir * 30 - o.s.w / 2, 2, W - o.s.w - 2), y - 18); o.tipo = bien ? "b" : "m"; o.f = f; o.q = d.q; return o; };
         const buena = mk2(d.ok, true, izq ? -1 : 1), mala = mk2(d.mal, false, izq ? 1 : -1); buena.par = mala; mala.par = buena;
         if (d.q) { par = { q: d.q, meta: META === "b" ? buena : mala, f }; franja(fondoFr()); }
       } else if (b.tipo === META) {
         const o = b.par; G.bien(2, b.s.x, b.s.y);
-        if (META === "m") { quita(b, "x-tacha"); if (bolas.includes(o)) { o.tipo = "ok"; o.s.classList.add("pg-ok"); o.vx = 0; o.vy = -170; } }
+        if (META === "m") { quita(b, "x-tacha"); if (op.pang && bolas.includes(o)) quita(o, "jpum"); else if (bolas.includes(o)) { o.tipo = "ok"; o.s.classList.add("pg-ok"); o.vx = 0; o.vy = -170; } }
         else { b.tipo = "ok"; b.s.classList.add("pg-ok"); b.vx = 0; b.vy = -170; if (bolas.includes(o)) quita(o, "x-tacha"); }
         franja(b.q ? escH(b.q).replace("___", `<b>${escH(b.f.b)}</b>`) : `Bien: se escribe <b>${escH(b.f.b)}</b>`, "v5ok", 1.4);
       } else if (b.tipo === "b") {
@@ -1367,6 +1379,15 @@ export function juegos4(K) {
       run: naveRun(),
     },
     {
+      id: "gotas7", nuevo: 4, color: true, f: "2026-12-12q", h: "14:41", vidas: 3, alto: 440, n: "Gotas de tinta: vaciar la pantalla", mec: "Bolas que rebotan y se parten en dos", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
+      dif: [["gotas3", "Aquí la gota grande se parte primero en dos medianas y, al reventar la mal escrita, la bien escrita desaparece al momento."], ["gotas5", "Mismo control: el lápiz dispara solo mientras tocas."]],
+      desc: "La más parecida al clásico de las bolas que se parten: el objetivo es vaciar la pantalla. La gota grande se parte en dos medianas «abc». Cada mediana se parte en las dos formas de una palabra. Al reventar la mal escrita, su pareja bien escrita desaparece con ella. El lápiz sigue al dedo y dispara solo mientras tocas.",
+      partes: [["El lápiz", "Sigue a tu dedo y lanza trazos sin parar mientras lo tienes en la pantalla."], ["La gota grande", "Al darle se parte en dos gotas medianas «abc»."], ["Las gotas «abc»", "Cada una lleva una palabra. Al darle se parte en sus dos formas y la franja enseña la frase."], ["Las dos gotas pequeñas", "Revienta la mal escrita y la bien escrita desaparece con ella."], ["Cuidado", "Pierdes una vida si revientas la bien escrita o si una gota te toca."]],
+      ej: "Partes la grande, luego una mediana, y rebotan «viaje» y «biaje»: le das a «biaje» y se van las dos.",
+      novedad: "Sale de Gotas de tinta 5: la gota grande se parte dos veces y la pareja desaparece entera, para vaciar la pantalla.",
+      run: pangRun({ frase: true, auto: true, pang: true }),
+    },
+    {
       id: "gotas6", nuevo: 4, color: true, f: "2026-12-12p", h: "14:36", vidas: 3, alto: 440, n: "Gotas de tinta: dale a la buena, disparo continuo", mec: "Bolas que rebotan y se parten en dos", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
       dif: [["gotas4", "Aquí el lápiz dispara solo mientras tocas; allí dispara al soltar el dedo."], ["gotas5", "Aquí se le da a la bien escrita; allí, a la mal escrita."]],
       desc: "Como Gotas de tinta 4, con otro control: el lápiz sigue al dedo y dispara solo mientras tocas la pantalla.",
@@ -1433,6 +1454,33 @@ export function juegos4(K) {
       ej: "Caen «había» y «haver» muy juntas: tocas en el lado de «haver» para que el círculo no pille «había».",
       novedad: "Sale de Meteoritos: en color, con pantalla, puntos y vidas dentro del juego, una regla por pantalla y puntos dobles por borrar dos de un toque.",
       run: meteorRun(),
+    },
+    {
+      id: "disco5", nuevo: 4, color: true, f: "2026-12-12r", h: "14:41", vidas: 3, alto: 430, n: "El disco: de todo, al azar", mec: "Lanzar al blanco que gira", tema: "Tipo de palabra, letras, sílabas, hiatos y tildes",
+      dif: [["disco2", "Aquí hay nueve preguntas, salen al azar y cambian cada tres aciertos; allí son seis, en orden y cada cinco."]],
+      desc: "Las nueve preguntas juntas y en orden al azar. El disco cambia de pregunta cada tres aciertos, así que hay que leer la franja cada poco.",
+      partes: [["El disco", "Gira arriba y está partido en colores. Cada color es una respuesta."], ["La pluma", "Toca la pantalla para lanzarla. Tiene que clavarse en el color de la respuesta buena, sin chocar con otra pluma."], ["La franja de arriba", "La pregunta del disco."], ["La palabra de abajo", "La que tienes que resolver."]],
+      ej: "La franja dice «¿Cuántas sílabas tiene?» y abajo sale «ventana»: lanzas al 3.",
+      novedad: "Sale de El disco 4: las nueve preguntas, en orden al azar y con cambio cada tres aciertos.",
+      run: discoRunOp({ orden: ["tipo", "bv", "bm", "gj", "h", "lly", "hd", "sil", "dia"], azar: true, cada: 3 }),
+    },
+    {
+      id: "disco4", nuevo: 4, color: true, f: "2026-12-12q", h: "14:41", vidas: 3, alto: 430, n: "El disco: solo palabras", mec: "Lanzar al blanco que gira", tema: "Bien o mal escrita, b y v, g y j, la hache, ll e y",
+      dif: [["disco2", "Aquí no se pregunta si la palabra es aguda, llana o esdrújula: solo letras."]],
+      desc: "Sin agudas, llanas ni esdrújulas: todo son dudas de letras. Empieza por «¿Está bien o mal escrita?» y sigue con b o v, g o j, con hache o sin ella y ll o y. Cambia cada cinco aciertos.",
+      partes: [["El disco", "Gira arriba y está partido en colores. Cada color es una respuesta."], ["La pluma", "Toca la pantalla para lanzarla. Tiene que clavarse en el color de la respuesta buena, sin chocar con otra pluma."], ["La franja de arriba", "La pregunta del disco."], ["La palabra de abajo", "La que tienes que resolver."]],
+      ej: "La franja dice «¿Con g o con j?» y abajo sale «_irafa»: lanzas a la j.",
+      novedad: "Sale de El disco 4: solo preguntas de letras.",
+      run: discoRunOp({ orden: ["bm", "bv", "gj", "h", "lly"] }),
+    },
+    {
+      id: "disco3", nuevo: 4, color: true, f: "2026-12-12p", h: "14:41", vidas: 3, alto: 430, n: "El disco: hiatos, sílabas y tildes", mec: "Lanzar al blanco que gira", tema: "Hiato o diptongo, número de sílabas y tilde diacrítica",
+      dif: [["disco2", "Aquí las preguntas son de hiatos, sílabas y tildes; allí, de tipo de palabra y de letras."]],
+      desc: "Tres preguntas nuevas. «¿Hiato o diptongo?», con palabras como «poeta» o «cielo». «¿Cuántas sílabas tiene?», con disco de tres partes (2, 3 y 4). Y «¿Con tilde o sin tilde?»: la franja enseña una frase con un hueco y abajo salen las dos formas, como «té o te». Cambia cada cinco aciertos.",
+      partes: [["El disco", "Gira arriba y está partido en colores. Cada color es una respuesta."], ["La pluma", "Toca la pantalla para lanzarla. Tiene que clavarse en el color de la respuesta buena, sin chocar con otra pluma."], ["La franja de arriba", "La pregunta del disco."], ["La palabra de abajo", "La que tienes que resolver."]],
+      ej: "La franja dice «Quiero un ___ caliente.» y abajo sale «té o te»: lanzas a «con tilde».",
+      novedad: "Sale de El disco 4: preguntas de hiato o diptongo, número de sílabas y tilde diacrítica.",
+      run: discoRunOp({ orden: ["hd", "sil", "dia"] }),
     },
     {
       id: "disco2", nuevo: 4, color: true, f: "2026-12-12g", h: "11:01", vidas: 3, alto: 430, n: "El disco: la pregunta cambia", mec: "Lanzar al blanco que gira", tema: "Tipo de palabra, b y v, g y j, la hache, ll e y, bien o mal escrita",
