@@ -62,6 +62,8 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   // Nunca cachear Supabase ni scripts de terceros: datos siempre frescos.
   if (!isShell(request)) return;
+  // Datos pedidos expresamente sin caché (panel de seguimiento): directos a la red.
+  if (new URL(request.url).search.includes("fresco=")) return;
 
   // La página (index.html) va con red primero: así nunca se queda una
   // versión vieja de la cabecera con un app.js nuevo. Sin red, la de caché.
