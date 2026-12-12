@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 89, f: "2026-12-12", h: "14:43", ap: "Juegos: La pluma viajera", est: "revisa",
+    t: "Juego nuevo: la nave que avanza hacia la derecha",
+    d: "La pluma vuela hacia la derecha y las palabras vienen de frente con un hueco. Arrastras por cualquier parte para subir o bajar y pulsas abajo la letra que falta. Desde la segunda pantalla hay borrones que esquivar.",
+    url: "./?juegos=ruta1",
+  },
+  {
     n: 88, f: "2026-12-12", h: "14:42", ap: "App: marcador", est: "revisa",
     t: "Siete palabras más del estilo de «gazapos» en el marcador",
     d: "Versiones 16 a 22, al final de la lista: «se te colarían 4 gazapos», patinazos, resbalones, tropiezos, lapsus, descuidos y borrones.",
