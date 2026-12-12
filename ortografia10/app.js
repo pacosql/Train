@@ -2352,8 +2352,8 @@ const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "
 const fechaLarga = (f) => { const [, m, d] = f.slice(0, 10).split("-").map(Number); return `${d} de ${MESES[m - 1]}`; };
 let segDatos = SEGUIMIENTO, segMirado = 0;
 function seguimientoHTML() {
-  const item = (x) => `<li><div class="seg-meta"><b>${esc(x.ap)}</b><span>${fechaLarga(x.f)}</span></div><div class="seg-t">${esc(x.t)}</div>${x.d ? `<div class="seg-d">${esc(x.d)}</div>` : ""}${x.url && x.est !== "revisado" ? `<a class="seg-a" href="${esc(x.url)}">Abrir para revisar</a>` : ""}</li>`;
-  const pend = segDatos.filter((x) => x.est !== "revisado"), hechas = segDatos.filter((x) => x.est === "revisado");
+  const item = (x) => `<li><div class="seg-meta"><b>${esc(x.ap)}</b><span>${fechaLarga(x.f)}</span></div><div class="seg-t">${esc(x.t)}</div>${x.d ? `<div class="seg-d">${esc(x.d)}</div>` : ""}${x.pasos ? `<ol class="seg-p">${x.pasos.map((y) => `<li>${esc(y)}</li>`).join("")}</ol>` : ""}${x.nota ? `<div class="seg-d">${esc(x.nota)}</div>` : ""}${x.url && x.est !== "revisado" ? `<a class="seg-a" href="${esc(x.url)}">Abrir para revisar</a>` : ""}</li>`;
+  const pend = segDatos.filter((x) => x.est !== "revisado").sort((x, y) => (y.fijo ? 1 : 0) - (x.fijo ? 1 : 0)), hechas = segDatos.filter((x) => x.est === "revisado");
   return `<aside class="seg" aria-label="Seguimiento">
     <div class="seg-h"><span>Seguimiento</span><button type="button" class="seg-r" id="segref">Refrescar</button></div>
     <div class="seg-s">Hecho, revisa${pend.length ? ` (${pend.length})` : ""}</div>
