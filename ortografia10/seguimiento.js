@@ -31,7 +31,13 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    f: "2026-12-12", h: "13:45", ap: "Juegos: Tirachinas", est: "revisa",
+    n: 64, f: "2026-12-12", h: "13:53", ap: "Juegos: Rompemuros", est: "revisa",
+    t: "Rompemuros 9 a 13: la base sigue al dedo y el muro no se hace pesado",
+    d: "La base va donde esté el dedo, toques a la altura que toques, y el título ocupa una sola línea. La palabra espera a que la bola no esté bajando, para que no haya que elegir. Rompemuros 9 solo trae ese control. En la 10 el muro se derrumba con cinco aciertos; en la 11 el muro baja poco a poco; en la 12 la bola se parte en tres cuando quedan pocos ladrillos; la 13 junta cinco aciertos y muro que baja.",
+    url: "?juegos=rompemuros",
+  },
+  {
+    n: 63, f: "2026-12-12", h: "13:45", ap: "Juegos: Tirachinas", est: "revisa",
     t: "Tirachinas 18, 19 y 20: papelera «Sin tilde», y nota y publicar al jugar",
     d: "La 18 lleva una papelera de rejilla junto al tirachinas; la 19, un cubo azul al final de la fila; la 20 junta papelera, colocación que cambia (fila, torre, escalera) y regla de techo en la escalera, sin viento. Además, al jugar cualquier versión de cualquier juego, arriba puedes ponerle nota del 1 al 5, publicarla en la app o descartarla.",
     url: "./?juegos=tildesling",
@@ -72,7 +78,7 @@ export const SEGUIMIENTO = [
     url: "./app/",
   },
   {
-    n: 56, f: "2026-12-12", h: "12:04", ap: "Juegos: Rompemuros", est: "revisa",
+    n: 56, f: "2026-12-12", h: "12:04", ap: "Juegos: Rompemuros", est: "revisado",
     t: "Rompemuros 6, 7 y 8: mover la base sin puntería",
     d: "Las tres salen de la 5, la publicada en la app. La 6 tiene la base la mitad más ancha. En la 7 la base se arrastra desde cualquier punto del juego o desde una zona rayada de debajo, sin tocarla. La 8 junta las dos cosas.",
     url: "./?juegos=rompemuros",
