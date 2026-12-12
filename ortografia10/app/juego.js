@@ -624,12 +624,12 @@ function menu() {
     <p class="lema"><b>Ortografía10</b> rinde homenaje a quienes escriben bien en español.</p>`;
   $main.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ({ reto: retoIntro, compartir: () => resultadoReto(r), practicar: () => practicar(), juegos: () => juegosApp(), fichas: () => fichas(), reels })[b.dataset.ir]());
   $main.querySelectorAll(".sc-a").forEach((a) => a.onclick = (e) => { e.preventDefault(); ({ jugar: retoIntro, compartir: () => resultadoReto(r), progreso, versiones: versionesMarcador })[a.dataset.sc](); });
-  if (AB_PORTADA) abPortada(AB_PORTADA);
+  abPortada(AB_PORTADA);
   if (AB_AMIGOS) import("../ab/clasificacion/amigos.js").then((m) => { if ($main.querySelector(".mnu")) m.pinta($main, AB_AMIGOS, { nota: notas().global }); });
 }
 // Prueba A/B «clasificacion» (maqueta de la clasificación de amigos, con datos de
 // ejemplo): solo con ?amigos=b, c o d en la dirección. Sin él, no se carga nada.
-const AB_AMIGOS = (() => { try { const v = new URLSearchParams(location.search).get("amigos"); return ["b", "c", "d"].includes(v) ? v : null; } catch { return null; } })();
+const AB_AMIGOS = (() => { try { const v = new URLSearchParams(location.search).get("amigos"); return ["c", "d"].includes(v) ? v : null; } catch { return null; } })();
 // Prueba A/B de la portada (ab.js, prueba «portada»): solo con ?ab=b, c o d en la
 // dirección. Sin ese parámetro la portada no cambia. Recoloca lo ya pintado.
 const AB_PORTADA = (() => { try { const v = new URLSearchParams(location.search).get("ab"); return ["b", "c", "d"].includes(v) ? v : null; } catch { return null; } })();
@@ -638,6 +638,7 @@ function abPortada(v) {
     const st = document.createElement("style"); st.id = "ab-portada-css";
     st.textContent = `
       .ab-prog { font-size: 13px; }
+      .score + .mnu { margin-top: 0; }
       .ab-c.score, .ab-d.score { border-top: 0 !important; margin-top: 4px !important; }
       .ab-c.score { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
       .ab-c.score .sc { border-right: 1px solid #000 !important; padding: 12px 10px !important; border-bottom: 0 !important; min-height: 0; }
@@ -655,7 +656,7 @@ function abPortada(v) {
       .ab-comp { font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
       .ab-comp2 { background: #000; color: #fff; border: 0; padding: 12px 14px; margin-top: 8px; width: 100%; }
       .ab-esq { position: relative; }
-      .ab-comp3 { position: absolute; top: 10px; right: 0; background: #fff; color: #000; border: 2px solid #000; padding: 4px 10px; font-size: 13px; }
+      .ab-comp3 { align-self: center; margin: 0 auto 0 14px; background: #fff; color: #000; border: 2px solid #000; padding: 6px 12px; font-size: 14px; }
       .ab-d-reto { display: block; width: 100%; text-align: left; background: #000; color: #fff; border: 0; padding: 16px 14px; margin: 14px 0 0; cursor: pointer; font: inherit; }
       .ab-d-reto b { display: block; font-family: var(--disp); font-weight: 800; font-size: 24px; line-height: 1.15; }
       .ab-d-reto small { display: block; font-size: 14px; margin-top: 4px; color: #fff !important; }
@@ -670,9 +671,12 @@ function abPortada(v) {
     document.head.appendChild(st);
   }
   const sc = $main.querySelector(".score"), celdas = sc ? [...sc.querySelectorAll(".sc")] : [], prog = $main.querySelector('.ver-prog [data-sc="progreso"]');
+  // Portada normal (nota de voz 13 de Paco): fuera el bloque de enlaces de debajo del marcador.
+  // «Ver tu progreso» pasa a la casilla de la nota; las versiones del marcador siguen en ?ir=marcador.
+  $main.querySelector(".ver-prog .sc-mini")?.remove();
   if (!sc || celdas.length < 4 || !prog) return;
   const nota = celdas[1]; nota.classList.add("ab-nota");
-  if (v === "b") {
+  if (!v) {
     const sm = document.createElement("small"); sm.className = "ab-prog"; sm.appendChild(prog); nota.appendChild(sm);
   } else if (v === "c") {
     sc.classList.add("ab-c");
@@ -684,7 +688,7 @@ function abPortada(v) {
     if (comp === "1") { const a = document.createElement("a"); a.href = "#"; a.className = "sc-a"; a.textContent = "Compartir"; a.onclick = (e) => e.preventDefault(); sm.append(" ", a); sm.classList.add("ab-dos"); }
     else if (comp === "2" || comp === "3") {
       const b = document.createElement("button"); b.type = "button"; b.className = "ab-comp ab-comp" + comp; b.textContent = comp === "2" ? "Compartir mi nota" : "Compartir";
-      if (comp === "2") nota.appendChild(b); else nota.querySelector(".k").after(b), nota.classList.add("ab-esq");
+      if (comp === "2") nota.appendChild(b); else nota.querySelector(".sc-v b").after(b); // pegado a la cifra (nota de voz 12)
     }
   } else {
     // D: primero se juega (reto en negro arriba); debajo, las cifras en una fila.
@@ -693,8 +697,8 @@ function abPortada(v) {
     if (reto) { reto.classList.add("ab-d-reto"); reto.classList.remove("mi"); sc.before(reto); }
     celdas[0].remove();
     const sm = document.createElement("small"); sm.className = "ab-prog"; sm.appendChild(prog); nota.appendChild(sm);
-    $main.querySelector(".ver-prog")?.classList.add("ab-d-ver");
   }
+  $main.querySelector(".ver-prog")?.remove();
   ajustarMarcador();
 }
 
