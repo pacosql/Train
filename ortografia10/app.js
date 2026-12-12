@@ -2681,10 +2681,13 @@ function panelJuego(id) {
       <p class="japp"><button data-app="${j.id}">${enApp[f.id] === j.id ? "Quitar de la app" : enApp[f.id] ? `Publicar esta en la app (sustituye a ${esc(etiqueta(f.vers.find((x) => x.id === enApp[f.id]) || j))})` : "Publicar en la app"}</button></p></div>`;
   $main.innerHTML = `<nav class="jmigas"><div><button data-mg="lista">Juegos</button> / <b>${esc(f.n)}</b></div></nav><div class="barra"><button class="x" id="jx">Volver</button><b style="flex:1;font-family:'P10',var(--sans);font-size:20px">${esc(f.n)}</b></div>
     <p class="sub">${f.de ? `Mecánica de <i>${esc(f.de)}</i> (${esc(f.anio)}). ` : ""}${f.vers.length === 1 ? "De momento hay una sola versión." : `${f.vers.length} versiones, clasificadas por estado: la publicada en la app, las que tienen nota (de 5 a 1), las que están sin valorar y, abajo del todo, las descartadas. Toca un número para jugar esa versión.`} Juega y pon nota del 1 al 5 a cada una (o No si la descartas): así sé cuál seguir mejorando. Con «Publicar en la app» eliges la versión de este juego que sale en la opción «Jugar» de la app: solo una por juego.</p>
+    <div class="jmodos"><button data-modo="competicion"><b>Competición</b><span>Todas las personas del mundo, el mismo reto.</span></button><button data-modo="entrenamiento"><b>Entrenamiento</b><span>Nos adaptamos a tu nivel para que mejores progresivamente.</span></button></div>
     ${f.vers.length > 1 ? `<nav class="jmigas" style="border-bottom:0;margin-bottom:0">${tablaVersiones(f, "", "data-mgj")}</nav>` : ""}
     ${clasifica(f).map(([t, l]) => `<h3 class="jclas-h">${t === "Publicada" ? "Publicada en la app" : t}</h3>${t === "Descartadas" ? `<p class="sub">Toca No otra vez para recuperar una.</p>` : ""}${l.map(tarjeta).join("")}`).join("")}`;
   $main.querySelector("#jx").onclick = () => { famAbierta = null; juegosVista(); scrollTo(0, 0); };
   $main.querySelectorAll("[data-jj]").forEach((b) => b.onclick = () => abrirJuego(b.dataset.jj)); enganchaMigas();
+  // Carteles de modo: de momento solo diseño. Los dos abren la versión publicada en la app o, si no hay, la última.
+  $main.querySelectorAll("[data-modo]").forEach((b) => b.onclick = () => { abrirJuego((f.vers.find((j) => j.id === enApp[f.id]) || f.vers[0]).id); scrollTo(0, 0); });
   $main.querySelectorAll("[data-vv]").forEach((b) => b.onclick = () => { const c = document.getElementById("jv-" + b.dataset.vv); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); });
   $main.querySelectorAll("[data-app]").forEach((b) => b.onclick = async () => { b.disabled = true; await publicarEnApp(id, b.dataset.app); if (tab === "juegos" && !jAbierto && famAbierta === id) { const y = scrollY; panelJuego(id); scrollTo(0, y); } });
   enganchaVotos($main, () => { if (tab === "juegos" && !jAbierto && famAbierta === id) { const y = scrollY; panelJuego(id); scrollTo(0, y); } });
@@ -2706,6 +2709,12 @@ function abrirJuego(id) {
   $main.querySelector("#jgo").click();
 }
 // Al pie de cada versión: cómo se juega, qué es cada cosa que se ve y qué cambia respecto a la anterior.
+// Lista de fallos de una partida: tachado a la izquierda y, a la derecha, la forma correcta en verde.
+function listaFallos(fallos) {
+  const vistos = new Set(), l = fallos.filter((f) => { const k = f.m + "|" + f.b; if (vistos.has(k)) return false; vistos.add(k); return true; }).slice(-12);
+  const motivo = (f) => { const t = (f.p || "").split(/(?<=[.!?])\s/)[0]; return t && t.length <= 40 ? t : "No acertaste:"; };
+  return `<div class="jfallos">${l.map((f) => `<div class="jfallo"><div class="jfallo-f">${f.m ? `<s>${esc(f.m)}</s>` : `<i>${esc(motivo(f))}</i>`}<b>${esc(f.b)}</b></div>${f.p && (f.m || motivo(f) !== (f.p || "").trim()) ? `<small>${esc(f.m ? f.p : f.p.replace(motivo(f), "").trim())}</small>` : ""}</div>`).join("")}</div>`;
+}
 function pieJuego(j) {
   return `<div class="jpie"><h3>${esc(etiqueta(j))}: cómo se juega</h3><p>${esc(j.desc)}</p>
     ${j.dif ? `<h3>Diferencias con otras versiones</h3><ul>${j.dif.map((d) => { const o = JUEGOS.find((x) => x.id === d[0]); return o ? `<li><b>Con ${esc(etiqueta(o))}.</b> ${esc(d[1])}</li>` : ""; }).join("")}</ul>` : ""}
@@ -2731,7 +2740,7 @@ function resultadoJuego(j, r) {
     <p class="sub">${nuevo ? (rec ? `¡Nuevo récord! El anterior era ${rec}.` : "Primer récord apuntado.") : `Tu récord: ${rec}.`} ${r.aciertos} ${r.aciertos === 1 ? "acierto" : "aciertos"}.</p>
     <div class="mini" style="color:#000"><span>¿Cuánto te gusta esta versión?</span>${botonesVoto("juego:" + j.id, v, true)}</div>
     <div class="fila"><button class="btn neg" id="jotra">Otra vez</button><button class="btn" id="jsig">Ver las versiones</button></div>
-    ${r.fallos.length ? `<h3 style="font-family:'P10',var(--sans);margin:22px 0 8px">Para repasar</h3>${r.fallos.slice(-8).map((f) => `<div class="ficha"><p>${f.m ? `<s>${esc(f.m)}</s>: se escribe ` : ""}<b>${esc(f.b)}</b></p>${f.p ? `<p class="ej">${esc(f.p)}</p>` : ""}</div>`).join("")}` : ""}`;
+    ${r.fallos.length ? `<h3 style="font-family:'P10',var(--sans);margin:22px 0 8px">Tus fallos</h3>${listaFallos(r.fallos)}` : ""}`;
   const volver = () => { jAbierto = null; juegosVista(); scrollTo(0, 0); };
   $main.querySelector("#jsig").onclick = volver;
   $main.querySelector("#jdesc").onclick = () => descartarJuego(j); enganchaMigas();

@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 96, f: "2026-12-12", h: "18:25", ap: "Juegos", est: "revisa",
+    t: "Al acabar la partida, la lista de fallos: tachado y, a la derecha, cómo se escribe en verde",
+    d: "Al terminar cualquier juego sale «Tus fallos»: a la izquierda la palabra fallada, tachada, y a la derecha la forma correcta en verde, con la regla debajo en pequeño. Si el fallo fue tachar una bien escrita, a la izquierda lo dice. Está en los juegos de Ortodev y en «Jugar» de la app.",
+    url: "./?juegos=marcianos",
+  },
+  {
     n: 95, f: "2026-12-12", h: "15:31", ap: "Juegos: La pluma viajera", est: "revisa",
     t: "La pluma viajera 2 a 6: cinco versiones de acción con disparo continuo",
     d: "La pluma dispara sola contra oleadas de faltas, que quedan corregidas al alcanzarlas. 2: todo son faltas. 3: hay palabras bien escritas que no se tocan. 4: una falta gigante cierra cada pantalla. 5: techo y suelo de libros, y gotas que caen. 6: vuelo en los dos sentidos para que las faltas no se lleven las palabras.",
@@ -96,7 +102,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=gotas1",
   },
   {
-    n: 85, f: "2026-12-12", h: "14:37", ap: "Juegos", est: "revisa",
+    n: 85, f: "2026-12-12", h: "14:37", ap: "Juegos", est: "revisado",
     t: "Al pie de cada versión, la diferencia con las versiones cercanas",
     d: "Debajo de «cómo se juega» hay un apartado «Diferencias con otras versiones», con una frase sencilla por versión. Está en Tirachinas 17 a 20, Rompemuros 9 a 13, Vuelo 10 a 14, La pluma que avanza 3 a 9 y Gotas de tinta 3 a 6.",
     url: "./?juegos=tildesling",
