@@ -10,6 +10,7 @@
 import { quitarTildes, silabear, analizar, marcarTonica, explicarTilde } from "./silabas.js";
 import { juegos2 } from "./juegos2.js";
 import { juegos3, VIRALES } from "./juegos3.js";
+import { juegos4 } from "./juegos4.js";
 export { VIRALES };
 
 let D = null;
@@ -1296,6 +1297,28 @@ JUEGOS.push(...juegos2({ banco: () => banco(), reglaLarga: (c) => (D.C[c] ? D.C[
 // ------------------------------------------------------------ API
 // Tanda del 10 de diciembre (en color): el Marcianos nuevo va el primero.
 { const j3 = juegos3({ bm, par, tp, hu, regla, xTipo, fBM, sonido, swipe, rnd, pick, shuffle, clamp, escH }); JUEGOS.unshift(j3[0]); JUEGOS.push(...j3.slice(1)); }
+// Tanda del 12 de diciembre (juegos4.js): versiones nuevas para iterar juego a juego.
+JUEGOS.push(...juegos4({ bm, par, tp, hu, regla, xTipo, fBM, sonido, swipe, rnd, pick, shuffle, clamp, escH }));
+
+// Familias: cada juego con todas sus versiones. Salen de VIRALES (misma
+// mecánica famosa) y de los enlaces v2; el resto son familias de un juego.
+// La fecha de una versión es su campo f o la de su tanda.
+export const fechaJuego = (j) => j.f || (j.nuevo === 3 ? "2026-12-10" : j.nuevo === 2 ? "2026-12-09" : "2026-12-08");
+export const FAMILIAS = (() => {
+  const de = (id) => JUEGOS.find((x) => x.id === id), usados = new Set(), fams = [];
+  const NOM = { "Angry Birds": "Tirachinas", "Space Invaders": "Marcianos", "Tetris": "Letras que caen" };
+  const monta = (ids, famoso, anio) => {
+    const vers = ids.map(de).filter((j) => j && !usados.has(j.id)); if (!vers.length) return;
+    vers.forEach((j) => usados.add(j.id));
+    const orden = vers.map((j, i) => [j, i]).sort((a, b) => fechaJuego(b[0]).localeCompare(fechaJuego(a[0])) || a[1] - b[1]).map((x) => x[0]);
+    const primero = orden[orden.length - 1];
+    fams.push({ id: primero.id, n: NOM[famoso] || (famoso ? de(ids.find((i) => de(i) && !de(i).f)) || primero : primero).n, de: famoso || "", anio: anio || "", vers: orden, f: fechaJuego(orden[0]) });
+  };
+  for (const [t, a, ids] of VIRALES) monta(ids, t, a);
+  for (const j of JUEGOS) if (!usados.has(j.id)) { const raiz = j.v2 && de(j.v2) && !usados.has(j.v2) ? j.v2 : j.id; monta([...JUEGOS.filter((x) => x.v2 === raiz).map((x) => x.id).reverse(), raiz]); }
+  return fams.map((f, i) => [f, i]).sort((a, b) => b[0].f.localeCompare(a[0].f) || a[1] - b[1]).map((x) => x[0]);
+})();
+export const familiaDe = (id) => FAMILIAS.find((f) => f.vers.some((j) => j.id === id));
 export function prepararJuegos(datos) { D = datos; banco(); }
 export function jugar(el, j) {
   banco(); const G = motor(el, j);

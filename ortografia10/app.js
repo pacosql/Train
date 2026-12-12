@@ -14,7 +14,7 @@ import { quitarTildes, silabear, analizar, explicarTilde, marcarTonica } from ".
 import { catDe, registrarNota, sembrarNota, pintarNota } from "./nota.js?v=__BUILD_ID__";
 import { IDEAS, CATS_IDEAS } from "./ideas.js?v=__BUILD_ID__";
 import { CITAS } from "./citas.js?v=__BUILD_ID__";
-import { JUEGOS, VIRALES, jugar, prepararJuegos, sonidoActivo } from "./juegos.js?v=__BUILD_ID__";
+import { JUEGOS, FAMILIAS, familiaDe, fechaJuego, jugar, prepararJuegos, sonidoActivo } from "./juegos.js?v=__BUILD_ID__";
 import { tipos2 } from "./ejercicios2.js?v=__BUILD_ID__";
 import { SEGUIMIENTO } from "./seguimiento.js?v=__BUILD_ID__";
 
@@ -2335,7 +2335,7 @@ document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => irA(b
 function irA(t) {
   tab = t; ronda = null; if (t !== "ideas") ideaAbierta = null;
   document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
-  t === "jugar" ? inicio() : t === "juegos" ? (jAbierto = null, juegosVista()) : t === "ideas" ? ideas() : t === "citas" ? citas() : t === "fichas" ? fichas() : t === "nota" ? pintarNota($main, { COMP, esc, empezar }) : valorar();
+  t === "jugar" ? inicio() : t === "juegos" ? (jAbierto = null, famAbierta = null, juegosVista()) : t === "ideas" ? ideas() : t === "citas" ? citas() : t === "fichas" ? fichas() : t === "nota" ? pintarNota($main, { COMP, esc, empezar }) : valorar();
   scrollTo(0, 0);
 }
 
@@ -2524,35 +2524,47 @@ function resumen() {
 
 // ------------------------------------------------------------ juegos arcade (juegos.js)
 // Como Ejercicios: se juega y se vota Sí/No (1-5). Voto en ortografia10_votos con tipo "juego:<id>".
-let filtroJ = "todos", jAbierto = null;
+let jAbierto = null, famAbierta = null;
 window.addEventListener("o10-voto", (e) => { try { votar(e.detail.tipo, e.detail.accion); } catch {} });
 const recJ = (id) => ls.get("jrec." + id, 0);
+// La pestaña es una lista de juegos (familias), ordenada por la última vez que
+// se revisó cada uno. Al tocar un juego se abre su panel, con todas sus
+// versiones en vertical (la más reciente arriba) y nota del 1 al 5 por versión.
 function juegosVista() {
-  const v = votos(), voto = (j) => v["juego:" + j.id] || 0;
-  const grupos = { todos: JUEGOS, v2: JUEGOS.filter((j) => j.v2), color: JUEGOS.filter((j) => j.nuevo === 3), nuevos: JUEGOS.filter((j) => j.nuevo === 2 && !j.v2), sin: JUEGOS.filter((j) => !voto(j)), si: JUEGOS.filter((j) => voto(j) > 0), no: JUEGOS.filter((j) => voto(j) === -1) };
-  const lista = grupos[filtroJ] || JUEGOS;
-  const tarjeta = (j) => `<div class="tarjeta ${voto(j) > 0 ? "like" : voto(j) === -1 ? "dislike" : ""}">
-      <h3>${esc(j.n)}${j.nuevo === 3 ? ` <span class="jdest" style="background:#ffe600">en color</span>` : j.v2 ? ` <span class="jdest">versión 2</span>` : j.nuevo === 2 ? ` <span class="jdest">nuevo</span>` : ""}</h3>
-      ${j.v2 ? `<div class="orig">${j.id === "pluma" ? "Otra versión" : "Mejora"} de «${esc((JUEGOS.find((x) => x.id === j.v2) || {}).n || "")}», que marcaste con Sí. El original sigue en la lista para comparar.</div>` : ""}
-      <div class="orig">${esc(j.mec)}. Practica: ${esc(temaFrase(j.tema))}</div>
-      <p>${esc(j.desc)}</p><p class="ej">Ejemplo: ${esc(j.ej)}</p>
-      <div class="pie"><button class="probar" data-jj="${j.id}">Jugar</button>${recJ(j.id) ? `<small>Récord: ${recJ(j.id)}</small>` : ""}${botonesVoto("juego:" + j.id, voto(j))}</div></div>`;
+  if (famAbierta) return panelJuego(famAbierta);
+  const v = votos();
+  const fila = (f) => {
+    const mejor = f.vers.map((j) => [v["juego:" + j.id] || 0, j]).sort((a, b) => b[0] - a[0])[0];
+    return `<button class="jfam" data-fam="${f.id}"><span class="jfam-n">${esc(f.n)}${f.f === FAMILIAS[0].f ? ` <span class="jdest" style="background:#ffe600">revisado</span>` : ""}</span>
+      <span class="jfam-s">${f.de ? `Mecánica de <i>${esc(f.de)}</i>. ` : ""}${f.vers.length === 1 ? "Una versión" : `${f.vers.length} versiones`}. Última revisión: ${fechaLarga(f.f)}.${mejor[0] > 0 ? ` Tu preferida: ${esc(mejor[1].n)} (${mejor[0]} de 5).` : ""}</span></button>`;
+  };
   $main.innerHTML = `
     <h2>Juegos</h2>
-    <p class="sub">${JUEGOS.length} juegos arcade con palabras en movimiento: caen, suben, vuelan, nadan y se disparan. Todos tienen vidas o reloj, combo (a partir de cinco aciertos seguidos, puntos dobles; de diez, triples), niveles que aceleran y récord. El 10 de diciembre entraron ${grupos.color.length} juegos en color (filtro «En color»): el Marcianos rehecho, con 25 versiones, y otros nueve que toman la mecánica de grandes juegos adictivos. El 9 de diciembre entraron ${grupos.nuevos.length} juegos nuevos y ${grupos.v2.length} versiones de los que marcaste con Sí (filtros «Nuevos» y «Versiones 2»). Juega y di Sí o No; con Sí puntúas de 1 a 5. Llevas ${grupos.si.length + grupos.no.length} de ${JUEGOS.length} valorados.</p>
-    <details class="jviral" open><summary>Los juegos más adictivos de la historia y su versión aquí</summary>
-      <p>La mecánica de cada juego famoso (lo que haces con el dedo) y el juego de Ortografía10 que la usa. En amarillo, los de esta tanda. Toca un nombre para jugar.</p>
-      <ul>${VIRALES.map(([t, a, ids]) => `<li><span><i>${esc(t)}</i> <small>(${a})</small></span>${ids.map((id) => JUEGOS.find((x) => x.id === id)).filter(Boolean).map((j) => `<button data-jj="${j.id}" class="${j.nuevo === 3 ? "jv-n" : ""}">${esc(j.n)}</button>`).join("")}</li>`).join("")}</ul></details>
-    <div class="filtros">${[["todos", "Todos"], ["color", "En color"], ["nuevos", "Nuevos"], ["v2", "Versiones 2"], ["sin", "Sin valorar"], ["si", "Sí"], ["no", "No"]].map(([k, n]) => `<button data-fj="${k}" class="${filtroJ === k ? "on" : ""}">${n} ${grupos[k].length}</button>`).join("")}</div>
+    <p class="sub">${FAMILIAS.length} juegos, ordenados por la última vez que se revisaron. Toca uno para ver todas sus versiones, de la más reciente a la más antigua, jugarlas y ponerles nota del 1 al 5. En total hay ${JUEGOS.length} versiones.</p>
     <p class="quedan"><button class="jsonido" id="jsnd">${sonidoActivo() ? "Sonido activado: quitar" : "Sonido desactivado: poner"}</button></p>
-    ${lista.length ? lista.map(tarjeta).join("") : `<p class="sub">Ninguno todavía.</p>`}`;
-  $main.querySelectorAll("[data-fj]").forEach((b) => b.onclick = () => { filtroJ = b.dataset.fj; juegosVista(); });
+    <div class="jfams">${FAMILIAS.map(fila).join("")}</div>`;
   $main.querySelector("#jsnd").onclick = () => { sonidoActivo(!sonidoActivo()); juegosVista(); };
+  $main.querySelectorAll("[data-fam]").forEach((b) => b.onclick = () => { famAbierta = b.dataset.fam; juegosVista(); scrollTo(0, 0); });
+}
+function panelJuego(id) {
+  const f = FAMILIAS.find((x) => x.id === id); if (!f) { famAbierta = null; return juegosVista(); }
+  const v = votos(), voto = (j) => v["juego:" + j.id] || 0;
+  const tarjeta = (j, i) => `<div class="tarjeta ${voto(j) > 0 ? "like" : voto(j) === -1 ? "dislike" : ""}">
+      <div class="orig">Versión ${f.vers.length - i}, del ${fechaLarga(fechaJuego(j))}</div>
+      <h3>${esc(j.n)}${j.color ? ` <span class="jdest" style="background:#ffe600">en color</span>` : ""}</h3>
+      ${j.novedad ? `<p><b>Qué cambia:</b> ${esc(j.novedad)}</p>` : ""}
+      <p>${esc(j.desc)}</p><p class="ej">Ejemplo: ${esc(j.ej)}</p>
+      <p class="orig">Practica: ${esc(temaFrase(j.tema))}</p>
+      <div class="pie"><button class="probar" data-jj="${j.id}">Jugar</button>${recJ(j.id) ? `<small>Récord: ${recJ(j.id)}</small>` : ""}${botonesVoto("juego:" + j.id, voto(j), true)}</div></div>`;
+  $main.innerHTML = `<div class="barra"><button class="x" id="jx">Volver</button><b style="flex:1;font-family:'P10',var(--sans);font-size:20px">${esc(f.n)}</b></div>
+    <p class="sub">${f.de ? `Mecánica de <i>${esc(f.de)}</i> (${esc(f.anio)}). ` : ""}${f.vers.length === 1 ? "De momento hay una sola versión." : `${f.vers.length} versiones, la más reciente arriba.`} Juega y pon nota del 1 al 5 a cada una (o No si la descartas): así sé cuál seguir mejorando.</p>
+    ${f.vers.map(tarjeta).join("")}`;
+  $main.querySelector("#jx").onclick = () => { famAbierta = null; juegosVista(); scrollTo(0, 0); };
   $main.querySelectorAll("[data-jj]").forEach((b) => b.onclick = () => abrirJuego(b.dataset.jj));
-  enganchaVotos($main, () => setTimeout(() => { if (tab === "juegos" && !jAbierto) { const y = scrollY; juegosVista(); scrollTo(0, y); } }, 400));
+  enganchaVotos($main);
 }
 function abrirJuego(id) {
-  const j = JUEGOS.find((x) => x.id === id); jAbierto = id;
+  const j = JUEGOS.find((x) => x.id === id); jAbierto = id; const fam = familiaDe(id); if (fam) famAbierta = fam.id;
   $main.innerHTML = `<div class="barra"><button class="x" id="jx">Volver</button><b style="flex:1;font-family:'P10',var(--sans);font-size:20px">${esc(j.n)}</b><span>Récord: ${recJ(id)}</span></div>
     <div id="jesc" class="jescena"><p class="orig" style="font-size:13px;font-weight:700;margin:0 0 6px">${esc(j.mec)}. Practica: ${esc(temaFrase(j.tema))}</p><p>${esc(j.desc)}</p><button class="btn neg big" id="jgo">Empezar</button></div>`;
   $main.querySelector("#jx").onclick = () => { jAbierto = null; juegosVista(); scrollTo(0, 0); };
@@ -2567,16 +2579,15 @@ function abrirJuego(id) {
 function resultadoJuego(j, r) {
   const rec = recJ(j.id), nuevo = r.puntos > rec; if (nuevo) ls.set("jrec." + j.id, r.puntos);
   const v = votos()["juego:" + j.id] || 0;
-  const i = JUEGOS.indexOf(j), vs = votos(); const sig = JUEGOS.slice(i + 1).concat(JUEGOS.slice(0, i)).find((x) => !vs["juego:" + x.id]) || JUEGOS[(i + 1) % JUEGOS.length];
   $main.innerHTML = `<div class="barra"><button class="x" id="jx">Volver</button><b style="flex:1;font-family:'P10',var(--sans);font-size:20px">${esc(j.n)}</b></div>
     <h2>${r.puntos} ${r.puntos === 1 ? (j.unidad || "puntos").replace(/s$/, "") : j.unidad || "puntos"}</h2>
     <p class="sub">${nuevo ? (rec ? `¡Nuevo récord! El anterior era ${rec}.` : "Primer récord apuntado.") : `Tu récord: ${rec}.`} ${r.aciertos} ${r.aciertos === 1 ? "acierto" : "aciertos"}.</p>
-    <div class="mini" style="color:#000"><span>¿Te gusta este juego?</span>${botonesVoto("juego:" + j.id, v)}</div>
-    <div class="fila"><button class="btn neg" id="jotra">Otra vez</button><button class="btn" id="jsig">Siguiente: ${esc(sig.n)}</button></div>
+    <div class="mini" style="color:#000"><span>¿Cuánto te gusta esta versión?</span>${botonesVoto("juego:" + j.id, v, true)}</div>
+    <div class="fila"><button class="btn neg" id="jotra">Otra vez</button><button class="btn" id="jsig">Ver las versiones</button></div>
     ${r.fallos.length ? `<h3 style="font-family:'P10',var(--sans);margin:22px 0 8px">Para repasar</h3>${r.fallos.slice(-8).map((f) => `<div class="ficha"><p>${f.m ? `<s>${esc(f.m)}</s>: se escribe ` : ""}<b>${esc(f.b)}</b></p>${f.p ? `<p class="ej">${esc(f.p)}</p>` : ""}</div>`).join("")}` : ""}`;
-  $main.querySelector("#jx").onclick = () => { jAbierto = null; juegosVista(); scrollTo(0, 0); };
+  const volver = () => { jAbierto = null; juegosVista(); scrollTo(0, 0); };
+  $main.querySelector("#jx").onclick = volver; $main.querySelector("#jsig").onclick = volver;
   $main.querySelector("#jotra").onclick = () => { abrirJuego(j.id); $main.querySelector("#jgo").click(); };
-  $main.querySelector("#jsig").onclick = () => abrirJuego(sig.id);
   enganchaVotos($main);
 }
 
@@ -2603,7 +2614,7 @@ function citas() {
 }
 
 function botonesVoto(id, v, siempreEstrellas = false) {
-  return `<span class="votos" data-vt="${id}">
+  return `<span class="votos" data-vt="${id}"${siempreEstrellas ? ' data-se="1"' : ""}>
     <button class="voto ${v > 0 ? "on" : ""}" data-voto="up" aria-label="Me gusta">Sí</button><button class="voto ${v === -1 ? "on" : ""}" data-voto="down" aria-label="No me gusta">No</button>${TIPO[id] ? `<button class="voto similar ${v === -2 ? "on" : ""}" data-voto="similar">Ya he visto uno similar</button>` : ""}
     ${v > 0 || siempreEstrellas ? `<span class="estrellas" title="¿Cuánto te gusta?">${[1, 2, 3, 4, 5].map((n) => `<button data-voto="${n}" class="${n <= v ? "on" : ""}" aria-label="${n} estrellas">${n}</button>`).join("")}</span>` : ""}
   </span>`;
@@ -2612,7 +2623,7 @@ const TXT = { 1: "Te gusta un poco", 2: "Te gusta algo", 3: "Te gusta", 4: "Te g
 function enganchaVotos(root, despues) {
   root.querySelectorAll("[data-vt]").forEach((cont) => cont.querySelectorAll("[data-voto]").forEach((b) => b.onclick = () => {
     const id = cont.dataset.vt; const nuevo = votar(id, b.dataset.voto);
-    root.querySelectorAll(`[data-vt="${id}"]`).forEach((x) => { x.outerHTML = botonesVoto(id, nuevo); });
+    root.querySelectorAll(`[data-vt="${id}"]`).forEach((x) => { x.outerHTML = botonesVoto(id, nuevo, x.dataset.se === "1"); });
     enganchaVotos(root, despues);
     toast(nuevo > 0 ? `${nuevo}/5 · ${TXT[nuevo]}${b.dataset.voto === "up" ? " · puntúa de 1 a 5" : ""}` : nuevo === -1 ? "No: ya no te saldrá" : nuevo === -2 ? "Repetido: apuntado como parecido a otro, ya no te saldrá" : "Voto quitado");
     if (despues) despues(b.dataset.voto, nuevo);
@@ -2728,6 +2739,7 @@ $main.innerHTML = `<p class="sub">Cargando ejercicios…</p>`;
 cargar().then(() => {
   sembrarNota();
   inicio();
+  try { const q = new URLSearchParams(location.search); if (q.has("juegos")) { const f = q.get("juegos"); history.replaceState(null, "", location.pathname); irA("juegos"); if (FAMILIAS.some((x) => x.id === f)) { famAbierta = f; juegosVista(); } } } catch {}
   vaciarCola();
   cargarFeedback().then(() => { if (tab === "valorar" && !ronda && !escribiendo()) { const y = scrollY; valorar(); scrollTo(0, y); } });
   cargarTotales().then(() => {
