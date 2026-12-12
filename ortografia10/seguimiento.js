@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 87, f: "2026-12-12", h: "14:42", ap: "Juegos: El disco", est: "revisa",
+    t: "El disco 5, 6 y 7: hiatos, sílabas, tildes y solo palabras",
+    d: "La 5 trae tres preguntas nuevas: hiato o diptongo, cuántas sílabas tiene y con tilde o sin tilde (té o te, dentro de una frase). La 6 es solo de letras: bien o mal escrita, b o v, g o j, hache, ll o y. La 7 mezcla las nueve preguntas al azar y cambia cada tres aciertos.",
+    url: "./?juegos=diana",
+  },
+  {
     n: 86, f: "2026-12-12", h: "14:41", ap: "Juegos: Gotas de tinta", est: "revisa",
     t: "Gotas de tinta 7: vaciar la pantalla",
     d: "La gota grande se parte en dos medianas y cada mediana en las dos formas de una palabra. Al reventar la mal escrita, la bien escrita desaparece con ella. El objetivo es dejar la pantalla vacía. Disparo continuo mientras tocas.",
