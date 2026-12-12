@@ -31,10 +31,10 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 64, f: "2026-12-12", h: "13:53", ap: "Juegos: Rompemuros", est: "revisa",
+    n: 65, f: "2026-12-12", h: "13:53", ap: "Juegos: Rompemuros", est: "revisa",
     t: "Rompemuros 9 a 13: la base sigue al dedo y el muro no se hace pesado",
     d: "La base va donde esté el dedo, toques a la altura que toques, y el título ocupa una sola línea. La palabra espera a que la bola no esté bajando, para que no haya que elegir. Rompemuros 9 solo trae ese control. En la 10 el muro se derrumba con cinco aciertos; en la 11 el muro baja poco a poco; en la 12 la bola se parte en tres cuando quedan pocos ladrillos; la 13 junta cinco aciertos y muro que baja.",
-    url: "?juegos=rompemuros",
+    url: "./?juegos=rompemuros",
   },
   {
     n: 64, f: "2026-12-12", h: "13:51", ap: "Decisión", est: "revisado", dec: "decidido", area: "amigos",
