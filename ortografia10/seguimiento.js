@@ -31,7 +31,13 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 66, f: "2026-12-12", h: "13:58", ap: "Juegos: La pluma que avanza", est: "revisa",
+    n: 74, f: "2026-12-12", h: "13:58", ap: "Juegos", est: "revisa",
+    t: "La lista de juegos enseña la hora de la última revisión",
+    d: "Cada juego dice «Última revisión: 12 de diciembre, 13:58» y la lista se ordena por día y hora, con lo último arriba. Cada versión enseña también su hora.",
+    url: "./?juegos=lista",
+  },
+  {
+    n: 73, f: "2026-12-12", h: "13:58", ap: "Juegos: La pluma que avanza", est: "revisa",
     t: "La pluma que avanza 3 a 6: la pareja se va junta, tres frases y palabras sueltas",
     d: "En las cuatro, al tachar la mal escrita desaparece también la bien escrita, y las palabras recién salidas (borde de rayas) no reciben disparos hasta que bajan un poco. La 3 solo trae eso. La 4 enseña tres frases en la franja: la que toca en grande y las dos siguientes en pequeño. En la 5 las palabras salen sin columnas y a velocidades distintas. La 6 lo junta todo.",
     url: "./?juegos=avanza1",
