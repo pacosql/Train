@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notas de voz | Ortografía10</title>
+  <link rel="icon" href="icons/icon-192.png">
+  <style>
+    @font-face { font-family: "P10"; src: url("fonts/poppins-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 1rem 1rem 3rem; background: #fff; color: #000; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 1rem; line-height: 1.45; }
+    .wrap { max-width: 78rem; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; border-bottom: 3px double #000; padding-bottom: .8rem; margin-bottom: 1rem; }
+    .logo { font-family: "P10", sans-serif; font-weight: 800; font-size: 1.5rem; line-height: 1.02; letter-spacing: -.02em; display: flex; flex-direction: column; color: #000; text-decoration: none; }
+    header nav { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: flex-end; }
+    .bt { font: inherit; font-weight: 700; font-size: .95rem; border: 2px solid #000; background: #fff; color: #000; padding: .4rem .8rem; text-decoration: none; cursor: pointer; }
+    .bt.neg { background: #000; color: #fff; }
+    h1 { font-family: "P10", sans-serif; font-weight: 800; font-size: 2rem; line-height: 1.1; margin: 0 0 .3rem; }
+    .sub { margin: 0 0 1rem; font-size: 1.05rem; }
+    .nota { border: 2px solid #000; padding: .8rem; margin: 0 0 1rem; display: grid; grid-template-columns: 9rem 1fr; gap: .9rem; }
+    .nota img { width: 100%; border: 1px solid #000; display: block; cursor: zoom-in; }
+    .nota .sin { border: 1px solid #000; font-size: .85rem; padding: .5rem; }
+    .nota .n { display: inline-block; background: #000; color: #fff; font-weight: 700; font-size: .85rem; padding: 0 .4rem; margin-right: .4rem; }
+    .nota .est { font-weight: 700; border: 1px solid #000; padding: 0 .4rem; font-size: .85rem; margin-right: .4rem; }
+    .nota .est.hecha { background: #000; color: #fff; }
+    .nota .cab { font-size: .9rem; margin: 0 0 .4rem; }
+    .nota p { margin: 0 0 .5rem; overflow-wrap: anywhere; }
+    .nota .tr { font-size: 1.05rem; }
+    .nota .resp { border-left: 4px solid #000; padding-left: .6rem; }
+    .nota audio { width: 100%; max-width: 24rem; display: block; margin: 0 0 .5rem; }
+    .nota a { color: #000; font-weight: 700; }
+    .ajuste { border-top: 1px solid #000; padding-top: .8rem; margin-top: 1.5rem; font-size: .95rem; }
+    .grande { position: fixed; inset: 0; background: #fff; z-index: 50; overflow: auto; padding: 1rem; cursor: zoom-out; }
+    .grande img { max-width: 100%; border: 2px solid #000; }
+    @media (max-width: 560px) { .nota { grid-template-columns: 1fr; } .nota .foto { max-width: 12rem; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="./" aria-label="Ortografía10, ir a la portada"><span>Orto-</span><span>grafía</span><span>10</span></a>
+      <nav><a class="bt" href="./">Portada</a><a class="bt" href="notas.html">Notas de voz</a><a class="bt" href="ab.html">A/B testing</a><button type="button" class="bt" id="ref">Refrescar</button></nav>
+    </header>
+    <h1>Notas de voz</h1>
+    <p class="sub">Pulsa el cuadrado de arriba en cualquier pantalla, marca un recuadro sobre lo que quieres comentar y graba. Aquí están las notas de este dispositivo y lo que se ha hecho con cada una.</p>
+    <div id="lista"><p>Cargando las notas…</p></div>
+    <div class="ajuste"><p id="ajt"></p><button type="button" class="bt" id="ajb"></button></div>
+    <p class="pie">build __BUILD_ID__</p>
+  </div>
+  <script src="config.js"></script>
+  <script src="notas.js?v=__BUILD_ID__"></script>
+  <script type="module">
+    const C = window.ORTOGRAFIA10_CONFIG;
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+    let DISP = null; try { DISP = JSON.parse(localStorage.getItem("o10.dev")); } catch {}
+    if (!DISP) { DISP = Math.random().toString(36).slice(2, 10); try { localStorage.setItem("o10.dev", JSON.stringify(DISP)); } catch {} }
+    const H = { apikey: C.anonKey, Authorization: "Bearer " + C.anonKey, "Content-Type": "application/json" };
+    document.getElementById("ref").onclick = () => location.replace(`${location.pathname}?r=${Date.now()}`);
+    const rpc = async (fn, cuerpo) => { const r = await fetch(`${C.url}/rest/v1/rpc/${C.tablePrefix}${fn}`, { method: "POST", headers: H, body: JSON.stringify(cuerpo) }); if (!r.ok) throw new Error(r.status); return r.json(); };
+    const cuando = (iso) => { const d = new Date(iso); return `${d.getDate()} de ${MESES[d.getMonth()]}, ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+    const ESTADO = { nueva: "Sin revisar", vista: "Vista, por hacer", hecha: "Hecha" };
+    const corta = (u) => { try { const x = new URL(u); return x.pathname.replace(/^.*\/ortografia10\//, "") + x.search || "portada"; } catch { return u; } };
+    const tarjeta = (x) => `<div class="nota" data-id="${x.id}"><div class="foto"><div class="sin">Cargando la captura…</div></div><div>
+      <p class="cab"><span class="n">Nota ${x.id}</span><span class="est ${x.estado}">${ESTADO[x.estado] || esc(x.estado)}</span>${x.ab ? `<span class="est">A/B testing</span>` : ""}${cuando(x.created_at)}</p>
+      <p>En <a href="${esc(x.pagina)}">${esc(corta(x.pagina) || "portada")}</a></p>
+      ${x.tiene_audio ? `<div class="au"></div>` : ""}
+      ${x.transcripcion ? `<p class="tr">«${esc(x.transcripcion)}»</p>` : x.tiene_audio ? `<p>Todavía sin pasar a texto: se hace cuando se revisa.</p>` : ""}
+      ${x.texto ? `<p class="tr">${esc(x.texto)}</p>` : ""}
+      ${x.respuesta ? `<p class="resp"><b>Respuesta.</b> ${esc(x.respuesta)}</p>` : ""}</div></div>`;
+    async function carga() {
+      const L = document.getElementById("lista");
+      try {
+        const notas = await rpc("notas_de", { disp: DISP });
+        if (!notas.length) { L.innerHTML = "<p>Todavía no hay notas grabadas desde este dispositivo.</p>"; return; }
+        const pend = notas.filter((x) => x.estado !== "hecha").length;
+        L.innerHTML = `<p><b>${notas.length}</b> ${notas.length === 1 ? "nota" : "notas"}, <b>${pend}</b> sin terminar.</p>` + notas.map(tarjeta).join("");
+        for (const x of notas.slice(0, 30)) rpc("nota_media", { disp: DISP, nota: x.id }).then(([m]) => {
+          const t = L.querySelector(`[data-id="${x.id}"]`); if (!t || !m) return;
+          t.querySelector(".foto").innerHTML = m.captura ? `<img src="${m.captura}" alt="Captura de la pantalla con el recuadro marcado">` : `<div class="sin">Sin captura.</div>`;
+          const a = t.querySelector(".au"); if (a && m.audio) a.innerHTML = `<audio controls preload="metadata" src="${m.audio}"></audio>`;
+        }).catch(() => {});
+      } catch { L.innerHTML = "<p>No se han podido cargar las notas. Comprueba la conexión y pulsa «Refrescar».</p>"; }
+    }
+    document.getElementById("lista").addEventListener("click", (e) => { const i = e.target.closest(".foto img"); if (!i) return; const g = document.createElement("div"); g.className = "grande"; g.innerHTML = `<img src="${i.src}" alt="">`; g.onclick = () => g.remove(); document.body.appendChild(g); });
+    const ajt = document.getElementById("ajt"), ajb = document.getElementById("ajb");
+    const leeAj = () => { try { return JSON.parse(localStorage.getItem("o10.notas")); } catch { return null; } };
+    const pintaAj = () => { const v = leeAj(); ajt.textContent = v === "1" ? "El cuadrado para comentar se ve en este dispositivo en todas las pantallas, también dentro de la App." : v === "0" ? "El cuadrado para comentar está escondido en este dispositivo." : "El cuadrado para comentar se ve en este dispositivo en las pantallas de desarrollo. Dentro de la App aparece cuando lo usas por primera vez o al pulsar este botón."; ajb.textContent = v === "1" ? "Esconder el cuadrado" : "Mostrar el cuadrado en todas las pantallas"; };
+    ajb.onclick = () => { localStorage.setItem("o10.notas", JSON.stringify(leeAj() === "1" ? "0" : "1")); location.reload(); };
+    pintaAj(); carga();
+  </script>
+</body>
+</html>

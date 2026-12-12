@@ -417,6 +417,7 @@
     .ir-fila { display: flex; gap: 10px; margin: 0 0 22px; }
     .ir-app { display: block; flex: 2; text-align: center; text-decoration: none; margin: 0; }
     .ir-kan { flex: 1; color: #000; }
+    .ir-fila + .ir-fila2 { margin-top: -12px; }
     .area { border: 2px solid #000; margin: 0 0 10px; background: #fff; }
     .area summary { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 12px 14px; cursor: pointer; list-style: none; }
     .area summary::-webkit-details-marker { display: none; }
@@ -466,6 +467,7 @@
     <div class="build-id">build __BUILD_ID__ · <a href="versiones/">Versiones anteriores</a></div>
   </div>
   <script src="config.js"></script>
+  <script src="notas.js?v=__BUILD_ID__"></script>
   <script type="module" src="app.js?v=__BUILD_ID__"></script>
   <script>
     if ("serviceWorker" in navigator) {

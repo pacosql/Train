@@ -36,6 +36,17 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 96, f: "2026-12-12", h: "18:28", ap: "Notas de voz y A/B testing", est: "revisa",
+    t: "Notas de voz sobre cualquier pantalla y sección «A/B testing»",
+    d: "Arriba hay un cuadrado. Lo pulsas, marcas con el dedo un recuadro sobre lo que quieres comentar (o tocas una cosa) y se abre una ventana que graba tu voz. En «Notas de voz» ves tus notas y lo que se ha hecho con cada una. En «A/B testing» comparas cómo está ahora (A) con cada opción y eliges; hay una prueba de ejemplo.",
+    url: "notas.html",
+    pasos: [
+      "Si el cuadrado tapa algo, arrástralo a otro sitio: se queda donde lo dejes.",
+      "Dentro de la App el cuadrado solo aparece en los dispositivos donde ya lo has usado una vez; el público no lo ve.",
+      "Si en la nota dices «A/B testing» o marcas la casilla, se te prepara una prueba con varias opciones.",
+    ],
+  },
+  {
     n: 95, f: "2026-12-12", h: "15:31", ap: "Juegos: La pluma viajera", est: "revisa",
     t: "La pluma viajera 2 a 6: cinco versiones de acción con disparo continuo",
     d: "La pluma dispara sola contra oleadas de faltas, que quedan corregidas al alcanzarlas. 2: todo son faltas. 3: hay palabras bien escritas que no se tocan. 4: una falta gigante cierra cada pantalla. 5: techo y suelo de libros, y gotas que caen. 6: vuelo en los dos sentidos para que las faltas no se lleven las palabras.",

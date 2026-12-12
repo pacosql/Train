@@ -2423,6 +2423,7 @@ function inicio() {
   const nUp = Object.values(v).filter((x) => x > 0).length, nDown = Object.values(v).filter((x) => x === -1).length;
   $main.innerHTML = `
     <div class="ir-fila"><a class="btn neg big ir-app" href="app/">Abrir la App</a><a class="btn big ir-app ir-kan" href="kanban.html">Kanban</a></div>
+    <div class="ir-fila ir-fila2"><a class="btn big ir-app ir-kan" href="notas.html">Notas de voz</a><a class="btn big ir-app ir-kan" href="ab.html">A/B testing</a></div>
     ${decisionesHTML()}
     ${accesosHTML()}
     ${seguimientoHTML()}

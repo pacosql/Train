@@ -262,3 +262,18 @@ sobre ese mismo apartado, se da por revisada: cámbiala a `est: "revisado"`.
 ## Miniaturas de los juegos
 
 La lista de la pestaña Juegos enseña una captura de cada juego (la versión publicada en la app o, si no hay, la última). Las capturas están en `capturas/<id>.jpg` y se generan con `node ortografia10/tools/capturas.js` (todas) o `node ortografia10/tools/capturas.js <id> …` (solo esas), con un servidor local en el puerto 8765. Al crear una versión nueva hay que generar su captura.
+
+## Notas de voz de Paco y A/B testing
+
+Paco comenta cualquier pantalla con una nota de voz: pulsa el cuadrado de arriba (`notas.js`, incluido en todas las páginas), marca un recuadro y graba. La nota se guarda en la tabla `ortografia10_notas` (`tablas_notas.sql`) con la dirección, el recuadro, los textos que había dentro, una captura y el audio. Las notas no se leen con la anon key.
+
+**Todo chat que trabaje en Ortografía10 mira las notas antes de empezar y cada vez que Paco pida algo:**
+
+```
+python3 ortografia10/tools/notas.py              # notas sin terminar; pasa la voz a texto y deja captura y audio en /tmp/o10notas/
+python3 ortografia10/tools/notas.py vista 12     # leída y en marcha
+python3 ortografia10/tools/notas.py hecha 12 "Qué se ha hecho."   # Paco lo ve en notas.html
+python3 ortografia10/tools/notas.py ab           # qué ha elegido en cada prueba A/B
+```
+
+Si una nota pide «A/B testing», se prepara una prueba en `ab.js` (formato en su cabecera): A es siempre cómo está ahora y B, C, D son las propuestas, cada una como página en `ab/<id>/` o como la pantalla real con un parámetro. Paco compara y elige en `ab.html`; lo elegido se aplica y se apunta en `seguimiento.js`. En `app/` y `app2/` el cuadrado solo sale si `localStorage["o10.notas"]` vale `"1"` (se pone al usarlo una vez).

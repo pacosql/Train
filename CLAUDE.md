@@ -119,7 +119,7 @@ Al crear una app nueva `<app>/`:
 | ⚡ Power | `power/` | `power_` |
 | 🧠 GIA | `gia/` (rutina horaria: `gia/RUTINA.md`) | `gia_` |
 | 🏆 Logros | `logros/` | `logros_` |
-| 🔟 Ortografía 10 (la app de ortografía) | `ortografia10/` | `ortografia10_` |
+| 🔟 Ortografía 10 (la app de ortografía) | `ortografia10/` (notas de voz de Paco pendientes: `python3 ortografia10/tools/notas.py` antes de trabajar en ella) | `ortografia10_` |
 | 🔠 Letters10 (Ortografía10 en inglés, con «Buscar nombre») | `letters10/` | `letters10_` |
 | 🏆 SHS Ranking | `shs/` | `shs_` |
 | 💬 Interview Coach | `interview/` (feedback pendiente: procésalo con [`interview/RUTINA.md`](./interview/RUTINA.md)) | `interview_` |

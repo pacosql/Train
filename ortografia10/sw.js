@@ -34,6 +34,7 @@ const SHELL = [
   "./vendor/matter.min.js",
   "./ejercicios2.js",
   "./seguimiento.js",
+  "./notas.js",
   "./datos.json",
   "./fonts/poppins-800.woff2",
   "./fonts/poppins-600.woff2",
