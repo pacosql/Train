@@ -12,7 +12,7 @@ import { FRASES_CORTAS, FRASES_TILDE } from "./frases4.js";
 
 // Juego famoso, año, versiones nuestras y nombre de la familia en la lista.
 export const VIRALES5 = [
-  ["Scramble y Gradius", "1981 y 1985", ["ruta1"], "La pluma viajera"],
+  ["Scramble, Defender y R-Type", "1981, 1981 y 1987", ["ruta6", "ruta5", "ruta4", "ruta3", "ruta2", "ruta1"], "La pluma viajera"],
   ["Pong", "1972", ["peloteo1"], "Peloteo"],
   ["Lunar Lander", "1979", ["aterriza1"], "Aterrizaje"],
   ["la grúa de feria", "años ochenta", ["grua1"], "La grúa"],
@@ -70,6 +70,17 @@ const CSS = `
 .j5via { background: #e8e8e8; border-radius: 10px !important; z-index: 0; }
 .j5fin { width: 40px; height: 44px; border: 3px solid #111; border-top-width: 7px; border-radius: 3px 3px 10px 10px !important; background: repeating-linear-gradient(90deg, #fff 0 7px, #bbb 7px 9px); z-index: 1; }
 .j5bolsa { padding: 9px 18px; border: 3px solid #111; border-radius: 24px !important; font-family: "P10", var(--sans); font-weight: 800; font-size: 19px; line-height: 1; z-index: 4; }
+.j5ene { font-size: 15px; padding: 3px 7px; }
+.j5amiga { border-color: #1a7f2e !important; box-shadow: 0 0 0 2px #7ed957; }
+.j5bala { width: 14px; height: 5px; background: #1b2a6b; border-radius: 3px !important; z-index: 3; }
+.j5bomba { width: 9px; height: 12px; background: #1b2a6b; border-radius: 50% 50% 50% 50% / 30% 30% 70% 70% !important; z-index: 3; }
+.j5mala { width: 13px; height: 13px; background: #e02020; border: 2px solid #111; border-radius: 50% !important; z-index: 3; }
+.j5premio { width: 28px; height: 28px; border: 2px solid #111; border-radius: 50% !important; background: #ffe600; display: grid; place-items: center; font-weight: 800; font-size: 18px; line-height: 1; z-index: 3; }
+.j5jefe { font-size: 26px; padding: 14px 16px 20px; background: #ff8a8a !important; border-width: 3px; }
+.j5jefe i { position: absolute; left: 8px; right: 8px; bottom: 6px; height: 7px; background: #111; transform-origin: 0 50%; }
+.j5terr { width: 27px; background: repeating-linear-gradient(#ffd84d 0 16px, #111 16px 18px, #58c7ff 18px 34px, #111 34px 36px, #ff9ecb 36px 52px, #111 52px 54px); border-left: 1px solid #111; border-right: 1px solid #111; z-index: 1; }
+.j5radar { left: 4px; right: 4px; height: 12px; border: 2px solid #111; background: #fff; z-index: 5; overflow: hidden; }
+.j5radar i { position: absolute; top: 1px; width: 6px; height: 6px; border-radius: 50%; }
 .j5estela { position: absolute; left: 0; width: 26px; height: 3px; background: #1b2a6b; opacity: .35; z-index: 1; }
 `;
 
@@ -88,7 +99,7 @@ for (const fam of Object.keys(LETRAS)) {
 const mayus = (t) => t.replace(/^./, (ch) => ch.toUpperCase());
 
 export function juegos5(K) {
-  const { sonido, rnd, pick, clamp, escH, tp, xTipo } = K;
+  const { sonido, rnd, pick, clamp, escH, tp, xTipo, bm, regla } = K;
   if (typeof document !== "undefined" && !document.getElementById("j5css")) { const st = document.createElement("style"); st.id = "j5css"; st.textContent = CSS; document.head.appendChild(st); }
   const NOTAS = ["#bfe9ff", "#ffd6e0", "#c9f2c7", "#e3d0ff"], COL = ["#ffe600", "#58c7ff"];
   const frase = (q, r) => escH(q).replace("___", r ? `<b>${escH(r)}</b>` : `<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>`);
@@ -503,13 +514,214 @@ export function juegos5(K) {
     });
   };
 
+  // La pluma viajera, versiones de acción: disparo continuo contra oleadas de faltas. Cada falta alcanzada queda corregida.
+  // op.amigas: proporción de palabras bien escritas que no hay que tocar. op.jefe: una falta gigante cierra cada pantalla.
+  // op.relieve: techo y suelo de libros que no se pueden rozar, faltas posadas en el suelo y gotas que caen solas.
+  const FMS = [["BV", "b y v"], ["H", "la hache"], ["ACE", "las tildes"], ["GJ", "g y j"], ["LLY", "ll e y"]];
+  const oleadasRun = (op = {}) => (G) => {
+    const mk = marcoJuego(G, 44), { W, H, z } = G, CW = 26; z.classList.add("jcolor", "f-cuadricula"); G.ctl.innerHTML = ""; z.style.touchAction = "none";
+    let px = 50, py = H / 2, tx = 50, ty = H / 2, dedo = null, enes = [], balas = [], malas = [], premios = [], bombas = [], pant = 0, bajas = 0, bajasP = 0, accT = 0, accO = 1.2, accB = 0, accJ = 0, fondo = 0, arma = 1, inm = 0, jefe = null, base = "", vuelve = 0, cnt = 0, fam = "BV", off = 0, meseta = 0;
+    const NC = Math.ceil(W / CW) + 2, top = [], bot = [], eTop = [], eBot = [];
+    if (op.relieve) for (let i = 0; i < NC; i++) { top.push(14); bot.push(20); eTop.push(G.spr("", "j5terr", 0, 0)); eBot.push(G.spr("", "j5terr", 0, 0)); }
+    const pluma = G.spr("", "m3arma a-pluma", px - 16, py - 38); pluma.style.setProperty("--tinta", "#1b2a6b"); pluma.rot = 90;
+    const franja = (html, cls, seg) => { mk.ponFrase(html, cls); vuelve = seg ? G.t + seg : 0; };
+    const vel = () => 62 + pant * 7;
+    const pantalla = () => { pant++; bajasP = 0; fam = FMS[(pant - 1) % FMS.length][0]; mk.ponPantalla(pant); base = `${mayus(FMS[(pant - 1) % FMS.length][1])}: ${op.amigas ? "dispara solo a las faltas" : "corrige a tinta todas las faltas"}`; franja(base); if (pant > 1) G.texto(`Pantalla ${pant}`, W / 2 - 60, H / 2 - 30, "jtgrande"); };
+    const palabra = (bien, min = 0) => { let d = bm(fam); for (let q = 0; q < 80 && (d.bien !== bien || d.txt.length > 9 || d.txt.length < min || enes.some((o) => o.d.w === d.w)); q++) d = bm(fam); return d; };
+    const pon = (bien, x, y, mov, fase = 0) => { const d = palabra(bien), s = G.spr(d.txt, "j5pal j5ene"); s.style.background = NOTAS[cnt++ % NOTAS.length]; const o = { s, d, y0: clamp(y, op.relieve ? 118 : 6, H - s.h - (op.relieve ? 130 : 6)), mov, fase, t: 0, hp: 1 }; G.mueve(s, x, o.y0); enes.push(o); return o; };
+    const oleada = () => {
+      const n = Math.min(6, 3 + Math.floor(pant / 2)), forma = pick(["fila", "uve", "onda", "picado"]), yc = 60 + rnd(Math.max(1, H - 150)), b = () => !!op.amigas && Math.random() < op.amigas;
+      for (let i = 0; i < n; i++) {
+        if (forma === "fila") pon(b(), W + 10 + i * 96, yc, "recto");
+        else if (forma === "uve") pon(b(), W + 10 + Math.abs(i - (n - 1) / 2) * 56, H / 2 - 14 + (i - (n - 1) / 2) * (op.relieve ? 30 : 50), "recto");
+        else if (forma === "onda") pon(b(), W + 10 + i * 92, H / 2 - 14, "onda", i * 0.7);
+        else pon(b(), W + 10 + i * 70, 20 + rnd(Math.max(1, H - 70)), "picado");
+      }
+    };
+    const corrige = (o, n = 1) => { o.s.textContent = o.d.w; o.s.classList.add("j5ok"); const s = o.s; G.tras(380, () => G.quita(s)); setTimeout(() => s.isConnected && G.acabado && s.remove(), 900); G.bien(n, clamp(s.x, 4, W - 40), clamp(s.y - 22, 4, H - 30)); bajas++; bajasP++; if (bajas % 9 === 0 && arma < 3) premios.push(G.spr("+", "j5premio", clamp(s.x, 60, W - 30), clamp(s.y, 10, H - 40))); };
+    const baja = (o) => {
+      enes.splice(enes.indexOf(o), 1);
+      if (o.d.bien) { G.quita(o.s, "jmalq"); G.mal({ m: "", b: o.d.w, p: `Disparaste a una bien escrita. ${regla(o.d.c)}` }, clamp(o.s.x, 4, W - 60), o.s.y - 22); franja(`<b>${escH(o.d.w)}</b> estaba bien escrita`, "v5mal", 2); return; }
+      corrige(o);
+      if (op.jefe ? false : bajasP >= 18) pantalla();
+    };
+    const choque = (txt) => { inm = 1.6; if (arma > 1) arma--; G.golpe(clamp(px - 10, 4, W - 80), clamp(py - 46, 4, H - 40), txt); pluma.classList.add("jtocado"); setTimeout(() => pluma.classList.remove("jtocado"), 500); };
+    const bala = (dy, vy) => { const s = G.spr("", "j5bala", px + 36, py - 2 + dy); s.vy = vy; balas.push(s); };
+    z.addEventListener("pointerdown", (e) => { const p = G.xy(e); dedo = { x: p.x, y: p.y, tx, ty }; try { z.setPointerCapture(e.pointerId); } catch {} });
+    z.addEventListener("pointermove", (e) => { if (!dedo) return; const p = G.xy(e); tx = clamp(dedo.tx + (p.x - dedo.x) * 1.2, 34, W * 0.62); ty = clamp(dedo.ty + (p.y - dedo.y) * 1.25, 16, H - 16); });
+    z.addEventListener("pointerup", () => { dedo = null; }); z.addEventListener("pointercancel", () => { dedo = null; });
+    G.teclas({ ArrowUp: () => (ty = clamp(ty - 40, 16, H - 16)), ArrowDown: () => (ty = clamp(ty + 40, 16, H - 16)), ArrowLeft: () => (tx = clamp(tx - 40, 34, W * 0.62)), ArrowRight: () => (tx = clamp(tx + 40, 34, W * 0.62)) });
+    pantalla();
+    G.loop((dt) => {
+      if (vuelve && G.t > vuelve) { vuelve = 0; mk.ponFrase(base); }
+      const v = vel(); fondo += v * dt; z.style.backgroundPositionX = -fondo + "px"; if (inm > 0) inm -= dt;
+      let d = tx - px; px += Math.sign(d) * Math.min(Math.abs(d), 700 * dt); d = ty - py; py += Math.sign(d) * Math.min(Math.abs(d), 700 * dt); G.mueve(pluma, px - 16, py - 38);
+      // relieve: columnas de libros que pasan; a veces una meseta con una falta posada
+      if (op.relieve) {
+        off += v * dt;
+        while (off >= CW) {
+          off -= CW; top.shift(); bot.shift(); const ut = top[top.length - 1], ub = bot[bot.length - 1];
+          if (meseta > 0) { meseta--; top.push(ut); bot.push(ub); }
+          else { top.push(clamp(ut + (rnd(3) - 1) * 16, 8, 104)); bot.push(clamp(ub + (rnd(3) - 1) * 16, 14, 116)); if (Math.random() < 0.16) { meseta = 5; const o = pon(false, W + CW, 0, "suelo"); o.y0 = H - bot[bot.length - 1] - o.s.h; G.mueve(o.s, (NC - 1) * CW - off, o.y0); } }
+        }
+        for (let i = 0; i < NC; i++) { eTop[i].style.height = top[i] + "px"; G.mueve(eTop[i], i * CW - off, 0); eBot[i].style.height = bot[i] + "px"; G.mueve(eBot[i], i * CW - off, H - bot[i]); }
+        const ci = clamp(Math.floor((px + off) / CW), 0, NC - 1);
+        if (inm <= 0 && (py - 9 < top[ci] || py + 9 > H - bot[ci])) { choque("¡Rozaste!"); if (G.acabado) return; }
+        if (py - 9 < top[ci] || py + 9 > H - bot[ci]) { py = ty = (top[ci] + H - bot[ci]) / 2; if (dedo) { dedo.ty = ty; } }
+        accB += dt; if (accB > 0.7) { accB = 0; const s = G.spr("", "j5bomba", px, py + 8); s.vy = 20; bombas.push(s); }
+      }
+      // disparo continuo
+      accT += dt; if (accT > 0.09) { accT = 0; if (arma === 2) { bala(-8, 0); bala(8, 0); } else { bala(0, 0); if (arma === 3) { bala(-6, -110); bala(6, 110); } } if (++cnt % 2) sonido(720, 0.012, "square"); }
+      accO += dt; if (accO > Math.max(1.2, (op.relieve ? 3.4 : 2.4) - pant * 0.15) * (jefe ? 1.8 : 1) && enes.length < 16) { accO = 0; oleada(); }
+      if (op.jefe && !jefe && bajasP >= 14) { const dj = palabra(false, 6), s = G.spr(`${escH(dj.txt)}<i></i>`, "j5pal j5jefe", W + 10, H / 2 - 30, true); jefe = { s, d: dj, hp: 26 + pant * 6, max: 26 + pant * 6, t: 0 }; franja("¡Falta gigante! Dispárale sin parar", "v5mal", 2.4); }
+      for (const o of enes.slice()) {
+        o.t += dt; const x = o.s.x - v * (o.mov === "suelo" ? 1 : 1.15) * dt; let y = o.s.y;
+        if (o.mov === "onda") y = o.y0 + Math.sin(o.t * 2.3 + o.fase) * (op.relieve ? 40 : 78); else if (o.mov === "picado") y += Math.sign(py - 14 - y) * Math.min(Math.abs(py - 14 - y), 40 * dt);
+        G.mueve(o.s, x, clamp(y, 2, H - o.s.h - 2));
+        if (x + o.s.w < 0) { enes.splice(enes.indexOf(o), 1); o.s.remove(); if (!o.d.bien && G.combo) { G.combo = 0; G.hud(); } continue; }
+        if (inm <= 0 && x < px + 36 && x + o.s.w > px - 30 && o.s.y < py + 10 && o.s.y + o.s.h > py - 10) { enes.splice(enes.indexOf(o), 1); G.quita(o.s, "jpum"); choque("¡Choque!"); if (G.acabado) return; continue; }
+        if (!o.d.bien && pant > 1 && x < W - 20 && x > px + 90 && Math.random() < 0.1 * dt) { const s = G.spr("", "j5mala", x - 10, o.s.y + 8), L = Math.hypot(px - x, py - o.s.y) || 1; s.vx = ((px - x) / L) * 150; s.vy = ((py - o.s.y) / L) * 150; malas.push(s); }
+      }
+      if (jefe) {
+        jefe.t += dt; G.mueve(jefe.s, Math.max(W - jefe.s.w - 8, jefe.s.x - 90 * dt), H / 2 - jefe.s.h / 2 + Math.sin(jefe.t * 1.3) * (H / 2 - 70));
+        accJ += dt; if (accJ > Math.max(0.9, 1.7 - pant * 0.1) && jefe.s.x < W - 40) { accJ = 0; for (const a of [-0.3, 0, 0.3]) { const s = G.spr("", "j5mala", jefe.s.x - 8, jefe.s.y + jefe.s.h / 2); s.vx = -165 * Math.cos(a); s.vy = 165 * Math.sin(a) + (py - jefe.s.y - jefe.s.h / 2) * 0.35; malas.push(s); } }
+        if (inm <= 0 && jefe.s.x < px + 36 && jefe.s.y < py + 10 && jefe.s.y + jefe.s.h > py - 10) { choque("¡Choque!"); if (G.acabado) return; }
+      }
+      for (const s of balas.slice()) {
+        G.mueve(s, s.x + 600 * dt, s.y + s.vy * dt); const fuera = () => { balas.splice(balas.indexOf(s), 1); s.remove(); };
+        if (s.x > W || s.y < -6 || s.y > H) { fuera(); continue; }
+        if (op.relieve) { const ci = clamp(Math.floor((s.x + off) / CW), 0, NC - 1); if (s.y < top[ci] || s.y > H - bot[ci]) { fuera(); continue; } }
+        if (jefe && s.x + 14 > jefe.s.x && s.y + 5 > jefe.s.y && s.y < jefe.s.y + jefe.s.h) {
+          fuera(); jefe.hp--; jefe.s.querySelector("i").style.transform = `scaleX(${Math.max(0, jefe.hp / jefe.max)})`;
+          if (jefe.hp <= 0) { const j = jefe; jefe = null; j.s.innerHTML = escH(j.d.w); j.s.classList.add("j5ok"); G.tras(900, () => G.quita(j.s)); G.bien(5, W / 2, H / 2 - 60); G.texto("¡Falta gigante corregida!", W / 2 - 110, H / 2 - 20, "jtgrande"); malas.forEach((m) => m.remove()); malas = []; pantalla(); }
+          continue;
+        }
+        const o = enes.find((q) => q.s.x < W - 6 && s.x + 14 > q.s.x && s.x < q.s.x + q.s.w && s.y + 5 > q.s.y && s.y < q.s.y + q.s.h);
+        if (o) { fuera(); baja(o); if (G.acabado) return; }
+      }
+      for (const s of bombas.slice()) {
+        s.vy += 520 * dt; G.mueve(s, s.x + 40 * dt, s.y + s.vy * dt); const fuera = () => { bombas.splice(bombas.indexOf(s), 1); s.remove(); };
+        const o = enes.find((q) => s.x + 9 > q.s.x && s.x < q.s.x + q.s.w && s.y + 12 > q.s.y && s.y < q.s.y + q.s.h);
+        if (o) { fuera(); baja(o); if (G.acabado) return; continue; }
+        const ci = clamp(Math.floor((s.x + off) / CW), 0, NC - 1); if (s.y + 12 > H - bot[ci]) fuera();
+      }
+      for (const s of malas.slice()) {
+        G.mueve(s, s.x + s.vx * dt, s.y + s.vy * dt);
+        if (s.x < -16 || s.y < -16 || s.y > H + 4) { malas.splice(malas.indexOf(s), 1); s.remove(); continue; }
+        if (inm <= 0 && s.x < px + 32 && s.x + 13 > px - 28 && s.y < py + 9 && s.y + 13 > py - 9) { malas.splice(malas.indexOf(s), 1); s.remove(); choque("¡Borrón!"); if (G.acabado) return; }
+      }
+      for (const s of premios.slice()) {
+        G.mueve(s, s.x - 70 * dt, s.y); if (s.x < -30) { premios.splice(premios.indexOf(s), 1); s.remove(); continue; }
+        if (s.x < px + 38 && s.x + 28 > px - 30 && s.y < py + 16 && s.y + 28 > py - 16) { premios.splice(premios.indexOf(s), 1); s.remove(); arma = Math.min(3, arma + 1); G.texto(arma === 2 ? "¡Tinta doble!" : "¡Tinta triple!", clamp(px, 4, W - 130), clamp(py - 50, 4, H - 40), "jtgrande"); sonido(880, 0.15); }
+      }
+    });
+  };
+
+  // Ida y vuelta: el cuaderno da la vuelta (mundo de tres pantallas de ancho). Las faltas bajan a llevarse las palabras bien escritas
+  // del renglón de abajo; hay que corregirlas a tiros antes de que salgan por arriba. La pluma vuela en los dos sentidos.
+  const vueltaRun = (G) => {
+    const mk = marcoJuego(G, 44), { W, H, z } = G, WW = W * 3, SUELO = H - 24; z.classList.add("jcolor", "f-cuadricula"); z.style.touchAction = "none";
+    let wx = 0, py = H / 2, ty = H / 2, dir = 1, sxp = W * 0.32, dedo = null, amigas = [], enes = [], balas = [], pant = 0, bajas = 0, accT = 0, accE = 1.5, accR = 0, inm = 0, base = "", vuelve = 0, cnt = 0, fam = "BV", fondo = 0;
+    G.spr("", "j5suelo", 0, SUELO); const radar = G.spr("", "j5radar", 0, 3);
+    const pluma = G.spr("", "m3arma a-pluma", 0, 0); pluma.style.setProperty("--tinta", "#1b2a6b"); pluma.rot = 90;
+    const rel = (x) => ((((x - wx) % WW) + WW * 1.5) % WW) - WW / 2, sx = (x) => sxp + rel(x);
+    const franja = (html, cls, seg) => { mk.ponFrase(html, cls); vuelve = seg ? G.t + seg : 0; };
+    const palabra = (bien) => { let d = bm(fam); for (let q = 0; q < 80 && (d.bien !== bien || d.txt.length > 9 || amigas.concat(enes).some((o) => o.d.w === d.w)); q++) d = bm(fam); return d; };
+    const amiga = (x) => { const d = palabra(true), s = G.spr(d.txt, "j5pal j5ene j5amiga"); s.style.background = "#fff"; amigas.push({ s, d, x, y: SUELO - s.h, estado: "suelo" }); };
+    const pantalla = () => { pant++; fam = FMS[(pant - 1) % FMS.length][0]; mk.ponPantalla(pant); base = `${mayus(FMS[(pant - 1) % FMS.length][1])}: que las faltas no se lleven nada`; franja(base); amigas.filter((a) => a.estado === "suelo").forEach((a) => a.s.remove()); amigas = amigas.filter((a) => a.estado !== "suelo"); for (let k = 0; k < 5; k++) amiga((k * WW) / 5 + 60 + rnd(60)); if (pant > 1) G.texto(`Pantalla ${pant}`, W / 2 - 60, H / 2 - 30, "jtgrande"); };
+    const gira = () => { dir = -dir; sonido(400, 0.04); };
+    const choque = () => { inm = 1.6; G.golpe(clamp(sxp - 10, 4, W - 80), clamp(py - 46, 4, H - 40), "¡Choque!"); pluma.classList.add("jtocado"); setTimeout(() => pluma.classList.remove("jtocado"), 500); };
+    G.botones(["Dar la vuelta"], gira);
+    z.addEventListener("pointerdown", (e) => { const p = G.xy(e); dedo = { x: p.x, y: p.y, ty }; try { z.setPointerCapture(e.pointerId); } catch {} });
+    z.addEventListener("pointermove", (e) => { if (!dedo) return; const p = G.xy(e); ty = clamp(dedo.ty + (p.y - dedo.y) * 1.25, 30, SUELO - 14); const dx = p.x - dedo.x; if (dx > 34) { if (dir < 0) gira(); dedo.x = p.x - 34; } else if (dx < -34) { if (dir > 0) gira(); dedo.x = p.x + 34; } });
+    z.addEventListener("pointerup", () => { dedo = null; }); z.addEventListener("pointercancel", () => { dedo = null; });
+    G.teclas({ ArrowUp: () => (ty = clamp(ty - 40, 30, SUELO - 14)), ArrowDown: () => (ty = clamp(ty + 40, 30, SUELO - 14)), ArrowLeft: () => { if (dir > 0) gira(); }, ArrowRight: () => { if (dir < 0) gira(); }, " ": gira });
+    pantalla();
+    G.loop((dt) => {
+      if (vuelve && G.t > vuelve) { vuelve = 0; mk.ponFrase(base); }
+      if (inm > 0) inm -= dt; const v = 150 + pant * 8; wx = (wx + dir * v * dt + WW) % WW; fondo += dir * v * dt; z.style.backgroundPositionX = -fondo + "px";
+      const obj = dir > 0 ? W * 0.32 : W * 0.68; sxp += Math.sign(obj - sxp) * Math.min(Math.abs(obj - sxp), 260 * dt);
+      const d = ty - py; py += Math.sign(d) * Math.min(Math.abs(d), 700 * dt); pluma.rot = dir > 0 ? 90 : -90; G.mueve(pluma, sxp - 16, py - 38);
+      accT += dt; if (accT > 0.09) { accT = 0; const s = G.spr("", "j5bala", 0, py - 2); s.wx = wx + dir * 36; s.dir = dir; s.vida = 0.55; balas.push(s); sonido(720, 0.012, "square"); }
+      accE += dt; if (accE > Math.max(1, 2.5 - pant * 0.18) && enes.length < 4 + pant) {
+        accE = 0; const dd = palabra(false), s = G.spr(dd.txt, "j5pal j5ene"); s.style.background = NOTAS[cnt++ % NOTAS.length];
+        const libres = amigas.filter((a) => a.estado === "suelo" && !enes.some((o) => o.obj === a)), a = libres.length && Math.random() < 0.8 ? pick(libres) : null;
+        enes.push({ s, d: dd, x: a ? a.x + rnd(80) - 40 : wx + (Math.random() < 0.5 ? -1 : 1) * (W * 0.7 + rnd(W)), y: 18, obj: a, estado: a ? "baja" : "caza" });
+      }
+      for (const o of enes.slice()) {
+        if (o.estado === "baja") { if (o.obj.estado !== "suelo") { o.estado = "caza"; o.obj = null; } else { o.x += Math.sign(rel(o.obj.x) - rel(o.x)) * Math.min(Math.abs(rel(o.obj.x) - rel(o.x)), 40 * dt); o.y += (46 + pant * 4) * dt; if (o.y + o.s.h >= o.obj.y) { o.estado = "sube"; o.obj.estado = "llevada"; } } }
+        else if (o.estado === "sube") {
+          o.y -= (30 + pant * 3) * dt; o.obj.x = o.x; o.obj.y = o.y + o.s.h;
+          if (o.y < -o.s.h - o.obj.s.h) { const a = o.obj; enes.splice(enes.indexOf(o), 1); o.s.remove(); amigas.splice(amigas.indexOf(a), 1); a.s.remove(); G.mal({ m: "", b: a.d.w, p: "Se la llevó una falta." }, W / 2 - 20, 40); franja(`Se han llevado <b>${escH(a.d.w)}</b>`, "v5mal", 2.2); if (G.acabado) return; amiga((wx + WW / 2 + rnd(W)) % WW); continue; }
+        } else { const dxr = rel(wx) - rel(o.x); o.x = (o.x + Math.sign(dxr) * 46 * dt + WW) % WW; o.y += Math.sign(py - 14 - o.y) * Math.min(Math.abs(py - 14 - o.y), 40 * dt); }
+        const x = sx(o.x) - o.s.w / 2; G.mueve(o.s, x, o.y); o.s.style.visibility = x > -o.s.w && x < W ? "" : "hidden";
+        if (inm <= 0 && x < sxp + 34 && x + o.s.w > sxp - 34 && o.y < py + 10 && o.y + o.s.h > py - 10) { if (o.obj && o.obj.estado === "llevada") o.obj.estado = "cae"; enes.splice(enes.indexOf(o), 1); G.quita(o.s, "jpum"); choque(); if (G.acabado) return; }
+      }
+      for (const a of amigas) { if (a.estado === "cae") { a.y += 220 * dt; if (a.y >= SUELO - a.s.h) { a.y = SUELO - a.s.h; a.estado = "suelo"; } } const x = sx(a.x) - a.s.w / 2; G.mueve(a.s, x, a.y); a.s.style.visibility = x > -a.s.w && x < W ? "" : "hidden"; }
+      for (const s of balas.slice()) {
+        s.wx += s.dir * 620 * dt; s.vida -= dt; const x = sx(s.wx); G.mueve(s, x, s.y); const fuera = () => { balas.splice(balas.indexOf(s), 1); s.remove(); };
+        if (s.vida <= 0 || x < -14 || x > W) { fuera(); continue; }
+        const o = enes.find((q) => x + 14 > q.s.x && x < q.s.x + q.s.w && s.y + 5 > q.s.y && s.y < q.s.y + q.s.h);
+        if (!o) continue; fuera(); enes.splice(enes.indexOf(o), 1); if (o.obj && o.obj.estado === "llevada") { o.obj.estado = "cae"; G.texto("¡Salvada!", clamp(o.s.x, 4, W - 80), clamp(o.y + 30, 4, H - 40)); }
+        o.s.textContent = o.d.w; o.s.classList.add("j5ok"); const e = o.s; G.tras(380, () => G.quita(e)); G.bien(o.estado === "sube" ? 2 : 1, clamp(e.x, 4, W - 40), clamp(o.y - 22, 4, H - 30)); bajas++; if (bajas % 12 === 0) pantalla();
+      }
+      accR += dt; if (accR > 0.15) { accR = 0; const rw = radar.clientWidth, pt = (x, c) => `<i style="left:${(((x % WW) + WW) % WW) / WW * (rw - 6)}px;background:${c}"></i>`; radar.innerHTML = amigas.map((a) => pt(a.x, "#2ea043")).join("") + enes.map((o) => pt(o.x, "#e02020")).join("") + pt(wx, "#111"); }
+    });
+  };
+
   return [
+    {
+      id: "ruta6", nuevo: 4, color: true, f: "2026-12-12zg", h: "15:31", vidas: 3, alto: 440, n: "La pluma viajera: ida y vuelta", mec: "Vuelo lateral en los dos sentidos, defendiendo", tema: "b y v, la hache, las tildes, g y j, ll e y",
+      dif: [["ruta2", "Aquí vuelas en los dos sentidos y defiendes palabras; allí solo avanzas y corriges todo lo que viene."], ["ruta5", "Aquí el peligro es que se lleven las palabras; allí, rozar el relieve."]],
+      desc: "El clásico de defender a los tuyos volando a izquierda y derecha. En el renglón de abajo hay palabras bien escritas, con borde verde. Las faltas bajan del cielo, agarran una y se la llevan hacia arriba. La pluma dispara sola: corrige a la falta antes de que salga por arriba y la palabra cae de vuelta a su sitio. El cuaderno da la vuelta: si sigues en un sentido, vuelves al principio.",
+      partes: [["La pluma", "Dispara sola hacia donde mira. Sube y baja al arrastrar el dedo; si lo arrastras hacia el otro lado, se da la vuelta."], ["El botón «Dar la vuelta»", "Cambia el sentido del vuelo. Hace lo mismo que arrastrar hacia el otro lado."], ["La barra de arriba", "El mapa de todo el cuaderno: puntos verdes para las palabras, rojos para las faltas y negro para ti."], ["Las palabras de borde verde", "Están bien escritas. Hay que evitar que se las lleven."], ["Cuidado", "Pierdes una vida si una falta se lleva una palabra por arriba o si chocas con una falta."]],
+      ej: "En el mapa ves un punto rojo encima de uno verde, a tu izquierda: das la vuelta, llegas y corriges «ambre» mientras sube con «hielo». Queda «hambre» y «hielo» cae a su renglón.",
+      novedad: "Vuelo en los dos sentidos con mapa: las faltas se llevan las palabras y hay que rescatarlas.",
+      run: vueltaRun,
+    },
+    {
+      id: "ruta5", nuevo: 4, color: true, f: "2026-12-12zf", h: "15:31", vidas: 3, alto: 440, n: "La pluma viajera: con relieve", mec: "Vuelo lateral con relieve y gotas que caen", tema: "b y v, la hache, las tildes, g y j, ll e y",
+      dif: [["ruta2", "Aquí hay techo y suelo de libros que no puedes rozar, y faltas posadas en el suelo; allí el cuaderno está despejado."], ["ruta4", "Aquí el peligro es el relieve; allí, la falta gigante."]],
+      desc: "El clásico de volar entre montañas. Arriba y abajo hay pilas de libros que suben y bajan: no se pueden rozar. La pluma dispara sola hacia delante y, además, suelta gotas de tinta que caen. Las faltas vienen por el aire y también están posadas en el suelo: a esas se llega con las gotas o volando bajo.",
+      partes: [["La pluma", "Dispara sola, sin parar. Se mueve arriba, abajo, adelante y atrás cuando arrastras el dedo por cualquier parte del juego."], ["Las faltas", "Vienen en oleadas: en fila, en uve, en onda o a por ti. Al alcanzarlas quedan corregidas y se ve la palabra bien escrita."], ["El círculo amarillo «+»", "Sale cada nueve faltas corregidas. Cógelo para tener tinta doble y luego triple. Un golpe te quita un nivel."], ["Las bolas rojas", "Borrones que te lanzan las faltas desde la segunda pantalla."], ["Las pilas de libros", "El techo y el suelo. Si los rozas, pierdes una vida y la pluma vuelve al centro del hueco."], ["Las gotas", "Caen solas desde la pluma. Sirven para corregir las faltas posadas en el suelo."], ["Cuidado", "Pierdes una vida si rozas los libros, si chocas con una falta o si te da un borrón."]],
+      ej: "Sobre una pila baja está posada «bentana»: pasas por encima, le cae una gota y queda «ventana».",
+      novedad: "Con relieve: techo y suelo de libros, faltas posadas y gotas que caen.",
+      run: oleadasRun({ relieve: true }),
+    },
+    {
+      id: "ruta4", nuevo: 4, color: true, f: "2026-12-12ze", h: "15:31", vidas: 3, alto: 440, n: "La pluma viajera: con jefe", mec: "Vuelo lateral con oleadas y jefe final", tema: "b y v, la hache, las tildes, g y j, ll e y",
+      dif: [["ruta2", "Aquí cada pantalla acaba con una falta gigante que aguanta muchos disparos; allí la pantalla cambia sola."], ["ruta3", "Aquí todo lo que viene son faltas; allí hay palabras bien escritas que no se tocan."]],
+      desc: "Oleadas de faltas y, al final de cada pantalla, una falta gigante. Sube y baja por la derecha, lanza borrones de tres en tres y aguanta muchos disparos: la barra negra que lleva debajo dice cuánto le queda. Cuando cae, queda corregida y pasas de pantalla.",
+      partes: [["La pluma", "Dispara sola, sin parar. Se mueve arriba, abajo, adelante y atrás cuando arrastras el dedo por cualquier parte del juego."], ["Las faltas", "Vienen en oleadas: en fila, en uve, en onda o a por ti. Al alcanzarlas quedan corregidas y se ve la palabra bien escrita."], ["El círculo amarillo «+»", "Sale cada nueve faltas corregidas. Cógelo para tener tinta doble y luego triple. Un golpe te quita un nivel."], ["Las bolas rojas", "Borrones que te lanzan las faltas desde la segunda pantalla."], ["La falta gigante", "Sale cuando has corregido catorce faltas de la pantalla. Vale cinco puntos."], ["Cuidado", "Pierdes una vida si chocas con una falta o si te da un borrón."]],
+      ej: "Tras las oleadas entra «extrangero» en grande. Le disparas esquivando sus borrones hasta vaciar la barra: queda «extranjero».",
+      novedad: "Con jefe: una falta gigante cierra cada pantalla.",
+      run: oleadasRun({ jefe: true }),
+    },
+    {
+      id: "ruta3", nuevo: 4, color: true, f: "2026-12-12zd", h: "15:31", vidas: 3, alto: 440, n: "La pluma viajera: faltas y palabras", mec: "Vuelo lateral con oleadas mezcladas", tema: "b y v, la hache, las tildes, g y j, ll e y",
+      dif: [["ruta2", "Aquí una de cada cuatro palabras está bien escrita y no hay que tocarla; allí todas son faltas."], ["ruta4", "Aquí hay que leer antes de disparar; allí se dispara a todo y hay jefe."]],
+      desc: "Las mismas oleadas, pero mezcladas: tres de cada cuatro palabras son faltas y una está bien escrita. Como la pluma dispara sola, a las bien escritas hay que apartarse para no darles. Obliga a leer en plena acción.",
+      partes: [["La pluma", "Dispara sola, sin parar. Se mueve arriba, abajo, adelante y atrás cuando arrastras el dedo por cualquier parte del juego."], ["Las faltas", "Vienen en oleadas: en fila, en uve, en onda o a por ti. Al alcanzarlas quedan corregidas y se ve la palabra bien escrita."], ["El círculo amarillo «+»", "Sale cada nueve faltas corregidas. Cógelo para tener tinta doble y luego triple. Un golpe te quita un nivel."], ["Las bolas rojas", "Borrones que te lanzan las faltas desde la segunda pantalla."], ["Las palabras bien escritas", "Vienen mezcladas con las faltas y tienen el mismo aspecto. No hay que dispararles ni chocar con ellas."], ["Cuidado", "Pierdes una vida si disparas a una palabra bien escrita, si chocas o si te da un borrón."]],
+      ej: "Viene una fila: «avrigo», «viento», «travajo». Corriges la primera, te apartas de «viento» y vuelves a por la tercera.",
+      novedad: "Oleadas mezcladas: hay palabras bien escritas a las que no se dispara.",
+      run: oleadasRun({ amigas: 0.25 }),
+    },
+    {
+      id: "ruta2", nuevo: 4, color: true, f: "2026-12-12zc", h: "15:31", vidas: 3, alto: 440, n: "La pluma viajera: lluvia de faltas", mec: "Vuelo lateral con disparo continuo y oleadas", tema: "b y v, la hache, las tildes, g y j, ll e y",
+      dif: [["ruta1", "Aquí la pluma dispara sola y sin parar contra oleadas de faltas; allí eliges la letra que falta y disparas una a una."], ["ruta3", "Aquí todo lo que viene son faltas; allí hay palabras bien escritas que no se tocan."]],
+      desc: "Acción pura: la pluma avanza hacia la derecha disparando tinta sin parar y las faltas vienen en oleadas. Todo lo que viene está mal escrito: dale a todo. Cada falta alcanzada queda corregida y deja ver, un instante, la palabra bien escrita. Solo hay que no chocar y esquivar los borrones.",
+      partes: [["La pluma", "Dispara sola, sin parar. Se mueve arriba, abajo, adelante y atrás cuando arrastras el dedo por cualquier parte del juego."], ["Las faltas", "Vienen en oleadas: en fila, en uve, en onda o a por ti. Al alcanzarlas quedan corregidas y se ve la palabra bien escrita."], ["El círculo amarillo «+»", "Sale cada nueve faltas corregidas. Cógelo para tener tinta doble y luego triple. Un golpe te quita un nivel."], ["Las bolas rojas", "Borrones que te lanzan las faltas desde la segunda pantalla."], ["Cuidado", "Pierdes una vida si chocas con una falta o si te da un borrón. Si una falta se escapa por la izquierda, pierdes la racha."]],
+      ej: "Viene una uve de cinco faltas: «biaje», «avrazo», «livro»… Barres de arriba abajo y van quedando «viaje», «abrazo», «libro».",
+      novedad: "Disparo continuo y oleadas: todo son faltas y todas se corrigen a tiros.",
+      run: oleadasRun(),
+    },
     {
       id: "ruta1", nuevo: 4, color: true, f: "2026-12-12t", h: "14:42", vidas: 3, alto: 440, n: "La pluma viajera", mec: "Vuelo lateral con disparo", tema: "b y v, g y j, ll e y: la palabra dentro de su frase",
       desc: "El clásico de la nave que avanza hacia la derecha. Tu pluma vuela sobre el cuaderno y las palabras vienen de frente, cada una con un hueco. Arrastra el dedo por cualquier parte del juego para subir o bajar la pluma, ponte a la altura de una palabra y pulsa abajo la letra que le falta: la pluma la dispara y la palabra queda completa. Aquí no se destruye nada: se escribe.",
       partes: [["La pluma", "Sube y baja cuando arrastras el dedo por cualquier parte del juego. No hace falta tocarla."], ["Los dos botones", "Cada uno dispara una letra hacia la derecha. Cambian con la pantalla: b y v, g y j, ll e y."], ["Las notas que vienen", "Palabras con un hueco. La que va más adelantada lleva un borde más grueso."], ["La franja de arriba", "La frase de la palabra más adelantada, con un hueco."], ["Los borrones", "Manchas de tinta que salen desde la segunda pantalla y van a por la pluma. Hay que esquivarlas."], ["Cuidado", "Pierdes una vida si disparas la letra equivocada, si una palabra se escapa por la izquierda sin su letra o si te da un borrón."]],
       ej: "Franja: «Me puse el ___.». Viene la nota «a_rigo»: te pones a su altura y pulsas la b. Queda «abrigo».",
       novedad: "Juego nuevo: vuelo lateral hacia la derecha, con disparo de la letra que falta.",
+      dif: [["ruta2", "Aquí eliges la letra que falta y disparas una a una; allí la pluma dispara sola contra oleadas de faltas."]],
       run: rutaRun,
     },
     {

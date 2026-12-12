@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 94, f: "2026-12-12", h: "15:31", ap: "Juegos: La pluma viajera", est: "revisa",
+    t: "La pluma viajera 2 a 6: cinco versiones de acción con disparo continuo",
+    d: "La pluma dispara sola contra oleadas de faltas, que quedan corregidas al alcanzarlas. 2: todo son faltas. 3: hay palabras bien escritas que no se tocan. 4: una falta gigante cierra cada pantalla. 5: techo y suelo de libros, y gotas que caen. 6: vuelo en los dos sentidos para que las faltas no se lleven las palabras.",
+    url: "./?juegos=ruta1",
+  },
+  {
     n: 93, f: "2026-12-12", h: "14:59", ap: "Juegos: clásicos de arcade", est: "revisa",
     t: "Cinco clásicos más: El mostrador, La escalera, El ciempiés, Empuja la letra y La cadena",
     d: "El mostrador: mandas la letra por el carril de la palabra a la que le falta. La escalera: subes por la escalera de la palabra bien escrita y saltas los borrones. El ciempiés: pones la tilde a una palabra que baja renglón a renglón. Empuja la letra: tablero de cajas. La cadena: sacas de la cadena las agudas, llanas o esdrújulas que se piden.",
@@ -60,7 +66,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=coma",
   },
   {
-    n: 89, f: "2026-12-12", h: "14:43", ap: "Juegos: La pluma viajera", est: "revisa",
+    n: 89, f: "2026-12-12", h: "14:43", ap: "Juegos: La pluma viajera", est: "revisado",
     t: "Juego nuevo: la nave que avanza hacia la derecha",
     d: "La pluma vuela hacia la derecha y las palabras vienen de frente con un hueco. Arrastras por cualquier parte para subir o bajar y pulsas abajo la letra que falta. Desde la segunda pantalla hay borrones que esquivar.",
     url: "./?juegos=ruta1",

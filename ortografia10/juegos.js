@@ -1318,7 +1318,7 @@ function frasesCortas(max) {
 JUEGOS.push(...juegos4({ frasesCortas, frasePalabra, fr, fFr, existe: (w) => (B.todas || (B.todas = new Set(D.P.map((x) => x[0])))).has(w), parDe: (fam) => { const l = B.bm.filter((x) => x.c.startsWith(fam)); const q = pick(l.length ? l : B.bm); return { w: q.w, alt: pick(q.alts), c: q.c }; }, bm, par, tp, hu, regla, xTipo, fBM, sonido, swipe, rnd, pick, shuffle, clamp, escH }));
 
 // Clásicos de arcade que faltaban (juegos5.js).
-JUEGOS.push(...juegos5({ sonido, rnd, pick, shuffle, clamp, escH, tp, xTipo }));
+JUEGOS.push(...juegos5({ sonido, rnd, pick, shuffle, clamp, escH, tp, xTipo, bm, regla }));
 
 // Familias: cada juego con todas sus versiones. Salen de VIRALES (misma
 // mecánica famosa) y de los enlaces v2; el resto son familias de un juego.
