@@ -410,6 +410,16 @@
     .mk-caja .score, .mk-caja .mk { margin-bottom: 10px; }
     .mk-usar { margin: 0; font-size: 14px; }
     h2 + .mk { margin-top: 0; }
+    /* Versiones 7 a 10 (2026-12-12): la rejilla actual, con examen y mensajes abajo */
+    .mk-r .sc .k { font-weight: 400 !important; }
+    .score.mk-r { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+    .mk-r .spark { flex: 0 1 56px; min-width: 0; }
+    .mk-h .sc b, .mk-j .sc b { font-size: min(34px, 8vw); }
+    .mk-j .sc { gap: 6px; }
+    .mk-i .sc:nth-child(n+3) b { font: 400 13px/1.35 var(--sans); letter-spacing: 0; white-space: normal; }
+    .mk-i .sc b .g { font: 800 28px/1.1 var(--disp); letter-spacing: -.01em; }
+    .mk-usar a + a { margin-left: 18px; font-weight: 400; }
+    .mk-rec { margin-top: 30px; padding-top: 12px; border-top: 1px solid #000; }
     /* Vídeos pasivos y modo oscuro (2026-12-08) */
     .rp-st { height: 100dvh !important; width: min(100vw, calc(100dvh * 9 / 16)) !important; }
     .rp-bars span { height: 3px; }
