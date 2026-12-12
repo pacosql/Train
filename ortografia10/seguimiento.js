@@ -36,6 +36,24 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 81, f: "2026-12-12", h: "14:15", ap: "Portada", est: "revisa",
+    t: "Kanban de decisiones",
+    d: "Botón «Kanban» arriba, junto al de la App. Abre un tablero con todas las decisiones en tres columnas («Por decidir», «Decidido, por hacer» y «Hecho») y cinco carriles: Menores, Juegos y viralidad, Amigos, Instagram y Toda la aplicación. Se actualiza solo con cada decisión nueva. Lo demás sigue igual.",
+    url: "kanban.html",
+  },
+  {
+    n: 80, f: "2026-12-12", h: "14:21", ap: "Juegos: Vuelo", est: "revisa",
+    t: "Vuelo 10 a 14: columnas de tres huecos y suelos más de lengua",
+    d: "Sale de Vuelo 9. Muchas columnas traen tres huecos (una forma bien escrita y dos faltas) y hay pantalla de tildes. Vuelo 10 conserva la regla en el suelo. La 11 tiene tipos de imprenta, la 12 una pauta de cuaderno con el abecedario, la 13 los lomos de un diccionario y la 14 teclas de máquina de escribir.",
+    url: "./?juegos=vuelo",
+  },
+  {
+    n: 79, f: "2026-12-12", h: "14:16", ap: "Juegos", est: "revisa",
+    t: "Lista de juegos: miniatura, «publicado» y «visto» o «sin ver»",
+    d: "Cada juego lleva una captura de su versión publicada o, si no tiene, de la última. Cartel verde «publicado» si tiene versión en la app. Cartel amarillo «sin ver» si hay versiones de la última revisión que no has abierto en este dispositivo, y «visto» cuando las has abierto todas. Los juegos con algo sin ver van arriba.",
+    url: "./?juegos=lista",
+  },
+  {
     n: 78, f: "2026-12-12", h: "14:14", ap: "Decisión", est: "revisado", dec: "decidido", area: "general", tablero: "menores",
     t: "Estados Unidos: los perfiles de menos de 13, sin funciones sociales",
     r: "Decidido por delegación de Paco, con el criterio de que sea legal. Allí, el perfil de menos de 13 juega y guarda su progreso, pero no tiene amigos, búsqueda, mensajes ni foto, y en las clasificaciones sale con un nombre inventado. Así no hace falta el permiso verificado de los padres que exige su ley. Detalle en «Menores» (059).",
@@ -51,22 +69,10 @@ export const SEGUIMIENTO = [
     r: "Decidido por delegación de Paco. Perfiles de menor que aún no puede consentir, de menor que ya puede y de adulto. Quien tiene la edad legal de su país puede abrir su propia cuenta, como en Instagram; por debajo, su perfil lo crea un adulto. Detalle en «Menores» (059).",
   },
   {
-    n: 79, f: "2026-12-12", h: "14:15", ap: "Portada", est: "revisa",
-    t: "Kanban de decisiones",
-    d: "Botón «Kanban» arriba, junto al de la App. Abre un tablero con todas las decisiones en tres columnas («Por decidir», «Decidido, por hacer» y «Hecho») y cinco carriles: Menores, Juegos y viralidad, Amigos, Instagram y Toda la aplicación. Se actualiza solo con cada decisión nueva. Lo demás sigue igual.",
-    url: "kanban.html",
-  },
-  {
     n: 75, f: "2026-12-12", h: "14:01", ap: "Decisiones: Juegos", est: "revisa",
     t: "La 034 reescrita: Competición y Entrenar en todos los juegos",
     d: "La página de la decisión 034 explica ahora los dos modos para todos los juegos, con sugerencias: una sola unidad de puntuación, dos números («Tu mejor de hoy» y «A la primera»), colocación que cambia en cada intento, tarjeta para compartir, nombres y riesgos.",
     url: "temas/vuelo.html",
-  },
-  {
-    n: 74, f: "2026-12-12", h: "13:58", ap: "Juegos", est: "revisa",
-    t: "La lista de juegos enseña la hora de la última revisión",
-    d: "Cada juego dice «Última revisión: 12 de diciembre, 13:58» y la lista se ordena por día y hora, con lo último arriba. Cada versión enseña también su hora.",
-    url: "./?juegos=lista",
   },
   {
     n: 73, f: "2026-12-12", h: "13:58", ap: "Juegos: La pluma que avanza", est: "revisa",
@@ -144,9 +150,9 @@ export const SEGUIMIENTO = [
     r: "Habrá conversación libre siempre que la edad lo permita, y solo entre amigos aceptados: desde los 14 años, con cualquier amigo aceptado. Los de menos de 14 siguen con mensajes ya escritos. Con filtro, denunciar, bloquear y contacto. Sustituye a la primera decisión del mismo día, que la dejaba fuera. Detalle en «Menores» (059).",
   },
   {
-    n: 59, f: "2026-12-12", h: "12:53", ap: "Por decidir", est: "revisa", dec: "pendiente", area: "general", tablero: "menores",
+    n: 59, f: "2026-12-12", h: "12:53", ap: "Por decidir", est: "revisa", dec: "pendiente", area: "general",
     t: "Menores: quién puede jugar y qué puede hacer cada edad",
-    d: "El modelo está cerrado: cuenta de un adulto con perfiles, y cada perfil hace lo que su edad permite. Solo falta que des la dirección de correo para las denuncias. La página tiene la tabla por edad, lo decidido, lo que hay que tener hecho antes de publicar y los riesgos que quedan. Va unida a la 037 (Amigos) y a la 050 (Viralidad).",
+    d: "El modelo está cerrado: cuenta de un adulto con perfiles, y cada perfil hace lo que su edad permite. No queda nada por decidir hasta que se empiece a construir. La página tiene la tabla por edad, lo decidido, lo que hay que tener hecho antes de publicar y los riesgos que quedan. Va unida a la 037 (Amigos) y a la 050 (Viralidad).",
     url: "temas/menores.html",
   },
   {
@@ -343,7 +349,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=tildesling",
   },
   {
-    n: 24, f: "2026-12-12", h: "10:40", ap: "Juegos: Vuelo", est: "revisa",
+    n: 24, f: "2026-12-12", h: "10:40", ap: "Juegos: Vuelo", est: "revisado",
     t: "Vuelo 9: Vuelo 8 con frase de contexto",
     d: "La franja enseña una frase muy corta con hueco («Sale ___ de la chimenea.») y en la columna están las dos formas. Un solo tamaño de letra en la franja.",
     url: "./?juegos=vuelo",

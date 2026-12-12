@@ -16,6 +16,7 @@ import { IDEAS, CATS_IDEAS } from "./ideas.js?v=__BUILD_ID__";
 import { CITAS } from "./citas.js?v=__BUILD_ID__";
 import { JUEGOS, FAMILIAS, familiaDe, fechaJuego, jugar, prepararJuegos, sonidoActivo } from "./juegos.js?v=__BUILD_ID__";
 import { tipos2 } from "./ejercicios2.js?v=__BUILD_ID__";
+import { CAPTURAS } from "./capturas/lista.js?v=__BUILD_ID__";
 import { SEGUIMIENTO } from "./seguimiento.js?v=__BUILD_ID__";
 
 const CFG = window.ORTOGRAFIA10_CONFIG;
@@ -2611,16 +2612,23 @@ cargarEnApp();
 function juegosVista() {
   if (famAbierta) return panelJuego(famAbierta);
   const v = votos();
+  // Última revisión de un juego: las versiones que comparten su día y hora más recientes. Cuenta como
+  // vista la versión que se ha abierto en este dispositivo (ls jvistos) o que ya tiene nota o descarte.
+  const vistos = ls.get("jvistos", {}), vista = (j) => !!vistos[j.id] || !!v["juego:" + j.id];
+  const ultimas = (f) => (f.h ? f.vers.filter((j) => fechaJuego(j).slice(0, 10) === f.f.slice(0, 10) && j.h === f.h) : []);
+  const faltan = (f) => ultimas(f).filter((j) => !vista(j)).length;
   const fila = (f) => {
     const mejor = f.vers.map((j) => [v["juego:" + j.id] || 0, j]).sort((a, b) => b[0] - a[0])[0];
-    return `<button class="jfam" data-fam="${f.id}"><span class="jfam-n">${esc(f.n)}${f.clave === FAMILIAS[0].clave ? ` <span class="jdest" style="background:#ffe600">revisado</span>` : ""}</span>
-      <span class="jfam-s">${f.de ? `Mecánica de <i>${esc(f.de)}</i>. ` : ""}${f.vers.length === 1 ? "Una versión" : `${f.vers.length} versiones`}. Última revisión: ${fechaLarga(f.f)}${f.h ? `, ${f.h}` : ""}.${mejor[0] > 0 ? ` Tu preferida: ${esc(etiqueta(mejor[1]))} (${mejor[0]} de 5).` : ""}${enApp[f.id] && f.vers.some((j) => j.id === enApp[f.id]) ? ` <b>En la app: ${esc(etiqueta(f.vers.find((j) => j.id === enApp[f.id])))}.</b>` : ""}</span></button>`;
+    const pub = enApp[f.id] && f.vers.find((j) => j.id === enApp[f.id]), cap = [pub, ...f.vers].find((j) => j && CAPTURAS.has(j.id)), n = ultimas(f).length, q = faltan(f);
+    return `<button class="jfam${cap ? " jfam-c" : ""}" data-fam="${f.id}">${cap ? `<img class="jfam-i" src="capturas/${cap.id}.jpg?v=__BUILD_ID__" alt="" loading="lazy" width="78">` : ""}<span class="jfam-t"><span class="jfam-n">${esc(f.n)}${pub ? ` <span class="jdest" style="background:#7ed957">publicado</span>` : ""}${n ? (q ? ` <span class="jdest" style="background:#ffe600">sin ver</span>` : ` <span class="jdest">visto</span>`) : ""}</span>
+      <span class="jfam-s">${f.de ? `Mecánica de <i>${esc(f.de)}</i>. ` : ""}${f.vers.length === 1 ? "Una versión" : `${f.vers.length} versiones`}. Última revisión: ${fechaLarga(f.f)}${f.h ? `, ${f.h}` : ""}${n > 1 && q ? ` (${q === n ? `${n} versiones sin ver` : `te ${q === 1 ? "falta" : "faltan"} ${q} de ${n}`})` : ""}.${mejor[0] > 0 ? ` Tu preferida: ${esc(etiqueta(mejor[1]))} (${mejor[0]} de 5).` : ""}${pub ? ` <b>En la app: ${esc(etiqueta(pub))}.</b>` : ""}</span></span></button>`;
   };
+  const lista = FAMILIAS.map((f, i) => [f, i]).sort((a, b) => (faltan(b[0]) ? 1 : 0) - (faltan(a[0]) ? 1 : 0) || a[1] - b[1]).map((x) => x[0]);
   $main.innerHTML = `
     <h2>Juegos</h2>
-    <p class="sub">${FAMILIAS.length} juegos, ordenados por la última vez que se revisaron. Toca uno para ver todas sus versiones, de la más reciente a la más antigua, jugarlas y ponerles nota del 1 al 5. En total hay ${JUEGOS.length} versiones.</p>
+    <p class="sub">${FAMILIAS.length} juegos. Arriba, los que tienen una revisión que aún no has abierto; después, el resto, por la última vez que se revisaron. Toca uno para ver todas sus versiones, de la más reciente a la más antigua, jugarlas y ponerles nota del 1 al 5. En total hay ${JUEGOS.length} versiones.</p>
     <p class="quedan"><button class="jsonido" id="jsnd">${sonidoActivo() ? "Sonido activado: quitar" : "Sonido desactivado: poner"}</button></p>
-    <div class="jfams">${FAMILIAS.map(fila).join("")}</div>`;
+    <div class="jfams">${lista.map(fila).join("")}</div>`;
   $main.querySelector("#jsnd").onclick = () => { sonidoActivo(!sonidoActivo()); juegosVista(); };
   $main.querySelectorAll("[data-fam]").forEach((b) => b.onclick = () => { famAbierta = b.dataset.fam; juegosVista(); scrollTo(0, 0); });
 }
@@ -2682,6 +2690,7 @@ function panelJuego(id) {
   enganchaVotos($main, () => { if (tab === "juegos" && !jAbierto && famAbierta === id) { const y = scrollY; panelJuego(id); scrollTo(0, y); } });
 }
 function abrirJuego(id) {
+  { const vv = ls.get("jvistos", {}); if (!vv[id]) { vv[id] = Date.now(); ls.set("jvistos", vv); } }
   const j = JUEGOS.find((x) => x.id === id); jAbierto = id; const fam = familiaDe(id); if (fam) famAbierta = fam.id;
   $main.innerHTML = `${migas(j)}
     <div id="jesc" class="jescena"><p class="orig" style="font-size:13px;font-weight:700;margin:0 0 6px">${esc(j.mec)}. Practica: ${esc(temaFrase(j.tema))}</p><p>${esc(j.desc)}</p><button class="btn neg big" id="jgo">Empezar</button></div>${pieJuego(j)}`;
