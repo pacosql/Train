@@ -2421,6 +2421,7 @@ function inicio() {
   const hoy = s.hoyFecha === new Date().toISOString().slice(0, 10) ? s.hoy || 0 : 0;
   const nUp = Object.values(v).filter((x) => x > 0).length, nDown = Object.values(v).filter((x) => x === -1).length;
   $main.innerHTML = `
+    <a class="btn neg big ir-app" href="app/">Abrir la App</a>
     ${decisionesHTML()}
     ${accesosHTML()}
     ${seguimientoHTML()}

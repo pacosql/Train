@@ -31,28 +31,31 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    f: "2026-12-12", h: "12:29", ap: "App: textos", est: "revisa",
+    n: 58, f: "2026-12-12", h: "12:41", ap: "Portada", est: "revisa",
+    t: "Botón «Abrir la App» arriba del todo",
+    d: "Es lo primero que se ve al entrar en la portada, también en el móvil, para ir a la App con un toque.",
+    url: "./",
+  },
+  {
+    n: 57, f: "2026-12-12", h: "12:29", ap: "App: textos", est: "revisa",
     t: "App: botón «Volver» sin flecha y pie «Versión»",
     d: "En todas las pantallas de la app, el botón de volver dice solo «Volver», sin flecha. El pie dice «Versión» y el número, sin punto medio ni «build». En «Errores típicos» de las reglas ya no hay flecha entre la forma mal escrita y la correcta.",
     url: "./app/",
   },
   {
-    f: "2026-12-12", h: "12:04", ap: "Juegos: Rompemuros", est: "revisa",
+    n: 56, f: "2026-12-12", h: "12:04", ap: "Juegos: Rompemuros", est: "revisa",
     t: "Rompemuros 6, 7 y 8: mover la base sin puntería",
     d: "Las tres salen de la 5, la publicada en la app. La 6 tiene la base la mitad más ancha. En la 7 la base se arrastra desde cualquier punto del juego o desde una zona rayada de debajo, sin tocarla. La 8 junta las dos cosas.",
     url: "./?juegos=rompemuros",
   },
   {
-    f: "2026-12-12", h: "11:57", ap: "Juegos: Tirachinas", est: "revisa",
+    n: 55, f: "2026-12-12", h: "11:57", ap: "Juegos: Tirachinas", est: "revisa",
     t: "Tirachinas 13 a 16: cuatro dinámicas sobre la 11, sin vidas",
     d: "Las cuatro salen de la 11 y ya no tienen vidas: diez palabras por partida y tres tildes en cada una. La 13 pone un lápiz clavado delante que obliga a tirar con parábola; la 14, una regla de techo que obliga a tirar tenso; la 15 tiene viento a favor o en contra; en la 16 las sílabas van en torre.",
     url: "./?juegos=tildesling",
   },
   {
-    f: "2026-12-12", h: "11:31", ap: "Juegos: Tirachinas", est: "revisado",
-  },
-  {
-    n: 54, f: "2026-12-12", h: "11:44", ap: "Portada", est: "revisa",
+    n: 54, f: "2026-12-12", h: "11:44", ap: "Portada", est: "revisado",
     t: "Entrada nueva: decisiones por áreas, accesos y seguimiento",
     d: "La portada empieza ahora por «Decisiones», con cinco áreas (Juegos, Viralidad, Amigos, Instagram y Toda la aplicación): en cada una, lo que falta por decidir y lo ya decidido, con su número. Debajo, «Entrar», con accesos a todo lo que había. El seguimiento sigue a la derecha. La versión anterior está guardada en «Versiones anteriores».",
     url: "./",
