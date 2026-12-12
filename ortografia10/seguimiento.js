@@ -36,10 +36,22 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 90, f: "2026-12-12", h: "14:49", ap: "Juegos: clásicos de arcade", est: "revisa",
+    n: 92, f: "2026-12-12", h: "14:49", ap: "Juegos: clásicos de arcade", est: "revisa",
     t: "Tres clásicos de arcade nuevos: Peloteo, Aterrizaje y La grúa",
     d: "Peloteo: dos palas y una pelota con palabra; devuelves las bien escritas y dejas pasar las faltas. Aterrizaje: posas despacio la cápsula con su letra sobre la palabra a la que le falta. La grúa: bajas la pinza a por la palabra bien escrita de una cinta en marcha.",
     url: "./?juegos=peloteo1",
+  },
+  {
+    n: 91, f: "2026-12-12", h: "14:46", ap: "Juegos: Marcianos", est: "revisa",
+    t: "Marcianos 8: la palabra que baja avisa y no choca",
+    d: "Sale de Marcianos 7. La palabra que va a bajar tiembla con un borde rojo y la franja avisa. Baja recta, sin ir a por ti y sin chocar. Solo hay que decidir si se le dispara: si una mal escrita llega abajo, pierdes una vida; si llega una bien escrita, ganas un punto.",
+    url: "./?juegos=marcianos",
+  },
+  {
+    n: 90, f: "2026-12-12", h: "14:46", ap: "Juegos: Letras que caen", est: "revisa",
+    t: "Letras que caen 7, 8 y 9: bloques de varios tamaños que se acumulan",
+    d: "Las palabras ya no son filas de todo el ancho: cada una es un bloque de su tamaño y se apilan como ladrillos. Cae una letra y tocas el bloque donde encaja. La 8 añade un premio: cuatro aciertos seguidos borran la fila de abajo. En la 9 los bloques son frases cortas y cae la palabra.",
+    url: "./?juegos=coma",
   },
   {
     n: 89, f: "2026-12-12", h: "14:43", ap: "Juegos: La pluma viajera", est: "revisa",
@@ -379,7 +391,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=diana",
   },
   {
-    n: 28, f: "2026-12-12", h: "10:57", ap: "Juegos: Marcianos", est: "revisa",
+    n: 28, f: "2026-12-12", h: "10:57", ap: "Juegos: Marcianos", est: "revisado",
     t: "Marcianos 6 y 7: a tu ritmo y en picado",
     d: "Salen de Marcianos 5. En la 6 tocas debajo de la palabra y el lápiz dispara justo ahí, hay tres disparos a la vez, premio por rapidez y marco con pantalla, puntos y vidas. En la 7, además, las palabras se lanzan en picado: si está mal escrita le disparas y si está bien la esquivas.",
     url: "./?juegos=marcianos",
@@ -440,7 +452,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=vuelo",
   },
   {
-    n: 19, f: "2026-12-12", h: "09:52", ap: "Juegos: Letras que caen", est: "revisa",
+    n: 19, f: "2026-12-12", h: "09:52", ap: "Juegos: Letras que caen", est: "revisado",
     t: "Letras que caen 5 y 6: recuperación como en el Tetris",
     d: "Pila de filas que sube sola. Tocas la fila donde encaja la letra, la fila se borra y baja todo. Un fallo ya no deja bloques: cuesta una fila. El 6 es igual con frases.",
     url: "./?juegos=coma",

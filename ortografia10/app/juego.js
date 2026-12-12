@@ -540,6 +540,18 @@ function marcadorHTML(v, d) {
 const marcadorElegido = () => { const v = ls.get("marcador", "a"); return MARCADORES.some((m) => m[0] === v) ? v : "a"; };
 const marcadorPinta = (v, d, ej) => (REJILLA.includes(v) ? marcadorRejilla(v, ej) : marcadorHTML(v, d));
 const enlacesMarcador = () => `<p class="ver-prog"><a href="#" class="sc-a sc-mini" data-sc="versiones">Ver versiones de este cuadro</a><a href="#" class="sc-a" data-sc="progreso">Ver tu progreso</a></p>`;
+// Si una cifra con su palabra no cabe en la casilla (palabras largas, móviles estrechos), se encoge hasta caber.
+function ajustarMarcador() {
+  document.querySelectorAll(".mk-r .sc").forEach((sc) => {
+    const b = sc.querySelector("b"); if (!b) return;
+    b.style.fontSize = "";
+    let f = parseFloat(getComputedStyle(b).fontSize);
+    while (sc.scrollWidth > sc.clientWidth + 1 && f > 15) { f -= 1; b.style.fontSize = f + "px"; }
+  });
+}
+new MutationObserver(ajustarMarcador).observe($main, { childList: true });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustarMarcador);
+addEventListener("resize", ajustarMarcador);
 function versionesMarcador() {
   pararReloj(); scrollTo(0, 0);
   const ej = { nota: 7.58, dif: 0.5, racha: 7, fx: 8, fm: 4 }, el = marcadorElegido();

@@ -35,6 +35,7 @@ const CSS = `
 @keyframes v5fr { 0% { transform: scale(1); } 35% { transform: scale(1.04); } 100% { transform: scale(1); } }
 .f5fila { position: absolute; left: 6px; height: 36px; line-height: 32px; text-align: center; border: 2px solid #111; font-weight: 700; font-size: 17px; cursor: pointer; transition: transform .22s ease; box-shadow: 0 2px 0 rgba(0,0,0,.25); white-space: nowrap; overflow: hidden; }
 .f5fila.f5fr { font-size: 14px; }
+.f5fila.f5blo { height: 34px; line-height: 30px; font-size: 16px; overflow: hidden; } .f5fila.f5blo.f5fr { font-size: 12.5px; }
 .f5fila.f5ok { background: #7ed957 !important; } .f5fila.f5mal { animation: f5mal .5s ease; }
 @keyframes f5mal { 0%, 100% { background: #ff8a8a; } 25% { margin-left: -6px; } 75% { margin-left: 6px; } }
 .f5pieza { position: absolute; min-width: 46px; height: 46px; padding: 0 10px; display: grid; place-items: center; background: #ffe600; border: 2px solid #111; font-family: "P10", var(--sans); font-weight: 800; font-size: 24px; z-index: 4; box-shadow: 2px 3px 0 rgba(0,0,0,.25); pointer-events: none; white-space: nowrap; }
@@ -82,6 +83,8 @@ const CSS = `
 .nv-cel span { display: inline-block; width: 22px; text-align: center; }
 .nv-ltiro { position: absolute; font-family: "P10", var(--sans); font-weight: 800; font-size: 17px; line-height: 1; color: #1b2a6b; z-index: 2; }
 .nv-guia { position: absolute; width: 0; border-left: 2px dashed rgba(0,0,0,.35); z-index: 1; }
+.m6aviso { animation: m6av .18s linear infinite; outline: 3px solid #e02020; z-index: 5; } @keyframes m6av { 0% { margin-left: -2px; } 50% { margin-left: 2px; } 100% { margin-left: -2px; } }
+.m6baja { outline: 3px solid #e02020; z-index: 5; }
 .nv-tiro { position: absolute; width: 4px; height: 12px; background: #1b2a6b; border-radius: 2px !important; z-index: 2; }
 .t4no { position: absolute; right: 8px; top: 8px; z-index: 5; font: 800 15px "P10", system-ui, sans-serif; background: #fff; color: #111; border: 2px solid #111; padding: 8px 12px; box-shadow: 2px 3px 0 rgba(0,0,0,.3); cursor: pointer; }
 .t4no:disabled { opacity: .45; }
@@ -438,11 +441,19 @@ export function juegos4(K) {
       // en picado: una palabra deja la formación y va hacia donde estaba el lápiz
       if (op.picado) {
         accP += dt; const libres = ola.filter((o) => !o.pic);
-        if (accP > Math.max(2.4, 5.2 - n * 0.3) && libres.length > 1 && !ola.some((o) => o.pic)) { accP = 0; const o = pick(libres), vy = 150 + n * 9, T = Math.max(0.6, (H - 60 - o.s.y) / vy); o.pic = { vx: clamp((cx - (o.s.x + o.s.w / 2)) / T, -110, 110), vy }; o.s.classList.add("m6pic"); sonido(300, 0.08, "sawtooth"); }
+        if (accP > Math.max(2.4, 5.2 - n * 0.3) && libres.length > 1 && !ola.some((o) => o.pic)) { accP = 0; const o = pick(libres), vy = 150 + n * 9, T = Math.max(0.6, (H - 60 - o.s.y) / vy); const claro = op.picado === "claro"; o.pic = claro ? { vx: 0, vy: 105 + n * 6, av: 0.9 } : { vx: clamp((cx - (o.s.x + o.s.w / 2)) / T, -110, 110), vy }; o.s.classList.add(claro ? "m6aviso" : "m6pic"); if (claro) franja("Baja una palabra: dispara solo si está mal escrita", "", 2.6); sonido(300, 0.08, "sawtooth"); }
       }
       ola.forEach((o) => {
         if (!o.pic) return G.mueve(o.s, px(o), o.s.oy + fy);
+        if (o.pic.av > 0) { o.pic.av -= dt; if (o.pic.av <= 0) { o.s.classList.remove("m6aviso"); o.s.classList.add("m6baja"); } return; } // aviso: tiembla en su sitio antes de bajar
         G.mueve(o.s, clamp(o.s.x + o.pic.vx * dt, 0, W - o.s.w), o.s.y + o.pic.vy * dt);
+        if (op.picado === "claro") {
+          // lógica única: bajan rectas y no chocan. La mal escrita que llega abajo cuesta una vida; la bien escrita, un punto.
+          if (o.s.y < H - 30) return; ola.splice(ola.indexOf(o), 1); o.s.remove();
+          if (o.d.bien) { G.bien(1, clamp(o.s.x, 4, W - 60), H - 70); franja(`Bien: <b>${escH(o.d.txt)}</b> está bien escrita`, "v5ok", 1.8); }
+          else { const f = fBM(o.d); G.mal(f, clamp(o.s.x, 4, W - 60), H - 70); franja(`Se coló <s>${escH(o.d.txt)}</s>: se escribe <b>${escH(f.b)}</b>`, "v5mal", 2.4); }
+          return;
+        }
         const choca = escudo <= 0 && o.s.y + o.s.h > H - canon.h - 4 && o.s.y < H - 10 && cx > o.s.x - 12 && cx < o.s.x + o.s.w + 12, pasa = o.s.y > H;
         if (!choca && !pasa) return;
         if (choca) { G.golpe(cx - 20, CY - 30, "¡Choque!"); canon.classList.add("jtocado"); setTimeout(() => canon.classList.remove("jtocado"), 500); }
@@ -895,6 +906,73 @@ export function juegos4(K) {
         } else if (c.y > H) { fuera(); if (c.sola && !c.bien) { G.bien(rapido > 0 ? 2 : 1, c.x, H - 60); crece(px); mk.ponFrase(c.q ? `<small>Bien esquivada</small>${fraseDe(c, true)}` : `Bien esquivada: se escribe <b>${escH(c.f.b)}</b>`, "v5ok"); hold = G.t + 1.4; } }
       }
       if (!lads.length && !G.acabado) { G.puntos += 5; G.hud(); G.texto("¡Muro roto! +5", W / 2 - 70, H / 2, "jtgrande"); G.nivel++; levanta(); pegada = 0.9; }
+    });
+  };
+
+  // Letras que caen, con bloques de varios tamaños: cada palabra con hueco es un bloque tan ancho como ella, y los bloques
+  // se van acumulando con el tiempo, unos sobre otros. Cae una letra: tocas el bloque donde encaja, el bloque se borra y lo
+  // de encima baja. op.frases: bloques de frase corta y cae la palabra. op.linea: cuatro aciertos seguidos borran la fila de abajo.
+  const bloquesRun = (op = {}) => (G) => {
+    const { W, H, z } = G, NC = 6, U = (W - 8) / NC, RH = 40, MAXR = Math.floor((H - 100) / RH), mk = marcoJuego(G, 62);
+    z.classList.add("jcolor", "f-cuadricula"); G.ctl.innerHTML = "";
+    const tope = document.createElement("div"); tope.className = "f5tope"; tope.style.top = H - 4 - MAXR * RH - 2 + "px"; z.appendChild(tope);
+    const FM = [["BV", "b y v"], ["H", "la hache"], ["GJ", "g y j"], ["LLY", "ll e y"]];
+    let bl = [], pieza = null, pant = 0, hechos = 0, sube = 0, espera = 0.8, hold = 0, cnt = 0, racha = 0, base = "";
+    const dato = () => {
+      const fam = FM[(pant - 1) % FM.length][0];
+      if (op.frases) { const e = pick(FRASES_CORTAS[fam]), [pre, post] = e[0].split("___"); return { w: e[1], todo: e[0].replace("___", e[1]), pre, post, ok: e[1], u: e[0].length > 24 ? 4 : e[0].length > 15 ? 3 : 2, p: "" }; }
+      let d = hu(fam); for (let q = 0; q < 60 && d.w.length > 10; q++) d = hu(fam);
+      return { w: d.w, todo: d.w, pre: d.pre, post: d.post, ok: d.ok, u: d.w.length > 6 ? 3 : 2, p: regla(d.c) };
+    };
+    const alto = (c, w, menos) => { let h = 0; for (const b of bl) if (b !== menos && !b.fuera && b.c < c + w && b.c + b.u > c) h = Math.max(h, b.r + 1); return h; };
+    const pinta = (b) => { b.y = H - 4 - (b.r + 1) * RH; b.s.style.transform = `translate(${4 + b.c * U}px,${b.y}px)`; };
+    // gravedad: de abajo arriba, cada bloque baja hasta apoyarse
+    const asienta = () => { for (const b of bl.slice().sort((a, c) => a.r - c.r)) { if (b.fuera) continue; let r = 0; for (const o of bl) if (o !== b && !o.fuera && o.r < b.r && o.c < b.c + b.u && o.c + o.u > b.c) r = Math.max(r, o.r + 1); if (r !== b.r) { b.r = r; pinta(b); } } };
+    const pregunta = () => { mk.ponFrase(base); hold = 0; };
+    const pantalla = () => { pant++; mk.ponPantalla(pant); base = op.frases ? "Toca la frase donde encaja la palabra que cae" : `${FM[(pant - 1) % FM.length][1].replace(/^./, (ch) => ch.toUpperCase())}: toca la palabra donde encaja la letra`; pregunta(); };
+    const cae = () => {
+      let d = dato(); for (let q = 0; q < 20 && bl.some((b) => b.d.w === d.w); q++) d = dato();
+      // columna: la más baja de entre unas cuantas al azar, para que la pila crezca repartida
+      let c = rnd(NC - d.u + 1); for (let q = 0; q < 3; q++) { const c2 = rnd(NC - d.u + 1); if (alto(c2, d.u) < alto(c, d.u)) c = c2; }
+      const s = document.createElement("div"); s.className = "f5fila f5blo" + (op.frases ? " f5fr" : ""); s.style.left = "0"; s.style.width = d.u * U - 4 + "px"; s.style.background = NOTAS[cnt++ % NOTAS.length];
+      s.innerHTML = `${escH(d.pre)}<span class="jgap">${op.frases ? "___" : "_"}</span>${escH(d.post)}`; z.appendChild(s);
+      const b = { s, d, c, u: d.u, r: alto(c, d.u) }; s.style.transition = "none"; s.style.transform = `translate(${4 + c * U}px,-${RH}px)`; void s.offsetWidth; s.style.transition = ""; bl.push(b); pinta(b);
+      s.addEventListener("pointerdown", (e) => { e.preventDefault(); if (pieza && !pieza.va && !b.fuera && !G.acabado) { pieza.va = b; sonido(480, 0.04, "square"); } });
+      if (b.r >= MAXR) G.tras(500, () => G.fin());
+    };
+    const suelta = () => {
+      const vivas = bl.filter((b) => !b.fuera); if (!vivas.length) return;
+      const letra = pick(vivas).d.ok, s = document.createElement("div"); s.className = "f5pieza" + (letra.length > 2 || letra === "" ? " f5larga" : ""); s.textContent = letra === "" ? "sin h" : letra; z.appendChild(s);
+      pieza = { s, letra, x: W / 2 - s.offsetWidth / 2, y: -50, va: null }; s.style.transform = `translate(${pieza.x}px,-50px)`;
+    };
+    const quita = (b) => { b.fuera = true; b.s.innerHTML = escH(b.d.pre) + `<b>${escH(b.d.ok)}</b>` + escH(b.d.post); b.s.classList.add("f5ok"); G.tras(260, () => { b.s.remove(); bl.splice(bl.indexOf(b), 1); asienta(); }); };
+    const borra = (b) => {
+      quita(b); hechos++; racha++; G.bien(1, 4 + b.c * U + 20, b.y - 6); mk.ponFrase(`Bien: <b>${escH(b.d.todo)}</b>`, "v5ok"); hold = G.t + 1;
+      if (op.linea && racha % 4 === 0) { const abajo = bl.filter((o) => !o.fuera && o.r === 0); if (abajo.length) { abajo.forEach(quita); G.puntos += 2; G.hud(); G.texto("¡Línea! +2", W / 2 - 50, H - 90, "jtgrande"); sonido(880, 0.12); } }
+      G.tras(300, () => { if (!bl.some((o) => !o.fuera)) { G.puntos += 3; G.hud(); G.texto("Todo limpio: +3", W / 2 - 70, H / 2); } while (bl.filter((o) => !o.fuera).length < 3) cae(); if (hechos % 8 === 0) pantalla(); });
+    };
+    const falla = (b, letra) => {
+      const mal = b.d.pre + letra + b.d.post; G.fallos.push({ m: op.frases ? "" : mal + (letra === "" ? " (sin h)" : ""), b: b.d.todo, p: b.d.p }); G.combo = 0; racha = 0; G.hud(); sonido(150, 0.15, "square");
+      b.s.classList.remove("f5mal"); void b.s.offsetWidth; b.s.classList.add("f5mal");
+      mk.ponFrase(`No encaja ahí: se escribe <b>${escH(b.d.todo.replace(/[.!?…]+$/, ""))}</b>. Cae otro bloque`, "v5mal"); hold = G.t + 2.6; cae();
+    };
+    pantalla(); for (let k = 0; k < 5; k++) cae();
+    G.loop((dt) => {
+      if (hold && G.t > hold) pregunta();
+      sube += dt; const cada = Math.max(3.2, 6.5 - pant * 0.5); if (sube > cada) { sube = 0; cae(); }
+      if (!pieza) { espera -= dt; if (espera <= 0 && !G.acabado) suelta(); return; }
+      const p = pieza;
+      if (p.va) {
+        const b = p.va, tx = 4 + b.c * U + (b.u * U) / 2 - p.s.offsetWidth / 2, ty = b.y - 6, dx = tx - p.x, dy = ty - p.y, L = Math.hypot(dx, dy), paso = 1100 * dt;
+        if (L > paso && !b.fuera) { p.x += (dx / L) * paso; p.y += (dy / L) * paso; p.s.style.transform = `translate(${p.x}px,${p.y}px)`; return; }
+        p.s.remove(); pieza = null; espera = 0.45; if (b.fuera) return;
+        if (p.letra === b.d.ok) borra(b); else falla(b, p.letra);
+        return;
+      }
+      // la letra baja despacio; si llega a la pila sin que la mandes a ningún sitio, cae un bloque más
+      p.y += (26 + pant * 3) * dt; p.s.style.transform = `translate(${p.x}px,${p.y}px)`;
+      const cima = H - 4 - Math.max(1, ...bl.filter((b) => !b.fuera && b.c < 4 && b.c + b.u > 2).map((b) => b.r + 1)) * RH;
+      if (p.y + 46 >= cima) { p.s.remove(); pieza = null; espera = 0.5; racha = 0; mk.ponFrase("Se te pasó la letra. Cae otro bloque", "v5mal"); hold = G.t + 1.8; sonido(150, 0.12, "square"); cae(); }
     });
   };
 
@@ -1890,6 +1968,33 @@ export function juegos4(K) {
       run: rompeRun("dos"),
     },
     {
+      id: "encaja8", nuevo: 4, color: true, f: "2026-12-12g", h: "14:46", vidas: 0, alto: 460, n: "Bloques con frases", mec: "Bloques que se apilan; cada acierto borra uno", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
+      dif: [["encaja6", "Aquí los bloques son frases; allí, palabras sueltas."], ["encaja5", "Aquí las frases son bloques de distinto ancho que se apilan; allí son filas enteras."]],
+      desc: "Como Letras que caen 7, pero cada bloque es una frase corta con un hueco y lo que cae es la palabra entera. Las frases cortas son bloques estrechos y las largas, anchos.",
+      partes: [["Los bloques", "Cada uno es una frase corta con un hueco. Los hay de tres anchos. Caen cada pocos segundos y se apilan."], ["La ficha amarilla", "La palabra que cae. Toca el bloque donde encaja y va sola hasta él."], ["La línea roja de rayas", "El tope. Si un bloque queda por encima, se acaba la partida."]],
+      ej: "Cae «humo». Tocas el bloque «Sale ___ de la chimenea.» y se borra.",
+      novedad: "Sale de Letras que caen 7: los bloques son frases cortas y cae la palabra.",
+      run: bloquesRun({ frases: true }),
+    },
+    {
+      id: "encaja7", nuevo: 4, color: true, f: "2026-12-12f", h: "14:46", vidas: 0, alto: 460, n: "Bloques con premio de línea", mec: "Bloques que se apilan; cada acierto borra uno", tema: "b y v, la hache, g y j, ll e y",
+      dif: [["encaja6", "Aquí cuatro aciertos seguidos borran la fila de abajo."]],
+      desc: "Como Letras que caen 7, con un premio para remontar: cada cuatro aciertos seguidos se borra entera la fila de abajo y todo baja.",
+      partes: [["Los bloques", "Cada uno es una palabra con un hueco, tan ancho como la palabra. Caen cada pocos segundos y se apilan."], ["La ficha amarilla", "La letra que cae. Toca el bloque donde encaja y va sola hasta él."], ["La línea roja de rayas", "El tope. Si un bloque queda por encima, se acaba la partida."]],
+      ej: "Llevas tres aciertos seguidos. Aciertas otro: «¡Línea!», y desaparece toda la fila de abajo.",
+      novedad: "Sale de Letras que caen 7: cuatro aciertos seguidos borran la fila de abajo.",
+      run: bloquesRun({ linea: true }),
+    },
+    {
+      id: "encaja6", nuevo: 4, color: true, f: "2026-12-12e", h: "14:46", vidas: 0, alto: 460, n: "Bloques de varios tamaños", mec: "Bloques que se apilan; cada acierto borra uno", tema: "b y v, la hache, g y j, ll e y",
+      dif: [["encaja4", "Aquí cada palabra es un bloque de su tamaño y se apilan como ladrillos; allí son filas de todo el ancho."]],
+      desc: "Sale de Letras que caen 5, pero las palabras ya no son filas que ocupan todo el ancho. Cada palabra es un bloque de su tamaño: las cortas, estrechas, y las largas, anchas. Los bloques caen cada pocos segundos y se apilan unos sobre otros, como ladrillos. Cae una letra: toca el bloque donde encaja, el bloque se borra y lo que tenía encima baja. Si fallas o se te pasa la letra, cae otro bloque.",
+      partes: [["Los bloques", "Cada uno es una palabra con un hueco, tan ancho como la palabra. Caen cada pocos segundos y se apilan."], ["La ficha amarilla", "La letra que cae. Toca el bloque donde encaja y va sola hasta él."], ["La línea roja de rayas", "El tope. Si un bloque queda por encima, se acaba la partida."]],
+      ej: "Cae «v». Hay bloques «_entana», «a_rigo» y «li_ro»: tocas «_entana» y se borra.",
+      novedad: "Sale de Letras que caen 5: bloques de distinto ancho que se acumulan con el tiempo, en lugar de filas enteras.",
+      run: bloquesRun({}),
+    },
+    {
       id: "encaja5", nuevo: 4, color: true, f: "2026-12-12c", h: "09:52", vidas: 0, alto: 440, n: "Filas que suben, con frases", mec: "Pila de filas que sube; cada acierto borra una fila", tema: "Tú o tu, a ver o haber, porque o por qué…",
       desc: "Lo mismo que Letras que caen 5, pero cada fila es una frase corta con un hueco y lo que cae es la palabra: «tú» o «tu», «haber» o «a ver»… Toca la frase donde encaja y la fila se borra. Las frases de cada pantalla son de la misma duda, así que hay que leerlas.",
       ej: "Cae «tú». Filas: «___ coche es rojo», «___ y yo vamos», «Es para ___ hermano». Tocas la segunda y se borra.",
@@ -1916,6 +2021,15 @@ export function juegos4(K) {
       ej: "Tienes dos bloques en la columna de «cami_n». Cae «ó», la llevas ahí: la palabra se completa y desaparece un bloque.",
       novedad: "Ahora un fallo se puede recuperar: cada acierto quita un bloque de su columna (antes hacían falta cinco aciertos seguidos).",
       run: encajaRun("limpia"),
+    },
+    {
+      id: "marcianos8", nuevo: 4, color: true, f: "2026-12-12i", h: "14:46", vidas: 3, n: "Marcianos: la que baja", mec: "Pantallas con puntería: tocas y el lápiz dispara ahí", tema: "Bien o mal escrita, regla a regla",
+      dif: [["marcianos7", "Aquí la palabra avisa antes de bajar, baja recta y no choca contigo: solo hay que decidir si se le dispara. Allí se lanza a por ti y hay que esquivarla."], ["marcianos6", "Aquí, cada pocos segundos, una palabra deja la fila y baja."]],
+      desc: "Marcianos 7 con una regla más clara para la palabra que baja. Antes de bajar tiembla un momento con un borde rojo, y la franja avisa. Luego baja recta y despacio, sin ir a por ti y sin chocar. La regla es la de siempre: dispara solo si está mal escrita. Si una mal escrita llega abajo, pierdes una vida. Si llega abajo una bien escrita, ganas un punto.",
+      partes: [["El lápiz amarillo", "Eres tú. Toca debajo de una palabra: el lápiz va ahí y dispara hacia arriba."], ["Las notas de colores", "Las palabras. Dispara solo a las que están mal escritas."], ["La nota con borde rojo", "Va a bajar. Tiembla un momento para avisar y luego baja recta. Si está mal escrita, dispárale antes de que llegue abajo. Si está bien escrita, déjala pasar."], ["Los borrones", "Las manchas negras que caen. Si te dan, pierdes una vida."]],
+      ej: "«uevo» tiembla con borde rojo y empieza a bajar: tocas debajo y el lápiz la tacha. Luego baja «hielo»: la dejas pasar y ganas un punto.",
+      novedad: "Sale de Marcianos 7: la palabra que baja avisa, baja recta y no choca; solo hay que decidir si se le dispara.",
+      run: marcianosRun(true, { marco: true, picado: "claro" }),
     },
     {
       id: "marcianos7", nuevo: 4, color: true, f: "2026-12-12h", h: "10:57", vidas: 3, n: "Marcianos: en picado", mec: "Pantallas con puntería: tocas y el lápiz dispara ahí", tema: "Bien o mal escrita, regla a regla",
