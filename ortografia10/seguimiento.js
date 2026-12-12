@@ -24,6 +24,12 @@
 //         SIEMPRE la primera del panel, por encima de las entradas nuevas
 export const SEGUIMIENTO = [
   {
+    n: 37, f: "2026-12-12", h: "11:26", ap: "Para revisar", est: "revisa", fijo: true,
+    t: "Amigos: invitarse y verse en la clasificación",
+    d: "Cómo se invitaría a un amigo, cómo se acepta, la clasificación de amigos y la regla de privacidad: la nota global de alguien solo la ven sus amigos aceptados. Qué hace falta, alternativas y decisiones. Solo para leer: no se ha cambiado la aplicación.",
+    url: "temas/amigos.html",
+  },
+  {
     n: 36, f: "2026-12-12", h: "11:22", ap: "Portada", est: "revisa",
     t: "Número de referencia en cada entrada y aclaraciones en la página de Vuelo",
     d: "Cada entrada lleva un número fijo de tres cifras para que puedas decir «sobre el 034». Las páginas de lectura lo muestran arriba. La de Vuelo (034) tiene al final «Aclaraciones» con la respuesta a si se elige entre Entrenar y Competir.",
