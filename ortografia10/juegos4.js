@@ -95,7 +95,7 @@ function marcoJuego(G, alto) {
   return {
     cab, pop,
     ponFrase: (html, cls = "") => { const f = cab.querySelector(".v5frase"); f.innerHTML = `<div>${conPunto(html)}</div>`; f.className = "v5frase " + cls; if (cls) pop(f); },
-    ponPantalla: (n) => { const e = cab.querySelector(".v5pant"); e.textContent = `Pantalla ${n}`; if (n > 1) pop(e); },
+    ponPantalla: (n, txt) => { const e = cab.querySelector(".v5pant"); e.textContent = txt || `Pantalla ${n}`; if (n > 1) pop(e); },
   };
 }
 
@@ -132,13 +132,14 @@ function tirachinas(G, M, K, cfg) {
   api.limpia = () => { cuerpos.forEach((b) => Composite.remove(eng.world, b)); cuerpos = []; if (tiro) Composite.remove(eng.world, tiro.b); tiro = null; rastro = []; rastroNuevo = []; previa = []; };
   api.carga = (n) => { tildes = n; cargada = n > 0; bloqueo = false; };
   api.bloquea = () => { bloqueo = true; };
+  api.viento = (v) => { eng.gravity.x = v; };
   api.gasta = () => { if (tildes > 0) tildes--; cargada = false; };
   api.salpica = (x, y, color, n = 14) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 40 + Math.random() * 160; chispas.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, t: 0.6 + Math.random() * 0.3, color }); } };
   api.empuja = (f = 0.02) => cuerpos.forEach((b) => { if (!b.isStatic) Body.applyForce(b, b.position, { x: (Math.random() - 0.3) * f * b.mass, y: -f * 1.6 * b.mass }); });
   const tiroOpc = { density: 0.005, restitution: 0.3, friction: 0.5, frictionAir: 0 };
   // Trayectoria prevista: se simula el mismo cuerpo en un motor vacío, así coincide con el tiro real.
   const simula = (x, y, vx, vy, largo) => {
-    const e = Engine.create(); e.gravity.y = 1; const b = Bodies.circle(x, y, R, tiroOpc); Composite.add(e.world, b); Body.setVelocity(b, { x: vx, y: vy });
+    const e = Engine.create(); e.gravity.y = 1; e.gravity.x = eng.gravity.x; const b = Bodies.circle(x, y, R, tiroOpc); Composite.add(e.world, b); Body.setVelocity(b, { x: vx, y: vy });
     const pts = []; let d = 0, ux = x, uy = y, sig = 16;
     for (let i = 0; i < 400 && d < largo; i++) { Engine.update(e, DT); d += Math.hypot(b.position.x - ux, b.position.y - uy); ux = b.position.x; uy = b.position.y; if (d >= sig) { pts.push([ux, uy]); sig += 16; } }
     return pts;
@@ -604,7 +605,7 @@ export function juegos4(K) {
   const LIBROS2 = ["#7b1e2b", "#1f3a68", "#2f5d3a", "#b8862b", "#5a2a6b", "#1f6f78", "#8c3b1e"];
   const silabasFrase = (fuera, op = {}) => (G) => {
     conFisica(G, (M) => {
-      let mk = null, d, sil = [], hecha = false, n = 0, intentos = 0, gx = 0, gy = 0, quedan = 3, boton = null;
+      let mk = null, d, sil = [], hecha = false, n = 0, intentos = 0, gx = 0, gy = 0, quedan = 3, boton = null, viento = 0;
       // Explicación de una línea para la franja baja: tipo de palabra, en qué acaba y si lleva tilde.
       const corta = () => { const t = d.a.tipo, fin = d.w.slice(-1), vns = /[aeiouáéíóúns]/.test(fin), acaba = /[ns]/.test(fin) ? `«${fin}»` : "vocal"; return `«${escH(d.w)}» es ${t}${t === "esdrújula" ? ": las esdrújulas siempre llevan tilde." : t === "aguda" ? (vns ? ` y acaba en ${acaba}: lleva tilde.` : " y no acaba en vocal, n ni s: no lleva tilde.") : vns ? ` y acaba en ${acaba}: no lleva tilde.` : " y no acaba en vocal, n ni s: lleva tilde."}`; };
       const expl = () => (op.baja ? corta() : escH(explicarTilde(d.w)));
@@ -633,22 +634,33 @@ export function juegos4(K) {
         api.limpia(); hecha = false; const { W, SUE, sx } = api;
         const maxSil = W < 430 ? 3 : 4;
         if (!misma) {
+          if (op.total && n >= op.total) return G.fin();
           n++; intentos = 0; let e = pick(FRASES_TILDE); for (let q = 0; q < 30 && (hechas.has(e[1]) || analizar(e[1]).silabas.length > maxSil); q++) e = pick(FRASES_TILDE);
           hechas.add(e[1]); if (hechas.size > 30) hechas.clear(); d = { w: e[1], a: analizar(e[1]), s: e[0] };
-          mk.ponPantalla(n); quedan = 3;
+          mk.ponPantalla(n, op.total ? `Palabra ${n} de ${op.total}` : ""); quedan = 3;
+          if (op.din === "viento") { viento = n < 2 ? 0 : (n % 2 ? 1 : -1) * Math.min(0.42, 0.12 + n * 0.035); api.viento(viento); }
         } else quedan = api.tildes;
         mk.ponFrase(marcada(""));
         const N = d.a.silabas.length, xa = Math.max(sx + 74, W * (fuera === "nota" ? 0.33 : 0.36)), ancho = (fuera === "margen" ? W - 34 : W - 10) - xa, col = ancho / (fuera === "nota" ? N + 1 : N);
         if (fuera === "goma") { gx = W - 40; gy = 150; api.caja(gx, gy + 6, 70, 10, "regla", { fijo: true }); api.caja(gx, gy - 16, 40, 30, "goma", { diana: true, k: -1 }); }
-        if (n >= 4) { const h = Math.min(100, 40 + n * 5); api.caja(xa - 16, SUE - h / 2, 10, h, "lapiz"); }
-        const alturas = n < 2 ? [1, 1, 1, 1] : shuffle([0, 1, 2, 3]).slice(0, N).map((a) => (n < 4 ? Math.min(a, 2) : a));
+        if (n >= 4 && !op.din) { const h = Math.min(100, 40 + n * 5); api.caja(xa - 16, SUE - h / 2, 10, h, "lapiz"); }
+        // dinámicas de la versión: lápiz clavado delante (obliga a tirar por encima) o regla de techo (obliga a tirar tenso)
+        if (op.din === "lapiz") { const h = Math.min(165, 78 + n * 10); api.caja(xa - 20, SUE - h / 2, 12, h, "lapiz", { fijo: true }); }
+        if (op.din === "techo") api.caja((xa + W - 6) / 2, SUE - 158, W - 6 - xa, 10, "regla", { fijo: true });
+        if (op.din === "torre") {
+          // una sola pila: de abajo arriba, «sin tilde» y las sílabas de la última a la primera (se lee de arriba abajo)
+          const cx = xa + ancho * 0.55, pisos = [{ t: "sin tilde", k: -1 }].concat(d.a.silabas.map((s, i) => ({ t: quitarTildes(s), k: i })).reverse()); let y = SUE; sil = [];
+          pisos.forEach((p, q) => { const hh = 18; api.caja(cx + (q % 2 ? 3 : -3), y - hh / 2, 82 - (q % 2) * 8, hh, "libro2", { color: p.k < 0 ? "#3a3a3a" : LIBROS2[(q * 2 + n) % LIBROS2.length] }); y -= hh; const b = api.caja(cx, y - 14, p.k < 0 ? 68 : clamp(api.ancho(p.t, 17) + 18, 52, 74), 28, "nota", { txt: p.t, tam: p.k < 0 ? 13 : 17, diana: true, k: p.k, color: p.k < 0 ? "#fff" : undefined }); y -= 28; if (p.k >= 0) sil[p.k] = b; });
+          api.carga(op.municion ? quedan : 99); return;
+        }
+        const alturas = op.din === "techo" ? [0, 1, 2, 3] : n < 2 ? [1, 1, 1, 1] : shuffle([0, 1, 2, 3]).slice(0, N).map((a) => (n < 4 ? Math.min(a, 2) : a));
         sil = d.a.silabas.map((s, i) => {
           const cx = xa + col * (i + 0.5), bw = Math.min(col - 8, 46); let y = SUE;
           for (let k = 0; k < alturas[i]; k++) { if (op.real) { const hh = [22, 18, 26, 20][(i + k * 3 + n) % 4], ww = Math.min(col - 6, 72) - [0, 10, 4, 14][(i * 3 + k + n) % 4]; api.caja(cx + (k % 2 ? 3 : -3), y - hh / 2, ww, hh, "libro2", { color: LIBROS2[(i * 2 + k * 3 + n) % LIBROS2.length] }); y -= hh; continue; } api.caja(cx + (k % 2 ? 2 : -2), y - 11, bw, 22, "libro", { color: LIBROS[(i * 2 + k + n) % LIBROS.length] }); y -= 22; }
           const t = quitarTildes(s), w = clamp(api.ancho(t, 17) + 16, 34, col - 4);
           return api.caja(cx, y - 15, w, 30, "nota", { txt: t, tam: 17, diana: true, k: i });
         });
-        if (fuera === "nota") { const cx = xa + col * (N + 0.5), hh = 24; api.caja(cx, SUE - hh / 2, Math.min(col - 6, 64), hh, "libro2", { color: "#3a3a3a" }); api.caja(cx, SUE - hh - 15, Math.min(col - 2, 66), 30, "nota", { txt: "sin tilde", tam: 13, diana: true, k: -1, color: "#fff" }); }
+        if (fuera === "nota") { const cx = xa + col * (N + 0.5), hh = 24; let y0 = SUE - hh; api.caja(cx, SUE - hh / 2, Math.min(col - 6, 64), hh, "libro2", { color: "#3a3a3a" }); if (op.din === "techo") for (let k = 1; k <= Math.min(N, 3); k++) { api.caja(cx + (k % 2 ? 3 : -3), y0 - 10, Math.min(col - 6, 64) - (k % 2) * 8, 20, "libro2", { color: "#3a3a3a" }); y0 -= 20; } api.caja(cx, y0 - 15, Math.min(col - 2, 66), 30, "nota", { txt: "sin tilde", tam: 13, diana: true, k: -1, color: "#fff" }); }
         if (boton) { boton.disabled = false; boton.onclick = () => { if (hecha || G.acabado) return; boton.disabled = true; api.gasta(); juzga(api, -1, W - 90, 70); }; }
         api.carga(op.municion ? quedan : 99);
       };
@@ -661,6 +673,7 @@ export function juegos4(K) {
         sinDiana: (api) => { if (hecha) return; if (op.municion && api.tildes === 0) return agotada(api); G.texto(op.municion ? (api.tildes === 1 ? "Sin tocar nada: te queda una" : "Sin tocar nada: te quedan dos") : "Sin tocar nada: otra vez", G.W / 2 - 100, 120); },
         fondo: (api) => {
           const { c, W, SUE } = api;
+          if (op.din === "viento" && viento) { const f = Math.abs(viento) > 0.3 ? "fuerte" : Math.abs(viento) > 0.2 ? "medio" : "flojo"; api.texto(`Viento ${viento > 0 ? "a favor" : "en contra"}, ${f}`, W / 2, 16, 13, "#111", "system-ui, sans-serif", 800); c.lineWidth = 2; c.strokeStyle = "rgba(27,42,107,.45)"; const t = (performance.now() / 1000) * viento * 260; for (let i = 0; i < 6; i++) { const x = (((i * 71 + t) % W) + W) % W, y = 40 + ((i * 53) % 150); c.beginPath(); c.moveTo(x, y); c.lineTo(x + 26, y); c.stroke(); } }
           // las tildes que quedan por lanzar esperan en el suelo, a la izquierda; las gastadas dejan su hueco
           if (op.municion) { const esp = api.tildes - (api.cargada ? 1 : 0); for (let i = 0; i < 2; i++) { const x = 15 + i * 22, y = SUE - 11; if (i < esp) api.tildeDib(x, y, 9); else { c.setLineDash([3, 3]); c.lineWidth = 1.5; c.strokeStyle = "#111"; c.beginPath(); c.arc(x, y, 9, 0, 6.3); c.stroke(); c.setLineDash([]); } } }
           if (fuera === "goma") { c.fillStyle = "#ffe600"; c.fillRect(gx - 36, gy - 66, 72, 24); c.lineWidth = 2; c.strokeStyle = "#111"; c.strokeRect(gx - 36, gy - 66, 72, 24); api.texto("sin tilde", gx, gy - 53, 13, "#111", "system-ui, sans-serif", 800); }
@@ -1092,6 +1105,38 @@ export function juegos4(K) {
       ej: "Pantalla 2, «¿Con b o con v?»: sale «_iaje». Esperas a que la mitad «v» quede abajo y lanzas.",
       novedad: "Sale de El disco: la pregunta cambia cada cinco aciertos, y lleva pantalla, puntos y vidas dentro del juego.",
       run: discoRun,
+    },
+    {
+      id: "tirasilabas11", nuevo: 4, color: true, f: "2026-12-12s", vidas: 0, alto: 400, n: "Sílabas en una frase: la torre", mec: "Tirachinas de izquierda a derecha, con física", tema: "Acentuar una palabra dentro de su frase",
+      desc: "Sale de Tirachinas 11. Las sílabas ya no van en fila: forman una torre, la primera arriba y la nota «sin tilde» abajo del todo. Hay que acertar la altura exacta, y un mal golpe lo tira todo. Sin vidas: la partida son diez palabras y en cada una tienes tres tildes. Si la palabra lleva tilde, dale a su sílaba; si no lleva, a la nota blanca «sin tilde». Acertar a la primera vale tres puntos; a la segunda, dos; a la tercera, uno. Si gastas las tres, ves la solución y pasas a la siguiente.",
+      partes: [["El tirachinas", "La horquilla amarilla de la izquierda, hecha con lápices. Arrastra la tilde hacia atrás y suelta para lanzarla."], ["Las tres tildes", "Tienes tres por palabra: una en el tirachinas y dos esperando en el suelo. Cada lanzamiento gasta una. Aquí no hay vidas: si gastas las tres, ves la solución y pasas a la palabra siguiente sin puntos."], ["Las notas amarillas", "Las sílabas de la palabra. Si la palabra lleva tilde, dale a la sílaba que la lleva."], ["La nota blanca «sin tilde»", "Dale cuando la palabra no lleva tilde."], ["Los libros", "Las pilas de debajo de las notas. Solo sirven de pedestal."], ["La torre", "Las sílabas van una encima de otra, la primera arriba, y debajo del todo la nota «sin tilde». Hay que acertar la altura. Solo cuenta la primera nota que toque la tilde."], ["La franja de arriba", "La frase que da contexto, con un hueco donde va la palabra. Al acertar o fallar explica la regla."], ["Palabra 3 de 10", "La partida son diez palabras. Acertar a la primera vale tres puntos; a la segunda, dos; a la tercera, uno."]],
+      ej: "Frase: «Echa ___ al café.». Notas: «a», «zu», «car» y «sin tilde». Le das a «zu» con la segunda tilde: dos puntos.",
+      novedad: "Sale de Tirachinas 11: las sílabas van en torre y hay que acertar la altura. Ya no hay vidas, solo tres tildes por palabra y diez palabras por partida.",
+      run: silabasFrase("nota", { municion: true, real: true, baja: true, total: 10, din: "torre" }),
+    },
+    {
+      id: "tirasilabas10", nuevo: 4, color: true, f: "2026-12-12r", vidas: 0, alto: 400, n: "Sílabas en una frase: con viento", mec: "Tirachinas de izquierda a derecha, con física", tema: "Acentuar una palabra dentro de su frase",
+      desc: "Sale de Tirachinas 11. Sopla viento, a favor o en contra, y cambia en cada palabra. La línea de puntos ya lo tiene en cuenta al principio del tiro, pero el resto lo calculas tú. Cada palabra sopla un poco más fuerte. Sin vidas: la partida son diez palabras y en cada una tienes tres tildes. Si la palabra lleva tilde, dale a su sílaba; si no lleva, a la nota blanca «sin tilde». Acertar a la primera vale tres puntos; a la segunda, dos; a la tercera, uno. Si gastas las tres, ves la solución y pasas a la siguiente.",
+      partes: [["El tirachinas", "La horquilla amarilla de la izquierda, hecha con lápices. Arrastra la tilde hacia atrás y suelta para lanzarla."], ["Las tres tildes", "Tienes tres por palabra: una en el tirachinas y dos esperando en el suelo. Cada lanzamiento gasta una. Aquí no hay vidas: si gastas las tres, ves la solución y pasas a la palabra siguiente sin puntos."], ["Las notas amarillas", "Las sílabas de la palabra. Si la palabra lleva tilde, dale a la sílaba que la lleva."], ["La nota blanca «sin tilde»", "Dale cuando la palabra no lleva tilde."], ["Los libros", "Las pilas de debajo de las notas. Solo sirven de pedestal."], ["El viento", "Las rayas que cruzan y el letrero de arriba dicen hacia dónde sopla y con qué fuerza. A favor, la tilde llega más lejos; en contra, se queda corta. Cambia en cada palabra."], ["La franja de arriba", "La frase que da contexto, con un hueco donde va la palabra. Al acertar o fallar explica la regla."], ["Palabra 3 de 10", "La partida son diez palabras. Acertar a la primera vale tres puntos; a la segunda, dos; a la tercera, uno."]],
+      ej: "Frase: «Echa ___ al café.». Notas: «a», «zu», «car» y «sin tilde». Le das a «zu» con la segunda tilde: dos puntos.",
+      novedad: "Sale de Tirachinas 11: viento a favor o en contra, distinto en cada palabra. Ya no hay vidas, solo tres tildes por palabra y diez palabras por partida.",
+      run: silabasFrase("nota", { municion: true, real: true, baja: true, total: 10, din: "viento" }),
+    },
+    {
+      id: "tirasilabas9", nuevo: 4, color: true, f: "2026-12-12q", vidas: 0, alto: 400, n: "Sílabas en una frase: bajo techo", mec: "Tirachinas de izquierda a derecha, con física", tema: "Acentuar una palabra dentro de su frase",
+      desc: "Sale de Tirachinas 11. Encima de la palabra hay una regla que hace de techo. No se puede tirar por arriba: hay que tensar y tirar casi recto. Las pilas van en escalera, de la más baja a la más alta. Sin vidas: la partida son diez palabras y en cada una tienes tres tildes. Si la palabra lleva tilde, dale a su sílaba; si no lleva, a la nota blanca «sin tilde». Acertar a la primera vale tres puntos; a la segunda, dos; a la tercera, uno. Si gastas las tres, ves la solución y pasas a la siguiente.",
+      partes: [["El tirachinas", "La horquilla amarilla de la izquierda, hecha con lápices. Arrastra la tilde hacia atrás y suelta para lanzarla."], ["Las tres tildes", "Tienes tres por palabra: una en el tirachinas y dos esperando en el suelo. Cada lanzamiento gasta una. Aquí no hay vidas: si gastas las tres, ves la solución y pasas a la palabra siguiente sin puntos."], ["Las notas amarillas", "Las sílabas de la palabra. Si la palabra lleva tilde, dale a la sílaba que la lleva."], ["La nota blanca «sin tilde»", "Dale cuando la palabra no lleva tilde."], ["Los libros", "Las pilas de debajo de las notas. Solo sirven de pedestal."], ["La regla de arriba", "Hace de techo y no se mueve. Aquí no vale tirar por arriba: hay que tirar tenso, casi recto. Las pilas van en escalera para que todas se vean desde el tirachinas."], ["La franja de arriba", "La frase que da contexto, con un hueco donde va la palabra. Al acertar o fallar explica la regla."], ["Palabra 3 de 10", "La partida son diez palabras. Acertar a la primera vale tres puntos; a la segunda, dos; a la tercera, uno."]],
+      ej: "Frase: «Echa ___ al café.». Notas: «a», «zu», «car» y «sin tilde». Le das a «zu» con la segunda tilde: dos puntos.",
+      novedad: "Sale de Tirachinas 11: una regla de techo obliga a tirar tenso y recto. Ya no hay vidas, solo tres tildes por palabra y diez palabras por partida.",
+      run: silabasFrase("nota", { municion: true, real: true, baja: true, total: 10, din: "techo" }),
+    },
+    {
+      id: "tirasilabas8", nuevo: 4, color: true, f: "2026-12-12p", vidas: 0, alto: 400, n: "Sílabas en una frase: el lápiz en medio", mec: "Tirachinas de izquierda a derecha, con física", tema: "Acentuar una palabra dentro de su frase",
+      desc: "Sale de Tirachinas 11. Delante de la palabra hay un lápiz clavado que no se cae, cada vez más alto. No se puede tirar recto: la tilde tiene que pasar por encima y caer sobre la sílaba. Sin vidas: la partida son diez palabras y en cada una tienes tres tildes. Si la palabra lleva tilde, dale a su sílaba; si no lleva, a la nota blanca «sin tilde». Acertar a la primera vale tres puntos; a la segunda, dos; a la tercera, uno. Si gastas las tres, ves la solución y pasas a la siguiente.",
+      partes: [["El tirachinas", "La horquilla amarilla de la izquierda, hecha con lápices. Arrastra la tilde hacia atrás y suelta para lanzarla."], ["Las tres tildes", "Tienes tres por palabra: una en el tirachinas y dos esperando en el suelo. Cada lanzamiento gasta una. Aquí no hay vidas: si gastas las tres, ves la solución y pasas a la palabra siguiente sin puntos."], ["Las notas amarillas", "Las sílabas de la palabra. Si la palabra lleva tilde, dale a la sílaba que la lleva."], ["La nota blanca «sin tilde»", "Dale cuando la palabra no lleva tilde."], ["Los libros", "Las pilas de debajo de las notas. Solo sirven de pedestal."], ["El lápiz de pie", "Está clavado delante de la palabra y no se cae. Hay que lanzar la tilde por encima, con parábola. Cada palabra es un poco más alto."], ["La franja de arriba", "La frase que da contexto, con un hueco donde va la palabra. Al acertar o fallar explica la regla."], ["Palabra 3 de 10", "La partida son diez palabras. Acertar a la primera vale tres puntos; a la segunda, dos; a la tercera, uno."]],
+      ej: "Frase: «Echa ___ al café.». Notas: «a», «zu», «car» y «sin tilde». Le das a «zu» con la segunda tilde: dos puntos.",
+      novedad: "Sale de Tirachinas 11: un lápiz clavado delante obliga a tirar con parábola. Ya no hay vidas, solo tres tildes por palabra y diez palabras por partida.",
+      run: silabasFrase("nota", { municion: true, real: true, baja: true, total: 10, din: "lapiz" }),
     },
     {
       id: "tirasilabas7", nuevo: 4, color: true, f: "2026-12-12o", vidas: 3, alto: 400, n: "Sílabas en una frase: botón «No lleva tilde»", mec: "Tirachinas de izquierda a derecha, con física", tema: "Acentuar una palabra dentro de su frase",

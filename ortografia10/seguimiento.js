@@ -24,7 +24,13 @@
 //         SIEMPRE la primera del panel, por encima de las entradas nuevas
 export const SEGUIMIENTO = [
   {
-    f: "2026-12-12", h: "11:31", ap: "Juegos: Tirachinas", est: "revisa",
+    f: "2026-12-12", h: "11:57", ap: "Juegos: Tirachinas", est: "revisa",
+    t: "Tirachinas 13 a 16: cuatro dinámicas sobre la 11, sin vidas",
+    d: "Las cuatro salen de la 11 y ya no tienen vidas: diez palabras por partida y tres tildes en cada una. La 13 pone un lápiz clavado delante que obliga a tirar con parábola; la 14, una regla de techo que obliga a tirar tenso; la 15 tiene viento a favor o en contra; en la 16 las sílabas van en torre.",
+    url: "./?juegos=tildesling",
+  },
+  {
+    f: "2026-12-12", h: "11:31", ap: "Juegos: Tirachinas", est: "revisado",
     t: "Tirachinas 11 y 12: otra forma de decir «sin tilde», y franja más baja",
     d: "Las dos salen de la 10, con los libros nuevos y las tres tildes. En la 11, «sin tilde» es una nota blanca más al final de la fila. En la 12 es un botón «No lleva tilde», sin lanzar nada. La franja de la frase es más baja en las tres (10, 11 y 12) y la explicación cabe en una o dos líneas.",
     url: "./?juegos=tildesling",
