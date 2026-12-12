@@ -11,6 +11,12 @@
 //   url enlace relativo a ortografia10/ para ir a revisarlo
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", ap: "App: marcador", est: "revisa",
+    t: "Cinco versiones del marcador que no repiten «faltas»",
+    d: "Versiones 11 a 15: en la casilla de los mensajes, «deslices», «despistes», «gazapos», «erratas» o «te equivocarías 4 veces».",
+    url: "app/?ir=marcador",
+  },
+  {
     f: "2026-12-12", ap: "Juegos: Vuelo", est: "revisa",
     t: "Vuelo 8 (Vuelo 3 con franja), Vuelo 4 arreglado y juegos sin pantalla de «Empezar»",
     d: "Vuelo 8 es Vuelo 3 con la franja dentro del juego. En Vuelo 4 y Vuelo 7 cada toque ya da impulso. Al abrir una versión, el juego arranca directamente.",
@@ -23,7 +29,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=vuelo",
   },
   {
-    f: "2026-12-12", ap: "App: marcador", est: "revisa",
+    f: "2026-12-12", ap: "App: marcador", est: "revisado",
     t: "Cuatro versiones nuevas del marcador, a partir de la actual, y botón «Descartar»",
     d: "Versiones 7 a 10: reto, nota con gráfica, faltas en un examen y faltas en diez mensajes de texto. Quitadas las de filas horizontales. Con «Descartar» una versión desaparece de la lista.",
     url: "app/?ir=marcador",
