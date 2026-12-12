@@ -449,11 +449,19 @@ const MARCADORES = [
   ["m", 13, "Con «gazapos»", "Como la 7. En los mensajes, gazapos."],
   ["n", 14, "Con «erratas»", "Como la 7. En los mensajes, erratas."],
   ["o", 15, "Sin sustantivo", "Como la 7. En los mensajes, «te equivocarías 4 veces»."],
+  ["p", 16, "Gazapos que se cuelan", "Como la 7. En los mensajes: «Hoy se te colarían 4 gazapos»."],
+  ["q", 17, "Con «patinazos»", "Como la 7. En los mensajes: «Hoy darías 4 patinazos»."],
+  ["r", 18, "Con «resbalones»", "Como la 7. En los mensajes: «Hoy darías 4 resbalones»."],
+  ["s", 19, "Con «tropiezos»", "Como la 7. En los mensajes: «Hoy tendrías 4 tropiezos»."],
+  ["t", 20, "Con «lapsus»", "Como la 7. En los mensajes: «Hoy tendrías 4 lapsus»."],
+  ["u", 21, "Con «descuidos»", "Como la 7. En los mensajes: «Hoy tendrías 4 descuidos»."],
+  ["w", 22, "Con «borrones»", "Como la 7. En los mensajes: «Hoy echarías 4 borrones»."],
 ];
 // Palabra de la casilla de los mensajes, para no repetir «faltas» (singular, plural, rótulo).
-const PALABRA_MSJ = { k: ["desliz", "deslices"], l: ["despiste", "despistes"], m: ["gazapo", "gazapos"], n: ["errata", "erratas"], o: ["vez", "veces", "Si escribieras diez mensajes de texto, hoy te equivocarías"] };
+const PALABRA_MSJ = { k: ["desliz", "deslices"], l: ["despiste", "despistes"], m: ["gazapo", "gazapos"], n: ["errata", "erratas"], o: ["vez", "veces", "Si escribieras diez mensajes de texto, hoy te equivocarías"],
+  p: ["gazapo", "gazapos", "Si escribieras diez mensajes de texto, hoy se te colarían"], q: ["patinazo", "patinazos", "Si escribieras diez mensajes de texto, hoy darías"], r: ["resbalón", "resbalones", "Si escribieras diez mensajes de texto, hoy darías"], s: ["tropiezo", "tropiezos", "Si escribieras diez mensajes de texto, hoy tendrías"], t: ["lapsus", "lapsus", "Si escribieras diez mensajes de texto, hoy tendrías"], u: ["descuido", "descuidos", "Si escribieras diez mensajes de texto, hoy tendrías"], w: ["borrón", "borrones", "Si escribieras diez mensajes de texto, hoy echarías"] };
 // Versiones con la rejilla actual de cuatro secciones (reto, nota con gráfica, examen, mensajes).
-const REJILLA = ["g", "h", "i", "j", "k", "l", "m", "n", "o"];
+const REJILLA = ["g", "h", "i", "j", ...Object.keys(PALABRA_MSJ)];
 function marcadorRejilla(v, ej) {
   const r = retoHecho(), d = { ...marcadorDatos(), ...(ej || {}) };
   const nRetos = Object.keys(ls.get("retos." + U.id, {})).length;

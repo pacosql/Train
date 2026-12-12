@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 86, f: "2026-12-12", h: "14:42", ap: "App: marcador", est: "revisa",
+    t: "Siete palabras más del estilo de «gazapos» en el marcador",
+    d: "Versiones 16 a 22, al final de la lista: «se te colarían 4 gazapos», patinazos, resbalones, tropiezos, lapsus, descuidos y borrones.",
+    url: "app/?ir=marcador",
+  },
+  {
     n: 85, f: "2026-12-12", h: "14:37", ap: "Juegos", est: "revisa",
     t: "Al pie de cada versión, la diferencia con las versiones cercanas",
     d: "Debajo de «cómo se juega» hay un apartado «Diferencias con otras versiones», con una frase sencilla por versión. Está en Tirachinas 17 a 20, Rompemuros 9 a 13, Vuelo 10 a 14, La pluma que avanza 3 a 9 y Gotas de tinta 3 a 6.",
@@ -434,7 +440,7 @@ export const SEGUIMIENTO = [
     url: "./",
   },
   {
-    n: 15, f: "2026-12-12", h: "09:41", ap: "App: marcador", est: "revisa",
+    n: 15, f: "2026-12-12", h: "09:41", ap: "App: marcador", est: "revisado",
     t: "Cinco versiones del marcador que no repiten «faltas»",
     d: "Versiones 11 a 15: en la casilla de los mensajes, «deslices», «despistes», «gazapos», «erratas» o «te equivocarías 4 veces».",
     url: "app/?ir=marcador",
