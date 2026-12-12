@@ -31,6 +31,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", h: "12:04", ap: "Juegos: Rompemuros", est: "revisa",
+    t: "Rompemuros 6, 7 y 8: mover la base sin puntería",
+    d: "Las tres salen de la 5, la publicada en la app. La 6 tiene la base la mitad más ancha. En la 7 la base se arrastra desde cualquier punto del juego o desde una zona rayada de debajo, sin tocarla. La 8 junta las dos cosas.",
+    url: "./?juegos=rompemuros",
+  },
+  {
     f: "2026-12-12", h: "11:57", ap: "Juegos: Tirachinas", est: "revisa",
     t: "Tirachinas 13 a 16: cuatro dinámicas sobre la 11, sin vidas",
     d: "Las cuatro salen de la 11 y ya no tienen vidas: diez palabras por partida y tres tildes en cada una. La 13 pone un lápiz clavado delante que obliga a tirar con parábola; la 14, una regla de techo que obliga a tirar tenso; la 15 tiene viento a favor o en contra; en la 16 las sílabas van en torre.",
@@ -191,7 +197,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=marcianos",
   },
   {
-    n: 27, f: "2026-12-12", h: "10:54", ap: "Juegos: Rompemuros", est: "revisa",
+    n: 27, f: "2026-12-12", h: "10:54", ap: "Juegos: Rompemuros", est: "revisado",
     t: "Rompemuros 5: sin «Rápido» ni «Lento», la base crece al acertar",
     d: "Rompemuros 4 sin los ladrillos «Rápido» y «Lento». Solo caen palabras. La ayuda se gana acertando: cada acierto alarga un poco la base y coger una palabra mal escrita la devuelve a su tamaño. Rompemuros 4 sigue ahí para comparar.",
     url: "./?juegos=rompemuros",

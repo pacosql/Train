@@ -44,6 +44,7 @@ const CSS = `
 .r6lad.r6duro { background-image: repeating-linear-gradient(45deg, rgba(0,0,0,.18) 0 4px, transparent 4px 8px) !important; }
 .r6lad.r6abc { font-family: "P10", var(--sans); font-weight: 800; letter-spacing: .12em; background-image: repeating-linear-gradient(transparent 0 5px, rgba(0,0,0,.1) 5px 6px) !important; }
 .r6lad.r6vel { background: #111 !important; color: #fff; font-size: 12px; }
+.r6zona { height: 104px; border: 2px dashed #111; border-top: 0; display: grid; place-items: center; font-size: 14px; font-weight: 700; color: #111; background: repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 12px, transparent 12px 24px); touch-action: none; user-select: none; -webkit-user-select: none; }
 .r6pala { position: absolute; height: 14px; background: #3ddc84; border: 2px solid #111; border-radius: 7px !important; z-index: 3; transition: background .15s, width .2s; }
 .r6pala.r6mal { background: #ff5a5f; } .r6pala.r6bien { background: #b6ff3d; }
 .r6cap { position: absolute; padding: 4px 9px; border: 2px solid #111; background: #fff; font-weight: 800; font-size: 15px; z-index: 3; border-radius: 12px !important; white-space: nowrap; box-shadow: 1px 2px 0 rgba(0,0,0,.3); }
@@ -759,13 +760,14 @@ export function juegos4(K) {
   // ladrillos duros, potenciadores y base verde que se pone roja al fallar.
   // modo "dos": del ladrillo caen las dos formas y hay que coger la buena. modo "una": cae una sola palabra, bien o mal escrita:
   // se coge si está bien y se esquiva si está mal.
-  const rompeRun = (modo) => (G) => {
+  const rompeRun = (modo, op = {}) => (G) => {
     const { W, H, z } = G, PY = H - 24, mk = marcoJuego(G, 58), COL = ["#ffe600", "#58c7ff", "#ff9ecb", "#9dff6a", "#ffb14a", "#c9a7ff"], FAMR = [["BV", "b y v"], ["H", "la hache"], ["GJ", "g y j"], ["LLY", "ll e y"]];
     z.classList.add("jcolor", "f-folio"); G.ctl.innerHTML = "";
-    let PW = 84, px = W / 2, vx = 0, vy = 0, bx = 0, by = 0, lads = [], caps = [], muro = 0, pegada = 1, largo = 0, lento = 0, rapido = 0, hold = 0, objetivo = null, usadas = new Set();
+    const PW0 = op.ancha ? 128 : 84;
+    let PW = PW0, px = W / 2, vx = 0, vy = 0, bx = 0, by = 0, lads = [], caps = [], muro = 0, pegada = 1, largo = 0, lento = 0, rapido = 0, hold = 0, objetivo = null, usadas = new Set();
     const conFrase = modo === "frase" || modo === "racha", conVel = modo === "frase";
     // modo "racha": sin fichas de ayuda. La ayuda se gana acertando: cada decisión buena alarga la base un tramo; coger una mal escrita la devuelve a su tamaño.
-    let racha = 0; const crece = (x) => { if (modo !== "racha") return; racha++; const n = Math.min(132, 84 + racha * 12); if (n > PW) { PW = n; G.texto("Base más larga", clamp(x - 60, 4, W - 150), PY - 64); } };
+    let racha = 0; const crece = (x) => { if (modo !== "racha") return; racha++; const n = Math.min(PW0 + 48, PW0 + racha * 12); if (n > PW) { PW = n; G.texto("Base más larga", clamp(x - 60, 4, W - 150), PY - 64); } };
     const fraseDe = (c, resuelta) => escH(c.q).replace("___", resuelta ? `<b>${escH(c.f.b)}</b>` : `<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>`);
     const el = (cls, txt = "") => { const s = document.createElement("div"); s.className = cls; s.textContent = txt; z.appendChild(s); return s; };
     const pon = (s, x, y) => { s.x = x; s.y = y; s.style.transform = `translate(${x}px,${y}px)`; };
@@ -793,7 +795,16 @@ export function juegos4(K) {
       pregunta();
     };
     const mueve = (e) => { px = clamp(G.xy(e).x, PW / 2, W - PW / 2); };
-    z.addEventListener("pointerdown", mueve); z.addEventListener("pointermove", mueve);
+    if (op.libre) {
+      // Sin puntería: se arrastra desde cualquier punto del juego o de la zona de debajo, y la base se mueve lo que se mueva el dedo (un poco más).
+      const zona = document.createElement("div"); zona.className = "r6zona"; zona.textContent = "Arrastra el dedo por aquí o por el juego."; G.el.appendChild(zona);
+      let x0 = null, p0 = 0;
+      for (const t of [z, zona]) {
+        t.addEventListener("pointerdown", (e) => { x0 = e.clientX; p0 = px; try { t.setPointerCapture(e.pointerId); } catch {} });
+        t.addEventListener("pointermove", (e) => { if (x0 != null) px = clamp(p0 + (e.clientX - x0) * 1.3, PW / 2, W - PW / 2); });
+        t.addEventListener("pointerup", () => { x0 = null; }); t.addEventListener("pointercancel", () => { x0 = null; });
+      }
+    } else { z.addEventListener("pointerdown", mueve); z.addEventListener("pointermove", mueve); }
     G.teclas({ ArrowLeft: () => (px = clamp(px - 36, PW / 2, W - PW / 2)), ArrowRight: () => (px = clamp(px + 36, PW / 2, W - PW / 2)) });
     const suelta = (l) => {
       const s = l.s, cxm = clamp(s.x + s.w / 2, 70, W - 70);
@@ -806,7 +817,7 @@ export function juegos4(K) {
     levanta();
     G.loop((dt) => {
       if (hold && G.t > hold) pregunta();
-      if (largo > 0) { largo -= dt; if (largo <= 0) PW = 84; } if (lento > 0) lento -= dt; if (rapido > 0) rapido -= dt;
+      if (largo > 0) { largo -= dt; if (largo <= 0) PW = PW0; } if (lento > 0) lento -= dt; if (rapido > 0) rapido -= dt;
       // La franja enseña la frase de la palabra que está más cerca de la base.
       if (conFrase && !hold) { const o = caps.filter((c) => c.q).sort((a, b) => b.y - a.y)[0] || null; if (o !== objetivo) { objetivo = o; if (o) mk.ponFrase(fraseDe(o)); else pregunta(); } }
       pala.style.width = PW + "px"; px = clamp(px, PW / 2, W - PW / 2); pon(pala, px - PW / 2, PY);
@@ -831,7 +842,7 @@ export function juegos4(K) {
           fuera();
           if (c.pot) { if (c.pot === "larga") { PW = 130; largo = 12; } else if (c.pot === "rapida") { rapido = 12; lento = 0; } else { lento = 12; rapido = 0; } G.texto({ larga: "Base larga", lenta: conFrase ? "Lento, 12 segundos" : "Bola lenta", rapida: "Rápido: puntos dobles" }[c.pot], clamp(px - 70, 4, W - 170), PY - 40); sonido(880, 0.12); luz("r6bien"); continue; }
           if (c.bien) { G.bien(rapido > 0 ? 4 : 2, px - 10, PY - 40); luz("r6bien"); crece(px); mk.ponFrase(c.q ? fraseDe(c, true) : `Bien: <b>${escH(c.f.b)}</b>`, "v5ok"); hold = G.t + 1.2; if (!c.sola) { const o = caps.find((q) => q.f === undefined ? false : q.f.b === c.f.b && !q.bien); if (o) { caps.splice(caps.indexOf(o), 1); o.remove(); } } }
-          else { luz("r6mal"); if (modo === "racha") { racha = 0; PW = 84; } G.mal(c.f, px - 10, PY - 40); mk.ponFrase(c.q ? `<small>Cogiste <s>${escH(c.f.m)}</s></small>${fraseDe(c, true)}` : `<div class="v5exp">Cogiste <s>${escH(c.f.m)}</s>: se escribe <b>${escH(c.f.b)}</b>. ${escH(c.f.p).slice(0, 110).replace(/^./, (ch) => ch.toUpperCase())}</div>`, "v5mal"); hold = G.t + 3; if (G.acabado) return; }
+          else { luz("r6mal"); if (modo === "racha") { racha = 0; PW = PW0; } G.mal(c.f, px - 10, PY - 40); mk.ponFrase(c.q ? `<small>Cogiste <s>${escH(c.f.m)}</s></small>${fraseDe(c, true)}` : `<div class="v5exp">Cogiste <s>${escH(c.f.m)}</s>: se escribe <b>${escH(c.f.b)}</b>. ${escH(c.f.p).slice(0, 110).replace(/^./, (ch) => ch.toUpperCase())}</div>`, "v5mal"); hold = G.t + 3; if (G.acabado) return; }
         } else if (c.y > H) { fuera(); if (c.sola && !c.bien) { G.bien(rapido > 0 ? 2 : 1, c.x, H - 60); crece(px); mk.ponFrase(c.q ? `<small>Bien esquivada</small>${fraseDe(c, true)}` : `Bien esquivada: se escribe <b>${escH(c.f.b)}</b>`, "v5ok"); hold = G.t + 1.4; } }
       }
       if (!lads.length && !G.acabado) { G.puntos += 5; G.hud(); G.texto("¡Muro roto! +5", W / 2 - 70, H / 2, "jtgrande"); G.nivel++; levanta(); pegada = 0.9; }
@@ -1370,6 +1381,30 @@ export function juegos4(K) {
           });
         });
       },
+    },
+    {
+      id: "rompemuros8", nuevo: 4, color: true, f: "2026-12-12j", vidas: 3, alto: 440, n: "Coger o esquivar: base ancha y dedo libre", mec: "Base, bola y muro de ladrillos", tema: "b y v, la hache, g y j, ll e y: bien o mal escrita, con su frase",
+      desc: "Rompemuros 5 con las dos ayudas a la vez: la base es la mitad más ancha y se arrastra desde cualquier punto, también desde la zona rayada de debajo del juego. Lo demás es igual: los ladrillos «abc» sueltan una palabra y la franja enseña su frase con un hueco. Si está bien escrita, cógela: dos puntos. Si está mal, esquívala: un punto. Cada acierto alarga un poco la base. Pierdes una vida si coges una mal escrita o si se te escapa la bola.",
+      partes: [["La base", "La barra verde de abajo. Se pone roja un momento cuando te equivocas."], ["La base ancha", "Mide la mitad más que en Rompemuros 5, para llegar a todo sin afinar."], ["La zona rayada de debajo", "Es para el dedo. Arrastra por ahí, o por cualquier punto del juego, hacia la izquierda o la derecha: la base se mueve lo mismo que tu dedo, aunque no la estés tocando. Así no la tapas con la mano."], ["La bola", "Rebota y rompe los ladrillos. Si se te escapa por abajo, pierdes una vida."], ["Los ladrillos «abc»", "Llevan una palabra dentro. Al romperlos cae esa palabra, bien o mal escrita."], ["La palabra que cae", "Si está bien escrita, cógela con la base. Si está mal, apártate y déjala caer."], ["La franja de arriba", "La frase de la palabra que cae, con un hueco donde va."], ["La base que crece", "Cada acierto alarga la base un poco, hasta cuatro veces. Si coges una palabra mal escrita, vuelve a su tamaño."]],
+      ej: "Cae «biaje» y la franja dice «Hicimos un ___ a Barcelona.»: arrastras el dedo hacia un lado y la base se aparta.",
+      novedad: "Sale de Rompemuros 5: base más ancha y arrastre desde cualquier punto, sin tocarla.",
+      run: rompeRun("racha", { ancha: true, libre: true }),
+    },
+    {
+      id: "rompemuros7", nuevo: 4, color: true, f: "2026-12-12i", vidas: 3, alto: 440, n: "Coger o esquivar: dedo libre", mec: "Base, bola y muro de ladrillos", tema: "b y v, la hache, g y j, ll e y: bien o mal escrita, con su frase",
+      desc: "Rompemuros 5 sin puntería con el dedo. Ya no hay que poner el dedo encima de la base: arrastra hacia la izquierda o la derecha desde cualquier punto del juego, o desde la zona rayada de debajo, y la base se mueve lo mismo que tu dedo y un poco más. Lo demás es igual: los ladrillos «abc» sueltan una palabra y la franja enseña su frase con un hueco. Si está bien escrita, cógela: dos puntos. Si está mal, esquívala: un punto. Cada acierto alarga un poco la base. Pierdes una vida si coges una mal escrita o si se te escapa la bola.",
+      partes: [["La base", "La barra verde de abajo. Se pone roja un momento cuando te equivocas."], ["La zona rayada de debajo", "Es para el dedo. Arrastra por ahí, o por cualquier punto del juego, hacia la izquierda o la derecha: la base se mueve lo mismo que tu dedo, aunque no la estés tocando. Así no la tapas con la mano."], ["La bola", "Rebota y rompe los ladrillos. Si se te escapa por abajo, pierdes una vida."], ["Los ladrillos «abc»", "Llevan una palabra dentro. Al romperlos cae esa palabra, bien o mal escrita."], ["La palabra que cae", "Si está bien escrita, cógela con la base. Si está mal, apártate y déjala caer."], ["La franja de arriba", "La frase de la palabra que cae, con un hueco donde va."], ["La base que crece", "Cada acierto alarga la base un poco, hasta cuatro veces. Si coges una palabra mal escrita, vuelve a su tamaño."]],
+      ej: "Cae «biaje» y la franja dice «Hicimos un ___ a Barcelona.»: arrastras el dedo hacia un lado y la base se aparta.",
+      novedad: "Sale de Rompemuros 5: la base se arrastra desde cualquier punto, también por debajo del juego.",
+      run: rompeRun("racha", { libre: true }),
+    },
+    {
+      id: "rompemuros6", nuevo: 4, color: true, f: "2026-12-12h", vidas: 3, alto: 440, n: "Coger o esquivar: base ancha", mec: "Base, bola y muro de ladrillos", tema: "b y v, la hache, g y j, ll e y: bien o mal escrita, con su frase",
+      desc: "Rompemuros 5 con la base la mitad más ancha, para no tener que afinar tanto. Se mueve como antes: va a donde pongas el dedo dentro del juego. Lo demás es igual: los ladrillos «abc» sueltan una palabra y la franja enseña su frase con un hueco. Si está bien escrita, cógela: dos puntos. Si está mal, esquívala: un punto. Cada acierto alarga un poco la base. Pierdes una vida si coges una mal escrita o si se te escapa la bola.",
+      partes: [["La base", "La barra verde de abajo. Se pone roja un momento cuando te equivocas."], ["La base ancha", "Mide la mitad más que en Rompemuros 5, para llegar a todo sin afinar."], ["La bola", "Rebota y rompe los ladrillos. Si se te escapa por abajo, pierdes una vida."], ["Los ladrillos «abc»", "Llevan una palabra dentro. Al romperlos cae esa palabra, bien o mal escrita."], ["La palabra que cae", "Si está bien escrita, cógela con la base. Si está mal, apártate y déjala caer."], ["La franja de arriba", "La frase de la palabra que cae, con un hueco donde va."], ["La base que crece", "Cada acierto alarga la base un poco, hasta cuatro veces. Si coges una palabra mal escrita, vuelve a su tamaño."]],
+      ej: "Cae «biaje» y la franja dice «Hicimos un ___ a Barcelona.»: arrastras el dedo hacia un lado y la base se aparta.",
+      novedad: "Sale de Rompemuros 5: la base es la mitad más ancha.",
+      run: rompeRun("racha", { ancha: true }),
     },
     {
       id: "rompemuros5", nuevo: 4, color: true, f: "2026-12-12g", vidas: 3, alto: 440, n: "Coger o esquivar: la base crece", mec: "Base, bola y muro de ladrillos", tema: "b y v, la hache, g y j, ll e y: bien o mal escrita, con su frase",

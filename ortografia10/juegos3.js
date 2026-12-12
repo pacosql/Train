@@ -120,7 +120,7 @@ export const VIRALES = [
   ["Space Invaders", "1978", ["marcianos7", "marcianos6", "marcianos5", "marcianos4", "marcianos3", "marcianos2", "marcianos"]],
   ["Angry Birds", "2009", ["tirasilabas11", "tirasilabas10", "tirasilabas9", "tirasilabas8", "tirasilabas7", "tirasilabas6", "tirasilabas5", "tirasilabas4", "tirasilabas3", "tirasilabas2", "tirasilabas", "tirapizarra", "pluma", "tildesling2", "tirachinas", "tildesling"]],
   ["Flappy Bird", "2013", ["vuelo9", "vuelo8", "vuelo7", "vuelo6", "vuelo5", "vuelo4", "vuelo3", "vuelo2", "vuelo"]],
-  ["Breakout", "1976", ["rompemuros5", "rompemuros4", "rompemuros3", "rompemuros2", "rompemuros"]],
+  ["Breakout", "1976", ["rompemuros8", "rompemuros7", "rompemuros6", "rompemuros5", "rompemuros4", "rompemuros3", "rompemuros2", "rompemuros"]],
   ["Doodle Jump", "2009", ["salto", "escalada"]],
   ["Timberman", "2014", ["lenador"]],
   ["Agar.io y Slither.io", "2015 y 2016", ["mancha"]],
