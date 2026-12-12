@@ -16,6 +16,8 @@
 //   url enlace relativo a ortografia10/ para ir a revisarlo
 //   pasos (opcional) lista numerada que se pinta debajo del detalle
 //   nota  (opcional) párrafo final, debajo de los pasos
+//   Las propuestas con fijo: true llevan en url una página de lectura propia
+//   en temas/ (plantilla: temas/letra.html, estilos en temas/tema.css).
 //   fijo  (opcional) true = propuesta pendiente de que Paco decida: se pinta
 //         SIEMPRE la primera del panel, por encima de las entradas nuevas
 export const SEGUIMIENTO = [
@@ -24,6 +26,12 @@ export const SEGUIMIENTO = [
     t: "Tirachinas 10: libros más realistas y tres tildes a la vista",
     d: "Sale de Tirachinas 8. Los libros se ven por el lomo, con nervios dorados y título, y son de distintos gruesos. En cada palabra hay tres tildes a la vista: una en el tirachinas y dos esperando en el suelo. Cada lanzamiento gasta una; si gastas las tres sin acertar, pierdes una vida y pasas a otra palabra.",
     url: "./?juegos=tildesling",
+  },
+  {
+    f: "2026-12-12", h: "11:13", ap: "Para revisar", est: "revisa", fijo: true,
+    t: "Vuelo: cómo hacer que enganche y que todos jueguen a lo mismo",
+    d: "Por qué enganchaba el original, qué conviene subir (velocidad y dificultad de las palabras), la misma pista para todos frente a adaptarse al nivel, y cómo medir la progresión. Solo para leer y decidir: no se ha cambiado ningún juego.",
+    url: "temas/vuelo.html",
   },
   {
     f: "2026-12-12", ap: "Juegos: marco común", est: "revisa",
@@ -99,6 +107,7 @@ export const SEGUIMIENTO = [
       "En los juegos, palabras grandes, frases cortas y contraste alto.",
     ],
     nota: "Propuesta: hacer los puntos 1, 2 y 3 juntos. Pendiente de que Paco lo apruebe.",
+    url: "temas/letra.html",
   },
   {
     f: "2026-12-12", h: "10:40", ap: "Juegos: Rompemuros", est: "revisado",
