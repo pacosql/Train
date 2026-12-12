@@ -31,6 +31,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", h: "13:36", ap: "Juegos: Tirachinas", est: "revisa",
+    t: "Tirachinas 17: fila, torre y escalera",
+    d: "Sale de la 16. La colocación de las sílabas cambia en cada palabra: una vez en fila, otra en torre y otra en escalera.",
+    url: "./?juegos=tildesling",
+  },
+  {
     f: "2026-12-12", h: "13:33", ap: "Juegos: versiones", est: "revisa",
     t: "Versiones clasificadas por estado, sin barra de desplazamiento",
     d: "Al jugar y en el panel de cada juego, las versiones salen en filas por estado: Publicada, Nota 5 a Nota 1, Sin valorar y Descartadas abajo del todo. Cada versión es su número; la que estás jugando va en negro. En el panel, las tarjetas siguen ese mismo orden.",
@@ -66,7 +72,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=rompemuros",
   },
   {
-    n: 55, f: "2026-12-12", h: "11:57", ap: "Juegos: Tirachinas", est: "revisa",
+    n: 55, f: "2026-12-12", h: "11:57", ap: "Juegos: Tirachinas", est: "revisado",
     t: "Tirachinas 13 a 16: cuatro dinámicas sobre la 11, sin vidas",
     d: "Las cuatro salen de la 11 y ya no tienen vidas: diez palabras por partida y tres tildes en cada una. La 13 pone un lápiz clavado delante que obliga a tirar con parábola; la 14, una regla de techo que obliga a tirar tenso; la 15 tiene viento a favor o en contra; en la 16 las sílabas van en torre.",
     url: "./?juegos=tildesling",
@@ -151,7 +157,7 @@ export const SEGUIMIENTO = [
     url: "app/",
   },
   {
-    n: 39, f: "2026-12-12", h: "11:31", ap: "Juegos: Tirachinas", est: "revisa",
+    n: 39, f: "2026-12-12", h: "11:31", ap: "Juegos: Tirachinas", est: "revisado",
     t: "Tirachinas 11 y 12: otra forma de decir «sin tilde», y franja más baja",
     d: "Las dos salen de la 10, con los libros nuevos y las tres tildes. En la 11, «sin tilde» es una nota blanca más al final de la fila. En la 12 es un botón «No lleva tilde», sin lanzar nada. La franja de la frase es más baja en las tres (10, 11 y 12) y la explicación cabe en una o dos líneas.",
     url: "./?juegos=tildesling",
