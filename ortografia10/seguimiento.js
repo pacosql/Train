@@ -31,6 +31,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 75, f: "2026-12-12", h: "14:01", ap: "Decisiones: Juegos", est: "revisa",
+    t: "La 034 reescrita: Competición y Entrenar en todos los juegos",
+    d: "La página de la decisión 034 explica ahora los dos modos para todos los juegos, con sugerencias: una sola unidad de puntuación, dos números («Tu mejor de hoy» y «A la primera»), colocación que cambia en cada intento, tarjeta para compartir, nombres y riesgos.",
+    url: "temas/vuelo.html",
+  },
+  {
     n: 74, f: "2026-12-12", h: "13:58", ap: "Juegos", est: "revisa",
     t: "La lista de juegos enseña la hora de la última revisión",
     d: "Cada juego dice «Última revisión: 12 de diciembre, 13:58» y la lista se ordena por día y hora, con lo último arriba. Cada versión enseña también su hora.",
@@ -172,7 +178,7 @@ export const SEGUIMIENTO = [
   {
     n: 49, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", area: "viralidad",
     t: "Dos modos en toda la aplicación",
-    r: "Reto del día, igual para todos los usuarios, y aprendizaje adaptativo, que es tu nota global. Los juegos tendrán también su reto del día y se podrá elegir el adaptativo. Los detalles están por decidir en «Viralidad».",
+    r: "Reto del día, igual para todos los usuarios, y aprendizaje adaptativo, que es tu nota global. Todos los juegos tendrán los dos: Competición, donde todos ven lo mismo ese día y sale una puntuación que se comparte, y Entrenar, adaptado a tu nivel. Los detalles están por decidir en la 034 y en la 050.",
   },
   {
     n: 48, f: "2026-12-12", h: "11:42", ap: "Decisión", est: "revisado", dec: "decidido", area: "general",
@@ -252,8 +258,8 @@ export const SEGUIMIENTO = [
   },
   {
     n: 34, f: "2026-12-12", h: "11:13", ap: "Para revisar", est: "revisa", dec: "pendiente", area: "juegos",
-    t: "Vuelo: cómo hacer que enganche y que todos jueguen a lo mismo",
-    d: "Por qué enganchaba el original, qué conviene subir (velocidad y dificultad de las palabras), la misma pista para todos frente a adaptarse al nivel, y cómo medir la progresión. Solo para leer y decidir: no se ha cambiado ningún juego.",
+    t: "Competición y Entrenar: los dos modos de todos los juegos",
+    d: "Antes hablaba solo de Vuelo; ahora vale para todos los juegos. Cómo se hace la partida del día igual para todos, qué puntuación se comparte y con qué tarjeta, cuántos intentos, clasificaciones, cómo se mide el nivel en Entrenar, nombres, riesgos y ocho preguntas para ti. Solo para leer y decidir: no se ha cambiado ningún juego.",
     url: "temas/vuelo.html",
   },
   {
