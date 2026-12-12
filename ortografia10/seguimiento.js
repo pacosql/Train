@@ -36,7 +36,7 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 96, f: "2026-12-12", h: "18:28", ap: "Notas de voz y A/B testing", est: "revisa",
+    n: 98, f: "2026-12-12", h: "18:28", ap: "Notas de voz y A/B testing", est: "revisa",
     t: "Notas de voz sobre cualquier pantalla y sección «A/B testing»",
     d: "Arriba hay un cuadrado. Lo pulsas, marcas con el dedo un recuadro sobre lo que quieres comentar (o tocas una cosa) y se abre una ventana que graba tu voz. En «Notas de voz» ves tus notas y lo que se ha hecho con cada una. En «A/B testing» comparas cómo está ahora (A) con cada opción y eliges; hay una prueba de ejemplo.",
     url: "notas.html",
@@ -45,6 +45,18 @@ export const SEGUIMIENTO = [
       "Dentro de la App el cuadrado solo aparece en los dispositivos donde ya lo has usado una vez; el público no lo ve.",
       "Si en la nota dices «A/B testing» o marcas la casilla, se te prepara una prueba con varias opciones.",
     ],
+  },
+  {
+    n: 97, f: "2026-12-12", h: "18:25", ap: "Juegos", est: "revisa",
+    t: "Carteles «Competición» y «Entrenamiento» al abrir un juego (solo diseño)",
+    d: "Al abrir un juego de la lista hay dos carteles arriba: «Competición. Todas las personas del mundo, el mismo reto.» y «Entrenamiento. Nos adaptamos a tu nivel para que mejores progresivamente.». De momento los dos abren la misma versión (la publicada o, si no hay, la última): no cambia nada del juego.",
+    url: "./?juegos=marcianos",
+  },
+  {
+    n: 96, f: "2026-12-12", h: "18:25", ap: "Juegos", est: "revisa",
+    t: "Al acabar la partida, la lista de fallos: tachado y, a la derecha, cómo se escribe en verde",
+    d: "Al terminar cualquier juego sale «Tus fallos»: a la izquierda la palabra fallada, tachada, y a la derecha la forma correcta en verde, con la regla debajo en pequeño. Si el fallo fue tachar una bien escrita, a la izquierda lo dice. Está en los juegos de Ortodev y en «Jugar» de la app.",
+    url: "./?juegos=marcianos",
   },
   {
     n: 95, f: "2026-12-12", h: "15:31", ap: "Juegos: La pluma viajera", est: "revisa",
@@ -107,7 +119,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=gotas1",
   },
   {
-    n: 85, f: "2026-12-12", h: "14:37", ap: "Juegos", est: "revisa",
+    n: 85, f: "2026-12-12", h: "14:37", ap: "Juegos", est: "revisado",
     t: "Al pie de cada versión, la diferencia con las versiones cercanas",
     d: "Debajo de «cómo se juega» hay un apartado «Diferencias con otras versiones», con una frase sencilla por versión. Está en Tirachinas 17 a 20, Rompemuros 9 a 13, Vuelo 10 a 14, La pluma que avanza 3 a 9 y Gotas de tinta 3 a 6.",
     url: "./?juegos=tildesling",

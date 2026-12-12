@@ -1059,6 +1059,12 @@ async function juegosApp() {
   caja.innerHTML = `<nav class="mnu">${lista.map(({ j, f }, i) => `<button class="mi" data-j="${i}"><b>${esc(f.n)}</b><small>${esc(j.tema)}.${recs[j.id] ? ` Tu récord: ${recs[j.id]}.` : ""}</small></button>`).join("")}</nav>`;
   caja.querySelectorAll("[data-j]").forEach((b) => b.onclick = () => jugarApp(m, lista[+b.dataset.j]));
 }
+// Lista de fallos de una partida: tachado a la izquierda y, a la derecha, la forma correcta en verde.
+function listaFallos(fallos) {
+  const vistos = new Set(), l = fallos.filter((f) => { const k = f.m + "|" + f.b; if (vistos.has(k)) return false; vistos.add(k); return true; }).slice(-12);
+  const motivo = (f) => { const t = (f.p || "").split(/(?<=[.!?])\s/)[0]; return t && t.length <= 40 ? t : "No acertaste:"; };
+  return `<div class="jfallos">${l.map((f) => `<div class="jfallo"><div class="jfallo-f">${f.m ? `<s>${esc(f.m)}</s>` : `<i>${esc(motivo(f))}</i>`}<b>${esc(f.b)}</b></div>${f.p && (f.m || motivo(f) !== (f.p || "").trim()) ? `<small>${esc(f.m ? f.p : f.p.replace(motivo(f), "").trim())}</small>` : ""}</div>`).join("")}</div>`;
+}
 async function jugarApp(m, x) {
   const { j, f } = x; scrollTo(0, 0);
   $main.innerHTML = `<button class="volver" id="vol">Volver</button>
@@ -1077,7 +1083,7 @@ async function jugarApp(m, x) {
     <p class="sub">${nuevo ? (rec ? `Nuevo récord. El anterior era ${rec}.` : "Primer récord apuntado.") : `Tu récord: ${rec}.`} ${r.aciertos} ${r.aciertos === 1 ? "acierto" : "aciertos"}.</p>
     <button class="btn neg big" id="otra">Otra vez</button>
     <button class="btn big" id="mas" style="margin-top:10px">Otros juegos</button>
-    ${r.fallos.length ? `<h3 style="margin:24px 0 8px">Para repasar</h3>${r.fallos.slice(-8).map((q) => `<p style="margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid #000">${q.m ? `<s>${esc(q.m)}</s>: se escribe ` : ""}<b>${esc(q.b)}</b>${q.p ? `<br>${esc(q.p)}` : ""}</p>`).join("")}` : ""}`;
+    ${r.fallos.length ? `<h3 style="margin:24px 0 8px">Tus fallos</h3>${listaFallos(r.fallos)}` : ""}`;
   $main.querySelector("#vol").onclick = juegosApp; $main.querySelector("#mas").onclick = juegosApp;
   $main.querySelector("#otra").onclick = () => jugarApp(m, x);
 }
