@@ -15,6 +15,8 @@ export const SEGUIMIENTO = [
     t: "Seis versiones del marcador de la portada para comparar",
     d: "Encima de «Ver tu progreso» hay un enlace pequeño, «Ver versiones de este cuadro». Incluyen el dato nuevo de faltas en diez mensajes de texto. Elige una y se queda en la portada.",
     url: "app/?ir=marcador",
+  },
+  {
     f: "2026-12-12", ap: "Juegos: Letras que caen", est: "revisa",
     t: "Dos versiones nuevas en las que un fallo se puede recuperar",
     d: "«Encaja la letra: líneas» (completar las tres palabras hace línea y quita bloques) y «Encaja la letra: cada acierto limpia». Ponles nota del 1 al 5.",
