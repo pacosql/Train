@@ -11,6 +11,18 @@
 //   url enlace relativo a ortografia10/ para ir a revisarlo
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", ap: "Juegos: Tirachinas", est: "revisa",
+    t: "Dos versiones nuevas del tirachinas, de izquierda a derecha y en color",
+    d: "«Tirachinas de sílabas» y «Tildes a la pizarra», con física real y material de escritorio. Juega las dos y ponles nota del 1 al 5.",
+    url: "./?juegos=tildesling",
+  },
+  {
+    f: "2026-12-12", ap: "Juegos", est: "revisa",
+    t: "Lista de juegos por última revisión y panel de versiones",
+    d: "La pestaña Juegos ahora lista los juegos; al tocar uno ves todas sus versiones en vertical, con nota del 1 al 5.",
+    url: "./?juegos=",
+  },
+  {
     f: "2026-12-12", ap: "Instagram", est: "revisa",
     t: "Filtros que se combinan",
     d: "Ya puedes marcar a la vez varios apartados (Reels, Stories, Post, Imitar, Firma o «Todo») y varias series, por ejemplo Reels y Post de «Cómo se hizo».",
