@@ -135,7 +135,7 @@ export const SEGUIMIENTO = [
   {
     n: 59, f: "2026-12-12", h: "12:53", ap: "Por decidir", est: "revisa", dec: "pendiente", area: "general",
     t: "Menores: quién puede jugar y qué puede hacer cada edad",
-    d: "El modelo está cerrado: cuenta de un adulto con perfiles, y cada perfil hace lo que su edad permite. Solo falta que des la dirección de correo para las denuncias. La página tiene la tabla por edad, lo decidido, lo que hay que tener hecho antes de publicar y los riesgos que quedan. Va unida a la 037 (Amigos) y a la 050 (Viralidad).",
+    d: "El modelo está cerrado: cuenta de un adulto con perfiles, y cada perfil hace lo que su edad permite. No queda nada por decidir hasta que se empiece a construir. La página tiene la tabla por edad, lo decidido, lo que hay que tener hecho antes de publicar y los riesgos que quedan. Va unida a la 037 (Amigos) y a la 050 (Viralidad).",
     url: "temas/menores.html",
   },
   {
