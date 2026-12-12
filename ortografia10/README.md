@@ -220,6 +220,15 @@ App Store, Google Play e Instagram van como huecos: no se redibujan.
 
 ## Panel de seguimiento (`seguimiento.js`)
 
+**Antes de cada commit que toque `seguimiento.js`, ejecuta**
+`python3 ortografia10/tools/seguimiento_horas.py`: pone a cada entrada nueva
+su número fijo (`n`, se pinta con tres cifras: «036») y su hora (`h`). No
+escribas `n` a mano y no cambies nunca el de una entrada ya publicada: Paco
+usa ese número para referirse a ella («sobre el 014…»). Tras resolver un
+conflicto de fusión en ese archivo, vuelve a ejecutarlo. El despliegue también
+lo ejecuta, por si alguien lo olvida. Las páginas de `temas/` muestran arriba
+el número de su entrada.
+
 La portada (pestaña Jugar) muestra arriba el panel «Seguimiento»; en pantallas
 anchas queda fijo a la derecha. Cada vez que se publica una mejora de
 Ortografía10 (portada, App, App 2, Instagram, juegos…), añade una entrada al
