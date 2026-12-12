@@ -11,6 +11,12 @@
 //   url enlace relativo a ortografia10/ para ir a revisarlo
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", ap: "Juegos: Tirachinas", est: "revisa",
+    t: "Tirachinas de sílabas 2: la canasta",
+    d: "Canasta «sin tilde» arriba a la derecha, palabra sin marcar, tres vidas y la palabra se repite hasta acertarla. Está en Tirachinas, la primera versión.",
+    url: "./?juegos=tildesling",
+  },
+  {
     f: "2026-12-12", ap: "Juegos", est: "revisa",
     t: "Menú arriba al jugar, botón «Descartar idea» y sección «Descartados»",
     d: "Al jugar, arriba tienes Juegos / el juego / la versión y las demás versiones a un toque. «Descartar idea» manda la versión a «Descartados», al final de su panel.",
