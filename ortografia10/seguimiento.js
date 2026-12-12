@@ -17,6 +17,12 @@ export const SEGUIMIENTO = [
     url: "./?juegos=coma",
   },
   {
+    f: "2026-12-12", ap: "Portada", est: "revisa",
+    t: "Botón «Refrescar» en el panel de seguimiento",
+    d: "Recarga la página sin caché para que aparezca lo último publicado, sin tener que pulsar Ctrl + F5. Además, el panel busca entradas nuevas por su cuenta al abrir la portada.",
+    url: "./",
+  },
+  {
     f: "2026-12-12", ap: "Juegos: Tirachinas", est: "revisa",
     t: "Dos versiones nuevas del tirachinas, de izquierda a derecha y en color",
     d: "«Tirachinas de sílabas» y «Tildes a la pizarra», con física real y material de escritorio. Juega las dos y ponles nota del 1 al 5.",
@@ -35,7 +41,7 @@ export const SEGUIMIENTO = [
     url: "instagram/",
   },
   {
-    f: "2026-12-12", ap: "Portada", est: "revisa",
+    f: "2026-12-12", ap: "Portada", est: "revisado",
     t: "Panel de seguimiento",
     d: "Este panel. Aquí aparece cada mejora en cuanto se publica, con el enlace para revisarla.",
     url: "./",
