@@ -2349,7 +2349,7 @@ function objetivoHTML(hoy) {
 }
 // Panel de seguimiento: lo publicado que falta por revisar y lo ya revisado.
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-const fechaLarga = (f) => { const [, m, d] = f.split("-").map(Number); return `${d} de ${MESES[m - 1]}`; };
+const fechaLarga = (f) => { const [, m, d] = f.slice(0, 10).split("-").map(Number); return `${d} de ${MESES[m - 1]}`; };
 function seguimientoHTML() {
   const item = (x) => `<li><div class="seg-meta"><b>${esc(x.ap)}</b><span>${fechaLarga(x.f)}</span></div><div class="seg-t">${esc(x.t)}</div>${x.d ? `<div class="seg-d">${esc(x.d)}</div>` : ""}${x.url && x.est !== "revisado" ? `<a class="seg-a" href="${esc(x.url)}">Abrir para revisar</a>` : ""}</li>`;
   const pend = SEGUIMIENTO.filter((x) => x.est !== "revisado"), hechas = SEGUIMIENTO.filter((x) => x.est === "revisado");
@@ -2546,6 +2546,17 @@ function juegosVista() {
   $main.querySelector("#jsnd").onclick = () => { sonidoActivo(!sonidoActivo()); juegosVista(); };
   $main.querySelectorAll("[data-fam]").forEach((b) => b.onclick = () => { famAbierta = b.dataset.fam; juegosVista(); scrollTo(0, 0); });
 }
+// Menú de arriba mientras se juega: Juegos / el juego / la versión, y las demás versiones a un toque.
+function migas(j) {
+  const f = familiaDe(j.id); if (!f) return "";
+  const v = votos(), otras = f.vers.filter((x) => x.id !== j.id && v["juego:" + x.id] !== -1);
+  return `<nav class="jmigas"><div class="jmigas-1"><span><button data-mg="lista">Juegos</button> / <button data-mg="fam">${esc(f.n)}</button> / <b>${esc(j.n)}</b></span><button id="jdesc">Descartar idea</button></div>
+    ${otras.length ? `<div class="jmigas-v"><span>Otras versiones:</span>${otras.map((x) => `<button data-mgj="${x.id}">${esc(x.n)}</button>`).join("")}</div>` : ""}</nav>`;
+}
+function enganchaMigas() {
+  $main.querySelectorAll("[data-mg]").forEach((b) => b.onclick = () => { jAbierto = null; if (b.dataset.mg === "lista") famAbierta = null; juegosVista(); scrollTo(0, 0); });
+  $main.querySelectorAll("[data-mgj]").forEach((b) => b.onclick = () => { abrirJuego(b.dataset.mgj); scrollTo(0, 0); });
+}
 function panelJuego(id) {
   const f = FAMILIAS.find((x) => x.id === id); if (!f) { famAbierta = null; return juegosVista(); }
   const v = votos(), voto = (j) => v["juego:" + j.id] || 0;
@@ -2556,18 +2567,19 @@ function panelJuego(id) {
       <p>${esc(j.desc)}</p><p class="ej">Ejemplo: ${esc(j.ej)}</p>
       <p class="orig">Practica: ${esc(temaFrase(j.tema))}</p>
       <div class="pie"><button class="probar" data-jj="${j.id}">Jugar</button>${recJ(j.id) ? `<small>Récord: ${recJ(j.id)}</small>` : ""}${botonesVoto("juego:" + j.id, voto(j), true)}</div></div>`;
-  $main.innerHTML = `<div class="barra"><button class="x" id="jx">Volver</button><b style="flex:1;font-family:'P10',var(--sans);font-size:20px">${esc(f.n)}</b></div>
+  $main.innerHTML = `<nav class="jmigas"><div><button data-mg="lista">Juegos</button> / <b>${esc(f.n)}</b></div></nav><div class="barra"><button class="x" id="jx">Volver</button><b style="flex:1;font-family:'P10',var(--sans);font-size:20px">${esc(f.n)}</b></div>
     <p class="sub">${f.de ? `Mecánica de <i>${esc(f.de)}</i> (${esc(f.anio)}). ` : ""}${f.vers.length === 1 ? "De momento hay una sola versión." : `${f.vers.length} versiones, la más reciente arriba.`} Juega y pon nota del 1 al 5 a cada una (o No si la descartas): así sé cuál seguir mejorando.</p>
-    ${f.vers.map(tarjeta).join("")}`;
+    ${f.vers.map((j, i) => (voto(j) === -1 ? "" : tarjeta(j, i))).join("")}
+    ${f.vers.some((j) => voto(j) === -1) ? `<h3 style="font-family:'P10',var(--sans);margin:26px 0 4px">Descartados</h3><p class="sub">Las versiones que has descartado. Toca No otra vez para recuperar una.</p>${f.vers.map((j, i) => (voto(j) === -1 ? tarjeta(j, i) : "")).join("")}` : ""}`;
   $main.querySelector("#jx").onclick = () => { famAbierta = null; juegosVista(); scrollTo(0, 0); };
-  $main.querySelectorAll("[data-jj]").forEach((b) => b.onclick = () => abrirJuego(b.dataset.jj));
-  enganchaVotos($main);
+  $main.querySelectorAll("[data-jj]").forEach((b) => b.onclick = () => abrirJuego(b.dataset.jj)); enganchaMigas();
+  enganchaVotos($main, () => { if (tab === "juegos" && !jAbierto && famAbierta === id) { const y = scrollY; panelJuego(id); scrollTo(0, y); } });
 }
 function abrirJuego(id) {
   const j = JUEGOS.find((x) => x.id === id); jAbierto = id; const fam = familiaDe(id); if (fam) famAbierta = fam.id;
-  $main.innerHTML = `<div class="barra"><button class="x" id="jx">Volver</button><b style="flex:1;font-family:'P10',var(--sans);font-size:20px">${esc(j.n)}</b><span>Récord: ${recJ(id)}</span></div>
+  $main.innerHTML = `${migas(j)}
     <div id="jesc" class="jescena"><p class="orig" style="font-size:13px;font-weight:700;margin:0 0 6px">${esc(j.mec)}. Practica: ${esc(temaFrase(j.tema))}</p><p>${esc(j.desc)}</p><button class="btn neg big" id="jgo">Empezar</button></div>`;
-  $main.querySelector("#jx").onclick = () => { jAbierto = null; juegosVista(); scrollTo(0, 0); };
+  $main.querySelector("#jdesc").onclick = () => descartarJuego(j); enganchaMigas();
   const el = $main.querySelector("#jesc");
   $main.querySelector("#jgo").onclick = async () => {
     scrollTo(0, 0);
@@ -2576,17 +2588,23 @@ function abrirJuego(id) {
     setTimeout(() => { if (el.isConnected) resultadoJuego(j, r); }, 600);
   };
 }
+// «Descartar idea»: la versión pasa a la sección «Descartados», al final del panel de su juego.
+function descartarJuego(j) {
+  if ((votos()["juego:" + j.id] || 0) !== -1) votar("juego:" + j.id, "down");
+  jAbierto = null; juegosVista(); scrollTo(0, 0); toast(`«${j.n}» pasa a Descartados`);
+}
 function resultadoJuego(j, r) {
   const rec = recJ(j.id), nuevo = r.puntos > rec; if (nuevo) ls.set("jrec." + j.id, r.puntos);
   const v = votos()["juego:" + j.id] || 0;
-  $main.innerHTML = `<div class="barra"><button class="x" id="jx">Volver</button><b style="flex:1;font-family:'P10',var(--sans);font-size:20px">${esc(j.n)}</b></div>
+  $main.innerHTML = `${migas(j)}
     <h2>${r.puntos} ${r.puntos === 1 ? (j.unidad || "puntos").replace(/s$/, "") : j.unidad || "puntos"}</h2>
     <p class="sub">${nuevo ? (rec ? `¡Nuevo récord! El anterior era ${rec}.` : "Primer récord apuntado.") : `Tu récord: ${rec}.`} ${r.aciertos} ${r.aciertos === 1 ? "acierto" : "aciertos"}.</p>
     <div class="mini" style="color:#000"><span>¿Cuánto te gusta esta versión?</span>${botonesVoto("juego:" + j.id, v, true)}</div>
     <div class="fila"><button class="btn neg" id="jotra">Otra vez</button><button class="btn" id="jsig">Ver las versiones</button></div>
     ${r.fallos.length ? `<h3 style="font-family:'P10',var(--sans);margin:22px 0 8px">Para repasar</h3>${r.fallos.slice(-8).map((f) => `<div class="ficha"><p>${f.m ? `<s>${esc(f.m)}</s>: se escribe ` : ""}<b>${esc(f.b)}</b></p>${f.p ? `<p class="ej">${esc(f.p)}</p>` : ""}</div>`).join("")}` : ""}`;
   const volver = () => { jAbierto = null; juegosVista(); scrollTo(0, 0); };
-  $main.querySelector("#jx").onclick = volver; $main.querySelector("#jsig").onclick = volver;
+  $main.querySelector("#jsig").onclick = volver;
+  $main.querySelector("#jdesc").onclick = () => descartarJuego(j); enganchaMigas();
   $main.querySelector("#jotra").onclick = () => { abrirJuego(j.id); $main.querySelector("#jgo").click(); };
   enganchaVotos($main);
 }

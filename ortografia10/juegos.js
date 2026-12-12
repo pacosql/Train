@@ -1298,7 +1298,7 @@ JUEGOS.push(...juegos2({ banco: () => banco(), reglaLarga: (c) => (D.C[c] ? D.C[
 // Tanda del 10 de diciembre (en color): el Marcianos nuevo va el primero.
 { const j3 = juegos3({ bm, par, tp, hu, regla, xTipo, fBM, sonido, swipe, rnd, pick, shuffle, clamp, escH }); JUEGOS.unshift(j3[0]); JUEGOS.push(...j3.slice(1)); }
 // Tanda del 12 de diciembre (juegos4.js): versiones nuevas para iterar juego a juego.
-JUEGOS.push(...juegos4({ parDe: (fam) => { const l = B.bm.filter((x) => x.c.startsWith(fam)); const q = pick(l.length ? l : B.bm); return { w: q.w, alt: pick(q.alts), c: q.c }; }, bm, par, tp, hu, regla, xTipo, fBM, sonido, swipe, rnd, pick, shuffle, clamp, escH }));
+JUEGOS.push(...juegos4({ existe: (w) => (B.todas || (B.todas = new Set(D.P.map((x) => x[0])))).has(w), parDe: (fam) => { const l = B.bm.filter((x) => x.c.startsWith(fam)); const q = pick(l.length ? l : B.bm); return { w: q.w, alt: pick(q.alts), c: q.c }; }, bm, par, tp, hu, regla, xTipo, fBM, sonido, swipe, rnd, pick, shuffle, clamp, escH }));
 
 // Familias: cada juego con todas sus versiones. Salen de VIRALES (misma
 // mecánica famosa) y de los enlaces v2; el resto son familias de un juego.

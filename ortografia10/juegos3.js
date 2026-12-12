@@ -118,7 +118,7 @@ const CSS = `
 export const VIRALES = [
   ["Tetris", "1984", ["encaja3", "encaja2", "encaja", "coma"]],
   ["Space Invaders", "1978", ["marcianos5", "marcianos4", "marcianos3", "marcianos2", "marcianos"]],
-  ["Angry Birds", "2009", ["tirasilabas", "tirapizarra", "pluma", "tildesling2", "tirachinas", "tildesling"]],
+  ["Angry Birds", "2009", ["tirasilabas2", "tirasilabas", "tirapizarra", "pluma", "tildesling2", "tirachinas", "tildesling"]],
   ["Flappy Bird", "2013", ["vuelo4", "vuelo3", "vuelo2", "vuelo"]],
   ["Breakout", "1976", ["rompemuros"]],
   ["Doodle Jump", "2009", ["salto", "escalada"]],
