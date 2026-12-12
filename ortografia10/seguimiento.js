@@ -11,6 +11,12 @@
 //   url enlace relativo a ortografia10/ para ir a revisarlo
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", ap: "Juegos: Vuelo", est: "revisa",
+    t: "Vuelo 5, 6 y 7, con la frase dentro del juego",
+    d: "Salen de Vuelo 1 y Vuelo 2. La frase tiene su franja dentro del marco, y la pantalla, los puntos y las vidas se mueven al cambiar. Las versiones de todos los juegos van ya numeradas.",
+    url: "./?juegos=vuelo",
+  },
+  {
     f: "2026-12-12", ap: "App: marcador", est: "revisa",
     t: "Cuatro versiones nuevas del marcador, a partir de la actual, y botón «Descartar»",
     d: "Versiones 7 a 10: reto, nota con gráfica, faltas en un examen y faltas en diez mensajes de texto. Quitadas las de filas horizontales. Con «Descartar» una versión desaparece de la lista.",
@@ -35,7 +41,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=tildesling",
   },
   {
-    f: "2026-12-12", ap: "Juegos: Vuelo", est: "revisa",
+    f: "2026-12-12", ap: "Juegos: Vuelo", est: "revisado",
     t: "Dos versiones nuevas del vuelo, en color y por pantallas",
     d: "«Vuelo: avión de papel» (un toque, un aleteo) y «Vuelo: la pluma» (mantener pulsado para subir). Carteles en cada pantalla, tres vidas y más fácil. Ponles nota del 1 al 5.",
     url: "./?juegos=vuelo",

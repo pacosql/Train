@@ -376,7 +376,7 @@ export function juegos4(K) {
     // Marco: cabecera propia (pantalla, puntos, vidas) y sección de la frase, pegadas al campo.
     let cab = null, vidasAntes = G.vidas, ptsAntes = 0, fraseHasta = 0;
     const pop = (el) => { el.classList.remove("v5pop"); void el.offsetWidth; el.classList.add("v5pop"); };
-    const ponFrase = (html, cls = "", seg = 0) => { if (!cab) return G.regla(html.replace(/<[^>]+>/g, "")); const f = cab.querySelector(".v5frase"); f.innerHTML = html; f.className = "v5frase " + cls; if (cls) pop(f); fraseHasta = seg ? G.t + seg : 0; };
+    const ponFrase = (html, cls = "", seg = 0) => { if (!cab) return G.regla(html.replace(/<[^>]+>/g, "")); const f = cab.querySelector(".v5frase"); f.innerHTML = `<div>${html}</div>`; f.className = "v5frase " + cls; if (cls) pop(f); fraseHasta = seg ? G.t + seg : 0; };
     const ponPantalla = (n) => { if (!cab) return; const e = cab.querySelector(".v5pant"); e.textContent = `Pantalla ${n}`; if (n > 1) pop(e); };
     if (O.marco) {
       G.el.querySelector(".jhud").style.display = "none"; G.el.querySelector(".jregla").style.display = "none";
