@@ -11,6 +11,17 @@
 //   url enlace relativo a ortografia10/ para ir a revisarlo
 export const SEGUIMIENTO = [
   {
+    f: "2026-12-12", ap: "App: marcador", est: "revisa",
+    t: "Cuatro versiones nuevas del marcador, a partir de la actual, y botón «Descartar»",
+    d: "Versiones 7 a 10: reto, nota con gráfica, faltas en un examen y faltas en diez mensajes de texto. Quitadas las de filas horizontales. Con «Descartar» una versión desaparece de la lista.",
+    url: "app/?ir=marcador",
+  },
+  {
+    f: "2026-12-12", ap: "App: marcador", est: "Seis versiones del marcador de la portada para comparar",
+    d: "Enlace pequeño «Ver versiones de este cuadro» encima de «Ver tu progreso», con el dato nuevo de faltas en diez mensajes de texto.",
+    url: "app/?ir=marcador",
+  },
+  {
     f: "2026-12-12", ap: "Juegos: Tirachinas", est: "revisa",
     t: "Tirachinas de sílabas 2: la canasta",
     d: "Canasta «sin tilde» arriba a la derecha, palabra sin marcar, tres vidas y la palabra se repite hasta acertarla. Está en Tirachinas, la primera versión.",
@@ -33,12 +44,6 @@ export const SEGUIMIENTO = [
     t: "Dos versiones nuevas de Marcianos con el lápiz",
     d: "«Marcianos: lápiz quieto» (dispara sin moverse, palabras de otro color, goma que limpia borrones) y «Marcianos: puntería» (arrastras y sueltas para disparar recto). Ponles nota del 1 al 5.",
     url: "./?juegos=marcianos",
-  },
-  {
-    f: "2026-12-12", ap: "App: marcador", est: "revisa",
-    t: "Cuatro versiones nuevas del marcador, a partir de la actual, y botón «Descartar»",
-    d: "Versiones 7 a 10: reto, nota con gráfica, faltas en un examen y faltas en diez mensajes de texto. Quitadas las de filas horizontales. Con «Descartar» una versión desaparece de la lista.",
-    url: "app/?ir=marcador",
   },
   {
     f: "2026-12-12", ap: "Juegos: Letras que caen", est: "revisa",
