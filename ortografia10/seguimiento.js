@@ -24,13 +24,19 @@
 //         SIEMPRE la primera del panel, por encima de las entradas nuevas
 export const SEGUIMIENTO = [
   {
-    f: "2026-12-12", h: "11:31", ap: "Juegos: Tirachinas", est: "revisa",
+    n: 40, f: "2026-12-12", h: "11:38", ap: "App", est: "revisa",
+    t: "Tamaño de letra: «Normal» y «Grande» en Ajustes",
+    d: "Toca tu nombre para abrir Ajustes y elige «Grande». Crecen la portada, el marcador, el reto, Entrenar, las reglas y el progreso; las respuestas pasan a ir una debajo de otra. Los juegos y los vídeos cortos no cambian. Se recuerda en el dispositivo. La página del 023 explica lo decidido.",
+    url: "app/",
+  },
+  {
+    n: 39, f: "2026-12-12", h: "11:31", ap: "Juegos: Tirachinas", est: "revisa",
     t: "Tirachinas 11 y 12: otra forma de decir «sin tilde», y franja más baja",
     d: "Las dos salen de la 10, con los libros nuevos y las tres tildes. En la 11, «sin tilde» es una nota blanca más al final de la fila. En la 12 es un botón «No lleva tilde», sin lanzar nada. La franja de la frase es más baja en las tres (10, 11 y 12) y la explicación cabe en una o dos líneas.",
     url: "./?juegos=tildesling",
   },
   {
-    f: "2026-12-12", h: "11:27", ap: "App: Jugar", est: "revisa",
+    n: 38, f: "2026-12-12", h: "11:27", ap: "App: Jugar", est: "revisa",
     t: "Opción «Jugar» en la app, con los juegos que publiques",
     d: "En el panel de versiones de cada juego hay un botón «Publicar en la app»: una versión por juego (publicar otra sustituye a la anterior; «Quitar de la app» la retira). En la app, la opción nueva «Jugar», entre «Entrenar» y «Reglas», enseña solo esos juegos. Se guarda en la nube, así que vale desde cualquier dispositivo.",
     url: "./?juegos=vuelo",
@@ -120,7 +126,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=vuelo",
   },
   {
-    n: 23, f: "2026-12-12", h: "10:40", ap: "Para revisar", est: "revisa", fijo: true,
+    n: 23, f: "2026-12-12", h: "10:40", ap: "Para revisar", est: "revisado",
     t: "Tamaño de letra",
     d: "Hay gente que ve el móvil muy pequeño. Propuesta para que se lea bien, sin tocar todavía la aplicación:",
     pasos: [
@@ -129,7 +135,7 @@ export const SEGUIMIENTO = [
       "Botón «Aa» en Ajustes con tres tamaños: normal, grande y muy grande.",
       "En los juegos, palabras grandes, frases cortas y contraste alto.",
     ],
-    nota: "Propuesta: hacer los puntos 1, 2 y 3 juntos. Pendiente de que Paco lo apruebe.",
+    nota: "Decidido por Paco el 12 de diciembre: dos tamaños, «Normal» y «Grande», solo en la App y sin tocar los juegos. Ya está hecho.",
     url: "temas/letra.html",
   },
   {
