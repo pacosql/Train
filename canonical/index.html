@@ -110,9 +110,9 @@ const player = $("#player");
 let DATA, AREAS = [], LESSONS = [], QS = {}, QAREA = {};
 
 // ---------- State (localStorage + Supabase) ----------
-const KEY = "canonical-state-v2"; // v1 held test data from the build; ignored and removed
-localStorage.removeItem("canonical-state-v1");
-const EPOCH = 2;
+const KEY = "canonical-state-v3"; // v1 and v2 held test data from the build; ignored and removed
+localStorage.removeItem("canonical-state-v1"); localStorage.removeItem("canonical-state-v2");
+const EPOCH = 3;
 const INTERVALS = [0, 10, 60, 360, 1440, 4320]; // minutes per Leitner box
 const MASTERY = [0, 0.2, 0.45, 0.7, 0.9, 1];
 let S = load();
@@ -192,6 +192,8 @@ function route() {
 }
 function bind() {
   document.querySelectorAll("[data-go]").forEach((el) => el.onclick = () => go(JSON.parse(el.dataset.go)));
+  const rz = $("#reset"); if (rz) rz.onclick = () => { if (!confirm("Delete all your answers and progress?")) return;
+    S = { q: {}, lessons: {}, pos: { i: 0, t: 0 }, rate: S.rate, quiz: S.quiz, updated: 0, epoch: EPOCH }; save(); pushState(); route(); };
   const rs = $("#resume"); if (rs) rs.onclick = () => listening ? go({ name: "listen" }) : startListen(0, true);
   document.querySelectorAll("[data-listen]").forEach((el) => el.onclick = (e) => { e.stopPropagation(); startListen(+el.dataset.listen); });
 }
@@ -233,7 +235,7 @@ function home() {
       <div class="pct">${s.ready}%</div>
     </div>`; }).join("")}
   <p class="muted small">Green bar: lessons watched. Orange bar and %: readiness from your answers.</p>
-  <div class="build">build __BUILD_ID__</div>`;
+  <div class="build"><button class="back small" id="reset">Reset all my progress</button><br>build __BUILD_ID__</div>`;
 }
 
 function areaView(id) {
