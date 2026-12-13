@@ -1,0 +1,297 @@
+@area maas | Bare metal & MAAS | 🔩
+
+@lesson Metal as a Service
+= The bare-metal problem
+* Physical servers arrive in racks
+* Someone must test, install and configure each one
+* Slow, manual and error-prone
+Before any cloud exists, someone has to turn racks of physical servers into usable machines. Traditionally an administrator tests each server, installs an operating system, configures disks and networks, and keeps spreadsheets of who uses what. With hundreds of servers, that is slow, manual and error-prone.
+
+= What MAAS does
+* Discovers, tests, provisions and decommissions physical servers
+* Through an API, like a cloud for bare metal
+MAAS, Metal as a Service, turns physical servers into a cloud-like pool. It discovers new machines, tests their hardware, installs an operating system on demand, and wipes and returns them to the pool when they are no longer needed. All of this is done through an API. So you treat bare metal the way you treat cloud instances.
+
+= How it works underneath
+* PXE network boot
+* Server management controllers: BMC, IPMI, Redfish
+MAAS uses two classic mechanisms. PXE boot lets a server load an installer over the network instead of from a local disk. And the server management controller, called the BMC, which speaks protocols like IPMI or Redfish, lets MAAS power servers on and off remotely. Together, nobody needs to touch the machine physically.
+
+= The first layer of a private cloud
+* MAAS at the bottom
+* Then OpenStack, Kubernetes or MicroCloud on top
+* Integrates with Juju, Terraform and Ansible
+MAAS is usually the first layer of a Canonical private cloud. Production OpenStack deployments use MAAS to provision their servers. It integrates with infrastructure as code tools: Juju, Terraform and Ansible. A simple way to say it: MAAS gives you cloud-like provisioning for bare-metal servers, through an API.
+
+= Infrastructure as code
+* Describe infrastructure in files, not clicks
+* Terraform, Ansible, Juju
+* Repeatable and reviewable
+Infrastructure as code means you describe servers, networks and applications in files, instead of clicking in consoles. Terraform declares infrastructure, Ansible configures machines, and Juju operates applications. The benefit for customers and GSIs is repeatability: the same file builds the same environment every time, and changes can be reviewed like code.
+
+@q What does MAAS do?
++ Discovers, tests, provisions and decommissions physical servers through an API
+- Manages virtual machines on VMware
+- Monitors Kubernetes clusters
+- Stores objects in an S3-compatible bucket
+! MAAS, Metal as a Service, gives cloud-like provisioning for bare-metal servers through an API.
+
+@q Which mechanisms does MAAS use to install servers remotely?
++ PXE network boot and the BMC via IPMI or Redfish
+- SSH and snaps only
+- USB keys shipped to the data centre
+- Kubernetes operators
+! PXE boot loads an installer over the network and the BMC, using IPMI or Redfish, powers machines on and off remotely.
+
+@q Where does MAAS usually sit in a Canonical private cloud?
++ At the bottom, as the first layer that provisions the servers
+- On top of Kubernetes, as an application
+- Inside each virtual machine
+- Only in public clouds
+! MAAS is usually the first layer. Production OpenStack deployments use MAAS to provision the physical servers.
+
+@q What is infrastructure as code?
++ Describing infrastructure in files so it is repeatable and reviewable, for example with Terraform, Ansible or Juju
+- Writing the hypervisor in C
+- Running code on bare metal without an operating system
+- A licensing model for open source
+! Infrastructure as code describes servers, networks and apps in files. Terraform, Ansible and Juju are examples.
+
+@area microcloud | LXD & MicroCloud | ☁️
+
+@lesson LXD: containers and VMs with one tool
+= What LXD is
+* Manages system containers and real virtual machines
+* Same commands for both
+* VMs run on KVM
+LXD is Canonical's tool to manage both system containers and real virtual machines, with the same commands. A system container is a lightweight full Linux machine sharing the host kernel. A LXD virtual machine is a real VM running on KVM, with its own kernel. So one tool covers both worlds.
+
+= Why that matters
+* Pick density or isolation per workload
+* Simple command line and API
+* Base of MicroCloud
+Why does this matter? For each workload you choose: a container when you want density and speed, a VM when you need strong isolation or a different operating system, like Windows. LXD has a simple command line and an API. And it is the base of MicroCloud.
+
+= A hands-on lab in practice
+* Install the LXD snap
+* Launch a container and a VM
+* Only describe what you really did
+A typical first lab is: install the LXD snap, initialise it, launch an Ubuntu container, then launch an Ubuntu virtual machine, and compare how fast each starts. If you did this lab, describe exactly what you did and what surprised you. If you did not, do not claim it. Say you studied it and are setting it up.
+
+@q What does LXD manage?
++ System containers and real virtual machines, with the same commands
+- Only Docker application containers
+- Only physical servers
+- Kubernetes clusters on public clouds
+! LXD manages system containers and KVM virtual machines with the same commands.
+
+@q Which hypervisor do LXD virtual machines use?
++ KVM
+- VMware ESXi
+- VirtualBox
+- Hyper-V
+! LXD virtual machines run on KVM, the hypervisor built into Linux.
+
+@q Ahmed asks if you have used LXD. You have not done the lab. What is the best answer?
++ Say honestly you studied it and are setting it up, and offer your data and observability hands-on experience
+- Say yes and describe a deployment you imagine
+- Say infrastructure is not relevant for a sales role
+- Change the subject to pricing
+! Never bluff to a field engineer. Be specific and honest, and bring in your real hands-on experience with data and observability.
+
+@lesson MicroCloud
+= What MicroCloud is
+* LXD + MicroCeph (storage) + MicroOVN (networking)
+* Installed with snaps in a few commands
+MicroCloud combines three pieces: LXD for containers and VMs, MicroCeph for distributed storage, and MicroOVN for software-defined networking. All are installed with snaps, in a few commands. The result is a small private cloud that is fast to install and simple to run.
+
+= Size and high availability
+* From one node up to about fifty
+* Three nodes recommended for high availability
+MicroCloud runs from one node up to about fifty nodes. Three nodes are recommended for high availability, because with three, the cluster keeps quorum when one node fails. That number, three, comes back everywhere in distributed systems.
+
+= Use cases
+* Small private cloud, branches, edge
+* A department
+* VMware alternative for small and medium estates
+The use cases: a small private cloud, branch offices, edge sites like factories or shops, a single department, and especially a VMware alternative for small and medium estates. It is attractive when the customer has few infrastructure staff.
+
+= External storage and new features
+* Supports external storage, including Dell PowerStore
+* Has an LTS release
+* MicroCloud Cluster Manager in beta (2026)
+MicroCloud can also use external storage, including Dell PowerStore arrays. This is important for a VMware exit: customers can keep the storage arrays they already paid for. MicroCloud has an LTS release, and in twenty twenty-six MicroCloud Cluster Manager is in beta, to manage many MicroCloud clusters. Ahmed reposted the PowerStore support, so this is a great topic to raise with him.
+
+@q What are the three building blocks of MicroCloud?
++ LXD, MicroCeph and MicroOVN
+- MAAS, Juju and Landscape
+- Nova, Neutron and Cinder
+- Kubernetes, Helm and Kubeflow
+! MicroCloud is LXD for compute, MicroCeph for storage and MicroOVN for networking, installed with snaps.
+
+@q How many nodes are recommended for a highly available MicroCloud?
++ Three
+- One
+- Two
+- Fifty
+! Three nodes keep quorum when one fails. MicroCloud runs from one up to about fifty nodes.
+
+@q Which external storage did Canonical add support for in MicroCloud, highlighted with Dell?
++ Dell PowerStore
+- VMware vSAN
+- NetApp only
+- Amazon S3
+! MicroCloud supports external storage including Dell PowerStore, so VMware leavers can keep their existing arrays.
+
+@q Which is a typical MicroCloud use case?
++ A VMware alternative for a small or medium estate, branches or edge sites
+- A public cloud for thousands of tenants
+- A telco cloud with thousands of servers
+- A replacement for Ubuntu Pro
+! MicroCloud fits small private clouds, branches, edge and small to medium VMware estates. Large multi-tenant clouds are OpenStack territory.
+
+@lesson MicroCloud or OpenStack?
+= The decision rule
+* MicroCloud: 1 to about 50 nodes, few staff, fast install
+* OpenStack: hundreds or thousands of servers, multi-tenancy, self-service
+This is a classic engineering question: when MicroCloud, when OpenStack? MicroCloud for small clusters, from one to about fifty nodes, branches, edge, a department, a fast install and few staff. OpenStack for a large private cloud: hundreds or thousands of servers, multi-tenancy, self-service for many teams, telcos and large enterprises.
+
+= Ask before you answer
+* How many hosts and VMs?
+* How many teams need self-service?
+* What skills does the operations team have?
+A good partner manager asks questions before choosing. How many hosts and VMs? Do many teams need self-service and separate tenants? What skills does the operations team have? Is it one data centre or many small sites? The answers usually point clearly to one or the other.
+
+= Close with the field engineer
+* "I would always validate the final design with a field engineer."
+And always end with the division of labour: I would always validate the final design with a field engineer. Ahmed will hear that as a sign that you know your role and will use him well.
+
+@q A retailer wants a small cloud in each of 200 shops, with almost no IT staff locally. What fits best?
++ MicroCloud
+- A large OpenStack deployment in each shop
+- VMware vSphere
+- MAAS alone
+! Many small sites with few staff is the MicroCloud sweet spot: small clusters, fast install, simple operations.
+
+@q A telco needs a private cloud on 2,000 servers with self-service for many teams. What fits best?
++ Canonical OpenStack
+- MicroCloud
+- MicroK8s
+- Ubuntu Core
+! Large scale, multi-tenancy and self-service for many teams point to OpenStack.
+
+@q How should you finish a MicroCloud versus OpenStack answer?
++ Say you would validate the final design with a field engineer
+- Promise a fixed price on the spot
+- Say both products are identical
+- Recommend whichever has the higher margin
+! Showing the division of labour, you qualify and the field engineer designs and validates, is a strength in this interview.
+
+@area openstack | OpenStack | 🏗️
+
+@lesson OpenStack: a cloud you own
+= What OpenStack is
+* A cloud management platform, not a hypervisor
+* Self-service VMs, networks and storage
+* Uses KVM underneath
+OpenStack is open source software to build a private cloud. It is a cloud management platform, not a hypervisor. It gives teams self-service: through a portal or API they create virtual machines, networks, disks and load balancers, like on a public cloud, but in the customer's own data centre. The virtual machines run on KVM underneath.
+
+= Compute, images and identity
+* Nova: compute
+* Glance: images
+* Keystone: identity
+OpenStack is made of services with names you should know. Nova is compute: it creates and schedules the virtual machines. Glance stores the images the VMs boot from. Keystone is identity: users, projects and permissions.
+
+= Network, storage and dashboard
+* Neutron: networking
+* Cinder: block storage
+* Swift: object storage
+* Horizon: dashboard, Octavia: load balancing
+Neutron provides networking: virtual networks, routers, IP addresses and security groups. Cinder provides block storage, the virtual disks attached to VMs. Swift is object storage. Horizon is the web dashboard. And Octavia provides load balancing.
+
+= Who uses it
+* Telcos and large enterprises
+* Multi-tenancy and self-service at scale
+* Canonical: one of the largest contributors
+OpenStack is used by telcos and large enterprises that need multi-tenancy and self-service at scale, and want control over cost and data. Canonical is one of the largest contributors to OpenStack, and claims more than five hundred production clouds over ten years.
+
+@q Which OpenStack service provides compute, creating and scheduling VMs?
++ Nova
+- Neutron
+- Cinder
+- Keystone
+! Nova is compute. Neutron is networking, Cinder is block storage and Keystone is identity.
+
+@q Which OpenStack service handles networking?
++ Neutron
+- Glance
+- Horizon
+- Swift
+! Neutron handles virtual networks, routers, IPs and security groups.
+
+@q What is Cinder in OpenStack?
++ Block storage: the virtual disks attached to VMs
+- Object storage
+- The web dashboard
+- The identity service
+! Cinder is block storage. Swift is object storage, Horizon the dashboard, Keystone identity.
+
+@q What do Keystone and Glance do?
++ Keystone is identity; Glance stores VM images
+- Keystone is the dashboard; Glance is load balancing
+- Keystone stores objects; Glance is networking
+- Both are hypervisors
+! Keystone manages users, projects and permissions. Glance stores the images VMs boot from.
+
+@q Which OpenStack service provides load balancing?
++ Octavia
+- Horizon
+- Nova
+- Swift
+! Octavia is load balancing. Horizon is the web dashboard.
+
+@lesson Canonical OpenStack and Sunbeam
+= Two generations
+* First: Charmed OpenStack
+* Second: Canonical OpenStack, based on Sunbeam
+Canonical has had two generations of OpenStack. The first was Charmed OpenStack, deployed and operated with Juju charms. The second generation, today's Canonical OpenStack, is based on the Sunbeam project, an upstream OpenStack project that Canonical launched.
+
+= How Sunbeam works
+* OpenStack services run as containers
+* On Kubernetes, managed by Juju charms
+* Lab install in about 30 minutes
+Sunbeam deploys the OpenStack services as containers running on Kubernetes, managed by Juju charms. So Kubernetes becomes the engine that runs the cloud's own control services. That makes OpenStack much easier to install and upgrade. A lab installs in about thirty minutes. Production deployments use MAAS to provision the servers.
+
+= The typical full stack
+* MAAS for bare metal
+* OpenStack for VMs, with Ceph for storage
+* Ubuntu Pro across all nodes
+The typical Canonical private cloud looks like this: MAAS provisions the bare metal, OpenStack provides VMs and self-service, Ceph provides storage, and Ubuntu Pro covers every node. There is no separate OpenStack licence: Ubuntu Pro on the nodes covers it.
+
+@q What is Sunbeam?
++ An upstream OpenStack project launched by Canonical that deploys OpenStack services as containers on Kubernetes, managed by Juju
+- Canonical's Kubernetes dashboard
+- The first generation Charmed OpenStack
+- A storage add-on for Ceph
+! Sunbeam is the basis of Canonical's second-generation OpenStack: services in containers on Kubernetes, operated with Juju charms.
+
+@q What do production Canonical OpenStack deployments use to provision servers?
++ MAAS
+- Landscape
+- Snapcraft
+- Horizon
+! A lab installs in about thirty minutes, while production deployments use MAAS to provision the bare metal.
+
+@q How is Canonical OpenStack licensed?
++ No separate licence; Ubuntu Pro on the nodes covers it
+- Per VM per month
+- Per core
+- As a perpetual licence
+! Canonical has no separate licence for OpenStack. It is covered by Ubuntu Pro on the nodes.
+
+@q How many production OpenStack clouds does Canonical claim over ten years?
++ More than 500
+- About 50
+- More than 50,000
+- Exactly 10
+! Canonical claims over five hundred production OpenStack clouds over ten years. Treat it as a Canonical claim.

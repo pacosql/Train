@@ -124,6 +124,7 @@ Al crear una app nueva `<app>/`:
 | 🏆 SHS Ranking | `shs/` | `shs_` |
 | 💬 Interview Coach | `interview/` (feedback pendiente: procésalo con [`interview/RUTINA.md`](./interview/RUTINA.md)) | `interview_` |
 | 📡 Radar de negocios | `radar/` (rutina diaria: [`radar/RUTINA.md`](./radar/RUTINA.md)) | `radar_` |
+| 🟠 Canonical Prep | `canonical/` (contenido: `canonical/tools/content/*.txt` → `python3 canonical/tools/build.py`) | `canonical_` |
 
 (Actualiza esta tabla al añadir una app nueva.)
 

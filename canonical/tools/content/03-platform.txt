@@ -1,0 +1,304 @@
+@area storage | Storage & Ceph | 💾
+
+@lesson Block, object and file storage
+= Block storage
+* Looks like a disk
+* For VMs and databases
+Storage comes in three shapes. Block storage looks like a raw disk to the machine using it. The operating system formats it and writes blocks to it. Virtual machine disks and databases use block storage, because they need low latency and fine control.
+
+= Object storage
+* Data plus metadata, over an API
+* S3-compatible
+* Backups, archives, data lakes
+Object storage stores whole objects, a file plus its metadata, and you reach them over an API, typically the S3 API made popular by Amazon. It scales to huge capacities cheaply. It is used for backups, archives, media, and data lakes for analytics and AI.
+
+= File storage
+* A shared file system
+* For example NFS
+* Many machines read and write the same files
+File storage is a shared file system, with folders and files, that many machines mount at the same time. NFS is the classic protocol. It is used for shared home directories and applications that expect a normal file system.
+
+@q Which storage type looks like a disk and is used for VMs and databases?
++ Block storage
+- Object storage
+- File storage
+- Tape storage
+! Block storage looks like a raw disk. Object storage is accessed over an API, and file storage is a shared file system.
+
+@q What is object storage typically used for?
++ Backups, archives and data lakes, accessed over an S3-compatible API
+- Boot disks for virtual machines
+- Low-latency database logs
+- Kernel memory
+! Object storage keeps data with metadata, accessed over an API like S3, ideal for backups, archives and data lakes.
+
+@q What is NFS an example of?
++ File storage: a shared file system
+- Object storage
+- Block storage
+- A hypervisor
+! NFS is a protocol for shared file systems that many machines mount at once.
+
+@lesson Ceph
+= What Ceph is
+* Open source software-defined storage
+* Runs on ordinary servers
+* Block, object and file in one system
+Ceph is open source software-defined storage. Instead of buying a proprietary storage array, you run Ceph on ordinary servers with disks, and the software turns them into one storage system. Ceph offers all three shapes: block for VMs and databases, object compatible with S3, and file.
+
+= Resilience through replication
+* Data replicated across disks and servers
+* A failed disk or server loses no data
+* Self-healing
+Ceph replicates data across disks and servers. If a disk or even a whole server fails, no data is lost, and Ceph rebuilds the missing copies automatically. That resilience is why large clouds trust it.
+
+= Why customers use it
+* Lower storage cost on commodity hardware
+* Very common under OpenStack
+* Also for AI data
+Customers choose Ceph to lower storage cost, using commodity hardware instead of expensive arrays, and to avoid lock-in. It is the most common storage under OpenStack, and it is increasingly used to store data for AI. In MicroCloud the small version is called MicroCeph.
+
+= Ceph pricing
+* Priced by capacity
+* Example: 5,000 base plus 25 per TB between 150 and 1,500 TB, with 24/7 support
+Ceph support is priced by capacity, not per machine. As an example from the price list: with twenty-four seven support, five thousand dollars base plus twenty-five dollars per terabyte between one hundred and fifty and one thousand five hundred terabytes.
+
+= Storage and high availability
+* At least three nodes to keep quorum
+* External arrays still possible, like Dell PowerStore
+In distributed systems like Ceph, you need at least three nodes to keep quorum, which means a majority can still agree on the state of the cluster when one node fails. And remember that not every customer wants Ceph on day one: MicroCloud can use external arrays such as Dell PowerStore. Ahmed is a storage specialist from Dell, so be accurate here and do not bluff.
+
+@q What is Ceph?
++ Open source software-defined storage on ordinary servers, offering block, object and file
+- A proprietary storage array from Dell
+- The OpenStack identity service
+- A backup tool for Kubernetes
+! Ceph is software-defined storage on commodity servers, with block, object S3-compatible, and file storage.
+
+@q What happens in Ceph when a disk or server fails?
++ No data is lost because data is replicated, and Ceph rebuilds the copies
+- All data on that server is lost
+- The whole cluster stops until the server is replaced
+- Ceph switches to tape backup
+! Ceph replicates data across disks and servers and self-heals by recreating the missing copies.
+
+@q How is Ceph support priced at Canonical?
++ By capacity, for example a base plus a price per TB
+- Per CPU core
+- Per virtual machine
+- It is not supported commercially
+! Ceph is priced by capacity. Example: five thousand dollars base plus twenty-five per terabyte between one hundred fifty and one thousand five hundred terabytes, with 24/7 support.
+
+@q Why do distributed systems recommend at least three nodes?
++ To keep quorum: a majority can still agree when one node fails
+- Because licences are sold in packs of three
+- Because Ceph needs one node per storage type
+- To triple the speed of every write
+! With three nodes, two still form a majority if one fails, so the cluster keeps quorum.
+
+@area ops | Networking, Juju & operations | ⚙️
+
+@lesson Software-defined networking
+= Networks in software
+* Virtual networks, routers and security groups
+* No need to reconfigure physical switches
+In a cloud, each team wants its own networks, routers and firewall rules, created in seconds. Doing that on physical switches would be impossible. Software-defined networking creates virtual networks, routers and security groups in software, on top of the physical network.
+
+= OVN and Open vSwitch
+* Open vSwitch: a virtual switch on each host
+* OVN: the control layer for virtual networks
+At Canonical the building blocks are Open vSwitch and OVN. Open vSwitch is a virtual switch running on each host. OVN, Open Virtual Network, is the layer that defines the virtual networks, routers and security groups and programs the switches. OpenStack Neutron uses OVN, and MicroCloud uses MicroOVN.
+
+= Security groups
+* Firewall rules attached to VMs
+* Defined in software, per tenant
+A security group is a set of firewall rules attached to a virtual machine, like: allow web traffic in, block everything else. In software-defined networking these rules follow the VM, and each tenant manages its own.
+
+@q What does software-defined networking provide?
++ Virtual networks, routers and security groups created in software
+- Faster physical cables
+- A new Linux distribution
+- Storage replication
+! SDN creates virtual networks, routers and security groups in software, on top of the physical network.
+
+@q Which networking components does Canonical use for virtual networks?
++ OVN and Open vSwitch
+- vSAN and NSX
+- Glance and Swift
+- Helm and Kubeflow
+! Open vSwitch is the virtual switch on each host and OVN defines the virtual networks. NSX is VMware's networking.
+
+@q What is a security group?
++ A set of firewall rules attached to a VM
+- A group of administrators with sudo
+- A Ceph replication policy
+- A Kubernetes namespace
+! A security group is firewall rules attached to a VM, defined in software and managed per tenant.
+
+@lesson Juju, charms and observability
+= Juju and charms
+* Juju: Canonical's operations framework
+* A charm packages operational knowledge
+* Install, configure, relate, scale, upgrade, back up
+Juju is Canonical's operations framework. The unit of Juju is a charm. A charm packages the operational knowledge of an application: how to install it, configure it, relate it to other applications, scale it, upgrade it and back it up. It is the same idea as a Kubernetes operator.
+
+= Where Juju runs
+* On public clouds, Kubernetes, MAAS or LXD
+* Relations connect applications automatically
+Juju deploys and operates charms on public clouds, on Kubernetes, on MAAS bare metal or on LXD. Relations are a key concept: you relate a database to an application, and the charms exchange credentials and configuration automatically. Canonical's OpenStack, Kubernetes and data products are all delivered as charms.
+
+= Observability
+* Metrics, logs and traces
+* Prometheus, Grafana, Loki
+* Canonical Observability Stack
+Observability means understanding a system from its outputs: metrics, logs and traces. The open source standards are Prometheus for metrics, Loki for logs and Grafana for dashboards. Canonical packages them as the Canonical Observability Stack. This is your home ground: you spent years in observability and monitoring, so this is a natural bridge in the conversation.
+
+@q What is a Juju charm?
++ A package of operational knowledge: install, configure, relate, scale, upgrade and back up an application
+- A Ubuntu desktop theme
+- A type of virtual machine image
+- A price list item
+! A charm packages how to operate an application. Juju deploys and operates charms on clouds, Kubernetes, MAAS or LXD.
+
+@q Where can Juju deploy charms?
++ Public clouds, Kubernetes, MAAS or LXD
+- Only on VMware
+- Only on Windows servers
+- Only on Ubuntu desktops
+! Juju works on public clouds, Kubernetes, MAAS bare metal and LXD.
+
+@q What are the three pillars of observability?
++ Metrics, logs and traces
+- CPU, memory and disk
+- Block, object and file
+- Nova, Neutron and Cinder
+! Observability relies on metrics, logs and traces, for example Prometheus, Loki and Grafana in the Canonical Observability Stack.
+
+@area ai | Data & AI stack | 🤖
+
+@lesson Canonical's data products
+= Supported open source data
+* Charmed PostgreSQL, MySQL, MongoDB, Kafka, Spark, OpenSearch, Cassandra, Valkey
+* Up to 15 years of maintenance
+* Managed options
+Canonical offers supported, charmed versions of popular open source data tools: PostgreSQL, MySQL, MongoDB, Kafka, Spark, OpenSearch, Cassandra, Valkey and others. They come with up to fifteen years of maintenance and managed options. No separate licence: Ubuntu Pro covers them.
+
+= Why this matters to you
+* Your background: databases, search, analytics, observability
+* OpenSearch is in Canonical's portfolio
+This is where your background shines. You spent years in databases, data platforms, search and observability, and you ran the partner programme for Amazon OpenSearch Service. OpenSearch is in Canonical's data portfolio. So you can talk about the data layer with real authority.
+
+@q Which of these is in Canonical's supported data portfolio?
++ OpenSearch
+- Oracle Database
+- Microsoft SQL Server
+- Snowflake
+! Canonical supports charmed open source data tools: PostgreSQL, MySQL, MongoDB, Kafka, Spark, OpenSearch, Cassandra, Valkey and more.
+
+@q How long can Canonical's data products be maintained?
++ Up to 15 years
+- 2 years
+- 5 years
+- 30 years
+! Canonical's data products come with up to fifteen years of maintenance and managed options.
+
+@lesson GPUs and AI infrastructure
+= The GPU layer
+* NVIDIA GPUs, drivers and CUDA
+* In Ubuntu 26.04, NVIDIA drivers and CUDA from the archive
+AI runs on GPUs, mostly NVIDIA. To use them you need the right drivers and the CUDA toolkit, which is NVIDIA's programming platform for GPUs. Ubuntu supports NVIDIA drivers and, in twenty-six oh four, CUDA is installable directly from the Ubuntu archive. That makes Ubuntu the natural base for AI.
+
+= GPUs on Kubernetes
+* GPU operator schedules GPUs to containers
+* MIG: split one GPU into several isolated parts
+On Kubernetes, the NVIDIA GPU operator installs drivers and lets containers request GPUs. MIG, Multi-Instance GPU, splits one large GPU into several isolated slices, so several smaller jobs share one card efficiently.
+
+= Training versus inference
+* Training: build the model, very GPU-intensive
+* Inference: use the model to answer, runs continuously
+Training creates or fine-tunes a model, and needs large amounts of GPU for a limited time. Inference is using the model to answer requests, and runs all the time in production. Most enterprises do much more inference than training.
+
+= The machine learning lifecycle
+* Charmed Kubeflow and MLflow
+* Inference snaps
+* OpenSearch as a vector store for RAG
+For the machine learning lifecycle, Canonical offers Charmed Kubeflow, for pipelines and training on Kubernetes, and MLflow, for tracking experiments and models. It also offers inference snaps to package models. And for retrieval-augmented generation, or RAG, OpenSearch can be the vector store.
+
+= RAG in one breath
+* Turn documents into vectors
+* Retrieve the most relevant ones
+* Give them to the model with the question
+Retrieval-augmented generation works like this: documents are turned into vectors, numbers that represent their meaning, and stored in a vector store. When a user asks a question, the system retrieves the most relevant documents and gives them to the model together with the question, so the answer is grounded in the company's own data.
+
+@q What is CUDA?
++ NVIDIA's programming platform for GPUs
+- Canonical's container format
+- A Kubernetes ingress controller
+- A Ceph storage pool
+! CUDA is NVIDIA's GPU programming platform. In Ubuntu 26.04 it is installable from the archive.
+
+@q What does MIG allow?
++ Splitting one NVIDIA GPU into several isolated slices
+- Migrating VMs between hosts
+- Moving data between Ceph clusters
+- Merging several GPUs into one
+! MIG, Multi-Instance GPU, partitions one large GPU into isolated slices for several smaller workloads.
+
+@q What is the difference between training and inference?
++ Training builds the model; inference uses it to answer requests continuously
+- Training runs on CPUs and inference only on GPUs
+- They are the same thing
+- Inference builds the model; training answers questions
+! Training creates or fine-tunes a model. Inference uses the model in production, all the time.
+
+@q Which Canonical tools cover the ML lifecycle?
++ Charmed Kubeflow and MLflow
+- MAAS and Landscape
+- Livepatch and USG
+- Horizon and Keystone
+! Charmed Kubeflow handles pipelines and training on Kubernetes, MLflow tracks experiments and models.
+
+@q In RAG, what role can OpenSearch play?
++ The vector store that retrieves the most relevant documents
+- The GPU driver
+- The model training framework
+- The Kubernetes scheduler
+! In retrieval-augmented generation, OpenSearch can be the vector store. That links directly to your OpenSearch experience.
+
+@lesson Private AI for a bank
+= The question
+* "Explain an AI infrastructure stack for a bank that wants private AI."
+A likely question: explain an AI infrastructure stack for a bank that wants private AI. Banks want AI, but with their data under their own control, for regulation and confidentiality. Build the answer bottom to top.
+
+= Bottom to top
+* NVIDIA GPUs + Ubuntu with supported drivers
+* Kubernetes with GPU scheduling
+* Kubeflow and MLflow, model serving
+* Data: PostgreSQL, Kafka, OpenSearch for RAG
+* Ubuntu Pro for long-term maintenance
+Start with NVIDIA GPUs on servers running Ubuntu with supported drivers. On top, Kubernetes with GPU scheduling. Then Kubeflow and MLflow for the model lifecycle, and model serving for inference. The data layer: PostgreSQL, Kafka for streaming, and OpenSearch as the vector store for RAG. And Ubuntu Pro across all of it, for long-term security maintenance and compliance, which a bank needs.
+
+= Your bridge sentence
+* "My last role was OpenSearch, used as a vector store for RAG, so I understand the data side."
+Then add your bridge: my last role was OpenSearch, which is used as a vector store for retrieval-augmented generation, so I understand the data side of that architecture. That connects your real experience with the conversation Ahmed cares about most right now, AI infrastructure.
+
+@q In a private AI stack for a bank, what sits directly on the GPU servers?
++ Ubuntu with supported NVIDIA drivers
+- Kubeflow
+- OpenSearch
+- Landscape
+! Bottom to top: GPUs, Ubuntu with supported drivers, Kubernetes with GPU scheduling, Kubeflow and MLflow, serving, data layer, with Ubuntu Pro across it.
+
+@q Why does a bank want private AI?
++ To keep data under its own control for regulation and confidentiality
+- Because public clouds have no GPUs
+- Because AI models cannot run on Kubernetes
+- To avoid using Linux
+! Regulated industries want AI with data under their control. That is why the on-premises stack matters.
+
+@q What is your bridge sentence about AI?
++ Your last role was OpenSearch, used as a vector store for RAG, so you understand the data side
+- You have trained large language models from scratch
+- You are an NVIDIA-certified engineer
+- AI is not relevant for partner sales
+! Connect your real OpenSearch experience to RAG. Never claim experience you do not have.

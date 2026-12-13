@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Canonical Prep</title>
+  <meta name="description" content="Interview prep for Canonical: audio lessons, quizzes and spaced repetition.">
+  <meta name="theme-color" content="#1b1b1f">
+  <meta name="build-id" content="__BUILD_ID__">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <style>
+    :root { --bg:#1b1b1f; --card:#26262c; --card2:#303038; --ink:#f4f4f6; --mute:#a3a3ad; --line:#3a3a44;
+      --o:#E95420; --ok:#2fbf71; --bad:#e5484d; --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Ubuntu,Arial,sans-serif; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); line-height:1.45;
+      padding:max(12px,env(safe-area-inset-top)) 14px calc(110px + env(safe-area-inset-bottom)); }
+    .wrap { max-width:600px; margin:0 auto; }
+    button { font:inherit; color:inherit; cursor:pointer; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+    header h1 { font-size:20px; margin:0; display:flex; align-items:center; gap:8px; }
+    header h1 i { width:26px; height:26px; border-radius:50%; background:var(--o); display:inline-block; }
+    .back { border:0; background:none; font-size:16px; color:var(--mute); padding:6px 0; }
+    .muted { color:var(--mute); }
+    .small { font-size:13px; }
+    .card { background:var(--card); border-radius:16px; padding:14px; margin-bottom:10px; }
+    .hero { background:linear-gradient(135deg,#E95420,#77216F); border-radius:20px; padding:18px; margin-bottom:14px; }
+    .hero .big { font-size:46px; font-weight:800; line-height:1; }
+    .hero .sub { opacity:.9; font-size:14px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:14px;
+      padding:13px 16px; font-weight:700; font-size:16px; min-height:50px; background:var(--card2); }
+    .btn.o { background:var(--o); color:#fff; }
+    .btn.w { width:100%; }
+    .btn:disabled { opacity:.4; }
+    .row { display:flex; gap:8px; }
+    .row > .btn { flex:1 1 0; }
+    .bar { height:7px; background:#44444e; border-radius:9px; overflow:hidden; }
+    .bar i { display:block; height:100%; background:var(--o); border-radius:9px; transition:width .4s; }
+    .bar.g i { background:var(--ok); }
+    .area { display:flex; gap:12px; align-items:center; cursor:pointer; }
+    .area .em { font-size:28px; width:40px; text-align:center; }
+    .area .body { flex:1; min-width:0; }
+    .area .t { font-weight:700; }
+    .area .pct { font-weight:800; font-size:20px; min-width:52px; text-align:right; }
+    .bars { display:grid; gap:5px; margin-top:6px; }
+    .lbl { display:flex; justify-content:space-between; font-size:12px; color:var(--mute); }
+    .lesson { display:flex; align-items:center; gap:10px; }
+    .lesson .n { width:30px; height:30px; border-radius:50%; background:var(--card2); display:flex; align-items:center; justify-content:center; font-weight:700; flex:none; }
+    .lesson .n.done { background:var(--ok); }
+    .lesson .t { flex:1; font-weight:600; }
+    .lesson button { flex:none; }
+    .pill { border:0; border-radius:999px; padding:8px 12px; background:var(--card2); font-weight:700; font-size:14px; }
+    .pill.o { background:var(--o); color:#fff; }
+    /* Slide "video" */
+    .stage { background:#0f0f12; border-radius:20px; min-height:56vh; padding:22px 20px; display:flex; flex-direction:column; position:relative; overflow:hidden; }
+    .stage .kicker { color:var(--o); font-weight:800; font-size:12px; letter-spacing:.08em; text-transform:uppercase; }
+    .stage h2 { font-size:28px; line-height:1.15; margin:10px 0 18px; animation:in .5s ease both; }
+    .stage ul { margin:0; padding:0; list-style:none; display:grid; gap:12px; }
+    .stage li { font-size:19px; padding-left:22px; position:relative; animation:in .5s ease both; }
+    .stage li::before { content:""; position:absolute; left:0; top:.55em; width:10px; height:10px; border-radius:50%; background:var(--o); }
+    .stage .say { margin-top:auto; padding-top:18px; color:var(--mute); font-size:14px; }
+    .stage.explain { background:#2a1517; }
+    .stage.explain .kicker { color:var(--bad); }
+    .dots { display:flex; gap:5px; margin:10px 0; }
+    .dots i { flex:1; height:4px; border-radius:4px; background:#44444e; }
+    .dots i.on { background:var(--o); }
+    @keyframes in { from { opacity:0; transform:translateY(10px);} to { opacity:1; transform:none; } }
+    .ctrl { display:flex; gap:8px; align-items:center; margin-top:12px; }
+    .ctrl .btn { flex:1; }
+    .ctrl .play { flex:2; }
+    /* Quiz */
+    .qtxt { font-size:21px; font-weight:700; line-height:1.3; margin:6px 0 16px; }
+    .opt { display:block; width:100%; text-align:left; border:2px solid var(--line); background:var(--card); border-radius:14px; padding:14px; margin-bottom:9px; font-size:16px; }
+    .opt.ok { border-color:var(--ok); background:#173d2a; }
+    .opt.bad { border-color:var(--bad); background:#3d1719; }
+    .tag { display:inline-block; font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--mute); }
+    /* Mini player */
+    #mini { position:fixed; left:0; right:0; bottom:0; background:#121216ee; backdrop-filter:blur(10px); border-top:1px solid var(--line);
+      padding:10px 14px calc(10px + env(safe-area-inset-bottom)); display:none; }
+    #mini .in { max-width:600px; margin:0 auto; display:flex; align-items:center; gap:10px; }
+    #mini .tt { flex:1; min-width:0; font-size:14px; }
+    #mini .tt b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    #mini button { border:0; background:var(--card2); border-radius:50%; width:44px; height:44px; font-size:18px; }
+    #mini button.o { background:var(--o); color:#fff; }
+    .seek { width:100%; accent-color:var(--o); }
+    h3 { margin:18px 0 8px; font-size:16px; }
+    .center { text-align:center; }
+    .build { text-align:center; color:#555; font-size:11px; margin-top:24px; }
+  </style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="mini"><div class="in">
+  <button id="m-prev" aria-label="Previous">⏮</button>
+  <button id="m-play" class="o" aria-label="Play">▶</button>
+  <div class="tt" id="m-tt"><b>–</b><span class="muted small"></span></div>
+  <button id="m-next" aria-label="Next">⏭</button>
+</div></div>
+<audio id="player" preload="auto" playsinline></audio>
+<script src="config.js"></script>
+<script>
+"use strict";
+const CFG = window.CANONICAL_CONFIG;
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const player = $("#player");
+let DATA, AREAS = [], LESSONS = [], QS = {}, QAREA = {};
+
+// ---------- State (localStorage + Supabase) ----------
+const KEY = "canonical-state-v1";
+const INTERVALS = [0, 10, 60, 360, 1440, 4320]; // minutes per Leitner box
+const MASTERY = [0, 0.2, 0.45, 0.7, 0.9, 1];
+let S = load();
+function load() {
+  try { return Object.assign({ q: {}, lessons: {}, pos: { i: 0, t: 0 }, rate: 1, quiz: true, updated: 0 }, JSON.parse(localStorage.getItem(KEY) || "{}")); }
+  catch { return { q: {}, lessons: {}, pos: { i: 0, t: 0 }, rate: 1, quiz: true, updated: 0 }; }
+}
+let saveT;
+function save(remote = true) {
+  S.updated = Date.now();
+  localStorage.setItem(KEY, JSON.stringify(S));
+  if (remote) { clearTimeout(saveT); saveT = setTimeout(pushState, 1500); }
+}
+const T = (n) => `${CFG.url}/rest/v1/${CFG.tablePrefix}${n}`;
+const H = { apikey: CFG.anonKey, Authorization: `Bearer ${CFG.anonKey}`, "Content-Type": "application/json" };
+async function pushState() {
+  try {
+    await fetch(T("state"), { method: "POST", headers: { ...H, Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify({ profile: CFG.profile, state: S, updated_at: new Date().toISOString() }) });
+  } catch {}
+}
+function logAnswer(qid, correct, chosen, mode) {
+  fetch(T("answers"), { method: "POST", headers: H,
+    body: JSON.stringify({ profile: CFG.profile, qid, area: QAREA[qid], correct, chosen, mode }) }).catch(() => {});
+}
+async function pullState() {
+  try {
+    const r = await fetch(`${T("state")}?profile=eq.${encodeURIComponent(CFG.profile)}&select=state`, { headers: H });
+    const rows = await r.json();
+    if (!rows.length) return pushState();
+    const R = rows[0].state || {};
+    // Merge: per question keep the most recent; lessons: union.
+    for (const [id, v] of Object.entries(R.q || {})) if (!S.q[id] || (v.last || 0) > (S.q[id].last || 0)) S.q[id] = v;
+    for (const [id, v] of Object.entries(R.lessons || {})) if (!S.lessons[id] || (v || 0) > (S.lessons[id] || 0)) S.lessons[id] = v;
+    if ((R.updated || 0) > (S.updated || 0) && R.pos) S.pos = R.pos;
+    save(true);
+    if (!busy()) route();
+  } catch {}
+}
+
+// ---------- Spaced repetition ----------
+function grade(qid, correct, chosen, mode) {
+  const now = Date.now();
+  const s = S.q[qid] || { box: 0, right: 0, wrong: 0 };
+  if (correct) { s.box = Math.min(5, (s.box || 0) + 1); s.right++; }
+  else { s.box = 1; s.wrong++; }
+  s.due = now + INTERVALS[s.box] * 60000;
+  s.last = now;
+  S.q[qid] = s;
+  save();
+  logAnswer(qid, correct, chosen, mode);
+}
+const dueList = () => Object.keys(QS).filter((id) => S.q[id] && S.q[id].due <= Date.now() && S.q[id].box < 5)
+  .sort((a, b) => (S.q[a].box - S.q[b].box) || (S.q[a].due - S.q[b].due));
+function areaStats(a) {
+  const qs = a.lessons.flatMap((l) => l.questions.map((q) => q.id));
+  const ready = qs.reduce((t, id) => t + MASTERY[(S.q[id] || {}).box || 0], 0) / qs.length;
+  const done = a.lessons.filter((l) => S.lessons[l.id]).length;
+  const seen = qs.filter((id) => S.q[id]).length;
+  return { ready: Math.round(ready * 100), done, total: a.lessons.length, seen, nq: qs.length };
+}
+
+// ---------- Router ----------
+let view = { name: "home" };
+let cleanup = null;
+function go(v) { if (cleanup) { cleanup(); cleanup = null; } if (v.name === "lesson" || v.name === "quiz") stopListen(); view = v; route(); updateMini(); scrollTo(0, 0); }
+const busy = () => ["lesson", "quiz"].includes(view.name);
+function route() {
+  const app = $("#app");
+  if (view.name === "home") app.innerHTML = home();
+  else if (view.name === "area") app.innerHTML = areaView(view.id);
+  else if (view.name === "lesson") lessonView(view.id);
+  else if (view.name === "quiz") quizView(view);
+  else if (view.name === "listen") app.innerHTML = listenView();
+  bind();
+}
+function bind() {
+  document.querySelectorAll("[data-go]").forEach((el) => el.onclick = () => go(JSON.parse(el.dataset.go)));
+  const rs = $("#resume"); if (rs) rs.onclick = () => listening ? go({ name: "listen" }) : startListen(0, true);
+  document.querySelectorAll("[data-listen]").forEach((el) => el.onclick = (e) => { e.stopPropagation(); startListen(+el.dataset.listen); });
+}
+const G = (o) => esc(JSON.stringify(o));
+const bar = (p, cls = "") => `<div class="bar ${cls}"><i style="width:${p}%"></i></div>`;
+
+function home() {
+  const stats = AREAS.map(areaStats);
+  const overall = Math.round(stats.reduce((t, s) => t + s.ready, 0) / stats.length);
+  const lessonsDone = stats.reduce((t, s) => t + s.done, 0);
+  const due = dueList().length;
+  const hours = (LESSONS.reduce((t, l) => t + l.dur + l.quizDur, 0) / 3600).toFixed(1);
+  const days = Math.max(0, Math.ceil((new Date("2026-12-15T09:00:00+01:00") - Date.now()) / 86400000));
+  return `
+  <header><h1><i></i>Canonical Prep</h1><span class="muted small">${days ? `Interview in ${days} day${days > 1 ? "s" : ""}` : "Interview day"}</span></header>
+  <div class="hero">
+    <div class="sub">Overall readiness</div>
+    <div class="big">${overall}%</div>
+    <div style="margin:10px 0 6px">${bar(overall)}</div>
+    <div class="sub">${lessonsDone}/${LESSONS.length} lessons watched · ${Object.keys(S.q).length}/${Object.keys(QS).length} questions tried · ${hours} h of audio</div>
+  </div>
+  <div class="row" style="margin-bottom:10px">
+    <button class="btn o" id="resume">🎧 ${S.pos.i || S.pos.t > 3 ? "Continue listening" : "Listen to everything"}</button>
+  </div>
+  <div class="row" style="margin-bottom:6px">
+    <button class="btn" data-go='${G({ name: "quiz", mode: "review" })}' ${due ? "" : "disabled"}>🔁 Review mistakes (${due})</button>
+    <button class="btn" data-go='${G({ name: "quiz", mode: "weak" })}'>🎯 Practise weakest</button>
+  </div>
+  <p class="muted small">Missed questions come back after 10 min, then 1 h, 6 h, 1 day, 3 days. A question is mastered after 5 right answers in a row.</p>
+  <h3>Areas</h3>
+  ${AREAS.map((a, i) => { const s = stats[i]; return `
+    <div class="card area" data-go='${G({ name: "area", id: a.id })}'>
+      <div class="em">${a.emoji}</div>
+      <div class="body"><div class="t">${esc(a.title)}</div>
+        <div class="bars">
+          <div class="lbl"><span>Lessons ${s.done}/${s.total}</span><span>Tried ${s.seen}/${s.nq}</span></div>${bar(s.total ? s.done / s.total * 100 : 0, "g")}
+          ${bar(s.ready)}
+        </div></div>
+      <div class="pct">${s.ready}%</div>
+    </div>`; }).join("")}
+  <p class="muted small">Green bar: lessons watched. Orange bar and %: readiness from your answers.</p>
+  <div class="build">build __BUILD_ID__</div>`;
+}
+
+function areaView(id) {
+  const a = AREAS.find((x) => x.id === id), s = areaStats(a);
+  return `
+  <button class="back" data-go='${G({ name: "home" })}'>‹ Home</button>
+  <header><h1>${a.emoji} ${esc(a.title)}</h1></header>
+  <div class="card"><div class="lbl"><span>Readiness</span><b style="color:var(--ink)">${s.ready}%</b></div>${bar(s.ready)}
+    <div class="lbl" style="margin-top:8px"><span>Lessons watched</span><span>${s.done}/${s.total}</span></div>${bar(s.done / s.total * 100, "g")}</div>
+  <div class="row" style="margin:12px 0">
+    <button class="btn" data-listen="${LESSONS.findIndex((l) => l.area === a.id)}">🎧 Listen</button>
+    <button class="btn o" data-go='${G({ name: "quiz", mode: "area", area: a.id })}'>✅ Test this area</button>
+  </div>
+  ${a.lessons.map((l, i) => {
+    const qs = l.questions, right = qs.filter((q) => (S.q[q.id] || {}).box >= 1 && (S.q[q.id] || {}).wrong === 0 || (S.q[q.id] || {}).box >= 2).length;
+    return `<div class="card lesson">
+      <div class="n ${S.lessons[l.id] ? "done" : ""}">${S.lessons[l.id] ? "✓" : i + 1}</div>
+      <div class="t">${esc(l.title)}<div class="muted small">${Math.round(l.dur / 60)} min · ${qs.length} questions · ${right} solid</div></div>
+      <button class="pill o" data-go='${G({ name: "lesson", id: l.id })}'>▶</button>
+      <button class="pill" data-go='${G({ name: "quiz", mode: "lesson", id: l.id })}'>Test</button>
+    </div>`; }).join("")}`;
+}
+
+// ---------- Lesson player ("video") ----------
+function slideHTML(l, i, kicker) {
+  const s = l.slides[i];
+  return `<div class="kicker">${esc(kicker)}</div><h2>${esc(s.title)}</h2>
+    <ul>${s.bullets.map((b, k) => `<li style="animation-delay:${0.3 + k * 0.6}s">${esc(b)}</li>`).join("")}</ul>`;
+}
+function lessonView(id) {
+  const l = LESSONS.find((x) => x.id === id), a = AREAS.find((x) => x.id === l.area);
+  $("#app").innerHTML = `
+    <button class="back" id="lv-back">‹ ${esc(a.title)}</button>
+    <div class="dots">${l.slides.map(() => "<i></i>").join("")}</div>
+    <div class="stage" id="stage"></div>
+    <input type="range" class="seek" id="seek" min="0" max="${l.dur}" step="0.5" value="0">
+    <div class="ctrl">
+      <button class="btn" id="lv-prev">⏮</button>
+      <button class="btn o play" id="lv-play">⏸ Pause</button>
+      <button class="btn" id="lv-next">⏭</button>
+      <button class="btn" id="lv-rate">${S.rate}×</button>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn w" id="lv-test">Skip to the test →</button></div>`;
+  let cur = -1;
+  const show = (i) => {
+    if (i === cur) return; cur = i;
+    $("#stage").innerHTML = slideHTML(l, i, `${a.emoji} ${a.title} · ${i + 1}/${l.slides.length}`);
+    document.querySelectorAll(".dots i").forEach((d, k) => d.classList.toggle("on", k <= i));
+  };
+  const idx = (t) => { let i = 0; l.cues.forEach((c, k) => { if (t >= c - 0.05) i = k; }); return i; };
+  stopListen();
+  playSrc(`audio/${l.id}.mp3`, { title: l.title, artist: `${a.title} · lesson` });
+  show(0);
+  const onTime = () => { show(idx(player.currentTime)); $("#seek").value = player.currentTime; };
+  const onEnd = () => { S.lessons[l.id] = Date.now(); save(); setTimeout(() => go({ name: "quiz", mode: "lesson", id: l.id }), 800); };
+  const onPlay = () => $("#lv-play").textContent = player.paused ? "▶ Play" : "⏸ Pause";
+  player.addEventListener("timeupdate", onTime); player.addEventListener("ended", onEnd);
+  player.addEventListener("play", onPlay); player.addEventListener("pause", onPlay);
+  cleanup = () => { player.removeEventListener("timeupdate", onTime); player.removeEventListener("ended", onEnd);
+    player.removeEventListener("play", onPlay); player.removeEventListener("pause", onPlay); player.pause(); };
+  $("#lv-back").onclick = () => go({ name: "area", id: a.id });
+  $("#lv-play").onclick = () => player.paused ? player.play() : player.pause();
+  $("#lv-prev").onclick = () => { const i = idx(player.currentTime); player.currentTime = l.cues[player.currentTime - l.cues[i] > 2 ? i : Math.max(0, i - 1)]; };
+  $("#lv-next").onclick = () => { const i = idx(player.currentTime); if (i + 1 < l.cues.length) player.currentTime = l.cues[i + 1]; else onEnd(); };
+  $("#lv-rate").onclick = (e) => { cycleRate(); e.target.textContent = S.rate + "×"; };
+  $("#seek").oninput = (e) => player.currentTime = +e.target.value;
+  $("#lv-test").onclick = () => { S.lessons[l.id] = S.lessons[l.id] || Date.now(); save(); go({ name: "quiz", mode: "lesson", id: l.id }); };
+}
+function cycleRate() {
+  const r = [1, 1.15, 1.3, 1.5, 0.9]; S.rate = r[(r.indexOf(S.rate) + 1) % r.length]; player.playbackRate = S.rate; save(false);
+}
+
+// ---------- Quiz ----------
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function buildQueue(v) {
+  if (v.mode === "lesson") return LESSONS.find((l) => l.id === v.id).questions.map((q) => q.id);
+  if (v.mode === "area") return shuffle(AREAS.find((a) => a.id === v.area).lessons.flatMap((l) => l.questions.map((q) => q.id))).slice(0, 12);
+  if (v.mode === "review") return dueList().slice(0, 15);
+  // weakest: lowest box first, unseen included, max 12
+  return shuffle(Object.keys(QS)).sort((a, b) => ((S.q[a] || {}).box || 0) - ((S.q[b] || {}).box || 0)).slice(0, 12);
+}
+function quizView(v) {
+  if (!v.queue) { v.queue = buildQueue(v); v.i = 0; v.right = 0; v.firstTry = {}; v.retry = new Set(); }
+  if (!v.queue.length) { $("#app").innerHTML = `<button class="back" data-go='${G({ name: "home" })}'>‹ Home</button><div class="card center"><h2>Nothing due 🎉</h2><p class="muted">Come back later or practise your weakest questions.</p></div>`; return; }
+  if (v.i >= v.queue.length) return quizDone(v);
+  const qid = v.queue[v.i], q = QS[qid], l = LESSONS.find((x) => x.id === q.lesson), a = AREAS.find((x) => x.id === l.area);
+  const order = shuffle([0, 1, 2, 3]);
+  const label = { lesson: "Lesson test", area: "Area test", review: "Review", weak: "Weakest questions" }[v.mode];
+  $("#app").innerHTML = `
+    <button class="back" data-go='${G(v.mode === "lesson" || v.mode === "area" ? { name: "area", id: a.id } : { name: "home" })}'>‹ Exit</button>
+    <div class="lbl"><span>${label}${v.retry.has(qid) ? " · second chance" : ""}</span><span>${v.i + 1}/${v.queue.length}</span></div>
+    ${bar(v.i / v.queue.length * 100)}
+    <div style="margin-top:14px"><span class="tag">${a.emoji} ${esc(a.title)}</span></div>
+    <div class="qtxt">${esc(q.q)}</div>
+    <div id="opts">${order.map((k) => `<button class="opt" data-k="${k}">${esc(q.options[k])}</button>`).join("")}</div>
+    <div id="after"></div>`;
+  bind();
+  let answered = false;
+  document.querySelectorAll(".opt").forEach((b) => b.onclick = () => {
+    if (answered) return; answered = true;
+    const k = +b.dataset.k, ok = k === q.answer;
+    document.querySelectorAll(".opt").forEach((x) => { if (+x.dataset.k === q.answer) x.classList.add("ok"); });
+    if (!ok) b.classList.add("bad");
+    if (!(qid in v.firstTry)) v.firstTry[qid] = ok;
+    grade(qid, ok, q.options[k], v.mode);
+    if (ok) { v.right += v.retry.has(qid) ? 0 : 1; ding(true); setTimeout(() => { v.i++; route(); }, 900); }
+    else {
+      ding(false);
+      if (!v.retry.has(qid)) { v.retry.add(qid); v.queue.push(qid); }
+      playSrc(`audio/${q.id}.mp3`, { title: "Why: " + q.options[q.answer], artist: a.title }); // inside the tap, so iOS allows it
+      setTimeout(() => explain(v, q, a), 700);
+    }
+  });
+}
+function explain(v, q, a) {
+  $("#after").innerHTML = `
+    <div class="stage explain" style="min-height:0;margin-top:6px">
+      <div class="kicker">Let's fix this · ${a.emoji} ${esc(a.title)}</div>
+      <h2 style="font-size:22px">✓ ${esc(q.options[q.answer])}</h2>
+      <ul><li style="font-size:17px;animation-delay:.4s">${esc(q.why)}</li></ul>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="ex-replay">🔊 Replay</button><button class="btn o" id="ex-next">Next →</button></div>`;
+  $("#after").scrollIntoView({ behavior: "smooth", block: "start" });
+  const onEnd = () => setTimeout(next, 1200);
+  let done = false;
+  const next = () => { if (done) return; done = true; player.removeEventListener("ended", onEnd); player.pause(); v.i++; route(); };
+  player.addEventListener("ended", onEnd);
+  if (player.ended) onEnd();
+  cleanup = () => { player.removeEventListener("ended", onEnd); player.pause(); };
+  $("#ex-next").onclick = next;
+  $("#ex-replay").onclick = () => { player.currentTime = 0; player.play(); };
+}
+function quizDone(v) {
+  const n = Object.keys(v.firstTry).length, r = Object.values(v.firstTry).filter(Boolean).length;
+  const missed = Object.entries(v.firstTry).filter(([, ok]) => !ok).map(([id]) => QS[id]);
+  let nextBtn = "";
+  if (v.mode === "lesson") {
+    const k = LESSONS.findIndex((l) => l.id === v.id), nx = LESSONS[k + 1];
+    if (nx) nextBtn = `<button class="btn o w" data-go='${G({ name: "lesson", id: nx.id })}'>Next lesson: ${esc(nx.title)} →</button>`;
+  }
+  $("#app").innerHTML = `
+    <div class="card center" style="margin-top:20px">
+      <div class="muted">First-try score</div>
+      <div style="font-size:54px;font-weight:800">${r}/${n}</div>
+      <p class="muted">${missed.length ? "The ones you missed will come back in Review in 10 minutes." : "Clean sheet. These will come back later to make sure they stick."}</p>
+    </div>
+    ${missed.map((q) => `<div class="card"><div class="small muted">${esc(q.q)}</div><b>✓ ${esc(q.options[q.answer])}</b></div>`).join("")}
+    <div style="display:grid;gap:8px;margin-top:10px">${nextBtn}
+      <button class="btn w" data-go='${G({ name: "home" })}'>Home</button></div>`;
+  bind();
+}
+let actx;
+function ding(ok) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = ok ? 880 : 220; o.type = ok ? "sine" : "square";
+    g.gain.setValueAtTime(0.08, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.25);
+    o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.25);
+  } catch {}
+}
+
+// ---------- Audio + Media Session ----------
+function playSrc(src, meta, at = 0) {
+  player.src = src;
+  player.playbackRate = S.rate;
+  const start = () => { if (at) player.currentTime = at; player.playbackRate = S.rate; };
+  player.addEventListener("loadedmetadata", start, { once: true });
+  player.play().catch(() => {});
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: meta.title, artist: meta.artist, album: "Canonical Prep",
+      artwork: [{ src: "icons/icon-512.png", sizes: "512x512", type: "image/png" }] });
+  }
+}
+
+// Listen mode: playlist of every lesson (and its spoken quick check), keeps going with the screen locked.
+let LIST = [];
+let listening = false;
+function buildList() {
+  LIST = [];
+  LESSONS.forEach((l, li) => {
+    LIST.push({ kind: "lesson", l, li });
+    if (S.quiz) LIST.push({ kind: "quiz", l, li });
+  });
+}
+function itemSrc(it) { return it.kind === "lesson" ? `audio/${it.l.id}.mp3` : `audio/${it.l.id}-quiz.mp3`; }
+function itemMeta(it) {
+  const a = AREAS.find((x) => x.id === it.l.area);
+  return { title: (it.kind === "quiz" ? "Quick check: " : "") + it.l.title, artist: `${a.emoji} ${a.title}` };
+}
+function startListen(lessonIndex, resume = false) {
+  if (cleanup) { cleanup(); cleanup = null; }
+  buildList();
+  let i = resume ? Math.min(S.pos.i, LIST.length - 1) : LIST.findIndex((it) => it.li === lessonIndex);
+  if (i < 0) i = 0;
+  listening = true;
+  playItem(i, resume && S.pos.t > 3 ? S.pos.t - 2 : 0);
+  view = { name: "listen" }; route();
+}
+function playItem(i, at = 0) {
+  if (i < 0 || i >= LIST.length) { listening = false; player.pause(); updateMini(); return; }
+  S.pos = { i, t: at }; save(false);
+  const it = LIST[i];
+  playSrc(itemSrc(it), itemMeta(it), at);
+  updateMini();
+  if (view.name === "listen") route();
+}
+function stopListen() { listening = false; player.pause(); $("#mini").style.display = "none"; }
+player.addEventListener("ended", () => {
+  if (!listening) return;
+  const it = LIST[S.pos.i];
+  if (it.kind === "lesson") { S.lessons[it.l.id] = S.lessons[it.l.id] || Date.now(); save(); }
+  playItem(S.pos.i + 1);
+});
+let lastSave = 0;
+player.addEventListener("timeupdate", () => {
+  if (!listening) return;
+  S.pos.t = player.currentTime;
+  if (Date.now() - lastSave > 5000) { lastSave = Date.now(); save(false); }
+  if (view.name === "listen") paintListenSlide();
+});
+["play", "pause"].forEach((e) => player.addEventListener(e, () => { updateMini(); const b = $("#ls-play"); if (b) b.textContent = player.paused ? "▶ Play" : "⏸ Pause"; }));
+function updateMini() {
+  const m = $("#mini");
+  if (!listening || view.name === "listen") { m.style.display = "none"; return; }
+  const it = LIST[S.pos.i]; if (!it) return;
+  const meta = itemMeta(it);
+  m.style.display = "block";
+  $("#m-tt").innerHTML = `<b>${esc(meta.title)}</b><span class="muted small">${esc(meta.artist)}</span>`;
+  $("#m-play").textContent = player.paused ? "▶" : "⏸";
+}
+$("#m-play").onclick = () => player.paused ? player.play() : player.pause();
+$("#m-next").onclick = () => playItem(S.pos.i + 1);
+$("#m-prev").onclick = () => playItem(Math.max(0, S.pos.i - 1));
+$("#m-tt").onclick = () => go({ name: "listen" });
+if ("mediaSession" in navigator) {
+  const ms = navigator.mediaSession;
+  ms.setActionHandler("play", () => player.play());
+  ms.setActionHandler("pause", () => player.pause());
+  ms.setActionHandler("nexttrack", () => listening && playItem(S.pos.i + 1));
+  ms.setActionHandler("previoustrack", () => listening && playItem(Math.max(0, S.pos.i - 1)));
+  try { ms.setActionHandler("seekforward", () => player.currentTime += 15); ms.setActionHandler("seekbackward", () => player.currentTime -= 15); } catch {}
+  try { ms.setActionHandler("seekto", (d) => player.currentTime = d.seekTime); } catch {}
+}
+
+function listenView() {
+  if (!LIST.length) buildList();
+  const it = LIST[S.pos.i] || LIST[0];
+  const a = AREAS.find((x) => x.id === it.l.area);
+  setTimeout(paintListenSlide, 0);
+  return `
+    <button class="back" data-go='${G({ name: "home" })}'>‹ Home</button>
+    <div class="lbl"><span>${a.emoji} ${esc(a.title)}</span><span>Track ${S.pos.i + 1}/${LIST.length}</span></div>
+    <div class="stage" id="stage" style="margin-top:8px"></div>
+    <div class="ctrl">
+      <button class="btn" id="ls-prev">⏮</button>
+      <button class="btn" id="ls-back15">−15s</button>
+      <button class="btn o play" id="ls-play">${player.paused ? "▶ Play" : "⏸ Pause"}</button>
+      <button class="btn" id="ls-fwd15">+15s</button>
+      <button class="btn" id="ls-next">⏭</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="ls-rate">Speed ${S.rate}×</button>
+      <button class="btn" id="ls-quiz">${S.quiz ? "✓ Spoken quick checks" : "Spoken quick checks off"}</button>
+    </div>
+    <p class="muted small">Keeps playing with the screen locked or in other apps. Use the lock-screen controls to pause or skip. Lessons you finish here count as watched; do the tests to raise your readiness.</p>
+    <h3>Jump to</h3>
+    ${AREAS.map((ar) => `<div class="card"><b>${ar.emoji} ${esc(ar.title)}</b>${ar.lessons.map((l) => {
+      const k = LESSONS.findIndex((x) => x.id === l.id);
+      return `<div class="lesson" style="margin-top:8px"><div class="t small">${S.lessons[l.id] ? "✓ " : ""}${esc(l.title)}</div><button class="pill ${it.l.id === l.id ? "o" : ""}" data-listen="${k}">▶</button></div>`; }).join("")}</div>`).join("")}`;
+}
+let paintedKey = "";
+function paintListenSlide() {
+  const st = $("#stage"); if (!st) return;
+  const it = LIST[S.pos.i]; if (!it) return;
+  const a = AREAS.find((x) => x.id === it.l.area), t = player.currentTime || S.pos.t || 0;
+  let key, html;
+  if (it.kind === "lesson") {
+    let i = 0; it.l.cues.forEach((c, k) => { if (t >= c - 0.05) i = k; });
+    key = it.l.id + i; html = slideHTML(it.l, i, `${it.l.title} · ${i + 1}/${it.l.slides.length}`);
+  } else {
+    let i = 0; it.l.quizCues.forEach((c, k) => { if (t >= c - 0.05) i = k; });
+    const q = it.l.questions[i];
+    const revealAt = (it.l.quizCues[i + 1] || it.l.quizDur) - (q.whyDur || 6) - 1;
+    const reveal = t >= Math.max(it.l.quizCues[i] + 3, revealAt - 1);
+    key = it.l.id + "q" + i + reveal;
+    html = `<div class="kicker">Quick check · ${esc(it.l.title)} · ${i + 1}/${it.l.questions.length}</div><h2 style="font-size:23px">${esc(q.q)}</h2>
+      ${reveal ? `<ul><li>${esc(q.options[q.answer])}</li><li class="muted" style="font-size:15px">${esc(q.why)}</li></ul>` : `<p class="muted">Think of your answer…</p>`}`;
+  }
+  if (key !== paintedKey || !st.innerHTML) { paintedKey = key; st.innerHTML = html; }
+}
+document.addEventListener("click", (e) => {
+  const id = e.target.id;
+  if (id === "ls-play") player.paused ? (listening ? player.play() : startListen(0)) : player.pause();
+  else if (id === "ls-next") playItem(S.pos.i + 1);
+  else if (id === "ls-prev") playItem(Math.max(0, S.pos.i - 1));
+  else if (id === "ls-back15") player.currentTime = Math.max(0, player.currentTime - 15);
+  else if (id === "ls-fwd15") player.currentTime += 15;
+  else if (id === "ls-rate") { cycleRate(); e.target.textContent = `Speed ${S.rate}×`; }
+  else if (id === "ls-quiz") {
+    const cur = LIST[S.pos.i]; S.quiz = !S.quiz; save(false); buildList();
+    const ni = LIST.findIndex((x) => x.li === cur.li && x.kind === cur.kind);
+    if (ni >= 0) S.pos.i = ni; else playItem(LIST.findIndex((x) => x.li === cur.li + 1));
+    route();
+  }
+});
+
+// ---------- Boot ----------
+(async function boot() {
+  DATA = await (await fetch("content.json", { cache: "no-cache" })).json();
+  AREAS = DATA.areas;
+  AREAS.forEach((a) => a.lessons.forEach((l) => { l.area = a.id; LESSONS.push(l); l.questions.forEach((q) => { q.lesson = l.id; QS[q.id] = q; QAREA[q.id] = a.id; }); }));
+  route();
+  pullState();
+})();
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && view.name === "home") route(); });
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+  navigator.serviceWorker.addEventListener("message", (e) => { if (e.data?.type === "new-version" && !busy() && player.paused) location.reload(); });
+}
+</script>
+</body>
+</html>

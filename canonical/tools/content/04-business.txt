@@ -1,0 +1,591 @@
+@area vmware | VMware exit & alternatives | 🔁
+
+@lesson The VMware world
+= The VMware stack
+* vSphere: ESXi hypervisor + vCenter management
+* vSAN: storage
+* NSX: networking
+* VCF: the VMware Cloud Foundation bundle
+You need the VMware vocabulary, because most customers you meet run it. vSphere is the core: ESXi is the hypervisor, and vCenter is the management console. vSAN is VMware's software-defined storage. NSX is its networking. And VCF, VMware Cloud Foundation, is the bundle of all of them.
+
+= The Broadcom acquisition
+* Broadcom closed the acquisition in November 2023
+* Moved to subscription bundles
+* Ended perpetual licences and many partner agreements
+Broadcom acquired VMware, closing in November twenty twenty-three. It moved to subscription bundles, ended perpetual licences, and ended many partner agreements. Many customers reported large price increases and are reviewing alternatives. This is the biggest infrastructure opportunity in years, for Canonical and for GSIs.
+
+= The alternatives customers compare
+* Nutanix AHV, Red Hat OpenShift Virtualization, Proxmox
+* Microsoft Hyper-V and Azure Local, SUSE Harvester
+* OpenStack, MicroCloud, public cloud
+Customers compare many options: Nutanix AHV, Red Hat OpenShift Virtualization, Proxmox, Microsoft Hyper-V and Azure Local, SUSE Harvester, OpenStack, MicroCloud, or simply moving to public cloud. Canonical's angle is one open stack, from bare metal to AI, priced per machine.
+
+= The parallel with your story
+* Elastic changed its licence in 2021, AWS created OpenSearch
+* Partners had no practice around it
+* Same pattern as VMware and Broadcom now
+This is where your own story fits perfectly. In twenty twenty-one Elastic changed the licensing of Elasticsearch, AWS created the OpenSearch fork, and partners had no practice around it. Your job was to get GSIs to build one. It is the same pattern as VMware after Broadcom: a licensing shock, and partners who need a new practice.
+
+@q In VMware, what is ESXi?
++ The hypervisor
+- The management console
+- The storage layer
+- The networking layer
+! ESXi is the hypervisor, vCenter the management, vSAN storage, and NSX networking.
+
+@q What is vSAN?
++ VMware's software-defined storage
+- VMware's networking
+- VMware's hypervisor
+- A VMware licence type
+! vSAN is VMware's storage. NSX is networking, ESXi the hypervisor.
+
+@q When did Broadcom close the VMware acquisition?
++ November 2023
+- January 2021
+- June 2025
+- December 2019
+! Broadcom closed the acquisition in November twenty twenty-three, then moved to subscription bundles and ended perpetual licences.
+
+@q What did Broadcom change after acquiring VMware?
++ Moved to subscription bundles and ended perpetual licences and many partner agreements
+- Made vSphere open source
+- Lowered prices for all customers
+- Merged VMware with Canonical
+! Broadcom moved to subscription bundles, ended perpetual licences and many partner agreements. Many customers reported big price increases.
+
+@q Why is your OpenSearch story relevant to VMware?
++ Both are licensing shocks where partners needed to build a new practice
+- Because OpenSearch runs only on VMware
+- Because Elastic bought VMware
+- It is not relevant
+! Elastic's 2021 licence change led to OpenSearch, and you helped GSIs build a practice. VMware after Broadcom is the same pattern.
+
+@lesson The 2,000 VM scenario
+= The question
+* "2,000 VMs on VMware, renewal price tripled, they work with a GSI. What do you propose?"
+Expect this one: a customer has two thousand virtual machines on VMware, the renewal price tripled, and they work with a GSI. What do you propose? Do not jump to a product. Start with questions.
+
+= Start with questions
+* How many hosts and VMs?
+* Workload types: Windows, databases, legacy certified apps, modern apps
+* Current storage: array or vSAN? Deadline? Team skills?
+Ask: how many hosts and VMs? What types of workload: Windows, databases, legacy applications certified by a vendor, modern applications? What storage today, an array or vSAN? What is the deadline, when is the renewal? And what skills does the operations team have?
+
+= Then phases
+* GSI-led assessment to classify workloads
+* Target: OpenStack with Ceph at this size; MicroCloud for small sites; external arrays like PowerStore where relevant
+* Migrate in waves, least critical first
+Then propose phases. First, a GSI-led assessment to classify workloads. Second, the target platform: at this size, OpenStack with Ceph; MicroCloud for small sites; and external arrays such as Dell PowerStore where they make sense. Third, migration in waves, starting with the less critical workloads.
+
+= Modernise, support and train
+* Move some apps to Kubernetes
+* Ubuntu Pro and support throughout
+* Training for the operations team
+Fourth, modernise some applications onto Kubernetes instead of just moving VMs. Throughout, Ubuntu Pro and support, and training for the customer's operations team.
+
+= Risks and roles
+* Risks: Windows and vendor-certified apps, storage migration, operations skills
+* Not everything moves at once
+* GSI: assessment and migration factory. Canonical: platform, support, field engineering
+Name the risks honestly: Windows workloads and vendor-certified applications, storage migration, and operations skills. Not everything moves at once. And close with roles: the GSI owns the assessment and the migration factory; Canonical provides the platform, support and field engineering.
+
+@q In the 2,000 VM scenario, what should you do first?
++ Ask questions: hosts, workload types, storage, deadline, team skills
+- Quote Ubuntu Pro for 2,000 VMs immediately
+- Recommend MicroCloud for everything
+- Tell them to move everything to Kubernetes
+! Start with discovery questions. Then propose a phased plan.
+
+@q For 2,000 VMs, what target platform does the guidance suggest?
++ OpenStack with Ceph, MicroCloud for small sites, external arrays like PowerStore where relevant
+- A single MicroCloud of three nodes
+- Kubernetes only, with no VMs
+- Stay on VMware with Ubuntu guests
+! At that size OpenStack with Ceph is the core, with MicroCloud for small sites and external arrays where they make sense.
+
+@q In what order should workloads migrate?
++ In waves, starting with the less critical workloads
+- All at once over one weekend
+- The most critical workloads first
+- Windows workloads first
+! Migrate in waves, starting with less critical workloads, to reduce risk and build confidence.
+
+@q Which is a key risk in a VMware exit?
++ Windows and vendor-certified applications
+- Ubuntu has no security updates
+- KVM cannot run Linux
+- Ceph cannot store VM disks
+! Risks include Windows and vendor-certified apps, storage migration and operations skills.
+
+@q Who owns the assessment and migration factory?
++ The GSI; Canonical provides platform, support and field engineering
+- Canonical does everything alone
+- The customer's hardware vendor
+- Broadcom
+! The GSI owns the assessment and migration factory. Canonical provides platform, support and field engineering.
+
+@area pricing | Pricing & licensing | 💲
+
+@lesson The Canonical pricing model
+= The principles
+* Per machine, not per core or socket
+* Unlimited guests per host
+* No licence fee: the customer keeps the right to run the software
+* One price list for the whole stack
+The Canonical model is simple and that is a selling point. Pricing is per machine, not per core or per socket. A physical host covers unlimited guest VMs on it. There is no licence fee: the software is open source and the customer always keeps the right to run it; they pay for security maintenance and support. And there is one price list for the whole stack.
+
+= Ubuntu Pro list prices
+* Workstation: 25 USD per year
+* Server, physical host, unlimited VMs: 500 USD per year
+List prices, US dollars per year. Ubuntu Pro for a workstation: twenty-five dollars. Ubuntu Pro for a server, meaning a physical host with unlimited VMs on it: five hundred dollars.
+
+= Ubuntu Pro + 24/7 support
+* Workstation: 300
+* Server, infrastructure only: 1,775
+* Server, full stack: 3,400
+* Weekday support: 50% of 24/7
+With twenty-four seven support: workstation, three hundred dollars. Server, infrastructure only, one thousand seven hundred seventy-five. Server, full stack including applications, three thousand four hundred. Weekday support costs half of the twenty-four seven price.
+
+= Add-ons and clouds
+* Legacy add-on (years 11 to 15): 50% on top
+* Public clouds: metered hourly on the cloud bill, about 3 to 4.5% of compute
+* Counts against committed cloud spend
+The Legacy add-on, for years eleven to fifteen, is fifty percent on top. On AWS, Azure and Google Cloud, Ubuntu Pro is metered hourly on the cloud bill, roughly three to four and a half percent of the compute cost, and it counts against the customer's committed cloud spend. That last point is very attractive to customers with cloud commitments.
+
+= What has no separate licence
+* Kubernetes, OpenStack, MicroCloud, data, AI
+* Covered by Ubuntu Pro on the nodes
+* Partner discounts are not public
+Kubernetes, OpenStack, MicroCloud, data products and AI have no separate licence. They are covered by Ubuntu Pro on the nodes. And partner discounts are not public, so never quote one.
+
+@q How is Ubuntu Pro priced for servers?
++ Per physical machine, with unlimited VMs on that host
+- Per CPU core
+- Per socket
+- Per virtual machine
+! Per machine, not per core or socket, and a physical host covers unlimited guests.
+
+@q What is the list price of Ubuntu Pro for a server, per year?
++ 500 USD
+- 25 USD
+- 1,775 USD
+- 3,400 USD
+! Five hundred dollars per year per physical server. Twenty-five is the workstation price.
+
+@q What is the list price of Ubuntu Pro + 24/7 support for a server, infrastructure only?
++ 1,775 USD per year
+- 500 USD per year
+- 3,400 USD per year
+- 5,750 USD per year
+! Infrastructure only with 24/7 support is one thousand seven hundred seventy-five. Full stack is three thousand four hundred.
+
+@q What is the list price of Ubuntu Pro + 24/7 support for a server, full stack?
++ 3,400 USD per year
+- 1,775 USD per year
+- 11,790 USD per year
+- 300 USD per year
+! Full stack, including applications, with 24/7 support is three thousand four hundred dollars per year.
+
+@q How much does weekday support cost compared with 24/7?
++ 50% of the 24/7 price
+- The same price
+- 25% of the 24/7 price
+- Double the 24/7 price
+! Weekday support is half the 24/7 price.
+
+@q How is Ubuntu Pro charged on AWS, Azure and Google Cloud?
++ Metered hourly on the cloud bill, about 3 to 4.5% of compute, counting against committed spend
+- A separate annual contract with Canonical only
+- Free on all public clouds
+- Per core per month, billed by Canonical
+! On public clouds it is metered on the cloud bill and counts against committed cloud spend.
+
+@q How much does the Legacy add-on cost, and what does it cover?
++ 50% on top, covering years 11 to 15
+- Free, covering years 6 to 10
+- 25 USD, covering desktops only
+- 100% on top, covering years 11 to 20
+! The Legacy add-on extends maintenance to fifteen years for fifty percent on top.
+
+@q A partner asks for Canonical's partner discount. What do you say?
++ Partner discounts are not public; you would discuss them within the programme, not quote a number
+- Always 50%
+- Canonical gives no discounts
+- The same as the Broadcom discount
+! Partner discounts are not public. Never invent one.
+
+@lesson Managed services and the pricing objection
+= Managed services prices
+* Per physical server, per year
+* Infrastructure: 5,750
+* Applications: 9,470
+* Full stack: 11,790
+Canonical can also operate the platform for the customer. Managed services list prices per physical server per year: infrastructure five thousand seven hundred fifty dollars, applications nine thousand four hundred seventy, full stack eleven thousand seven hundred ninety.
+
+= Overlap with GSIs
+* Canonical can operate OpenStack, Kubernetes, Ceph or apps
+* Can overlap with a GSI's own managed service
+* Agreed account by account
+Here is a delicate point for a GSI manager. Canonical's managed services can overlap with a GSI's own managed service business. This must be agreed account by account. In many cases the GSI operates and Canonical supports; in others Canonical manages. Being clear and fair about it builds trust with partners.
+
+= "The problem is your pricing"
+* Ask what they compare against
+* Total cost: per machine, unlimited VMs, no licence fee, one price list
+* Services margin for the partner
+If a partner says the problem is your pricing, ask first: compared to what, and for which deal? Then shift to total cost: per machine, unlimited VMs per host, no licence fee, one price list for the whole stack, often much lower than the VMware renewal. And remind them that the partner's real margin is in services: assessment, migration and operations.
+
+@q What is the managed services list price for full stack, per server per year?
++ 11,790 USD
+- 5,750 USD
+- 9,470 USD
+- 3,400 USD
+! Managed services per physical server: infrastructure 5,750, applications 9,470, full stack 11,790.
+
+@q How should Canonical managed services and a GSI's managed services coexist?
++ The overlap is agreed account by account
+- Canonical always takes over operations
+- GSIs are not allowed to operate Canonical software
+- Managed services are only sold through hyperscalers
+! There can be overlap, so it must be agreed account by account. Clarity builds partner trust.
+
+@q A partner says "the problem is your pricing". What is a strong first move?
++ Ask what they compare against and for which deal, then move to total cost and services margin
+- Offer an immediate 40% discount
+- Say Canonical is always cheaper
+- Escalate to the CEO
+! Ask questions first, then talk total cost, per machine with unlimited VMs and no licence fee, and the partner's services margin.
+
+@area gsi | Canonical & the GSI role | 🤝
+
+@lesson Canonical as a company
+= The basics
+* Founded 2004 by Mark Shuttleworth, still CEO
+* Private, remote-first, staff in 80+ countries
+* Revenue reported about 345M USD in 2025 (unverified)
+Canonical was founded in two thousand and four by Mark Shuttleworth, who is still the CEO. It is private and remote-first, with staff in more than eighty countries. Press reporting of UK filings put revenue at about three hundred forty-five million dollars in twenty twenty-five, up from two hundred ninety-two million, with high gross margin. That figure is unverified, so do not state it as certain.
+
+= Proof points
+* 9 of the top 10 US and EU financial institutions use Ubuntu
+* One of the largest OpenStack contributors
+* Challenger, Gartner Magic Quadrant for Server Virtualization Platforms (2026)
+Useful proof points: Canonical states that nine of the top ten US and EU financial institutions use Ubuntu. It is one of the largest contributors to OpenStack. And in twenty twenty-six Canonical was named a Challenger in the first Gartner Magic Quadrant for Server Virtualization Platforms.
+
+= Customers and partners
+* Telcos: BT, Deutsche Telekom, Verizon, AT&T, Telefonica, NTT
+* Finance: Bloomberg, BNP Paribas, Barclays
+* Hardware: Dell, HPE, Lenovo. Silicon: NVIDIA, AMD, Intel, Arm, Qualcomm
+Customers named on Canonical pages include telcos like BT, Deutsche Telekom, Verizon, AT&T, T-Mobile, Telefonica and NTT; finance like Bloomberg, BNP Paribas and Barclays; and others like Mercedes-Benz, Cisco, NVIDIA and the European Space Agency. Hardware partners include Dell, HPE and Lenovo, and silicon partners NVIDIA, AMD, Intel, Arm and Qualcomm.
+
+= Culture
+* Answer first, then one example, then stop
+* Do not bluff
+* Do not complain about the process or criticise past employers
+Canonical values written communication, autonomy and academic excellence. In the interview: answer first, then one example, then stop. Do not bluff: saying "I do not know that detail, I would check it with the field engineer" is better than a wrong answer. Do not complain about the length of the process and do not criticise previous employers.
+
+@q Who founded Canonical and when?
++ Mark Shuttleworth, in 2004
+- Linus Torvalds, in 1991
+- Mark Shuttleworth, in 2014
+- Red Hat, in 2004
+! Canonical was founded in 2004 by Mark Shuttleworth, who is still CEO.
+
+@q What does Canonical state about financial institutions?
++ 9 of the top 10 US and EU financial institutions use Ubuntu
+- All banks in Europe use OpenStack
+- Half of US banks use MicroCloud
+- No bank uses Ubuntu
+! Canonical states that nine of the top ten US and EU financial institutions use Ubuntu.
+
+@q How did Gartner position Canonical in 2026?
++ A Challenger in the first Magic Quadrant for Server Virtualization Platforms
+- A Leader in the Magic Quadrant for Databases
+- A Niche Player in Public Cloud
+- Gartner has never mentioned Canonical
+! Canonical was named a Challenger in the first Gartner Magic Quadrant for Server Virtualization Platforms, 2026.
+
+@q How should you mention Canonical's revenue figure?
++ As reported by the press, about 345M USD in 2025, not as a certain fact
+- As an exact audited figure
+- Never mention revenue at all, it is secret
+- As 1 billion USD
+! The revenue figure comes from press reports of UK filings and is unverified.
+
+@lesson The GSI partner role
+= What a GSI is
+* Global System Integrators
+* Accenture, Capgemini, TCS, Infosys, Wipro, HCL, Tech Mahindra, Cognizant, NTT Data, Deloitte, IBM Consulting, DXC, Kyndryl
+Global System Integrators are the large consulting and outsourcing firms that design, build and run IT for big enterprises: Accenture, Capgemini, TCS, Infosys, Wipro, HCL, Tech Mahindra, Cognizant, NTT Data, Deloitte, IBM Consulting, DXC and Kyndryl. The role is to build and grow Canonical revenue through them.
+
+= Canonical's partner programmes
+* Eight programmes: GSI, channel, ISV, public cloud, IHV/OEM, silicon, IoT devices, desktop
+* GSI programme relaunched July 2020
+* Named deals: TCS and Infosys (2021), Tech Mahindra story
+Canonical has eight partner programmes: GSI, channel and reseller, ISV, public cloud, hardware vendors and OEMs, silicon, IoT devices, and desktop. The GSI programme was relaunched in July twenty twenty. Canonical publicly named flagship GSI deals with TCS and Infosys in twenty twenty-one, and published a story with Tech Mahindra at a Fortune five hundred life insurer.
+
+= Activation, not signing
+* The hard part is getting partners active
+* Make it easy: stories, proposal text, pricing, reference architectures
+* Standard migration offer with funding, enablement and certifications
+The key lesson from your OpenSearch work: the hard part of a partner programme is not signing the partner, it is getting them active. So you make it easy: customer stories, proposal paragraphs, pricing, reference architectures, a standard migration offer with funding, and enablement and certifications. When it is easy, they use it, and partners start bringing deals you did not know about.
+
+= Working inside a GSI
+* Alliance manager, practice directors, industry directors
+* Each GSI is different
+* Find the practice, the industry, the use case
+Inside each GSI you work with the alliance manager, the practice directors and the industry directors. Each GSI is different: from your story, NTT Data is strong in banking and insurance in Spain and Brazil, Slalom has a large US footprint, Capgemini is strong in Europe, and with TCS you worked with their centre of excellence and offshore delivery in India.
+
+@q Which is a GSI?
++ Capgemini
+- NVIDIA
+- Dell
+- Broadcom
+! Capgemini is a Global System Integrator. NVIDIA is silicon, Dell hardware.
+
+@q How many partner programmes does Canonical have?
++ Eight
+- Two
+- Twelve
+- One
+! Eight: GSI, channel, ISV, public cloud, IHV and OEM, silicon, IoT devices and desktop.
+
+@q When was Canonical's GSI programme relaunched?
++ July 2020
+- November 2023
+- April 2026
+- 2004
+! The GSI programme was relaunched in July 2020, with named TCS and Infosys deals in 2021.
+
+@q What is the hard part of a partner programme?
++ Getting partners active, not signing them
+- Signing the contract
+- Choosing the logo
+- Setting up the partner portal
+! Activation is the hard part. Make it easy with stories, proposal text, pricing, reference architectures, migration offers and enablement.
+
+@q Inside a GSI, who do you typically work with?
++ The alliance manager, practice directors and industry directors
+- Only the CEO
+- Only the procurement team
+- Only individual developers
+! The alliance manager, practice directors and industry directors are the key people inside a GSI.
+
+@lesson Workshops and the two-minute pitch
+= The partner onboarding workshop
+* Business session: sales and practice leads
+* Technical session led by the field engineer, with a lab
+* Agree one or two real opportunities within weeks
+How would you run a partner onboarding workshop? Two parts. A business session for the partner's sales and practice leads: why Canonical, three plays, pricing and services margin, and a customer story. Then a technical session, led by the field engineer, for the partner's architects, with a hands-on lab. And finish by agreeing one or two real opportunities to work on together within weeks.
+
+= Three plays
+* VMware exit to MicroCloud or OpenStack
+* Private AI on Ubuntu and Kubernetes
+* Security and compliance with Ubuntu Pro
+The three plays you could bring are: VMware exit, to MicroCloud or OpenStack; private AI, on Ubuntu, Kubernetes and the data stack; and security and compliance with Ubuntu Pro on existing Ubuntu estates. Each play has a customer pain, a Canonical answer and a services opportunity for the GSI.
+
+= The two-minute pitch, bottom to top
+* MAAS, Ubuntu, MicroCloud or OpenStack, Ceph, Kubernetes, data and AI
+* Juju and Landscape to operate
+* Ubuntu Pro across the stack, per machine
+Explain Canonical to a GSI salesperson in two minutes, bottom to top. MAAS for bare metal. Ubuntu everywhere. MicroCloud or OpenStack for VMs and private cloud. Ceph for storage. Kubernetes for containers. Data and AI services on top. Juju and Landscape to operate. And Ubuntu Pro for security, compliance and support across the stack, priced per machine.
+
+= The closing line
+* "One open source stack from bare metal to AI, one vendor, one subscription."
+And close with one line: one open source stack from bare metal to AI, one vendor, one subscription.
+
+@q What are the two parts of a partner onboarding workshop?
++ A business session for sales and practice leads, and a technical session led by the field engineer with a lab
+- A sales dinner and a golf day
+- A pricing negotiation and a contract signature
+- A webinar and a certification exam only
+! Business session, then technical session with a hands-on lab, then agree one or two real opportunities.
+
+@q How should a workshop end?
++ Agreeing one or two real opportunities to work on together within weeks
+- With a certificate for every attendee
+- With a discount offer
+- With the next workshop date only
+! Turn the workshop into pipeline by agreeing one or two concrete opportunities.
+
+@q In the two-minute pitch, what sits at the very bottom?
++ MAAS for bare metal
+- Kubernetes
+- Ubuntu Pro
+- Kubeflow
+! Bottom to top: MAAS, Ubuntu, MicroCloud or OpenStack, Ceph, Kubernetes, data and AI, Juju and Landscape, with Ubuntu Pro across.
+
+@q What is the closing line of the Canonical pitch?
++ One open source stack from bare metal to AI, one vendor, one subscription
+- The cheapest Linux on the market
+- Kubernetes for everyone
+- We replace VMware in one weekend
+! One open source stack from bare metal to AI, one vendor, one subscription.
+
+@area interview | The interview with Ahmed | 🎯
+
+@lesson Who is Ahmed Iraqi
+= His role
+* Specialist Field Engineer, Alliances, Canonical, Paris
+* Joined Canonical June 2025
+* Joint solutions with partners: Kubernetes, OpenStack, MicroCloud, Ceph, Kubeflow
+Your interviewer is Ahmed Iraqi, Specialist Field Engineer, Alliances, at Canonical, based in Paris. He joined Canonical in June twenty twenty-five. He helps partners design joint solutions on public clouds and in data centres, runs onboarding workshops, and publishes reference architectures and joint validations, with Kubernetes, OpenStack, MicroCloud, Ceph and Kubeflow.
+
+= His background
+* About 13 years at Dell Technologies, in Casablanca
+* Storage, VMware world, multicloud
+* Earlier: Orange and Bouygues Telecom
+* Grenoble INP
+Before Canonical he spent about thirteen years at Dell Technologies, in Casablanca, as a systems engineer and consultant, speaking on multicloud, application modernisation, data analytics and cyber resilience. Earlier he was a storage architect at Orange Business Services and worked at Bouygues Telecom. He studied at Grenoble INP. So: deep in storage, data centre infrastructure, virtualization and telecom. Do not bluff on these.
+
+= What he cares about now
+* AI infrastructure: NVIDIA AI Infrastructure certification
+* Dell, NVIDIA and Canonical alliance
+* PowerStore support for MicroCloud
+He recently obtained the NVIDIA AI Infrastructure and Operations certification, and he holds Google Cloud, Azure and AWS certifications. He reposts the Dell and Canonical alliance news: Canonical as a Dell and NVIDIA partner, Dell PowerStore support for MicroCloud, Ubuntu on Dell workstations for AI labs. His themes: AI infrastructure, multicloud, data, and alliances with hyperscalers and hardware vendors.
+
+= His real question
+* "Can I work with this person on partner deals?"
+* Qualified opportunities, clear explanations, first technical conversation, knows when to call me in
+His real question is simple: can I work with this person on partner deals? Will he bring me qualified opportunities, explain them clearly, hold a first technical conversation with a partner's architects, and know when to call me in? Every answer you give should help him say yes.
+
+@q What is Ahmed's role at Canonical?
++ Specialist Field Engineer, Alliances
+- Director EMEA Channel Sales
+- Sales Director, Financial Services
+- Chief Technology Officer
+! Ahmed is Specialist Field Engineer, Alliances, in Paris.
+
+@q Where did Ahmed spend about 13 years before Canonical?
++ Dell Technologies
+- Red Hat
+- VMware
+- Amazon Web Services
+! He spent about thirteen years at Dell Technologies, in Casablanca, after Orange and Bouygues Telecom.
+
+@q Which recent certification did Ahmed obtain?
++ NVIDIA AI Infrastructure and Operations
+- Certified Kubernetes Administrator
+- VMware VCP
+- Red Hat Certified Engineer
+! He recently obtained NVIDIA AI Infrastructure and Operations, a sign of his AI infrastructure focus.
+
+@q What is Ahmed's real question about you?
++ Can I work with this person on partner deals?
+- Can he configure OpenStack from memory?
+- Has he worked at Dell?
+- Can he code in Python?
+! He wants to know if you will bring qualified opportunities, explain clearly, hold a first technical conversation and know when to call him in.
+
+@q Which topic is a good opener with Ahmed?
++ The Dell PowerStore support for MicroCloud and how partners use it
+- Complaints about the length of the hiring process
+- Criticism of VMware's management
+- Your salary expectations
+! Openers from his activity: PowerStore for MicroCloud, his NVIDIA certification, the Dell and NVIDIA alliance. Ask, do not claim.
+
+@lesson Your positioning and division of labour
+= Your positioning sentence
+* Databases, data platforms, search, observability
+* Not an infrastructure engineer, studied the Canonical stack
+* Find and qualify, frame the business case, bring in the engineer
+Your positioning sentence: my technical background is databases, data platforms, search and observability. I am not an infrastructure engineer, but I have studied the Canonical stack for this process. In a partner role I see my job as understanding enough to find and qualify the opportunity inside the GSI and frame the business case, and then bringing in someone like you to design and validate it. Only add that you installed LXD or MicroCloud if it is true.
+
+= "How would you work with me?"
+* I find and qualify opportunities and prepare account context
+* You lead technical design and validation
+* I protect your time; I follow up commercially
+If he asks how you would work with him: I find and qualify opportunities inside the GSI, understand the business problem and prepare the account context before bringing you in. You lead the technical design and validation. I protect your time: no meeting without a real opportunity and the right people on the partner side. Afterwards I follow up on the commercial side so your work becomes revenue.
+
+= "Have you used any of this yourself?"
+* Tell the truth, with specifics
+* If you did the lab, describe exactly what you did
+* If not: studied it, setting it up, plus your data hands-on
+Have you used any of this yourself? Tell the truth with specifics. If you did the lab, describe exactly what you installed and what surprised you. If not, say you have studied it and are setting it up, and offer your hands-on experience in data and observability instead.
+
+= GSI or ISV?
+* Applied for GSI: strongest experience
+* Also worked with ISVs at AWS and sold Lucient's product through partners
+* Open to where Canonical sees the best fit
+If GSI versus ISV comes up: you applied for GSI because that is where your experience is strongest; you have also worked with ISVs at AWS and sold Lucient's own software product through partners; and you are open to where Canonical sees the best fit.
+
+@q What is the right division of labour with the field engineer?
++ You find and qualify the opportunity and frame the business case; he designs and validates
+- You design the architecture; he handles pricing
+- He finds opportunities; you validate designs
+- You both attend every meeting together
+! The partner manager qualifies and frames the business case; the field engineer leads design and validation.
+
+@q How do you protect the field engineer's time?
++ No meeting without a real opportunity and the right people on the partner side
+- Only email him once a quarter
+- Send him every lead immediately
+- Let partners book his calendar directly
+! Protecting his time is a strength: only real opportunities with the right partner people.
+
+@q What do you say if you did not do the hands-on lab?
++ You studied it and are setting it up, and you offer your data and observability hands-on experience
+- You say you deployed OpenStack in production
+- You say hands-on work is not needed for sales
+- You avoid the question
+! Tell the truth with specifics. Ahmed is a deep engineer; bluffing is the biggest risk.
+
+@q If asked GSI versus ISV, what is your stance?
++ GSI is your strongest experience, you also worked with ISVs, and you are open to the best fit
+- You only accept the GSI role
+- You prefer ISV because it is easier
+- You have never worked with ISVs
+! Stay open: GSI is your strength, you have ISV experience too, and you trust Canonical on the fit.
+
+@lesson Rehearsing the likely questions
+= Fast answers, part one
+* VM vs container: own kernel vs shared kernel
+* Kubernetes: runs and manages containers across many servers
+* OpenStack: not a hypervisor, a cloud platform on KVM
+Quick rehearsal. VM versus container: a VM has its own kernel, a container shares the host kernel, lighter and faster, weaker isolation, often used together. Kubernetes: runs and manages containers across many servers, keeping the declared state. OpenStack: not a hypervisor, a cloud management platform that uses KVM.
+
+= Fast answers, part two
+* Ceph: software-defined storage, block, object, file
+* MAAS: cloud-like provisioning for bare metal
+* Juju: a charm packages how to operate an application
+Ceph: software-defined storage on commodity servers, block, object and file, resilient through replication. MAAS: cloud-like provisioning for bare-metal servers, through an API. Juju: an operations framework, where a charm packages how to install, configure, relate, scale and upgrade an application.
+
+= Fast answers, part three
+* Ubuntu Pro: 10 years ESM, Livepatch, FIPS, USG, Landscape
+* MicroCloud vs OpenStack: small and simple vs large and multi-tenant
+* Kubernetes vs VMware: VMs vs containers, a VMware exit needs both
+Ubuntu Pro: ten years of security maintenance for Main and Universe, fifteen with Legacy, Livepatch, FIPS, CIS and STIG via USG, Landscape. MicroCloud versus OpenStack: small and simple versus large and multi-tenant, validated with a field engineer. Kubernetes versus VMware: VMware runs VMs, Kubernetes runs containers, so a VMware exit usually needs both.
+
+= Questions to ask Ahmed at the end
+* Which joint architectures do partners ask for most often now?
+* Where do partner deals get stuck technically?
+* What do you need from a partner manager to be most effective?
+* How are partners using the Dell storage support with MicroCloud?
+At the end, ask him real questions. Which joint architectures do partners ask for most often right now? Where do partner deals usually get stuck technically? What do you need from a partner manager to be most effective? And how are partners using the Dell storage support with MicroCloud? Good questions show you already think like his partner.
+
+@q Ahmed asks "Is OpenStack a hypervisor?" Best answer?
++ No, it is a cloud management platform that uses KVM underneath
+- Yes, it is Canonical's hypervisor
+- Yes, it replaces ESXi directly
+- No, it is a storage system
+! OpenStack manages compute, network and storage on top of KVM.
+
+@q Which is a good question to ask Ahmed at the end?
++ Where do partner deals usually get stuck technically?
+- How long until I get an offer?
+- Why is the process so long?
+- How much do field engineers earn?
+! Good closing questions: popular joint architectures, where deals get stuck, what he needs from a partner manager, PowerStore with MicroCloud.
+
+@q What is the best answer structure in a Canonical interview?
++ Answer first, then one example, then stop
+- A long story first, then the answer
+- Only examples, no direct answer
+- As many details as possible
+! Canonical culture: answer first, one example, then stop.
+
+@q If you do not know a technical detail, what is best?
++ Say you do not know that detail and would check it with the field engineer
+- Guess confidently
+- Change the subject
+- Say it is not relevant to sales
+! Not bluffing is better than a wrong answer to a storage and infrastructure expert.

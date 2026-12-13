@@ -63,6 +63,7 @@ reglas para no interferir con las demás:
 | 🔠 Letters10 (Ortografía10 en inglés) | [`letters10/`](./letters10) | `/Train/letters10/` | `letters10_` |
 | 🏆 SHS Ranking | [`shs/`](./shs) | `/Train/shs/` | `shs_` |
 | 💬 Interview Coach | [`interview/`](./interview) | `/Train/interview/` | `interview_` |
+| 🟠 Canonical Prep | [`canonical/`](./canonical) (contenido en `canonical/tools/content/`, build: `python3 canonical/tools/build.py`) | `/Train/canonical/` | `canonical_` |
 | 📡 Radar de negocios | [`radar/`](./radar) (rutina diaria: [`radar/RUTINA.md`](./radar/RUTINA.md)) | `/Train/radar/` | `radar_` |
 
 ## Añadir una app nueva

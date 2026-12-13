@@ -1,0 +1,496 @@
+@area linux | Linux & Ubuntu basics | 🐧
+
+@lesson Linux, the kernel and the distribution
+= What is a kernel?
+* The core of the operating system
+* Manages CPU, memory, devices and processes
+Let's start at the very bottom. Every operating system has a kernel. The kernel is the core program that talks to the hardware. It decides which process gets the CPU, it hands out memory, it talks to disks, network cards and graphics cards, and it keeps processes apart from each other. Applications never touch the hardware directly. They ask the kernel.
+
+= Linux is strictly a kernel
+* Linux = the kernel
+* Ubuntu = a distribution built around it
+Here is a precise point that engineers like to hear. Strictly speaking, Linux is only the kernel. What people install on a server is a distribution: the Linux kernel plus thousands of tools, libraries, a package manager, security updates and a release schedule. Ubuntu is a distribution. Red Hat Enterprise Linux and SUSE are other distributions. So when you say "we run Linux", the real question is: which distribution, and who maintains it?
+
+= Ubuntu and Canonical
+* Ubuntu is published by Canonical
+* Founded 2004 by Mark Shuttleworth
+* Most common Linux on public clouds
+Ubuntu is published by Canonical, the company founded in two thousand and four by Mark Shuttleworth, who is still the CEO. Ubuntu itself is free. Canonical makes money by selling security maintenance, support, management and services around it. Ubuntu is the most common Linux on the public clouds, and it is the default choice for many AI developers. That reach is Canonical's biggest asset in any partner conversation.
+
+= The release rhythm
+* A new release every six months
+* LTS every two years, in April
+* Current LTS: 26.04 "Resolute Raccoon"
+Ubuntu releases a new version every six months, in April and October. The version number is the year and the month: twenty-six oh four means April twenty twenty-six. Every two years, the April release is a Long Term Support release, or LTS. The current LTS is Ubuntu twenty-six oh four, called Resolute Raccoon. The latest interim release is twenty-six ten, from October twenty twenty-six. Enterprises run the LTS releases. Interim releases are for people who want the newest features.
+
+= Free LTS versus long-term maintenance
+* LTS: 5 years of free security updates
+* Covers the Main repository, about 2,300 packages
+* Longer and wider coverage needs Ubuntu Pro
+An LTS release gets five years of free security updates for the Main repository. Main is the set of about two thousand three hundred core packages that Canonical maintains directly. That is the free promise. Anything beyond that, like ten years of coverage or patches for the much larger Universe repository, comes with Ubuntu Pro, which we will cover in its own area.
+
+@q Strictly speaking, what is Linux?
++ The kernel: the core that manages CPU, memory, devices and processes
+- A complete operating system distribution maintained by Canonical
+- A package manager used by Ubuntu and Debian
+- A hypervisor that runs virtual machines
+! Linux is strictly the kernel. Ubuntu is a distribution: the Linux kernel plus tools, libraries, a package manager, updates and a release schedule.
+
+@q How often does Canonical publish an Ubuntu LTS release?
++ Every two years, in April
+- Every six months
+- Every year, in October
+- Every five years
+! Ubuntu releases every six months, but only every second April release is a Long Term Support release. The current one is twenty-six oh four, from April twenty twenty-six.
+
+@q What does a free Ubuntu LTS include?
++ Five years of free security updates for the Main repository
+- Ten years of security updates for Main and Universe
+- Kernel Livepatch and FIPS modules
+- 24/7 phone support from Canonical
+! A free LTS gives five years of security updates for Main, about two thousand three hundred core packages. Ten years, Universe coverage, Livepatch and FIPS come with Ubuntu Pro.
+
+@q What does the version number 26.04 mean?
++ Released in April 2026
+- Version 26, patch 4
+- Supported for 26 months and 4 updates
+- The 26th LTS with 4 point releases
+! Ubuntu version numbers are year dot month. Twenty-six oh four means April twenty twenty-six. It is an LTS, nicknamed Resolute Raccoon.
+
+@lesson Everyday Linux commands
+= Package managers: apt and snap
+* apt installs .deb packages from the Ubuntu archive
+* snap installs self-contained apps with automatic updates
+A package manager installs, updates and removes software, and resolves dependencies for you. On Ubuntu the classic one is apt, which installs deb packages from the Ubuntu archive. The second is snap, Canonical's own packaging format. A snap bundles the application with its dependencies, updates automatically, and runs confined, which means isolated from the rest of the system. Many Canonical products, like LXD, MicroCloud and MicroK8s, are installed as snaps.
+
+= sudo and permissions
+* sudo = run one command as administrator
+* Root is the all-powerful user
+On Linux, the all-powerful administrator account is called root. Normal users do not log in as root. Instead they put the word sudo in front of a command, which runs that one command with administrator rights, and it is logged. So "sudo apt install something" means: as administrator, install this package.
+
+= Checking the health of a server
+* df -h: disk space
+* free -h: memory
+* top or ps: processes
+If an engineer asks how you check a server, here are the basics. df dash h shows disk space in human-readable units. free dash h shows memory. top shows running processes live, sorted by CPU, and ps lists processes. These are the first commands anyone runs when a machine feels slow.
+
+= Logs, network and Ubuntu Pro status
+* journalctl: system logs
+* ip a: network interfaces and addresses
+* pro status: Ubuntu Pro status
+For logs, journalctl reads the system journal. For the network, ip a shows interfaces and IP addresses. And for Canonical specifically, pro status shows whether the machine is attached to Ubuntu Pro and which services are enabled, like ESM or Livepatch. One trap to avoid: m d is a Windows command. On Linux, you create a directory with mkdir.
+
+@q What is the main difference between apt and snap?
++ apt installs .deb packages from the archive; snap installs self-contained, confined apps that update automatically
+- apt is for desktops and snap is for servers only
+- snap is the Red Hat package manager and apt is Ubuntu's
+- They are the same tool with two names
+! apt installs deb packages and resolves shared dependencies. A snap bundles the app with its dependencies, updates automatically and runs confined. LXD, MicroCloud and MicroK8s ship as snaps.
+
+@q What does sudo do?
++ Runs one command with administrator rights
+- Switches the server to a different distribution
+- Shows the system logs
+- Installs a snap package
+! sudo runs a single command as the administrator, root, and the action is logged. It avoids working as root all the time.
+
+@q Which command shows disk space in readable units?
++ df -h
+- free -h
+- ip a
+- journalctl
+! df dash h shows disk space. free dash h shows memory, ip a shows network addresses, and journalctl shows logs.
+
+@q How do you check whether a machine is attached to Ubuntu Pro?
++ pro status
+- apt pro
+- snap info ubuntu
+- sudo livepatch
+! The pro status command shows whether the machine is attached to Ubuntu Pro and which services, such as ESM, Livepatch or FIPS, are enabled.
+
+@q On Linux, how do you create a directory?
++ mkdir
+- md
+- newdir
+- touch
+! On Linux you use mkdir. The short md is a Windows command, so avoid it in a Linux conversation.
+
+@area virt | Virtualization & hypervisors | 🖥️
+
+@lesson Hypervisors and virtual machines
+= Why virtualize?
+* One physical server, many isolated machines
+* Better use of hardware
+* Faster provisioning
+A physical server is often idle most of the time. Virtualization lets you split one physical server into many virtual machines, each one behaving like a complete computer with its own operating system. You use the hardware better, you create new machines in minutes instead of weeks, and you can move workloads between hosts. This is the foundation of every data centre and every cloud.
+
+= What is a hypervisor?
+* Software that creates and runs virtual machines
+* Gives each VM virtual CPU, memory, disks and network
+A hypervisor is the software that creates and runs virtual machines. It gives each VM its own virtual CPUs, memory, disks and network cards, and keeps the VMs isolated from each other. Each VM carries a full guest operating system, with its own kernel. That is why a VM can run Windows on a Linux host, or the other way around.
+
+= Type 1 and type 2
+* Type 1: runs on bare metal (VMware ESXi, KVM)
+* Type 2: runs on top of an OS (VirtualBox)
+There are two types. A type one hypervisor runs directly on the hardware, on bare metal. VMware ESXi is the classic example, and KVM, in practice, also works as type one because it is built into the Linux kernel. A type two hypervisor runs as an application on top of a normal operating system, like VirtualBox on a laptop. Data centres use type one.
+
+= KVM: the hypervisor inside Linux
+* Built into the Linux kernel
+* Used by OpenStack, LXD and MicroCloud
+KVM, kernel-based virtual machine, is the hypervisor built into Linux. It is open source and free, and it is what runs underneath OpenStack, LXD virtual machines and MicroCloud. So when a customer leaves VMware ESXi for a Canonical platform, the hypervisor they land on is KVM. This is an important sentence: OpenStack is not a hypervisor. OpenStack manages KVM.
+
+@q What is a hypervisor?
++ Software that creates and runs virtual machines
+- A tool that packages applications into containers
+- The dashboard of OpenStack
+- A storage system for virtual disks
+! A hypervisor creates and runs virtual machines, giving each one virtual CPU, memory, disks and network, isolated from the others.
+
+@q Which is a type 2 hypervisor?
++ VirtualBox
+- VMware ESXi
+- KVM
+- Nutanix AHV
+! Type two hypervisors run on top of an operating system, like VirtualBox on a laptop. ESXi and KVM run on bare metal, type one.
+
+@q Which hypervisor runs underneath OpenStack, LXD VMs and MicroCloud?
++ KVM
+- VMware ESXi
+- Hyper-V
+- VirtualBox
+! KVM, the kernel-based virtual machine built into Linux, is the hypervisor underneath OpenStack, LXD virtual machines and MicroCloud.
+
+@q Is OpenStack a hypervisor?
++ No, it is a cloud management platform that uses KVM underneath
+- Yes, it replaces KVM with its own hypervisor
+- Yes, it is a type 2 hypervisor
+- No, it is a container runtime
+! OpenStack is a cloud management platform. It orchestrates compute, network and storage, and uses KVM as the hypervisor.
+
+@lesson Virtual machines versus containers
+= The core difference
+* VM: virtualizes the hardware, has its own kernel
+* Container: virtualizes the OS, shares the host kernel
+This is probably the most likely question in your interview, so let's get it perfect. A virtual machine virtualizes the hardware. It carries its own operating system and its own kernel. A container virtualizes the operating system. It shares the kernel of the host and only packages the application and its libraries.
+
+= The consequences
+* Containers: lighter, start in seconds, dense
+* VMs: stronger isolation
+* A Linux container cannot run Windows
+Because they share the kernel, containers are much lighter. They start in seconds and you can pack many more of them on one server. VMs isolate more strongly, because each has its own kernel. And here is a key consequence: a Linux container cannot run Windows. If you need a different kernel, like Windows on a Linux host, you need a VM.
+
+= Used together
+* Containers often run inside VMs
+* Not either-or
+In real life it is not either-or. Very often, containers run inside virtual machines. For example, a Kubernetes cluster on a public cloud runs its containers inside cloud VMs. So a good answer ends with: both are used together, and the choice depends on isolation, operating system and speed.
+
+= System containers versus application containers
+* System container (LXD): behaves like a lightweight full machine
+* Application container (Docker, OCI): usually one process
+There are two kinds of containers. An application container, the Docker or OCI kind, usually runs one process, one application. A system container, the kind LXD manages, behaves like a lightweight full Linux machine: it has an init system, services, users, and you can log into it like a server, but it still shares the host kernel.
+
+= The one-sentence answer
+* "A VM virtualizes hardware with its own kernel. A container shares the host kernel: lighter and faster, weaker isolation. Often used together."
+Here is your one-sentence answer for Ahmed. A virtual machine virtualizes the hardware and has its own kernel. A container shares the host kernel, so it is lighter and starts in seconds, but isolation is weaker. In practice they are used together, with containers running inside VMs.
+
+@q What is the main technical difference between a VM and a container?
++ A VM has its own kernel; a container shares the host kernel
+- A container has its own kernel; a VM shares the host kernel
+- VMs only run on public clouds
+- Containers need a hypervisor to start
+! A VM virtualizes the hardware and carries its own operating system and kernel. A container virtualizes the operating system and shares the host kernel.
+
+@q A customer wants to run a Windows application on a Linux host. What do they need?
++ A virtual machine
+- A Linux container
+- A snap package
+- A Kubernetes namespace
+! A container shares the host kernel, so a Linux container cannot run Windows. For a different kernel you need a virtual machine.
+
+@q Which statement about containers and VMs is true?
++ Containers often run inside VMs
+- You must choose either containers or VMs, never both
+- VMs start faster than containers
+- Containers isolate more strongly than VMs
+! In practice they are used together. Containers start in seconds and are lighter, VMs isolate more strongly, and containers very often run inside VMs.
+
+@q What is a system container, like the ones LXD manages?
++ A container that behaves like a lightweight full Linux machine, sharing the host kernel
+- A container that runs a single process only
+- A virtual machine with its own kernel
+- A container that runs Windows
+! A system container behaves like a lightweight full machine, with services and users, but shares the host kernel. An application container, like Docker, usually runs one process.
+
+@area k8s | Containers & Kubernetes | ☸️
+
+@lesson What Kubernetes does
+= From one container to thousands
+* Many services, many servers, many teams
+* Someone must place, restart and scale containers
+Running one container on one machine is easy. Running hundreds of services, each with several copies, across dozens of servers, for many teams, is not. Something has to decide where each container runs, restart it when it dies, scale it when traffic grows, and roll out new versions without downtime. That something is a container orchestrator, and the standard one is Kubernetes.
+
+= Desired state
+* You declare what you want
+* Kubernetes keeps reality matching it
+* Self-healing, scaling, rolling updates
+Kubernetes works on desired state. You declare: I want three copies of this application, with this version, reachable on this address. Kubernetes continuously compares reality with that declaration and fixes any difference. If a server dies, it restarts the containers elsewhere. That is self-healing. It can scale up and down, and it rolls out updates gradually.
+
+= Cluster, control plane and nodes
+* Cluster: the whole set of machines
+* Control plane: the brain that decides
+* Nodes: the workers that run containers
+A Kubernetes cluster is the set of machines it manages. The control plane is the brain: it stores the desired state and makes scheduling decisions. The nodes are the worker machines where containers actually run. For high availability, the control plane usually runs on three machines.
+
+= Why a customer needs it
+* Many services and teams
+* Portability across clouds and data centres
+* Standard platform for modern and AI apps
+Why does a customer need Kubernetes? When they have many services and many teams, they need one standard platform to deploy and operate them. Kubernetes is the same everywhere: on public clouds, in the data centre, at the edge. That portability matters to enterprises. And most AI and data platforms today are built on Kubernetes.
+
+@q What is Kubernetes?
++ An orchestrator that runs and manages containers across many servers
+- A hypervisor for virtual machines
+- A Linux distribution for containers
+- A package manager for snaps
+! Kubernetes orchestrates containers across many servers: it places them, restarts them, scales them and rolls out updates, keeping the declared desired state.
+
+@q What does "desired state" mean in Kubernetes?
++ You declare what you want and Kubernetes keeps reality matching it
+- Kubernetes asks the administrator before every change
+- The cluster stays frozen until the next upgrade
+- Each container decides its own configuration
+! You declare, for example, three copies of an app at a given version. Kubernetes keeps comparing reality with that declaration and fixes differences, which gives self-healing.
+
+@q In Kubernetes, what is the control plane?
++ The brain of the cluster that stores desired state and schedules work
+- The worker machines that run the containers
+- The network between pods
+- The storage layer for persistent data
+! The control plane stores the desired state and makes scheduling decisions. Nodes are the workers that run the containers.
+
+@q When does a customer typically need Kubernetes?
++ When they run many services and teams and want one portable platform
+- Whenever they have a single small website
+- Only when they leave VMware
+- Only when they buy GPUs
+! Kubernetes pays off with many services and many teams, giving a standard, portable platform across clouds, data centres and the edge.
+
+@lesson The Kubernetes vocabulary
+= Pod, deployment, service
+* Pod: smallest unit, one or more containers sharing a network address
+* Deployment: keeps N copies of a pod running
+* Service: a stable address in front of pods
+The pod is the smallest unit in Kubernetes: one or more containers that share a network address and run together. A deployment keeps a given number of copies of a pod running, and handles rolling updates. A service gives a stable network address in front of a group of pods, because pods come and go.
+
+= Namespace, ingress, persistent volume
+* Namespace: a logical partition of the cluster
+* Ingress: routes outside traffic into services
+* Persistent volume: storage that survives pods
+A namespace is a logical partition of the cluster, typically one per team or project. An ingress routes traffic from outside the cluster to the right service, for example by web address. A persistent volume is storage that survives when a pod is deleted, essential for databases.
+
+= Helm charts and operators
+* Helm chart: a package of Kubernetes manifests
+* Operator: software that automates running an application
+A Helm chart is a package that installs an application on Kubernetes, with all its manifests. An operator goes further: it is software that encodes operational knowledge, like how to back up, upgrade or fail over a database, and runs it automatically. Remember this idea, because Canonical's charms are the same philosophy.
+
+@q What is a pod?
++ The smallest unit in Kubernetes: one or more containers sharing a network address
+- A physical server in the cluster
+- A group of namespaces
+- A Kubernetes package format
+! A pod is the smallest deployable unit: one or more containers that share a network address and run together.
+
+@q What does a Kubernetes service provide?
++ A stable network address in front of a changing group of pods
+- Long-term storage for databases
+- A copy of the control plane
+- Automatic backups of the cluster
+! Pods come and go, so a service gives a stable address in front of them. Persistent volumes provide storage.
+
+@q What is a persistent volume used for?
++ Storage that survives when a pod is deleted, for example for databases
+- Routing external traffic into the cluster
+- Separating teams inside one cluster
+- Keeping a fixed number of pod copies
+! A persistent volume is storage that outlives pods. An ingress routes traffic, a namespace separates teams, and a deployment keeps copies running.
+
+@q What is a Kubernetes operator?
++ Software that automates running an application, like backups, upgrades and failover
+- The person who administers the cluster
+- The Kubernetes command-line tool
+- A type of worker node
+! An operator encodes operational knowledge into software. Canonical's charms follow the same philosophy.
+
+@lesson Canonical Kubernetes and the alternatives
+= Canonical Kubernetes
+* CNCF-conformant, close to upstream
+* Secure by default
+* Up to 12 years of support with Ubuntu Pro
+Canonical Kubernetes is a CNCF-conformant Kubernetes, which means it passes the official compatibility tests, and it stays close to the upstream open source project. It is secure by default, and it gets up to twelve years of support under Ubuntu Pro. There is no separate Kubernetes licence: it is covered by Ubuntu Pro on the nodes.
+
+= MicroK8s and Charmed Kubernetes
+* MicroK8s: small, edge, developers
+* Charmed Kubernetes: full deployments managed by Juju
+Canonical has more flavours. MicroK8s is a lightweight Kubernetes installed as a snap, for developers, small clusters and the edge. Charmed Kubernetes is the full deployment, operated with Juju charms, for large, customised installations.
+
+= Compared with OpenShift
+* OpenShift: Red Hat's opinionated platform, many tools, premium price
+* Canonical: close to upstream, simpler, long support
+* "I would prepare this comparison with you"
+A likely question: Canonical Kubernetes versus OpenShift. OpenShift is Red Hat's opinionated platform with many added tools on top of Kubernetes, at a premium price. Canonical Kubernetes is close to upstream, simpler, and has long support under Ubuntu Pro. And then say: that comparison I would prepare properly with you before showing it to a partner. That shows judgement, not bluffing.
+
+= Is Kubernetes a VMware replacement?
+* Not directly
+* VMware runs VMs, Kubernetes runs containers
+* A VMware exit usually needs both
+Another trap question: is Kubernetes a replacement for VMware? Not directly. VMware runs virtual machines; Kubernetes runs containers. A VMware exit usually needs both: a VM platform for the existing workloads, and Kubernetes for the applications being modernised.
+
+@q How is Canonical Kubernetes licensed?
++ No separate licence: it is covered by Ubuntu Pro on the nodes
+- Per core, like OpenShift
+- A separate annual Kubernetes subscription per cluster
+- It is only available on public clouds
+! Kubernetes, OpenStack, MicroCloud, data and AI have no separate licence at Canonical. They are covered by Ubuntu Pro on the nodes.
+
+@q How long can Canonical Kubernetes be supported under Ubuntu Pro?
++ Up to 12 years
+- 2 years
+- 5 years
+- 20 years
+! Canonical Kubernetes gets up to twelve years of support under Ubuntu Pro.
+
+@q Which Canonical Kubernetes flavour targets developers, small clusters and the edge?
++ MicroK8s
+- Charmed Kubernetes
+- OpenShift
+- Sunbeam
+! MicroK8s is the lightweight snap-based Kubernetes for developers, small clusters and edge. Charmed Kubernetes is the full Juju-operated deployment.
+
+@q Is Kubernetes a direct replacement for VMware?
++ No: VMware runs VMs and Kubernetes runs containers, so an exit usually needs both
+- Yes, Kubernetes runs any VMware VM unchanged
+- Yes, but only for Windows workloads
+- No, because Kubernetes only runs on public clouds
+! Not directly. A VMware exit usually needs a VM platform for existing workloads, plus Kubernetes for modernised applications.
+
+@q How should you position Canonical Kubernetes against OpenShift?
++ OpenShift is opinionated with many tools at a premium; Canonical is close to upstream, simpler, long support, and you'd prepare the details with the field engineer
+- OpenShift is not Kubernetes, so there is no comparison
+- Canonical Kubernetes includes every OpenShift feature for free
+- Say you do not know anything about OpenShift
+! Give the honest high-level contrast, then offer to prepare the detailed comparison with the field engineer before showing it to a partner.
+
+@area ubuntupro | Ubuntu Pro & support | 🛡️
+
+@lesson What Ubuntu Pro adds
+= Same Ubuntu, a subscription on top
+* Not a different operating system
+* Attach a machine and services switch on
+Ubuntu Pro is not a different operating system. It is a subscription on the same Ubuntu. You attach a machine with a token, and extra services switch on. This matters for partners: there is no migration. A customer already running Ubuntu can become a paying customer the same day.
+
+= Ten years of security maintenance
+* ESM: Expanded Security Maintenance
+* Main and Universe: 25,000+ packages
+* 15 years with the Legacy add-on
+The headline is Expanded Security Maintenance, or ESM. Ubuntu Pro gives ten years of security patches, and it covers not only Main, but also Universe, more than twenty-five thousand packages. With the Legacy add-on, coverage extends to fifteen years. Think about all the open source a bank runs from Universe, like databases, languages and libraries. Without Pro, nobody is obliged to patch those.
+
+= Livepatch
+* Kernel security fixes without a reboot
+* Fewer maintenance windows
+Livepatch applies critical kernel security fixes while the machine is running, without a reboot. For a bank or a telco, every reboot needs a maintenance window. Livepatch reduces that pressure and closes vulnerabilities faster.
+
+= Compliance and hardening
+* FIPS-validated cryptographic modules
+* CIS and DISA STIG hardening via Ubuntu Security Guide
+* Real-time kernel
+Ubuntu Pro includes FIPS-validated cryptographic modules, needed by governments and regulated industries. It includes the Ubuntu Security Guide, USG, which hardens and audits systems against the CIS benchmarks and the DISA STIG standard. It also includes Landscape management and a real-time kernel for industrial and telco workloads. And it is free for personal use on up to five machines.
+
+= The one-sentence answer
+* "Ten years of ESM for Main and Universe, fifteen with Legacy, Livepatch, FIPS, CIS and STIG via USG, Landscape, optional support."
+Your answer to "what does Ubuntu Pro add?": ten years of security maintenance for Main and Universe, fifteen with Legacy, Livepatch, FIPS, CIS and STIG hardening through USG, Landscape management, and optional support on top.
+
+@q How many years of security maintenance does Ubuntu Pro give, without add-ons?
++ 10 years
+- 5 years
+- 12 years
+- 15 years
+! Ubuntu Pro gives ten years of Expanded Security Maintenance. The Legacy add-on extends it to fifteen.
+
+@q Which repositories does Ubuntu Pro ESM cover?
++ Main and Universe, more than 25,000 packages
+- Only Main, about 2,300 packages
+- Only the kernel
+- Only Canonical's own snaps
+! The free LTS covers Main. Ubuntu Pro extends coverage to Main and Universe, more than twenty-five thousand packages.
+
+@q What does Livepatch do?
++ Applies kernel security fixes without a reboot
+- Migrates VMs between hosts
+- Patches Windows guests
+- Upgrades Ubuntu to the next LTS automatically
+! Livepatch applies critical kernel fixes on a running machine, reducing reboots and maintenance windows.
+
+@q What is the Ubuntu Security Guide (USG) used for?
++ Hardening and auditing against CIS and DISA STIG
+- Encrypting backups
+- Managing GPU drivers
+- Monitoring Kubernetes clusters
+! USG hardens and audits systems against the CIS benchmarks and DISA STIG. FIPS modules cover validated cryptography.
+
+@q Does a customer need to migrate or reinstall to get Ubuntu Pro?
++ No, it is a subscription on the same Ubuntu: attach the machine and services switch on
+- Yes, Ubuntu Pro is a separate distribution
+- Yes, but only for servers with GPUs
+- Only when moving from an interim release
+! Ubuntu Pro is a subscription on the same Ubuntu. No migration, which makes it easy for partners to sell into existing Ubuntu estates.
+
+@lesson Support, Landscape and Ubuntu Core
+= Ubuntu Pro + Support
+* Adds phone and ticket support
+* Weekday or 24/7
+* Infrastructure only, or full stack including applications
+Ubuntu Pro plus Support adds human support: phone and tickets. It comes in two hours options, weekday or twenty-four seven, and two scopes: infrastructure only, or full stack, which includes the applications, such as databases or Kubernetes workloads.
+
+= Landscape
+* Central management for many machines
+* Patching, inventory, compliance reporting
+Landscape is Canonical's central management tool. From one place you can patch thousands of machines, keep an inventory of hardware and software, and produce compliance reports. For a GSI running managed services, Landscape is a natural tool for operating customer fleets.
+
+= Ubuntu Core and snaps
+* Ubuntu Core: minimal, snap-based Ubuntu for IoT and devices
+* Snaps: automatic updates and confinement
+Ubuntu Core is a minimal version of Ubuntu built entirely from snaps, designed for IoT and devices. Because snaps update automatically and run confined, devices in the field stay patched and secure. It is part of Canonical's IoT devices story.
+
+= Recent additions
+* Chiseled minimal container images
+* Confidential computing images on public clouds
+* Ubuntu Pro on Nutanix Kubernetes Platform
+A few recent items worth knowing: chiseled container images, which are minimal Ubuntu images with only what an app needs; confidential computing images on public clouds; Ubuntu Pro on the Nutanix Kubernetes Platform; the Enterprise Store as part of Ubuntu Pro; and Workshop, a developer environments tool launched at Ubuntu Summit twenty-six oh four.
+
+@q What does "full stack" mean in Ubuntu Pro + Support?
++ Support covers the infrastructure and the applications on top, like databases
+- Support covers only the Linux kernel
+- Support for desktops and servers together
+- Support provided by a GSI instead of Canonical
+! Support comes in two scopes: infrastructure only, or full stack, which includes the applications.
+
+@q What is Landscape?
++ Central management for patching, inventory and compliance across many machines
+- Canonical's Kubernetes dashboard
+- The OpenStack image service
+- A backup product for Ceph
+! Landscape manages fleets: patching, inventory and compliance reporting from one place, useful for GSI managed services.
+
+@q What is Ubuntu Core?
++ A minimal, snap-based Ubuntu for IoT and devices
+- The Main repository of Ubuntu
+- The kernel used by Ubuntu Pro
+- The control plane of Canonical Kubernetes
+! Ubuntu Core is a minimal Ubuntu built from snaps, for IoT and devices, with automatic updates and confinement.
+
+@q What are chiseled container images?
++ Minimal Ubuntu container images with only what the application needs
+- Images hardened with DISA STIG
+- VM images for OpenStack Glance
+- Encrypted images for confidential computing
+! Chiseled images are minimal Ubuntu-based container images, reducing size and attack surface.
