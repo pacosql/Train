@@ -120,7 +120,7 @@ function load() {
   try { return Object.assign({ q: {}, lessons: {}, pos: { i: 0, t: 0 }, rate: 1, quiz: true, updated: 0, epoch: EPOCH }, JSON.parse(localStorage.getItem(KEY) || "{}")); }
   catch { return { q: {}, lessons: {}, pos: { i: 0, t: 0 }, rate: 1, quiz: true, updated: 0, epoch: EPOCH }; }
 }
-let saveT;
+let saveT, booted = false;
 function save(remote = true) {
   S.updated = Date.now();
   localStorage.setItem(KEY, JSON.stringify(S));
@@ -128,10 +128,13 @@ function save(remote = true) {
 }
 const T = (n) => `${CFG.url}/rest/v1/${CFG.tablePrefix}${n}`;
 const H = { apikey: CFG.anonKey, Authorization: `Bearer ${CFG.anonKey}`, "Content-Type": "application/json" };
+let lastSync = 0;
 async function pushState() {
   try {
+    if (!booted) return;
     await fetch(T("state"), { method: "POST", headers: { ...H, Prefer: "resolution=merge-duplicates" },
-      body: JSON.stringify({ profile: CFG.profile, state: S, updated_at: new Date().toISOString() }) });
+      body: JSON.stringify({ profile: CFG.profile, state: S, updated_at: new Date().toISOString() }), keepalive: true });
+    lastSync = Date.now(); const el = $("#sync"); if (el) el.textContent = "Saved to the cloud ✓";
   } catch {}
 }
 function logAnswer(qid, correct, chosen, mode) {
@@ -144,13 +147,16 @@ async function pullState() {
     const rows = await r.json();
     if (!rows.length) return pushState();
     const R = rows[0].state || {};
+    if ((R.epoch || 0) > EPOCH) return location.reload(); // this tab runs old code
     if (R.epoch !== EPOCH) return pushState(); // old state from before the reset: overwrite it
     // Merge: per question keep the most recent; lessons: union.
     for (const [id, v] of Object.entries(R.q || {})) if (!S.q[id] || (v.last || 0) > (S.q[id].last || 0)) S.q[id] = v;
     for (const [id, v] of Object.entries(R.lessons || {})) if (!S.lessons[id] || (v || 0) > (S.lessons[id] || 0)) S.lessons[id] = v;
-    if ((R.updated || 0) > (S.updated || 0) && R.pos) S.pos = R.pos;
+    let changed = false;
+    if (R.pos && (R.pos.at || 0) > (S.pos.at || 0) && !(listening && !player.paused)) { S.pos = R.pos; changed = true; }
+    for (const [k, v] of Object.entries(R.heard || {})) if ((v || 0) > ((S.heard || {})[k] || 0)) { (S.heard = S.heard || {})[k] = v; }
     save(true);
-    if (!busy()) route();
+    if (!busy() && (view.name !== "listen" || changed)) route();
   } catch {}
 }
 
@@ -168,6 +174,16 @@ function grade(qid, correct, chosen, mode) {
 }
 const dueList = () => Object.keys(QS).filter((id) => S.q[id] && S.q[id].due <= Date.now() && S.q[id].box < 5)
   .sort((a, b) => (S.q[a].box - S.q[b].box) || (S.q[a].due - S.q[b].due));
+const heardLessons = () => LESSONS.filter((l) => S.lessons[l.id] || ((S.heard || {})[l.id] || 0) >= 50);
+function heardQueue() {
+  // Questions from lessons you have listened to: due mistakes first, then never asked, then the weakest.
+  const ids = heardLessons().flatMap((l) => l.questions.map((q) => q.id));
+  const now = Date.now(), st = (id) => S.q[id];
+  const due = ids.filter((id) => st(id) && st(id).due <= now && st(id).box < 5);
+  const fresh = shuffle(ids.filter((id) => !st(id)));
+  const rest = shuffle(ids.filter((id) => st(id) && !due.includes(id) && st(id).box < 5)).sort((a, b) => st(a).box - st(b).box);
+  return [...due, ...fresh, ...rest].slice(0, 12);
+}
 function areaStats(a) {
   const qs = a.lessons.flatMap((l) => l.questions.map((q) => q.id));
   const ready = qs.reduce((t, id) => t + MASTERY[(S.q[id] || {}).box || 0], 0) / qs.length;
@@ -216,8 +232,11 @@ function home() {
     <div class="sub">${lessonsDone}/${LESSONS.length} lessons watched · ${Object.keys(S.q).length}/${Object.keys(QS).length} questions tried · ${hours} h of audio</div>
   </div>
   <div class="row" style="margin-bottom:10px">
-    <button class="btn o" id="resume">🎧 ${S.pos.i || S.pos.t > 3 ? "Continue listening" : "Listen to everything"}</button>
+    <button class="btn o" id="resume">🎧 ${S.pos.lid || S.pos.t > 3 ? "Continue listening" : "Listen to everything"}</button>
   </div>
+  ${S.pos.lid ? `<p class="muted small" style="margin:-4px 0 10px">You were at: ${esc((LESSONS.find((l) => l.id === S.pos.lid) || {}).title || "")}${S.pos.kind === "quiz" ? " (quick check)" : ""}, ${Math.floor(S.pos.t / 60)}:${String(Math.floor(S.pos.t % 60)).padStart(2, "0")}</p>` : ""}
+  ${(() => { const hl = heardLessons(), n = hl.reduce((t, l) => t + l.questions.length, 0);
+    return `<div class="row" style="margin-bottom:8px"><button class="btn w" data-go='${G({ name: "quiz", mode: "heard" })}' ${n ? "" : "disabled"}>🧠 Test me on what I've heard (${hl.length} lesson${hl.length === 1 ? "" : "s"}, ${n} questions)</button></div>`; })()}
   <div class="row" style="margin-bottom:6px">
     <button class="btn" data-go='${G({ name: "quiz", mode: "review" })}' ${due ? "" : "disabled"}>🔁 Review mistakes (${due})</button>
     <button class="btn" data-go='${G({ name: "quiz", mode: "weak" })}'>🎯 Practise weakest</button>
@@ -235,7 +254,7 @@ function home() {
       <div class="pct">${s.ready}%</div>
     </div>`; }).join("")}
   <p class="muted small">Green bar: lessons watched. Orange bar and %: readiness from your answers.</p>
-  <div class="build"><button class="back small" id="reset">Reset all my progress</button><br>build __BUILD_ID__</div>`;
+  <div class="build"><button class="back small" id="reset">Reset all my progress</button><br><span id="sync">${lastSync ? "Saved to the cloud ✓" : "Syncing…"}</span> · build __BUILD_ID__</div>`;
 }
 
 function areaView(id) {
@@ -253,7 +272,7 @@ function areaView(id) {
     const qs = l.questions, right = qs.filter((q) => (S.q[q.id] || {}).box >= 1 && (S.q[q.id] || {}).wrong === 0 || (S.q[q.id] || {}).box >= 2).length;
     return `<div class="card lesson">
       <div class="n ${S.lessons[l.id] ? "done" : ""}">${S.lessons[l.id] ? "✓" : i + 1}</div>
-      <div class="t">${esc(l.title)}<div class="muted small">${Math.round(l.dur / 60)} min · ${qs.length} questions · ${right} solid</div></div>
+      <div class="t">${esc(l.title)}<div class="muted small">${Math.round(l.dur / 60)} min${!S.lessons[l.id] && (S.heard || {})[l.id] ? ` · heard ${Math.min(99, S.heard[l.id])}%` : ""} · ${qs.length} questions · ${right} solid</div></div>
       <button class="pill o" data-go='${G({ name: "lesson", id: l.id })}'>▶</button>
       <button class="pill" data-go='${G({ name: "quiz", mode: "lesson", id: l.id })}'>Test</button>
     </div>`; }).join("")}`;
@@ -266,9 +285,9 @@ function slideHTML(l, i, kicker) {
     <ul>${s.bullets.map((b, k) => `<li style="animation-delay:${0.3 + k * 0.6}s">${esc(b)}</li>`).join("")}</ul>`;
 }
 function lessonView(id) {
-  const l = LESSONS.find((x) => x.id === id), a = AREAS.find((x) => x.id === l.area);
+  const l = LESSONS.find((x) => x.id === id), a = AREAS.find((x) => x.id === l.area), ret = view.ret, startSlide = view.slide || 0;
   $("#app").innerHTML = `
-    <button class="back" id="lv-back">‹ ${esc(a.title)}</button>
+    <button class="back" id="lv-back">‹ ${ret ? "Back to the test" : esc(a.title)}</button>
     <div class="dots">${l.slides.map(() => "<i></i>").join("")}</div>
     <div class="stage" id="stage"></div>
     <input type="range" class="seek" id="seek" min="0" max="${l.dur}" step="0.5" value="0">
@@ -278,7 +297,8 @@ function lessonView(id) {
       <button class="btn" id="lv-next">⏭</button>
       <button class="btn" id="lv-rate">${S.rate}×</button>
     </div>
-    <div class="row" style="margin-top:10px"><button class="btn w" id="lv-test">Skip to the test →</button></div>`;
+    <div class="row" style="margin-top:10px"><button class="btn w ${ret ? "o" : ""}" id="lv-test">${ret ? "← Back to the test" : "Skip to the test →"}</button></div>
+    ${ret ? `<p class="muted small">Use ⏮ ⏭ to move between slides, or drag the bar to rewind.</p>` : ""}`;
   let cur = -1;
   const show = (i) => {
     if (i === cur) return; cur = i;
@@ -287,22 +307,24 @@ function lessonView(id) {
   };
   const idx = (t) => { let i = 0; l.cues.forEach((c, k) => { if (t >= c - 0.05) i = k; }); return i; };
   stopListen();
-  playSrc(`audio/${l.id}.mp3`, { title: l.title, artist: `${a.title} · lesson` });
-  show(0);
-  const onTime = () => { show(idx(player.currentTime)); $("#seek").value = player.currentTime; };
-  const onEnd = () => { S.lessons[l.id] = Date.now(); save(); setTimeout(() => go({ name: "quiz", mode: "lesson", id: l.id }), 800); };
+  playSrc(`audio/${l.id}.mp3`, { title: l.title, artist: `${a.title} · lesson` }, startSlide ? l.cues[startSlide] : 0);
+  show(startSlide);
+  const onTime = () => { show(idx(player.currentTime)); $("#seek").value = player.currentTime;
+    const pct = Math.round(player.currentTime / l.dur * 100); S.heard = S.heard || {};
+    if (pct > (S.heard[l.id] || 0) + 9) { S.heard[l.id] = pct; save(true); } };
+  const onEnd = () => { S.lessons[l.id] = S.lessons[l.id] || Date.now(); save(); if (!ret) setTimeout(() => go({ name: "quiz", mode: "lesson", id: l.id }), 800); };
   const onPlay = () => $("#lv-play").textContent = player.paused ? "▶ Play" : "⏸ Pause";
   player.addEventListener("timeupdate", onTime); player.addEventListener("ended", onEnd);
   player.addEventListener("play", onPlay); player.addEventListener("pause", onPlay);
   cleanup = () => { player.removeEventListener("timeupdate", onTime); player.removeEventListener("ended", onEnd);
     player.removeEventListener("play", onPlay); player.removeEventListener("pause", onPlay); player.pause(); };
-  $("#lv-back").onclick = () => go({ name: "area", id: a.id });
+  $("#lv-back").onclick = () => go(ret || { name: "area", id: a.id });
   $("#lv-play").onclick = () => player.paused ? player.play() : player.pause();
   $("#lv-prev").onclick = () => { const i = idx(player.currentTime); player.currentTime = l.cues[player.currentTime - l.cues[i] > 2 ? i : Math.max(0, i - 1)]; };
-  $("#lv-next").onclick = () => { const i = idx(player.currentTime); if (i + 1 < l.cues.length) player.currentTime = l.cues[i + 1]; else onEnd(); };
+  $("#lv-next").onclick = () => { const i = idx(player.currentTime); if (i + 1 < l.cues.length) player.currentTime = l.cues[i + 1]; else if (!ret) onEnd(); };
   $("#lv-rate").onclick = (e) => { cycleRate(); e.target.textContent = S.rate + "×"; };
   $("#seek").oninput = (e) => player.currentTime = +e.target.value;
-  $("#lv-test").onclick = () => { S.lessons[l.id] = S.lessons[l.id] || Date.now(); save(); go({ name: "quiz", mode: "lesson", id: l.id }); };
+  $("#lv-test").onclick = () => go(ret || { name: "quiz", mode: "lesson", id: l.id });
 }
 function cycleRate() {
   const r = [1, 1.15, 1.3, 1.5, 0.9]; S.rate = r[(r.indexOf(S.rate) + 1) % r.length]; player.playbackRate = S.rate; save(false);
@@ -314,6 +336,7 @@ function buildQueue(v) {
   if (v.mode === "lesson") return LESSONS.find((l) => l.id === v.id).questions.map((q) => q.id);
   if (v.mode === "area") return shuffle(AREAS.find((a) => a.id === v.area).lessons.flatMap((l) => l.questions.map((q) => q.id))).slice(0, 12);
   if (v.mode === "review") return dueList().slice(0, 15);
+  if (v.mode === "heard") return heardQueue();
   // weakest: lowest box first, unseen included, max 12
   return shuffle(Object.keys(QS)).sort((a, b) => ((S.q[a] || {}).box || 0) - ((S.q[b] || {}).box || 0)).slice(0, 12);
 }
@@ -323,7 +346,7 @@ function quizView(v) {
   if (v.i >= v.queue.length) return quizDone(v);
   const qid = v.queue[v.i], q = QS[qid], l = LESSONS.find((x) => x.id === q.lesson), a = AREAS.find((x) => x.id === l.area);
   const order = shuffle([0, 1, 2, 3]);
-  const label = { lesson: "Lesson test", area: "Area test", review: "Review", weak: "Weakest questions" }[v.mode];
+  const label = { lesson: "Lesson test", area: "Area test", review: "Review", weak: "Weakest questions", heard: "What you've heard" }[v.mode];
   $("#app").innerHTML = `
     <button class="back" data-go='${G(v.mode === "lesson" || v.mode === "area" ? { name: "area", id: a.id } : { name: "home" })}'>‹ Exit</button>
     <div class="lbl"><span>${label}${v.retry.has(qid) ? " · second chance" : ""}</span><span>${v.i + 1}/${v.queue.length}</span></div>
@@ -357,7 +380,8 @@ function explain(v, q, a) {
       <h2 style="font-size:22px">✓ ${esc(q.options[q.answer])}</h2>
       <ul><li style="font-size:17px;animation-delay:.4s">${esc(q.why)}</li></ul>
     </div>
-    <div class="row" style="margin-top:10px"><button class="btn" id="ex-replay">🔊 Replay</button><button class="btn o" id="ex-next">Next →</button></div>`;
+    <div class="row" style="margin-top:10px"><button class="btn" id="ex-replay">🔊 Replay</button><button class="btn o" id="ex-next">Next →</button></div>
+    <button class="btn w" id="ex-lesson" style="margin-top:8px">🎧 Hear it in the lesson: “${esc(LESSONS.find((x) => x.id === q.lesson).slides[q.slide || 0].title)}”</button>`;
   $("#after").scrollIntoView({ behavior: "smooth", block: "start" });
   const onEnd = () => setTimeout(next, 1200);
   let done = false;
@@ -366,6 +390,8 @@ function explain(v, q, a) {
   if (player.ended) onEnd();
   cleanup = () => { player.removeEventListener("ended", onEnd); player.pause(); };
   $("#ex-next").onclick = next;
+  $("#ex-lesson").onclick = () => { done = true; player.removeEventListener("ended", onEnd); player.pause(); v.i++; cleanup = null;
+    go({ name: "lesson", id: q.lesson, slide: q.slide || 0, ret: v }); };
   $("#ex-replay").onclick = () => { player.currentTime = 0; player.play(); };
 }
 function quizDone(v) {
@@ -429,15 +455,15 @@ function itemMeta(it) {
 function startListen(lessonIndex, resume = false) {
   if (cleanup) { cleanup(); cleanup = null; }
   buildList();
-  let i = resume ? Math.min(S.pos.i, LIST.length - 1) : LIST.findIndex((it) => it.li === lessonIndex);
+  let i = resume ? (S.pos.lid ? LIST.findIndex((it) => it.l.id === S.pos.lid && it.kind === S.pos.kind) : Math.min(S.pos.i, LIST.length - 1)) : LIST.findIndex((it) => it.li === lessonIndex);
   if (i < 0) i = 0;
   listening = true;
-  playItem(i, resume && S.pos.t > 3 ? S.pos.t - 2 : 0);
+  playItem(i, resume && i === LIST.findIndex((it) => it.l.id === S.pos.lid && it.kind === S.pos.kind) && S.pos.t > 3 ? S.pos.t - 2 : 0);
   view = { name: "listen" }; route();
 }
 function playItem(i, at = 0) {
   if (i < 0 || i >= LIST.length) { listening = false; player.pause(); updateMini(); return; }
-  S.pos = { i, t: at }; save(false);
+  S.pos = { i, t: at, at: Date.now(), lid: LIST[i].l.id, kind: LIST[i].kind }; save(true);
   const it = LIST[i];
   playSrc(itemSrc(it), itemMeta(it), at);
   updateMini();
@@ -453,8 +479,10 @@ player.addEventListener("ended", () => {
 let lastSave = 0;
 player.addEventListener("timeupdate", () => {
   if (!listening) return;
-  S.pos.t = player.currentTime;
-  if (Date.now() - lastSave > 5000) { lastSave = Date.now(); save(false); }
+  S.pos.t = player.currentTime; S.pos.at = Date.now();
+  const it = LIST[S.pos.i];
+  if (it && it.kind === "lesson") { S.heard = S.heard || {}; S.heard[it.l.id] = Math.max(S.heard[it.l.id] || 0, Math.round(player.currentTime / it.l.dur * 100)); }
+  if (Date.now() - lastSave > 10000) { lastSave = Date.now(); save(true); }
   if (view.name === "listen") paintListenSlide();
 });
 ["play", "pause"].forEach((e) => player.addEventListener(e, () => { updateMini(); const b = $("#ls-play"); if (b) b.textContent = player.paused ? "▶ Play" : "⏸ Pause"; }));
@@ -548,10 +576,15 @@ document.addEventListener("click", (e) => {
   DATA = await (await fetch("content.json", { cache: "no-cache" })).json();
   AREAS = DATA.areas;
   AREAS.forEach((a) => a.lessons.forEach((l) => { l.area = a.id; LESSONS.push(l); l.questions.forEach((q) => { q.lesson = l.id; QS[q.id] = q; QAREA[q.id] = a.id; }); }));
+  booted = true;
   route();
   pullState();
 })();
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && view.name === "home") route(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") { clearTimeout(saveT); pushState(); }
+  else { pullState(); if (view.name === "home") route(); }
+});
+player.addEventListener("pause", () => { if (listening) save(true); });
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
   navigator.serviceWorker.addEventListener("message", (e) => { if (e.data?.type === "new-version" && !busy() && player.paused) location.reload(); });

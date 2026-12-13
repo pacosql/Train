@@ -75,6 +75,23 @@ def parse():
     return areas
 
 
+STOP = set("the a an and or of to in on for is are it its with as by be that this what which how when you your do does not from at can".split())
+
+
+def words(t):
+    return {w for w in re.findall(r"[a-z0-9]+", t.lower()) if w not in STOP and len(w) > 2}
+
+
+def link_slides(areas):
+    """For each question, the slide of its lesson that explains it best (word overlap)."""
+    for a in areas:
+        for l in a["lessons"]:
+            sw = [words(s["title"] + " " + " ".join(s["bullets"]) + " " + s["say"]) for s in l["slides"]]
+            for q in l["questions"]:
+                qw = words(q["q"] + " " + q["options"][q["answer"]] + " " + q["why"])
+                q["slide"] = max(range(len(sw)), key=lambda i: (len(qw & sw[i]), -i))
+
+
 def spoken(t):
     # Make on-screen notation read naturally.
     t = t.replace("+", " plus ").replace("&", " and ").replace("/", " or ")
@@ -176,6 +193,7 @@ async def build_audio(areas):
 
 def main():
     areas = parse()
+    link_slides(areas)
     if "--no-audio" not in sys.argv:
         asyncio.run(build_audio(areas))
     nq = sum(len(l["questions"]) for a in areas for l in a["lessons"])
