@@ -109,67 +109,97 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const player = $("#player");
 let DATA, AREAS = [], LESSONS = [], QS = {}, QAREA = {};
 
-// ---------- State (localStorage + Supabase) ----------
-const KEY = "canonical-state-v3"; // v1 and v2 held test data from the build; ignored and removed
-localStorage.removeItem("canonical-state-v1"); localStorage.removeItem("canonical-state-v2");
-const EPOCH = 3;
+// ---------- State ----------
+// The cloud is the source of truth and is append-only: every answer goes to canonical_answers and every
+// lesson finished / % heard / listening position to canonical_events. On open (and whenever the app comes
+// back to the foreground) the whole state is rebuilt from those logs, so no device can overwrite another.
+const KEY = "canonical-state-v4"; // older keys held build test data or a last-writer-wins copy
+["canonical-state-v1", "canonical-state-v2", "canonical-state-v3"].forEach((k) => localStorage.removeItem(k));
+const QKEY = "canonical-queue-v1"; // rows not yet confirmed by the server (offline, closed tab…)
 const INTERVALS = [0, 10, 60, 360, 1440, 4320]; // minutes per Leitner box
 const MASTERY = [0, 0.2, 0.45, 0.7, 0.9, 1];
+const blank = () => ({ q: {}, lessons: {}, heard: {}, pos: { i: 0, t: 0 }, rate: 1, quiz: true });
 let S = load();
-function load() {
-  try { return Object.assign({ q: {}, lessons: {}, pos: { i: 0, t: 0 }, rate: 1, quiz: true, updated: 0, epoch: EPOCH }, JSON.parse(localStorage.getItem(KEY) || "{}")); }
-  catch { return { q: {}, lessons: {}, pos: { i: 0, t: 0 }, rate: 1, quiz: true, updated: 0, epoch: EPOCH }; }
-}
-let saveT, booted = false;
+function load() { try { return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch { return blank(); } }
+let saveT, booted = false, lastSync = 0, synced = false;
+let sent = { lessons: {}, heard: {}, posAt: 0 }; // what the cloud already knows
 function save(remote = true) {
-  S.updated = Date.now();
   localStorage.setItem(KEY, JSON.stringify(S));
   if (remote) { clearTimeout(saveT); saveT = setTimeout(pushState, 1500); }
 }
 const T = (n) => `${CFG.url}/rest/v1/${CFG.tablePrefix}${n}`;
 const H = { apikey: CFG.anonKey, Authorization: `Bearer ${CFG.anonKey}`, "Content-Type": "application/json" };
-let lastSync = 0;
-async function pushState() {
-  try {
-    if (!booted) return;
-    await fetch(T("state"), { method: "POST", headers: { ...H, Prefer: "resolution=merge-duplicates" },
-      body: JSON.stringify({ profile: CFG.profile, state: S, updated_at: new Date().toISOString() }), keepalive: true });
-    lastSync = Date.now(); const el = $("#sync"); if (el) el.textContent = "Saved to the cloud ✓";
-  } catch {}
+let queue = (() => { try { return JSON.parse(localStorage.getItem(QKEY) || "[]"); } catch { return []; } })();
+function enqueue(table, row) {
+  row.profile = CFG.profile; row.created_at = new Date().toISOString(); row._k = Math.random().toString(36).slice(2);
+  queue.push({ table, row }); localStorage.setItem(QKEY, JSON.stringify(queue)); flush();
 }
-function logAnswer(qid, correct, chosen, mode) {
-  fetch(T("answers"), { method: "POST", headers: H,
-    body: JSON.stringify({ profile: CFG.profile, qid, area: QAREA[qid], correct, chosen, mode }) }).catch(() => {});
+let flushing = false;
+async function flush() {
+  if (flushing || !queue.length) return; flushing = true;
+  try {
+    while (queue.length) {
+      const { table, row } = queue[0]; const { _k, ...body } = row;
+      const r = await fetch(T(table), { method: "POST", headers: H, body: JSON.stringify(body), keepalive: true });
+      if (!r.ok) break;
+      queue.shift(); localStorage.setItem(QKEY, JSON.stringify(queue));
+    }
+    if (!queue.length) { lastSync = Date.now(); paintSync(); }
+  } catch {} finally { flushing = false; }
+}
+function paintSync() { const el = $("#sync"); if (el) el.textContent = queue.length ? `${queue.length} change(s) waiting to upload…` : synced ? "Saved to the cloud ✓" : "Syncing…"; }
+// Turn local changes into events (only what the cloud doesn't know yet).
+function pushState() {
+  if (!booted) return;
+  for (const [id, v] of Object.entries(S.lessons)) if (v && !sent.lessons[id]) { sent.lessons[id] = v; enqueue("events", { kind: "lesson", ref: id, value: 1 }); }
+  for (const [id, v] of Object.entries(S.heard || {})) if (v >= (sent.heard[id] || 0) + 10 || (v >= 90 && (sent.heard[id] || 0) < 90)) { sent.heard[id] = v; enqueue("events", { kind: "heard", ref: id, value: v }); }
+  if (S.pos.lid && (S.pos.at || 0) > sent.posAt + 1000) { sent.posAt = S.pos.at; enqueue("events", { kind: "pos", ref: S.pos.lid, value: Math.round(S.pos.t), data: { kind: S.pos.kind } }); }
+}
+function logAnswer(qid, correct, chosen, mode) { enqueue("answers", { qid, area: QAREA[qid], correct, chosen, mode }); }
+async function fetchAll(table, cols) {
+  const out = [];
+  for (let from = 0; ; from += 1000) {
+    const r = await fetch(`${T(table)}?profile=eq.${encodeURIComponent(CFG.profile)}&select=${cols}&order=created_at.asc,id.asc`, { headers: { ...H, Range: `${from}-${from + 999}` } });
+    if (!r.ok) throw new Error(table);
+    const rows = await r.json(); out.push(...rows); if (rows.length < 1000) return out;
+  }
+}
+function replayAnswer(q, a) {
+  const t = Date.parse(a.created_at), s = q[a.qid] || { box: 0, right: 0, wrong: 0 };
+  if (a.correct) { s.box = Math.min(5, s.box + 1); s.right++; } else { s.box = 1; s.wrong++; }
+  s.due = t + INTERVALS[s.box] * 60000; s.last = t; q[a.qid] = s;
 }
 async function pullState() {
   try {
-    const r = await fetch(`${T("state")}?profile=eq.${encodeURIComponent(CFG.profile)}&select=state`, { headers: H });
-    const rows = await r.json();
-    if (!rows.length) return pushState();
-    const R = rows[0].state || {};
-    if ((R.epoch || 0) > EPOCH) return location.reload(); // this tab runs old code
-    if (R.epoch !== EPOCH) return pushState(); // old state from before the reset: overwrite it
-    // Merge: per question keep the most recent; lessons: union.
-    for (const [id, v] of Object.entries(R.q || {})) if (!S.q[id] || (v.last || 0) > (S.q[id].last || 0)) S.q[id] = v;
-    for (const [id, v] of Object.entries(R.lessons || {})) if (!S.lessons[id] || (v || 0) > (S.lessons[id] || 0)) S.lessons[id] = v;
+    await flush();
+    const [answers, events] = await Promise.all([fetchAll("answers", "qid,correct,created_at"), fetchAll("events", "kind,ref,value,data,created_at")]);
+    const pending = queue.map((x) => ({ ...x.row, _t: x.table }));
+    const A = [...answers, ...pending.filter((x) => x._t === "answers")].sort((x, y) => Date.parse(x.created_at) - Date.parse(y.created_at));
+    const E = [...events, ...pending.filter((x) => x._t === "events")].sort((x, y) => Date.parse(x.created_at) - Date.parse(y.created_at));
+    const q = {}; A.forEach((a) => QS[a.qid] && replayAnswer(q, a));
+    const lessons = {}, heard = {}; let pos = null;
+    for (const e of E) {
+      if (e.kind === "lesson") lessons[e.ref] = lessons[e.ref] || Date.parse(e.created_at);
+      else if (e.kind === "heard") heard[e.ref] = Math.max(heard[e.ref] || 0, e.value);
+      else if (e.kind === "pos") pos = e;
+    }
+    S.q = q; S.lessons = lessons; S.heard = heard;
+    sent = { lessons: { ...lessons }, heard: { ...heard }, posAt: pos ? Date.parse(pos.created_at) : 0 };
     let changed = false;
-    if (R.pos && (R.pos.at || 0) > (S.pos.at || 0) && !(listening && !player.paused)) { S.pos = R.pos; changed = true; }
-    for (const [k, v] of Object.entries(R.heard || {})) if ((v || 0) > ((S.heard || {})[k] || 0)) { (S.heard = S.heard || {})[k] = v; }
-    save(true);
+    if (pos && !(listening && !player.paused)) {
+      S.pos = { lid: pos.ref, kind: (pos.data || {}).kind || "lesson", t: pos.value, at: Date.parse(pos.created_at), i: 0 };
+      if (LIST.length) S.pos.i = Math.max(0, LIST.findIndex((it) => it.l.id === S.pos.lid && it.kind === S.pos.kind));
+      changed = true;
+    }
+    synced = true; save(false); paintSync();
     if (!busy() && (view.name !== "listen" || changed)) route();
-  } catch {}
+  } catch { paintSync(); }
 }
 
 // ---------- Spaced repetition ----------
 function grade(qid, correct, chosen, mode) {
-  const now = Date.now();
-  const s = S.q[qid] || { box: 0, right: 0, wrong: 0 };
-  if (correct) { s.box = Math.min(5, (s.box || 0) + 1); s.right++; }
-  else { s.box = 1; s.wrong++; }
-  s.due = now + INTERVALS[s.box] * 60000;
-  s.last = now;
-  S.q[qid] = s;
-  save();
+  replayAnswer(S.q, { qid, correct, created_at: new Date().toISOString() });
+  save(false);
   logAnswer(qid, correct, chosen, mode);
 }
 const dueList = () => Object.keys(QS).filter((id) => S.q[id] && S.q[id].due <= Date.now() && S.q[id].box < 5)
@@ -208,8 +238,6 @@ function route() {
 }
 function bind() {
   document.querySelectorAll("[data-go]").forEach((el) => el.onclick = () => go(JSON.parse(el.dataset.go)));
-  const rz = $("#reset"); if (rz) rz.onclick = () => { if (!confirm("Delete all your answers and progress?")) return;
-    S = { q: {}, lessons: {}, pos: { i: 0, t: 0 }, rate: S.rate, quiz: S.quiz, updated: 0, epoch: EPOCH }; save(); pushState(); route(); };
   const rs = $("#resume"); if (rs) rs.onclick = () => listening ? go({ name: "listen" }) : startListen(0, true);
   document.querySelectorAll("[data-listen]").forEach((el) => el.onclick = (e) => { e.stopPropagation(); startListen(+el.dataset.listen); });
 }
@@ -224,7 +252,7 @@ function home() {
   const hours = (LESSONS.reduce((t, l) => t + l.dur + l.quizDur, 0) / 3600).toFixed(1);
   const days = Math.max(0, Math.ceil((new Date("2026-12-15T09:00:00+01:00") - Date.now()) / 86400000));
   return `
-  <header><h1><i></i>Canonical Prep</h1><span class="muted small">${days ? `Interview in ${days} day${days > 1 ? "s" : ""}` : "Interview day"}</span></header>
+  <header><h1><i></i>Canonical Prep <span class="muted small" style="font-weight:400">v__BUILD_ID__</span></h1><span class="muted small">${days ? `Interview in ${days} day${days > 1 ? "s" : ""}` : "Interview day"}</span></header>
   <div class="hero">
     <div class="sub">Overall readiness</div>
     <div class="big">${overall}%</div>
@@ -254,7 +282,7 @@ function home() {
       <div class="pct">${s.ready}%</div>
     </div>`; }).join("")}
   <p class="muted small">Green bar: lessons watched. Orange bar and %: readiness from your answers.</p>
-  <div class="build"><button class="back small" id="reset">Reset all my progress</button><br><span id="sync">${lastSync ? "Saved to the cloud ✓" : "Syncing…"}</span> · build __BUILD_ID__</div>`;
+  <div class="build"><span id="sync">${queue.length ? "Uploading…" : synced ? "Saved to the cloud ✓" : "Syncing…"}</span> · build __BUILD_ID__</div>`;
 }
 
 function areaView(id) {
@@ -311,8 +339,13 @@ function lessonView(id) {
   show(startSlide);
   const onTime = () => { show(idx(player.currentTime)); $("#seek").value = player.currentTime;
     const pct = Math.round(player.currentTime / l.dur * 100); S.heard = S.heard || {};
-    if (pct > (S.heard[l.id] || 0) + 9) { S.heard[l.id] = pct; save(true); } };
-  const onEnd = () => { S.lessons[l.id] = S.lessons[l.id] || Date.now(); save(); if (!ret) setTimeout(() => go({ name: "quiz", mode: "lesson", id: l.id }), 800); };
+    S.pos = { lid: l.id, kind: "lesson", t: player.currentTime, at: Date.now(), i: 0 };
+    if (pct > (S.heard[l.id] || 0)) S.heard[l.id] = pct;
+    if (Date.now() - lastLessonSave > 10000) { lastLessonSave = Date.now(); save(true); } };
+  let lastLessonSave = 0;
+  const onEnd = () => { S.lessons[l.id] = S.lessons[l.id] || Date.now(); S.heard[l.id] = 100;
+    const nx = LESSONS[LESSONS.indexOf(l) + 1]; if (nx && !ret) S.pos = { lid: nx.id, kind: "lesson", t: 0, at: Date.now(), i: 0 };
+    save(); if (!ret) setTimeout(() => go({ name: "quiz", mode: "lesson", id: l.id }), 800); };
   const onPlay = () => $("#lv-play").textContent = player.paused ? "▶ Play" : "⏸ Pause";
   player.addEventListener("timeupdate", onTime); player.addEventListener("ended", onEnd);
   player.addEventListener("play", onPlay); player.addEventListener("pause", onPlay);
@@ -473,7 +506,7 @@ function stopListen() { listening = false; player.pause(); $("#mini").style.disp
 player.addEventListener("ended", () => {
   if (!listening) return;
   const it = LIST[S.pos.i];
-  if (it.kind === "lesson") { S.lessons[it.l.id] = S.lessons[it.l.id] || Date.now(); save(); }
+  if (it.kind === "lesson") { S.lessons[it.l.id] = S.lessons[it.l.id] || Date.now(); S.heard[it.l.id] = 100; save(); }
   playItem(S.pos.i + 1);
 });
 let lastSave = 0;
