@@ -13,8 +13,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <style>
+    @font-face { font-family:"Atkinson"; src:url("fonts/atkinson-400.woff2") format("woff2"); font-weight:400; font-display:swap; }
+    @font-face { font-family:"Atkinson"; src:url("fonts/atkinson-700.woff2") format("woff2"); font-weight:700 900; font-display:swap; }
     :root { --bg:#1b1b1f; --card:#26262c; --card2:#303038; --ink:#f4f4f6; --mute:#a3a3ad; --line:#3a3a44;
-      --o:#E95420; --ok:#2fbf71; --bad:#e5484d; --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Ubuntu,Arial,sans-serif; }
+      --o:#E95420; --ok:#2fbf71; --bad:#e5484d; --sans:"Atkinson",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Ubuntu,Arial,sans-serif; }
     * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
     body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); line-height:1.45;
       padding:max(12px,env(safe-area-inset-top)) 14px calc(110px + env(safe-area-inset-bottom)); }
@@ -94,19 +96,22 @@
     body.pm .wrap { max-width:none; }
     .topline { display:flex; align-items:center; gap:10px; height:30px; font-size:14px; white-space:nowrap; }
     .topline .back { padding:0; font-size:15px; }
+    .fsz { border:0; background:var(--card2); border-radius:8px; height:26px; min-width:34px; font-size:13px; font-weight:700; padding:0 6px; }
     .topline .ctx { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; color:var(--mute); }
     body.pm .stage { height:calc(100dvh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height:0; margin:4px 0 6px;
       padding:clamp(14px, 3.5vmin, 56px) clamp(16px, 5vmin, 80px); overflow:hidden; }
     body.pm .stage .kicker { font-size:clamp(11px, 1.9vmin, 22px); }
-    body.pm .stage h2 { font-size:calc(clamp(28px, min(7.6vw, 9.5vh), 120px) * var(--k, 1)); margin:clamp(8px, 2vmin, 28px) 0 clamp(12px, 3vmin, 40px); }
-    body.pm .stage h2.qq { font-size:calc(clamp(22px, min(5.4vw, 7.4vh), 84px) * var(--k, 1)); }
+    body.pm .stage h2 { font-size:calc(clamp(28px, min(7.6vw, 9.5vh), 120px) * var(--k, 1) * var(--u, 1)); margin:clamp(8px, 2vmin, 28px) 0 clamp(12px, 3vmin, 40px); }
+    body.pm .stage h2.qq { font-size:calc(clamp(22px, min(5.4vw, 7.4vh), 84px) * var(--k, 1) * var(--u, 1)); }
+    body.pm .stage h2.qq.small { font-size:calc(clamp(18px, min(3.6vw, 5vh), 52px) * var(--k, 1) * var(--u, 1)); color:var(--mute); }
     body.pm .stage ul { gap:clamp(10px, 2.4vmin, 34px); }
-    body.pm .stage li { font-size:calc(clamp(19px, min(5vw, 6.4vh), 80px) * var(--k, 1)); padding-left:1.15em; }
+    body.pm .stage li { font-size:calc(clamp(19px, min(5vw, 6.4vh), 80px) * var(--k, 1) * var(--u, 1)); padding-left:1.15em; }
     body.pm .stage li::before { width:.5em; height:.5em; top:.5em; }
     @media (orientation: portrait) {
-      body.pm .stage h2 { font-size:calc(clamp(28px, 8.6vw, 68px) * var(--k, 1)); }
-      body.pm .stage h2.qq { font-size:calc(clamp(22px, 6.6vw, 52px) * var(--k, 1)); }
-      body.pm .stage li { font-size:calc(clamp(20px, 6vw, 46px) * var(--k, 1)); }
+      body.pm .stage h2 { font-size:calc(clamp(28px, 8.6vw, 68px) * var(--k, 1) * var(--u, 1)); }
+      body.pm .stage h2.qq { font-size:calc(clamp(22px, 6.6vw, 52px) * var(--k, 1) * var(--u, 1)); }
+      body.pm .stage li { font-size:calc(clamp(20px, 6vw, 46px) * var(--k, 1) * var(--u, 1)); }
+      body.pm .stage h2.qq.small { font-size:calc(clamp(18px, 5vw, 38px) * var(--k, 1) * var(--u, 1)); }
     }
     body.pm .stage .dots { margin:0 0 clamp(8px, 2vmin, 24px); }
     body.pm .ctrl { margin:0; gap:6px; height:44px; }
@@ -114,6 +119,7 @@
     .cb.o { background:var(--o); color:#fff; min-width:60px; }
     .cb.wide { padding:0 14px; font-size:15px; }
     body.pm .seek { flex:1; min-width:60px; margin:0; }
+    @media (max-width: 440px) { .cb { min-width:38px; padding:0 6px; font-size:15px; } .cb.o { min-width:48px; } .cb.wide { padding:0 8px; font-size:13px; } body.pm .ctrl { gap:5px; } }
     body.pm #listen-more { margin-top:18px; }
     /* Bigger quiz text on tablets/TV */
     @media (min-width: 820px) {
@@ -343,11 +349,19 @@ function areaView(id) {
 }
 
 // ---------- Lesson player ("video") ----------
+// Text size chosen by the user (A− / A+), kept on this device.
+const fsButtons = () => `<button class="fsz" id="fs-down" aria-label="Smaller text">A−</button><button class="fsz" id="fs-up" aria-label="Bigger text">A+</button>`;
+function applyFs() { document.documentElement.style.setProperty("--u", S.fs || 0.85); }
+document.addEventListener("click", (e) => {
+  if (e.target.id !== "fs-down" && e.target.id !== "fs-up") return;
+  S.fs = Math.round(Math.min(1.5, Math.max(0.45, (S.fs || 0.85) + (e.target.id === "fs-up" ? 0.1 : -0.1))) * 100) / 100;
+  save(false); applyFs(); fitStage();
+});
 // Shrink the slide text just enough so it never overflows the stage (long slides on small screens).
 function fitStage() {
   const st = $("#stage"); if (!st || !document.body.classList.contains("pm")) return;
   let k = 1; st.style.setProperty("--k", k);
-  while (st.scrollHeight > st.clientHeight + 2 && k > 0.45) { k -= 0.07; st.style.setProperty("--k", k); }
+  while (st.scrollHeight > st.clientHeight + 2 && k > 0.62) { k -= 0.04; st.style.setProperty("--k", k); }
 }
 addEventListener("resize", () => requestAnimationFrame(fitStage));
 function slideHTML(l, i, kicker) {
@@ -358,7 +372,7 @@ function slideHTML(l, i, kicker) {
 function lessonView(id) {
   const l = LESSONS.find((x) => x.id === id), a = AREAS.find((x) => x.id === l.area), ret = view.ret, startSlide = view.slide || 0;
   $("#app").innerHTML = `
-    <div class="topline"><button class="back" id="lv-back">‹ ${ret ? "Test" : "Back"}</button><span class="ctx">${a.emoji} ${esc(a.title)} · ${esc(l.title)}</span></div>
+    <div class="topline"><button class="back" id="lv-back">‹ ${ret ? "Test" : "Back"}</button><span class="ctx">${a.emoji} ${esc(a.title)} · ${esc(l.title)}</span>${fsButtons()}</div>
     <div class="stage" id="stage"></div>
     <div class="ctrl">
       <button class="cb" id="lv-prev" aria-label="Previous slide">⏮</button>
@@ -590,7 +604,7 @@ function listenView() {
   const a = AREAS.find((x) => x.id === it.l.area);
   setTimeout(paintListenSlide, 0);
   return `
-    <div class="topline"><button class="back" data-go='${G({ name: "home" })}'>‹ Home</button><span class="ctx">${a.emoji} ${esc(a.title)}</span><span class="muted">${S.pos.i + 1}/${LIST.length}</span></div>
+    <div class="topline"><button class="back" data-go='${G({ name: "home" })}'>‹ Home</button><span class="ctx">${a.emoji} ${esc(a.title)}</span><span class="muted">${S.pos.i + 1}/${LIST.length}</span>${fsButtons()}</div>
     <div class="stage" id="stage"></div>
     <div class="ctrl">
       <button class="cb" id="ls-prev" aria-label="Previous track">⏮</button>
@@ -622,8 +636,8 @@ function paintListenSlide() {
     const revealAt = (it.l.quizCues[i + 1] || it.l.quizDur) - (q.whyDur || 6) - 1;
     const reveal = t >= Math.max(it.l.quizCues[i] + 3, revealAt - 1);
     key = it.l.id + "q" + i + reveal;
-    html = `<div class="kicker">Quick check · ${esc(it.l.title)} · ${i + 1}/${it.l.questions.length}</div><h2 class="qq">${esc(q.q)}</h2>
-      ${reveal ? `<ul><li>${esc(q.options[q.answer])}</li><li class="muted" style="font-size:.8em">${esc(q.why)}</li></ul>` : `<p class="muted">Think of your answer…</p>`}`;
+    html = `<div class="kicker">Quick check · ${esc(it.l.title)} · ${i + 1}/${it.l.questions.length}</div><h2 class="qq ${reveal ? "small" : ""}">${esc(q.q)}</h2>
+      ${reveal ? `<ul><li style="color:var(--ok);font-weight:700">✓ ${esc(q.options[q.answer])}</li><li style="color:#d6d6dc">${esc(q.why)}</li></ul>` : `<ul><li class="muted">Think of your answer…</li></ul>`}`;
   }
   if (key !== paintedKey || !st.innerHTML) { paintedKey = key; st.innerHTML = html; fitStage(); }
 }
@@ -648,6 +662,7 @@ document.addEventListener("click", (e) => {
   DATA = await (await fetch("content.json", { cache: "no-cache" })).json();
   AREAS = DATA.areas;
   AREAS.forEach((a) => a.lessons.forEach((l) => { l.area = a.id; LESSONS.push(l); l.questions.forEach((q) => { q.lesson = l.id; QS[q.id] = q; QAREA[q.id] = a.id; }); }));
+  applyFs();
   booted = true;
   route();
   pullState();

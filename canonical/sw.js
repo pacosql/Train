@@ -17,6 +17,8 @@ const SHELL = [
   "./index.html",
   "./manifest.json",
   "./config.js",
+  "./fonts/atkinson-400.woff2",
+  "./fonts/atkinson-700.woff2",
   "./content.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
