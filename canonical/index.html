@@ -88,6 +88,41 @@
     .seek { width:100%; accent-color:var(--o); }
     h3 { margin:18px 0 8px; font-size:16px; }
     .center { text-align:center; }
+    /* Player mode (lesson "video" and Listen): one thin line on top, one thin row of controls, the slide fills the rest.
+       Text scales with the screen, so it stays readable on a phone, a tablet in landscape or a TV. */
+    body.pm { padding:calc(4px + env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+    body.pm .wrap { max-width:none; }
+    .topline { display:flex; align-items:center; gap:10px; height:30px; font-size:14px; white-space:nowrap; }
+    .topline .back { padding:0; font-size:15px; }
+    .topline .ctx { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; color:var(--mute); }
+    body.pm .stage { height:calc(100dvh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height:0; margin:4px 0 6px;
+      padding:clamp(14px, 3.5vmin, 56px) clamp(16px, 5vmin, 80px); overflow:hidden; }
+    body.pm .stage .kicker { font-size:clamp(11px, 1.9vmin, 22px); }
+    body.pm .stage h2 { font-size:calc(clamp(28px, min(7.6vw, 9.5vh), 120px) * var(--k, 1)); margin:clamp(8px, 2vmin, 28px) 0 clamp(12px, 3vmin, 40px); }
+    body.pm .stage h2.qq { font-size:calc(clamp(22px, min(5.4vw, 7.4vh), 84px) * var(--k, 1)); }
+    body.pm .stage ul { gap:clamp(10px, 2.4vmin, 34px); }
+    body.pm .stage li { font-size:calc(clamp(19px, min(5vw, 6.4vh), 80px) * var(--k, 1)); padding-left:1.15em; }
+    body.pm .stage li::before { width:.5em; height:.5em; top:.5em; }
+    @media (orientation: portrait) {
+      body.pm .stage h2 { font-size:calc(clamp(28px, 8.6vw, 68px) * var(--k, 1)); }
+      body.pm .stage h2.qq { font-size:calc(clamp(22px, 6.6vw, 52px) * var(--k, 1)); }
+      body.pm .stage li { font-size:calc(clamp(20px, 6vw, 46px) * var(--k, 1)); }
+    }
+    body.pm .stage .dots { margin:0 0 clamp(8px, 2vmin, 24px); }
+    body.pm .ctrl { margin:0; gap:6px; height:44px; }
+    .cb { border:0; border-radius:12px; background:var(--card2); height:44px; min-width:44px; padding:0 10px; font-size:17px; font-weight:700; flex:none; }
+    .cb.o { background:var(--o); color:#fff; min-width:60px; }
+    .cb.wide { padding:0 14px; font-size:15px; }
+    body.pm .seek { flex:1; min-width:60px; margin:0; }
+    body.pm #listen-more { margin-top:18px; }
+    /* Bigger quiz text on tablets/TV */
+    @media (min-width: 820px) {
+      .wrap { max-width:980px; }
+      .qtxt { font-size:clamp(22px, 2.6vw, 40px); }
+      .opt { font-size:clamp(17px, 1.9vw, 30px); padding:clamp(14px, 1.6vw, 24px); }
+      .stage.explain h2 { font-size:clamp(22px, 2.6vw, 40px) !important; }
+      .stage.explain li { font-size:clamp(17px, 2vw, 30px) !important; }
+    }
     .build { text-align:center; color:#555; font-size:11px; margin-top:24px; }
   </style>
 </head>
@@ -229,6 +264,7 @@ function go(v) { if (cleanup) { cleanup(); cleanup = null; } if (v.name === "les
 const busy = () => ["lesson", "quiz"].includes(view.name);
 function route() {
   const app = $("#app");
+  document.body.classList.toggle("pm", view.name === "lesson" || view.name === "listen");
   if (view.name === "home") app.innerHTML = home();
   else if (view.name === "area") app.innerHTML = areaView(view.id);
   else if (view.name === "lesson") lessonView(view.id);
@@ -307,6 +343,13 @@ function areaView(id) {
 }
 
 // ---------- Lesson player ("video") ----------
+// Shrink the slide text just enough so it never overflows the stage (long slides on small screens).
+function fitStage() {
+  const st = $("#stage"); if (!st || !document.body.classList.contains("pm")) return;
+  let k = 1; st.style.setProperty("--k", k);
+  while (st.scrollHeight > st.clientHeight + 2 && k > 0.45) { k -= 0.07; st.style.setProperty("--k", k); }
+}
+addEventListener("resize", () => requestAnimationFrame(fitStage));
 function slideHTML(l, i, kicker) {
   const s = l.slides[i];
   return `<div class="kicker">${esc(kicker)}</div><h2>${esc(s.title)}</h2>
@@ -315,23 +358,22 @@ function slideHTML(l, i, kicker) {
 function lessonView(id) {
   const l = LESSONS.find((x) => x.id === id), a = AREAS.find((x) => x.id === l.area), ret = view.ret, startSlide = view.slide || 0;
   $("#app").innerHTML = `
-    <button class="back" id="lv-back">‹ ${ret ? "Back to the test" : esc(a.title)}</button>
-    <div class="dots">${l.slides.map(() => "<i></i>").join("")}</div>
+    <div class="topline"><button class="back" id="lv-back">‹ ${ret ? "Test" : "Back"}</button><span class="ctx">${a.emoji} ${esc(a.title)} · ${esc(l.title)}</span></div>
     <div class="stage" id="stage"></div>
-    <input type="range" class="seek" id="seek" min="0" max="${l.dur}" step="0.5" value="0">
     <div class="ctrl">
-      <button class="btn" id="lv-prev">⏮</button>
-      <button class="btn o play" id="lv-play">⏸ Pause</button>
-      <button class="btn" id="lv-next">⏭</button>
-      <button class="btn" id="lv-rate">${S.rate}×</button>
-    </div>
-    <div class="row" style="margin-top:10px"><button class="btn w ${ret ? "o" : ""}" id="lv-test">${ret ? "← Back to the test" : "Skip to the test →"}</button></div>
-    ${ret ? `<p class="muted small">Use ⏮ ⏭ to move between slides, or drag the bar to rewind.</p>` : ""}`;
+      <button class="cb" id="lv-prev" aria-label="Previous slide">⏮</button>
+      <button class="cb o" id="lv-play" aria-label="Play or pause">⏸</button>
+      <button class="cb" id="lv-next" aria-label="Next slide">⏭</button>
+      <input type="range" class="seek" id="seek" min="0" max="${l.dur}" step="0.5" value="0">
+      <button class="cb" id="lv-rate">${S.rate}×</button>
+      <button class="cb wide ${ret ? "o" : ""}" id="lv-test">${ret ? "← Back to test" : "Test →"}</button>
+    </div>`;
   let cur = -1;
   const show = (i) => {
     if (i === cur) return; cur = i;
     $("#stage").innerHTML = slideHTML(l, i, `${a.emoji} ${a.title} · ${i + 1}/${l.slides.length}`);
-    document.querySelectorAll(".dots i").forEach((d, k) => d.classList.toggle("on", k <= i));
+    $("#stage").insertAdjacentHTML("afterbegin", `<div class="dots">${l.slides.map((_, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</div>`);
+    fitStage();
   };
   const idx = (t) => { let i = 0; l.cues.forEach((c, k) => { if (t >= c - 0.05) i = k; }); return i; };
   stopListen();
@@ -346,7 +388,7 @@ function lessonView(id) {
   const onEnd = () => { S.lessons[l.id] = S.lessons[l.id] || Date.now(); S.heard[l.id] = 100;
     const nx = LESSONS[LESSONS.indexOf(l) + 1]; if (nx && !ret) S.pos = { lid: nx.id, kind: "lesson", t: 0, at: Date.now(), i: 0 };
     save(); if (!ret) setTimeout(() => go({ name: "quiz", mode: "lesson", id: l.id }), 800); };
-  const onPlay = () => $("#lv-play").textContent = player.paused ? "▶ Play" : "⏸ Pause";
+  const onPlay = () => $("#lv-play").textContent = player.paused ? "▶" : "⏸";
   player.addEventListener("timeupdate", onTime); player.addEventListener("ended", onEnd);
   player.addEventListener("play", onPlay); player.addEventListener("pause", onPlay);
   cleanup = () => { player.removeEventListener("timeupdate", onTime); player.removeEventListener("ended", onEnd);
@@ -518,7 +560,7 @@ player.addEventListener("timeupdate", () => {
   if (Date.now() - lastSave > 10000) { lastSave = Date.now(); save(true); }
   if (view.name === "listen") paintListenSlide();
 });
-["play", "pause"].forEach((e) => player.addEventListener(e, () => { updateMini(); const b = $("#ls-play"); if (b) b.textContent = player.paused ? "▶ Play" : "⏸ Pause"; }));
+["play", "pause"].forEach((e) => player.addEventListener(e, () => { updateMini(); const b = $("#ls-play"); if (b) b.textContent = player.paused ? "▶" : "⏸"; }));
 function updateMini() {
   const m = $("#mini");
   if (!listening || view.name === "listen") { m.style.display = "none"; return; }
@@ -548,21 +590,18 @@ function listenView() {
   const a = AREAS.find((x) => x.id === it.l.area);
   setTimeout(paintListenSlide, 0);
   return `
-    <button class="back" data-go='${G({ name: "home" })}'>‹ Home</button>
-    <div class="lbl"><span>${a.emoji} ${esc(a.title)}</span><span>Track ${S.pos.i + 1}/${LIST.length}</span></div>
-    <div class="stage" id="stage" style="margin-top:8px"></div>
+    <div class="topline"><button class="back" data-go='${G({ name: "home" })}'>‹ Home</button><span class="ctx">${a.emoji} ${esc(a.title)}</span><span class="muted">${S.pos.i + 1}/${LIST.length}</span></div>
+    <div class="stage" id="stage"></div>
     <div class="ctrl">
-      <button class="btn" id="ls-prev">⏮</button>
-      <button class="btn" id="ls-back15">−15s</button>
-      <button class="btn o play" id="ls-play">${player.paused ? "▶ Play" : "⏸ Pause"}</button>
-      <button class="btn" id="ls-fwd15">+15s</button>
-      <button class="btn" id="ls-next">⏭</button>
+      <button class="cb" id="ls-prev" aria-label="Previous track">⏮</button>
+      <button class="cb" id="ls-back15">−15</button>
+      <button class="cb o" id="ls-play" aria-label="Play or pause">${player.paused ? "▶" : "⏸"}</button>
+      <button class="cb" id="ls-fwd15">+15</button>
+      <button class="cb" id="ls-next" aria-label="Next track">⏭</button>
+      <button class="cb" id="ls-rate">${S.rate}×</button>
+      <button class="cb wide" id="ls-quiz">${S.quiz ? "✓ Quiz" : "Quiz off"}</button>
     </div>
-    <div class="row" style="margin-top:8px">
-      <button class="btn" id="ls-rate">Speed ${S.rate}×</button>
-      <button class="btn" id="ls-quiz">${S.quiz ? "✓ Spoken quick checks" : "Spoken quick checks off"}</button>
-    </div>
-    <p class="muted small">Keeps playing with the screen locked or in other apps. Use the lock-screen controls to pause or skip. Lessons you finish here count as watched; do the tests to raise your readiness.</p>
+    <div id="listen-more"></div><p class="muted small">Keeps playing with the screen locked or in other apps. Use the lock-screen controls to pause or skip. Lessons you finish here count as watched; do the tests to raise your readiness.</p>
     <h3>Jump to</h3>
     ${AREAS.map((ar) => `<div class="card"><b>${ar.emoji} ${esc(ar.title)}</b>${ar.lessons.map((l) => {
       const k = LESSONS.findIndex((x) => x.id === l.id);
@@ -583,10 +622,10 @@ function paintListenSlide() {
     const revealAt = (it.l.quizCues[i + 1] || it.l.quizDur) - (q.whyDur || 6) - 1;
     const reveal = t >= Math.max(it.l.quizCues[i] + 3, revealAt - 1);
     key = it.l.id + "q" + i + reveal;
-    html = `<div class="kicker">Quick check · ${esc(it.l.title)} · ${i + 1}/${it.l.questions.length}</div><h2 style="font-size:23px">${esc(q.q)}</h2>
-      ${reveal ? `<ul><li>${esc(q.options[q.answer])}</li><li class="muted" style="font-size:15px">${esc(q.why)}</li></ul>` : `<p class="muted">Think of your answer…</p>`}`;
+    html = `<div class="kicker">Quick check · ${esc(it.l.title)} · ${i + 1}/${it.l.questions.length}</div><h2 class="qq">${esc(q.q)}</h2>
+      ${reveal ? `<ul><li>${esc(q.options[q.answer])}</li><li class="muted" style="font-size:.8em">${esc(q.why)}</li></ul>` : `<p class="muted">Think of your answer…</p>`}`;
   }
-  if (key !== paintedKey || !st.innerHTML) { paintedKey = key; st.innerHTML = html; }
+  if (key !== paintedKey || !st.innerHTML) { paintedKey = key; st.innerHTML = html; fitStage(); }
 }
 document.addEventListener("click", (e) => {
   const id = e.target.id;
@@ -595,7 +634,7 @@ document.addEventListener("click", (e) => {
   else if (id === "ls-prev") playItem(Math.max(0, S.pos.i - 1));
   else if (id === "ls-back15") player.currentTime = Math.max(0, player.currentTime - 15);
   else if (id === "ls-fwd15") player.currentTime += 15;
-  else if (id === "ls-rate") { cycleRate(); e.target.textContent = `Speed ${S.rate}×`; }
+  else if (id === "ls-rate") { cycleRate(); e.target.textContent = `${S.rate}×`; }
   else if (id === "ls-quiz") {
     const cur = LIST[S.pos.i]; S.quiz = !S.quiz; save(false); buildList();
     const ni = LIST.findIndex((x) => x.li === cur.li && x.kind === cur.kind);
