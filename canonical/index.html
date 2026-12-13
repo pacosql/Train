@@ -110,13 +110,15 @@ const player = $("#player");
 let DATA, AREAS = [], LESSONS = [], QS = {}, QAREA = {};
 
 // ---------- State (localStorage + Supabase) ----------
-const KEY = "canonical-state-v1";
+const KEY = "canonical-state-v2"; // v1 held test data from the build; ignored and removed
+localStorage.removeItem("canonical-state-v1");
+const EPOCH = 2;
 const INTERVALS = [0, 10, 60, 360, 1440, 4320]; // minutes per Leitner box
 const MASTERY = [0, 0.2, 0.45, 0.7, 0.9, 1];
 let S = load();
 function load() {
-  try { return Object.assign({ q: {}, lessons: {}, pos: { i: 0, t: 0 }, rate: 1, quiz: true, updated: 0 }, JSON.parse(localStorage.getItem(KEY) || "{}")); }
-  catch { return { q: {}, lessons: {}, pos: { i: 0, t: 0 }, rate: 1, quiz: true, updated: 0 }; }
+  try { return Object.assign({ q: {}, lessons: {}, pos: { i: 0, t: 0 }, rate: 1, quiz: true, updated: 0, epoch: EPOCH }, JSON.parse(localStorage.getItem(KEY) || "{}")); }
+  catch { return { q: {}, lessons: {}, pos: { i: 0, t: 0 }, rate: 1, quiz: true, updated: 0, epoch: EPOCH }; }
 }
 let saveT;
 function save(remote = true) {
@@ -142,6 +144,7 @@ async function pullState() {
     const rows = await r.json();
     if (!rows.length) return pushState();
     const R = rows[0].state || {};
+    if (R.epoch !== EPOCH) return pushState(); // old state from before the reset: overwrite it
     // Merge: per question keep the most recent; lessons: union.
     for (const [id, v] of Object.entries(R.q || {})) if (!S.q[id] || (v.last || 0) > (S.q[id].last || 0)) S.q[id] = v;
     for (const [id, v] of Object.entries(R.lessons || {})) if (!S.lessons[id] || (v || 0) > (S.lessons[id] || 0)) S.lessons[id] = v;

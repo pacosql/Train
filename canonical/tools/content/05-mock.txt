@@ -1,0 +1,235 @@
+@area mock | Mock interview: model answers | 🎤
+
+@lesson Opening: who you are and how you work
+= "Tell me about your technical background."
+* Databases, data platforms, search, observability
+* Not an infrastructure engineer: studied the Canonical stack
+* Job: find and qualify, frame the business case, bring in the engineer
+Ahmed asks: tell me about your technical background. A model answer, in short spoken sentences. "I am a computer engineer, and I have spent over twenty years in data technology. My strong areas are databases, data platforms, search and observability. I am not an infrastructure engineer, but I have studied the Canonical stack for this process. In a partner role, I see my job as understanding enough to find and qualify the opportunity inside the GSI, frame the business case, and then bring in someone like you to design and validate it."
+
+= "Why does that work in a partner role?"
+* Trained GSIs and MSPs as a Microsoft flagship partner
+* Ran the Amazon OpenSearch Service partner programme
+* Partner programmes from both sides
+If he asks why that background works for this job: "I have worked on both sides of partnerships. At Lucient we were a Microsoft partner, used to train other partners, including GSIs and managed service providers, and I travelled to Australia and India to do it. At AWS I ran the partner programme for Amazon OpenSearch Service, with GSIs, ISVs, channel partners and MSPs. So I know what a partner needs from a vendor to build a practice."
+
+= "How would you work with me?"
+* I find and qualify opportunities, prepare account context
+* You lead design and validation
+* I protect your time; I follow up commercially
+Ahmed asks: how would you work with me? "I find and qualify opportunities inside the GSI, understand the business problem and prepare the account context before bringing you in. You lead the technical design and validation. I protect your time: no meeting without a real opportunity and the right people on the partner side. Afterwards I follow up on the commercial side, so your work becomes revenue."
+
+= "Have you used any of this yourself?"
+* Tell the truth, with specifics
+* Lab done: describe exactly what you installed
+* Lab not done: studied it, setting it up, offer data hands-on
+"Have you used any of this yourself?" Only you know the true answer, so prepare both versions. If you did the lab: "Yes, I installed LXD, launched a container and a virtual machine, and" then say exactly what you did and what surprised you. If you did not: "Not in production. I have studied it in depth and I am setting up a lab. Where I am hands-on is the data side: databases, OpenSearch and observability." Never claim something you did not do.
+
+@q Ahmed asks about your technical background. What should your answer include?
++ Your real strengths in data, honesty that you are not an infrastructure engineer, and the division of labour with him
+- A claim that you have deep OpenStack operations experience
+- Only your sales numbers
+- A long chronological story of every job
+! Answer first: data, search and observability. Be honest about infrastructure. Then frame your role as finding and qualifying, with him designing and validating.
+
+@q Which experience shows you understand what partners need?
++ Training other partners as a Microsoft flagship partner, and running the OpenSearch partner programme at AWS
+- Your MBA alone
+- Writing two books
+- Living in Spain
+! You worked on both sides: as a partner that trained other partners, and as the vendor running a partner programme at AWS.
+
+@q What must you never do in "Have you used any of this yourself?"
++ Claim hands-on work you did not do
+- Mention your data experience
+- Say you are setting up a lab
+- Give specifics of what you installed
+! Tell the truth with specifics. If you did the lab, describe it exactly; if not, say so and offer your data hands-on experience.
+
+@lesson Core concepts, spoken answers
+= "Explain the difference between a VM and a container."
+* Answer first, then one example, then stop
+"A virtual machine virtualizes the hardware. It has its own operating system and its own kernel. A container virtualizes the operating system: it shares the host kernel and only packages the application and its libraries. So containers are lighter and start in seconds, and VMs isolate more strongly. For example, if you need Windows on a Linux host, you need a VM. In practice they are used together: containers often run inside VMs." Then stop.
+
+= "What is Kubernetes and why does a customer need it?"
+* Runs and manages containers across many servers
+* Desired state: restarts, scales, rolls out updates
+* Needed with many services and teams
+"Kubernetes runs and manages containers across many servers. You declare the state you want, for example three copies of this service, and Kubernetes keeps it that way: it restarts what fails, scales, and rolls out updates. A customer needs it when they have many services and many teams, and want one standard platform across their data centre and the clouds."
+
+= "Is OpenStack a hypervisor?"
+* No: a cloud management platform
+* Uses KVM underneath
+"No. OpenStack is a cloud management platform. It gives teams self-service virtual machines, networks and storage, like a public cloud in your own data centre. The hypervisor underneath is KVM. Nova handles compute, Neutron networking, Cinder block storage, and Keystone identity."
+
+= "Is Kubernetes a replacement for VMware?"
+* Not directly
+* VMware runs VMs; Kubernetes runs containers
+* A VMware exit usually needs both
+"Not directly. VMware runs virtual machines and Kubernetes runs containers. A customer leaving VMware usually needs both: a VM platform, like OpenStack or MicroCloud, for the existing workloads, and Kubernetes for the applications they decide to modernise."
+
+@q What is the best structure for "Explain VM versus container"?
++ Direct definition, one example such as Windows on Linux, then stop
+- A history of virtualization since the 1960s
+- Only the example, no definition
+- Say it is a detail for the field engineer
+! Canonical culture: answer first, one example, then stop. This is a basic question you must own.
+
+@q In your Kubernetes answer, what is the key idea?
++ Desired state: you declare what you want and Kubernetes keeps it that way
+- Kubernetes replaces Linux
+- Kubernetes is a hypervisor
+- Kubernetes is only for public clouds
+! Desired state gives self-healing, scaling and rolling updates.
+
+@q How do you answer "Is Kubernetes a replacement for VMware?"
++ Not directly: VMs versus containers, and a VMware exit usually needs both
+- Yes, completely
+- No, Kubernetes cannot run anything VMware runs
+- Only with OpenShift
+! VMware runs VMs and Kubernetes runs containers. The exit usually needs a VM platform plus Kubernetes.
+
+@lesson Products, spoken answers
+= "What does Ubuntu Pro add to Ubuntu?"
+* 10 years ESM for Main and Universe, 15 with Legacy
+* Livepatch, FIPS, CIS and STIG via USG, Landscape
+* Optional support; per machine
+"Ubuntu Pro is a subscription on the same Ubuntu. It extends security maintenance to ten years, for Main and Universe, more than twenty-five thousand packages, and fifteen years with the Legacy add-on. It adds Livepatch, FIPS-validated crypto, CIS and STIG hardening through the Ubuntu Security Guide, and Landscape. Support is optional on top. And it is priced per machine, with unlimited VMs on a physical host."
+
+= "What is Ceph and why use it?"
+* Software-defined storage on commodity servers
+* Block, object, file
+* Resilient through replication, lower cost
+"Ceph is open source software-defined storage that runs on ordinary servers. It offers block storage for VMs and databases, S3-compatible object storage, and file storage. It replicates data, so a failed disk or server loses nothing. Customers use it to lower storage cost and avoid lock-in. It is the most common storage under OpenStack, and it is used more and more for AI data." Remember: Ahmed is a storage expert. Keep it accurate and short.
+
+= "What is MAAS?" and "What is Juju?"
+* MAAS: cloud-like provisioning for bare metal, through an API
+* Juju: operations framework; a charm packages how to run an app
+"MAAS, Metal as a Service, gives cloud-like provisioning for physical servers through an API. It discovers, tests, installs and decommissions machines, using network boot and the server's management controller. It is usually the first layer of a Canonical private cloud." And: "Juju is Canonical's operations framework. A charm packages the operational knowledge of an application: install, configure, relate to other apps, scale, upgrade and back up. Same idea as a Kubernetes operator."
+
+= "When MicroCloud and when OpenStack?"
+* MicroCloud: 1 to about 50 nodes, branches, edge, few staff
+* OpenStack: hundreds or thousands of servers, multi-tenancy, self-service
+* Validate with a field engineer
+"MicroCloud for small clusters, from one to about fifty nodes: branches, edge sites, a department, or a small to medium VMware estate, when the customer wants a fast install and has few staff. OpenStack for a large private cloud: hundreds or thousands of servers, multi-tenancy and self-service for many teams, like telcos and large enterprises. And I would always validate the final design with a field engineer."
+
+@q What is the strongest close to the MicroCloud versus OpenStack answer?
++ "And I would always validate the final design with a field engineer."
+- "And both are free."
+- "And I can configure either myself."
+- "And OpenStack is always better."
+! It shows judgement and the right division of labour.
+
+@q What should you remember when answering Ceph questions to Ahmed?
++ He is a storage expert: keep it accurate and short, and do not bluff on details
+- Add as many technical details as possible
+- Say Ceph is a Dell product
+- Avoid the topic
+! Ahmed spent years as a storage engineer at Dell and Orange. Accurate and short beats impressive and wrong.
+
+@lesson Scenarios, spoken answers
+= "2,000 VMs, renewal tripled, a GSI involved. What do you propose?"
+* First: questions
+* Then: assessment, target platform, waves, modernisation, support and training
+* Risks and roles
+"First I would ask questions: how many hosts and VMs, which workloads, Windows, databases, vendor-certified apps, modern apps, what storage today, what deadline, and what skills the team has. Then phases. A GSI-led assessment to classify workloads. A target platform: at this size OpenStack with Ceph, MicroCloud for small sites, and external arrays like Dell PowerStore where it makes sense. Migration in waves, least critical first. Modernise some apps onto Kubernetes. Ubuntu Pro and support throughout, and training. The risks are Windows and certified apps, storage migration and skills. The GSI owns the assessment and the migration factory; Canonical provides the platform, support and field engineering."
+
+= "Private AI for a bank?"
+* GPUs, Ubuntu with drivers, Kubernetes with GPU scheduling
+* Kubeflow, MLflow, serving; PostgreSQL, Kafka, OpenSearch for RAG
+* Ubuntu Pro across it
+"Bottom to top: NVIDIA GPUs on servers running Ubuntu with supported drivers. Kubernetes with GPU scheduling. Kubeflow and MLflow for the model lifecycle, plus model serving for inference. A data layer with PostgreSQL, Kafka, and OpenSearch as the vector store for retrieval-augmented generation. Ubuntu Pro across all of it for long-term security maintenance and compliance. And my last role was OpenSearch, so I understand the data side of that architecture."
+
+= "How would you run a partner onboarding workshop?"
+* Business session for sales and practice leads
+* Technical session led by the field engineer, with a lab
+* Agree one or two real opportunities within weeks
+"Two parts. A business session for the partner's sales and practice leads: why Canonical, three plays, pricing and the services margin, and a customer story. Then a technical session led by the field engineer for their architects, with a hands-on lab. And before we leave, we agree one or two real opportunities to work on together in the next few weeks. A workshop without a next opportunity is just a training."
+
+= "Explain Canonical to a GSI salesperson in two minutes."
+* Bottom to top, then one line
+"From the bottom: MAAS turns bare metal into a cloud-like pool. Ubuntu runs everywhere. MicroCloud or OpenStack give VMs and private cloud. Ceph gives storage. Kubernetes runs containers. Data and AI services sit on top. Juju and Landscape operate it all. And Ubuntu Pro gives security, compliance and support across the whole stack, priced per machine. One open source stack from bare metal to AI, one vendor, one subscription."
+
+@q In the 2,000 VM scenario, what do you say first?
++ The questions you would ask
+- The price of Ubuntu Pro
+- That MicroCloud solves it
+- That the GSI should decide everything
+! Discovery first, then phases, risks and roles.
+
+@q How does a workshop end, in your model answer?
++ With one or two real opportunities agreed for the next weeks
+- With a group photo
+- With a discount
+- With an exam
+! "A workshop without a next opportunity is just a training."
+
+@q What is the final sentence of the two-minute pitch?
++ One open source stack from bare metal to AI, one vendor, one subscription
+- Canonical is cheaper than Red Hat
+- Ubuntu is free forever
+- We are a Gartner Leader
+! Close the pitch with one memorable line.
+
+@lesson Linux basics, spoken answers
+= "What is a package manager? apt versus snap?"
+* Installs, updates, removes software and resolves dependencies
+* apt: .deb from the archive; snap: self-contained, auto-updating, confined
+"A package manager installs, updates and removes software and resolves dependencies. On Ubuntu, apt installs deb packages from the Ubuntu archive. Snap is Canonical's format: the app is bundled with its dependencies, updates automatically and runs confined. LXD, MicroCloud and MicroK8s are snaps."
+
+= "How would you check a slow server?"
+* df -h, free -h, top, journalctl, ip a
+"I would check disk with df dash h, memory with free dash h, processes and CPU with top, logs with journalctl, and the network with ip a. And on a Pro machine, pro status to see the subscription and services." Short and correct. Remember mkdir, not md.
+
+= "What is sudo? What is the kernel?"
+* sudo: one command as administrator, logged
+* Kernel: core of the OS, manages CPU, memory, devices, processes
+"sudo runs one command with administrator rights, and it is logged, so you do not work as root all the time. The kernel is the core of the operating system: it manages CPU, memory, devices and processes. Strictly, Linux is the kernel and Ubuntu is a distribution."
+
+@q Which set of commands checks a slow server?
++ df -h, free -h, top, journalctl, ip a
+- md, dir, ipconfig
+- apt remove, snap revert
+- sudo reboot, then wait
+! Disk, memory, processes, logs, network. md, dir and ipconfig are Windows commands.
+
+@q Strictly speaking, which is the distribution?
++ Ubuntu
+- Linux
+- KVM
+- systemd
+! Linux is the kernel; Ubuntu is the distribution.
+
+@lesson Closing: your questions and the last minute
+= Your questions for Ahmed
+* Which joint architectures do partners ask for most?
+* Where do partner deals get stuck technically?
+* What do you need from a partner manager?
+* How are partners using PowerStore with MicroCloud?
+At the end, ask one or two of these. "Which joint architectures do partners ask for most often right now?" "Where do partner deals usually get stuck technically?" "What do you need from a partner manager to be most effective?" "How are partners using the Dell storage support with MicroCloud?" Then listen. His answers tell you what he values.
+
+= Openers you can use
+* PowerStore support for MicroCloud
+* His NVIDIA AI infrastructure certification
+* The Dell and NVIDIA work: ask, don't claim
+Natural openers from his public activity: "I saw the PowerStore support for MicroCloud. For a customer leaving VMware, keeping existing arrays is a big reassurance. How are partners using it?" Or: "Congratulations on the NVIDIA certification. Is AI infrastructure where most partner conversations are going now?" On the Dell and NVIDIA projects, ask what partners are building rather than claiming to know them.
+
+= The rules to remember
+* Answer first, one example, stop
+* "I don't know that detail; I'd check it with the field engineer"
+* No complaints about the process, no criticism of past employers
+Last reminders. Answer first, then one example, then stop. If you do not know a detail, say: I do not know that detail, I would check it with the field engineer. Do not complain about the length of the process and do not criticise previous employers. Use words like build, from scratch, and make it easy for the partner. And show the division of labour with the field engineer as a strength. Good luck, Paco.
+
+@q How should you raise the Dell and NVIDIA projects with Ahmed?
++ Ask what partners are building with them, rather than claiming to know them
+- Explain them in detail as if you worked on them
+- Avoid any mention of Dell
+- Criticise them
+! Ask, do not claim. It shows curiosity without bluffing.
+
+@q Which words fit Canonical's culture and your story?
++ Build, from scratch, make it easy for the partner
+- Synergy, disrupt, ninja
+- Cheap, quick, whatever works
+- Legacy, outdated, slow
+! These words match your OpenSearch programme story and how Canonical likes to hear it.
