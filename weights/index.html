@@ -981,6 +981,12 @@
         `<path d="M128 62V26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>` +
         `<path d="M121 33l7-8 7 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
 
+      // Abducción / aducción de cadera (máquina doble, de frente): sentado,
+      // almohadillas por fuera de las rodillas para abrir (out) o por dentro
+      // para cerrar (in). Las flechas dicen hacia dónde empujas.
+      hipOut: () => hipArt("out"),
+      hipIn: () => hipArt("in"),
+
       // Escaladora: escalera giratoria inclinada, barras laterales y consola.
       stairs: () =>
         floor(10, 230) +
@@ -1022,6 +1028,28 @@
         figure([["M110 84L114 44", 14], ["M114 50L104 72L114 88", 8], ["M110 86L94 108L84 128"], ["M110 86L126 106L130 128"]], [116, 30]) +
         moving("M40 130H190", 4),
     };
+    function hipArt(mode) {
+      const out = mode === "out";
+      const kL = out ? 98 : 82, kR = out ? 142 : 158; // rodillas
+      const pL = out ? kL - 13 : kL + 7, pR = out ? kR + 7 : kR - 13; // almohadillas
+      // Flecha horizontal de x hacia x + dir·18, a la altura de las rodillas.
+      const arrow = (x, dir) => {
+        const tip = x + dir * 18, back = tip - dir * 7;
+        return `<path d="M${x} 114H${tip}M${back} 107L${tip} 114L${back} 121" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+      };
+      return floor(20, 220) +
+        `<rect x="104" y="6" width="32" height="18" rx="4" fill="${C.shroud}" stroke="${C.shroudEdge}" stroke-width="1.6"/>` +
+        tube("M120 24V30", 6) + tube("M120 110V150", 7) + tube("M92 150h56", 6, C.deep) +
+        tube("M92 100V90M148 100V90", 5) +
+        pad(102, 30, 36, 68, 8) + pad(90, 98, 60, 13, 6) +
+        figure([["M120 100V58", 15], ["M112 64L98 92", 8], ["M128 64L142 92", 8],
+          [`M113 106L${kL} 116`], [`M${kL} 116L${kL - 2} 146`], [`M127 106L${kR} 116`], [`M${kR} 116L${kR + 2} 146`]], [120, 44]) +
+        `<circle cx="120" cy="128" r="5" fill="${C.deep}" stroke="${C.frame}" stroke-width="2"/>` +
+        moving(`M120 128L${pL + 3} 118`, 5) + moving(`M120 128L${pR + 3} 118`, 5) +
+        `<rect x="${pL}" y="100" width="7" height="28" rx="3.5" fill="currentColor"/>` +
+        `<rect x="${pR}" y="100" width="7" height="28" rx="3.5" fill="currentColor"/>` +
+        (out ? arrow(78, -1) + arrow(162, 1) : arrow(52, 1) + arrow(188, -1));
+    }
     function svgMachine(key) {
       const f = ART[key];
       return f ? `<svg class="machine" viewBox="0 0 240 160" role="img" aria-hidden="true">${f()}</svg>` : "";
@@ -1032,6 +1060,7 @@
       press_pecho: "chestPress", press_pierna_sentado: "legPress", extension_pierna: "legExtension",
       press_banca: "bench", contraccion_pierna: "lunge", estirar_abajo: "pulldown",
       eliptica: "elliptical", bicicleta: "bike", andar: "treadmill", escaladora: "stairs",
+      abduccion_cadera: "hipOut", aduccion_cadera: "hipIn",
     };
     // El icono/ilustración que va en la lista y en la cabecera al entrar:
     // el emoji que haya puesto el usuario manda siempre; si no, la
@@ -1213,6 +1242,8 @@
       bicicleta: { pos: "armchair" },
       andar: { pos: "footprints" },
       escaladora: { pos: "footprints" },
+      abduccion_cadera: { pos: "armchair", motion: "arrow-left-right" },
+      aduccion_cadera: { pos: "armchair", motion: "arrow-left-right" },
       dominadas_asistidas: { pos: "footprints", motion: "arrow-up-down" },
       fondos_asistidos: { pos: "footprints", motion: "arrow-up-down" },
       remo: { pos: "armchair", motion: "arrow-left-right" },

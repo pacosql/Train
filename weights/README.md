@@ -86,7 +86,8 @@ pueden incrustar aquí.
 - **`ART`**: una función por familia de máquina (extensión y prensa de
   pierna, press de pecho, pec-deck, remo con apoyo de pecho, jalón,
   asistida, banco con barra, flexión de cadera en zancada, press
-  de hombros (la ficha "Extensora de Hombros"), elíptica, bici, cinta y escaladora). Varias fichas comparten dibujo cuando son la misma
+  de hombros (la ficha "Extensora de Hombros"), abducción y
+  aducción de cadera (máquina doble, de frente), elíptica, bici, cinta y escaladora). Varias fichas comparten dibujo cuando son la misma
   máquina mecánicamente: Pectoral y Reverse Fly son el mismo pec-deck,
   visto de frente.
 - **Color**: solo va en el color del tipo de movimiento (azul empuje,
@@ -317,7 +318,10 @@ Los compañeros de estación:
 ### Parejas de superserie (`superset`)
 
 La columna `superset` agrupa máquinas distintas que se hacen siempre
-seguidas, como **Pectoral** y **Reverse Fly** (`pecho_espalda`). Se
+seguidas, como **Pectoral** y **Reverse Fly** (`pecho_espalda`) o
+**Abducción** y **Aducción de Caderas** (`cadera`, la máquina doble de
+Life Fitness: misma máquina, pero hacia fuera y hacia dentro se mueve
+distinto peso, así que no se hereda). Se
 comportan como una estación en la lista (van pegadas y, al terminar
 una, la otra sube con la razón "superserie con…") pero **no comparten
 peso**: cada una propone el suyo. En la lista llevan la etiqueta
