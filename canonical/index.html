@@ -221,6 +221,8 @@ function pushState() {
   if (!booted) return;
   for (const [id, v] of Object.entries(S.lessons)) if (v && !sent.lessons[id]) { sent.lessons[id] = v; enqueue("events", { kind: "lesson", ref: id, value: 1 }); }
   for (const [id, v] of Object.entries(S.heard || {})) if (v >= (sent.heard[id] || 0) + 10 || (v >= 90 && (sent.heard[id] || 0) < 90)) { sent.heard[id] = v; enqueue("events", { kind: "heard", ref: id, value: v }); }
+  if (S.gym && S.gym.id && (S.gym.at || 0) > (sent.gymAt || 0) + 1000) { sent.gymAt = S.gym.at; enqueue("events", { kind: "gym", ref: S.gym.id, value: Math.round(S.gym.t) }); }
+  for (const id of Object.keys(S.gymDone || {})) if (!(sent.gymDone || (sent.gymDone = {}))[id]) { sent.gymDone[id] = 1; enqueue("events", { kind: "gymdone", ref: id, value: 1 }); }
   if (S.pos.lid && (S.pos.at || 0) > sent.posAt + 1000) { sent.posAt = S.pos.at; enqueue("events", { kind: "pos", ref: S.pos.lid, value: Math.round(S.pos.t), data: { kind: S.pos.kind } }); }
 }
 function logAnswer(qid, correct, chosen, mode) { enqueue("answers", { qid, area: QAREA[qid], correct, chosen, mode }); }
@@ -245,14 +247,17 @@ async function pullState() {
     const A = [...answers, ...pending.filter((x) => x._t === "answers")].sort((x, y) => Date.parse(x.created_at) - Date.parse(y.created_at));
     const E = [...events, ...pending.filter((x) => x._t === "events")].sort((x, y) => Date.parse(x.created_at) - Date.parse(y.created_at));
     const q = {}; A.forEach((a) => QS[a.qid] && replayAnswer(q, a));
-    const lessons = {}, heard = {}; let pos = null;
+    const lessons = {}, heard = {}, gymDone = {}; let pos = null, gymPos = null;
     for (const e of E) {
       if (e.kind === "lesson") lessons[e.ref] = lessons[e.ref] || Date.parse(e.created_at);
       else if (e.kind === "heard") heard[e.ref] = Math.max(heard[e.ref] || 0, e.value);
       else if (e.kind === "pos") pos = e;
+      else if (e.kind === "gym") gymPos = e;
+      else if (e.kind === "gymdone") gymDone[e.ref] = 1;
     }
-    S.q = q; S.lessons = lessons; S.heard = heard;
-    sent = { lessons: { ...lessons }, heard: { ...heard }, posAt: pos ? Date.parse(pos.created_at) : 0 };
+    S.q = q; S.lessons = lessons; S.heard = heard; S.gymDone = gymDone;
+    if (gymPos && !(gymOn && !player.paused)) { S.gym = { id: gymPos.ref, t: gymPos.value, at: Date.parse(gymPos.created_at) }; sent.gymAt = S.gym.at; }
+    sent = { lessons: { ...lessons }, heard: { ...heard }, posAt: pos ? Date.parse(pos.created_at) : 0, gymAt: gymPos ? Date.parse(gymPos.created_at) : 0, gymDone: { ...gymDone } };
     let changed = false;
     if (pos && !(listening && !player.paused)) {
       S.pos = { lid: pos.ref, kind: (pos.data || {}).kind || "lesson", t: pos.value, at: Date.parse(pos.created_at), i: 0 };
@@ -310,7 +315,7 @@ function areaStats(a) {
 // ---------- Router ----------
 let view = { name: "home" };
 let cleanup = null;
-function go(v) { if (cleanup) { cleanup(); cleanup = null; } if (v.name === "lesson" || v.name === "quiz") stopListen(); view = v; route(); updateMini(); scrollTo(0, 0); }
+function go(v) { if (cleanup) { cleanup(); cleanup = null; } if (v.name === "lesson" || v.name === "quiz") { stopListen(); stopGym(); } view = v; route(); updateMini(); scrollTo(0, 0); }
 const busy = () => ["lesson", "quiz"].includes(view.name);
 function route() {
   const app = $("#app");
@@ -320,6 +325,7 @@ function route() {
   else if (view.name === "lesson") lessonView(view.id);
   else if (view.name === "quiz") quizView(view);
   else if (view.name === "listen") app.innerHTML = listenView();
+  else if (view.name === "gym") app.innerHTML = gymView();
   bind();
 }
 function bind() {
@@ -346,6 +352,9 @@ function home() {
     <div class="sub">${lessonsDone}/${LESSONS.length} lessons watched · ${Object.keys(S.q).length}/${Object.keys(QS).length} questions tried · ${hours} h of audio</div>
   </div>
   <div class="row" style="margin-bottom:10px">
+    ${GYM.length ? `<button class="btn o" data-go='${G({ name: "gym" })}' style="background:#2fbf71">🏋️ Gym: audio only (${(GYM.reduce((t, x) => t + x.dur, 0) / 3600).toFixed(1)} h)</button>
+  </div>
+  <div class="row" style="margin-bottom:10px">` : ""}
     <button class="btn o" id="resume">🎧 ${S.pos.lid || S.pos.t > 3 ? "Continue listening" : "Listen to everything"}</button>
   </div>
   ${S.pos.lid ? `<p class="muted small" style="margin:-4px 0 10px">You were at: ${esc((LESSONS.find((l) => l.id === S.pos.lid) || {}).title || "")}${S.pos.kind === "quiz" ? " (quick check)" : ""}, ${Math.floor(S.pos.t / 60)}:${String(Math.floor(S.pos.t % 60)).padStart(2, "0")}</p>` : ""}
@@ -605,6 +614,7 @@ function itemMeta(it) {
   return { title: (it.kind === "quiz" ? "Quick check: " : "") + it.l.title, artist: `${a.emoji} ${a.title}` };
 }
 function startListen(lessonIndex, resume = false) {
+  stopGym();
   if (cleanup) { cleanup(); cleanup = null; }
   buildList();
   let i = resume ? (S.pos.lid ? LIST.findIndex((it) => it.l.id === S.pos.lid && it.kind === S.pos.kind) : Math.min(S.pos.i, LIST.length - 1)) : LIST.findIndex((it) => it.li === lessonIndex);
@@ -621,6 +631,66 @@ function playItem(i, at = 0) {
   updateMini();
   if (view.name === "listen") route();
 }
+// ---------- Gym: audio-only playlist, track after track, keeps going with the screen locked ----------
+let GYM = [], gymOn = false, gymLast = 0;
+const gymIndex = () => Math.max(0, GYM.findIndex((t) => t.id === (S.gym || {}).id));
+const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+function gymPlay(i, at = 0) {
+  if (i >= GYM.length) { gymOn = false; player.pause(); if (view.name === "gym") route(); return; }
+  stopListen(); gymOn = true;
+  const tr = GYM[i];
+  S.gym = { id: tr.id, t: at, at: Date.now() }; save(true);
+  playSrc(tr.src, { title: `${i + 1}. ${tr.title}`, artist: "Canonical Prep · Gym" }, at);
+  if (view.name === "gym") route();
+}
+function stopGym() { if (gymOn) { gymOn = false; player.pause(); } }
+player.addEventListener("ended", () => {
+  if (!gymOn) return;
+  const i = gymIndex(); (S.gymDone = S.gymDone || {})[GYM[i].id] = 1; save(true);
+  gymPlay(i + 1);
+});
+player.addEventListener("timeupdate", () => {
+  if (!gymOn) return;
+  S.gym.t = player.currentTime; S.gym.at = Date.now();
+  if (Date.now() - gymLast > 15000) { gymLast = Date.now(); save(true); }
+  const el = $("#gym-time"); if (el) el.textContent = `${fmt(player.currentTime)} / ${fmt(GYM[gymIndex()].dur)}`;
+});
+player.addEventListener("pause", () => { if (gymOn) save(true); });
+["play", "pause"].forEach((e) => player.addEventListener(e, () => { const b = $("#gym-play"); if (b) b.textContent = player.paused || !gymOn ? "▶" : "⏸"; }));
+function gymView() {
+  const i = gymIndex(), tr = GYM[i], resumeAt = S.gym && S.gym.id === tr.id ? S.gym.t : 0;
+  const left = GYM.slice(i).reduce((t, x) => t + x.dur, 0) - resumeAt;
+  return `
+    <div class="topline"><button class="back" data-go='${G({ name: "home" })}'>‹ Home</button><span class="ctx">🏋️ Gym · audio only</span><span class="muted">${Math.round(left / 60)} min left</span></div>
+    <div class="card" style="margin-top:8px;text-align:center;padding:22px 16px">
+      <div class="muted small">Track ${i + 1} of ${GYM.length}</div>
+      <div style="font-size:22px;font-weight:700;margin:6px 0 2px">${esc(tr.title)}</div>
+      <div class="muted small">${esc(tr.sub || "")}</div>
+      <div class="muted" id="gym-time" style="margin:10px 0">${fmt(gymOn ? player.currentTime : resumeAt)} / ${fmt(tr.dur)}</div>
+      <div class="row" style="align-items:center">
+        <button class="btn" id="gym-prev">⏮</button><button class="btn" id="gym-b15">−15</button>
+        <button class="btn o" id="gym-play" style="flex:1.6;font-size:26px">${gymOn && !player.paused ? "⏸" : "▶"}</button>
+        <button class="btn" id="gym-f15">+15</button><button class="btn" id="gym-next">⏭</button>
+      </div>
+      <button class="btn w" id="gym-rate" style="margin-top:8px">Speed ${S.rate}×</button>
+    </div>
+    <p class="muted small">Press play and put the phone away: the tracks play one after another with the screen locked. If something stops, come back here and press play: it continues where you left off, on any device.</p>
+    ${GYM.map((t, k) => `<div class="card lesson" style="${k === i ? "outline:2px solid var(--o)" : ""}">
+      <div class="n ${(S.gymDone || {})[t.id] ? "done" : ""}">${(S.gymDone || {})[t.id] ? "✓" : k + 1}</div>
+      <div class="t">${esc(t.title)}<div class="muted small">${Math.round(t.dur / 60)} min · ${esc(t.sub || "")}</div></div>
+      <button class="pill ${k === i ? "o" : ""}" data-gym="${k}">▶</button></div>`).join("")}`;
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest && e.target.closest("button"); if (!t) return;
+  if (t.dataset.gym) return gymPlay(+t.dataset.gym);
+  const i = gymIndex();
+  if (t.id === "gym-play") { if (gymOn) player.paused ? player.play() : player.pause(); else gymPlay(i, S.gym && S.gym.id === GYM[i].id && S.gym.t > 3 ? S.gym.t - 2 : 0); }
+  else if (t.id === "gym-next") gymPlay(i + 1);
+  else if (t.id === "gym-prev") gymPlay(Math.max(0, i - 1));
+  else if (t.id === "gym-b15") player.currentTime = Math.max(0, player.currentTime - 15);
+  else if (t.id === "gym-f15") player.currentTime += 15;
+  else if (t.id === "gym-rate") { cycleRate(); t.textContent = `Speed ${S.rate}×`; }
+});
 function stopListen() { listening = false; player.pause(); $("#mini").style.display = "none"; }
 player.addEventListener("ended", () => {
   if (!listening) return;
@@ -655,8 +725,8 @@ if ("mediaSession" in navigator) {
   const ms = navigator.mediaSession;
   ms.setActionHandler("play", () => player.play());
   ms.setActionHandler("pause", () => player.pause());
-  ms.setActionHandler("nexttrack", () => listening && playItem(S.pos.i + 1));
-  ms.setActionHandler("previoustrack", () => listening && playItem(Math.max(0, S.pos.i - 1)));
+  ms.setActionHandler("nexttrack", () => gymOn ? gymPlay(gymIndex() + 1) : listening && playItem(S.pos.i + 1));
+  ms.setActionHandler("previoustrack", () => gymOn ? gymPlay(Math.max(0, gymIndex() - 1)) : listening && playItem(Math.max(0, S.pos.i - 1)));
   try { ms.setActionHandler("seekforward", () => player.currentTime += 15); ms.setActionHandler("seekbackward", () => player.currentTime -= 15); } catch {}
   try { ms.setActionHandler("seekto", (d) => player.currentTime = d.seekTime); } catch {}
 }
@@ -723,6 +793,7 @@ document.addEventListener("click", (e) => {
 // ---------- Boot ----------
 (async function boot() {
   DATA = await (await fetch("content.json", { cache: "no-cache" })).json();
+  try { GYM = (await (await fetch("gym.json", { cache: "no-cache" })).json()).tracks || []; } catch { GYM = []; }
   AREAS = DATA.areas;
   (DATA.glossary || []).forEach(([t, d]) => GL[t] = d);
   const terms = Object.keys(GL).sort((a, b) => b.length - a.length).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
