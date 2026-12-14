@@ -49,6 +49,24 @@ self.addEventListener("fetch", (event) => {
   // Nunca cachear Supabase ni scripts de terceros: datos siempre frescos.
   if (!isShell(request)) return;
 
+  // The page itself and the content lists: network first (always the latest version when online),
+  // cache only as an offline fallback. Everything else: stale-while-revalidate.
+  const path = new URL(request.url).pathname;
+  if (request.mode === "navigate" || /\/(index\.html)?$/.test(path) || /\/(content|gym)\.json$/.test(path)) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        try {
+          const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
+          const res = await fetch(request, { cache: "no-store", signal: ctl.signal }); clearTimeout(t);
+          if (res && res.ok) { cache.put(request, res.clone()); return res; }
+          throw new Error("bad");
+        } catch {
+          return (await cache.match(request, { ignoreSearch: true })) || new Response("Offline", { status: 503 });
+        }
+      })
+    );
+    return;
+  }
   event.respondWith(
     caches.open(CACHE_NAME).then(async (cache) => {
       const cached = await cache.match(request, { ignoreSearch: true });

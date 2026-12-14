@@ -344,7 +344,7 @@ function home() {
   const hours = (LESSONS.reduce((t, l) => t + l.dur + l.quizDur, 0) / 3600).toFixed(1);
   const days = Math.max(0, Math.ceil((new Date("2026-12-15T09:00:00+01:00") - Date.now()) / 86400000));
   return `
-  <header><h1><i></i>Canonical Prep <span class="muted small" style="font-weight:400">v__BUILD_ID__</span></h1><span class="muted small">${days ? `Interview in ${days} day${days > 1 ? "s" : ""}` : "Interview day"}</span></header>
+  <header><h1><i></i>Canonical Prep <span class="muted small" style="font-weight:400">v__BUILD_ID__</span> <button class="fsz" id="hard-refresh" title="Load the latest version">⟳</button></h1><span class="muted small">${days ? `Interview in ${days} day${days > 1 ? "s" : ""}` : "Interview day"}</span></header>
   <div class="hero">
     <div class="sub">Overall readiness</div>
     <div class="big">${overall}%</div>
@@ -790,6 +790,30 @@ document.addEventListener("click", (e) => {
   }
 });
 
+// When the app comes back to the screen, check whether a newer version is published and switch to it.
+async function checkVersion() {
+  try {
+    const html = await (await fetch("index.html?v=" + Date.now(), { cache: "no-store" })).text();
+    const m = html.match(/name="build-id" content="([^"]+)"/), mine = document.querySelector('meta[name="build-id"]').content;
+    if (m && m[1] !== mine && !m[1].includes("BUILD")) {
+      if (!busy() && player.paused) location.reload();
+      else if (!$("#newver")) document.body.insertAdjacentHTML("beforeend", `<button id="newver" class="btn o" style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:60" onclick="location.reload()">New version available · tap to update</button>`);
+    }
+  } catch {}
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkVersion(); });
+setTimeout(checkVersion, 3000);
+// ⟳ button: drop this app's service worker and caches, then reload the latest version from the network.
+document.addEventListener("click", async (e) => {
+  if (!e.target.closest || !e.target.closest("#hard-refresh")) return;
+  e.target.textContent = "…";
+  try {
+    const regs = await navigator.serviceWorker?.getRegistrations?.() || [];
+    await Promise.all(regs.filter((r) => r.scope.includes("/canonical/")).map((r) => r.unregister()));
+    const keys = await caches.keys(); await Promise.all(keys.filter((k) => k.startsWith("canonical-")).map((k) => caches.delete(k)));
+  } catch {}
+  location.replace(location.pathname + "?r=" + Date.now());
+});
 // ---------- Boot ----------
 (async function boot() {
   DATA = await (await fetch("content.json", { cache: "no-cache" })).json();
