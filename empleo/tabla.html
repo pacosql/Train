@@ -68,6 +68,8 @@
     .row.marked { background: var(--accent-soft); position: relative; }
     .row.marked::after { content: attr(data-dest); position: absolute; right: 350px; top: 50%; transform: translateY(-50%); font-size: 0.68rem; font-weight: 800;
       color: var(--text); background: var(--bg); border: 1px solid var(--line-strong); border-radius: 6px; padding: 1px 7px; }
+    .ultima { font-size: 0.85rem; color: var(--text-2); margin-right: auto; padding-left: 4px; }
+    .ultima b { color: var(--text); }
     .leyenda { font-size: 0.8rem; color: var(--text-2); margin: 0 0 8px; }
     .row.marked.to-no_gusta { background: var(--bad-soft); }
     .row.marked.to-aplicada { background: var(--good-soft); }
@@ -164,6 +166,7 @@
   <div class="wrap">
     <div class="top">
       <h1>💼 Empleo · tabla rápida</h1>
+      <span class="ultima" id="ultima" title="Última vez que la rutina procesó todo (búsqueda, limpieza, correos, listas y formularios)"></span>
       <button class="icon" id="reload" title="Recargar">↻</button>
     </div>
     <div class="bar">
@@ -619,7 +622,20 @@
       await load();
     });
 
+    // «Procesado por última vez»: la última pasada de la rutina registrada en empleo_rutinas.
+    async function cargarUltima() {
+      const { data } = await client.from(tablePrefix + "rutinas").select("created_at,nota").order("created_at", { ascending: false }).limit(1);
+      const r = (data || [])[0];
+      if (!r) return;
+      const f = new Date(r.created_at), hoy = new Date(), ayer = new Date(Date.now() - 864e5);
+      const dia = f.toDateString() === hoy.toDateString() ? "hoy" : f.toDateString() === ayer.toDateString() ? "ayer"
+        : f.toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" });
+      $("ultima").innerHTML = `🔄 Procesado por última vez: <b>${dia}, ${f.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}</b>`;
+      $("ultima").title = "Última vez que la rutina procesó todo:\n\n" + (r.nota || "").slice(0, 900);
+    }
+
     async function load() {
+      cargarUltima();
       $("reload").textContent = "…";
       const [of, ca, pq] = await Promise.all([
         EmpleoCand.todas((a, b) => client.from(T).select("id,empresa,puesto,ubicacion,modalidad,remoto_claro,sueldo,sueldo_estimado,sueldo_nota,url,enlaces,decision,activa,aplicada_en,encontrado_en,fecha_publicacion,resultado,resultado_en,resultado_nota,url_empresa,url_empresa_estado,url_empresa_nota").order("id").range(a, b)),
