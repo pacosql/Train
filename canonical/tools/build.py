@@ -82,6 +82,33 @@ def words(t):
     return {w for w in re.findall(r"[a-z0-9]+", t.lower()) if w not in STOP and len(w) > 2}
 
 
+def load_glossary():
+    g = []
+    for line in open(os.path.join(HERE, "glossary.txt"), encoding="utf-8"):
+        if line.strip() and not line.startswith("#"):
+            t, d = [x.strip() for x in line.split("|", 1)]
+            g.append((t, d))
+    return g
+
+
+def add_terms(areas):
+    """Jargon used in each question, with a plain definition, for the explanation after a miss."""
+    g = load_glossary()
+    for a in areas:
+        for l in a["lessons"]:
+            for q in l["questions"]:
+                key = q["options"][q["answer"]] + " " + q["why"]
+                every = q["q"] + " " + " ".join(q["options"]) + " " + q["why"]
+                found = []
+                for t, d in g:
+                    flags = 0 if any(c.isupper() for c in t) else re.I
+                    pat = r"(?<![A-Za-z])" + re.escape(t) + r"s?(?![A-Za-z])"
+                    if re.search(pat, every, flags):
+                        found.append((0 if re.search(pat, key, flags) else 1, t, d))
+                found.sort(key=lambda x: x[0])
+                q["terms"] = [[t, d] for _, t, d in found[:5]]
+
+
 def link_slides(areas):
     """For each question, the slide of its lesson that explains it best (word overlap)."""
     for a in areas:
@@ -158,7 +185,8 @@ async def build_audio(areas):
             for q in l["questions"]:
                 jobs[("q", q["id"])] = one(spoken(q["q"]), VOICE_QUIZ)
                 jobs[("a", q["id"])] = one(spoken(f"The answer: {q['options'][q['answer']]}. {q['why']}"), VOICE_QUIZ)
-                jobs[("w", q["id"])] = one(spoken(f"The right answer is: {q['options'][q['answer']]}. {q['why']}"), VOICE_QUIZ)
+                terms = " ".join(f"{t}: {d}" for t, d in q.get("terms", []))
+                jobs[("w", q["id"])] = one(spoken(f"The right answer is: {q['options'][q['answer']]}. {q['why']}" + (f" Key terms. {terms}" if terms else "")), VOICE_QUIZ)
     jobs[("intro",)] = one("Quick check. Try to answer each question before you hear the answer.", VOICE_QUIZ)
     keys = list(jobs)
     res = await asyncio.gather(*jobs.values())
@@ -194,12 +222,13 @@ async def build_audio(areas):
 def main():
     areas = parse()
     link_slides(areas)
+    add_terms(areas)
     if "--no-audio" not in sys.argv:
         asyncio.run(build_audio(areas))
     nq = sum(len(l["questions"]) for a in areas for l in a["lessons"])
     nl = sum(len(a["lessons"]) for a in areas)
     with open(os.path.join(APP, "content.json"), "w", encoding="utf-8") as f:
-        json.dump({"areas": areas}, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump({"areas": areas, "glossary": [[t, d] for t, d in load_glossary() if any(c.isupper() for c in t)]}, f, ensure_ascii=False, separators=(",", ":"))
     print(f"{len(areas)} areas, {nl} lessons, {nq} questions")
 
 

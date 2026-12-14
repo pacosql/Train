@@ -78,6 +78,15 @@
     .opt { display:block; width:100%; text-align:left; border:2px solid var(--line); background:var(--card); border-radius:14px; padding:14px; margin-bottom:9px; font-size:16px; }
     .opt.ok { border-color:var(--ok); background:#173d2a; }
     .opt.bad { border-color:var(--bad); background:#3d1719; }
+    abbr.gl { text-decoration:underline dotted; text-decoration-color:var(--o); text-underline-offset:.18em; text-decoration-thickness:2px; cursor:help; }
+    #glpop { position:fixed; inset:auto 0 0 0; z-index:50; display:none; padding:12px 12px calc(12px + env(safe-area-inset-bottom)); }
+    #glpop.on { display:block; }
+    #glpop .in { max-width:640px; margin:0 auto; background:#2d2d35; border:1px solid var(--o); border-radius:16px; padding:14px 16px; box-shadow:0 10px 40px #000a; }
+    #glpop b { color:var(--o); font-size:18px; }
+    #glpop p { margin:6px 0 8px; font-size:17px; line-height:1.45; }
+    .terms { margin-top:16px; padding-top:12px; border-top:1px solid #4a2a2d; }
+    .terms p { margin:6px 0; font-size:16px; line-height:1.5; color:#e4e4e8; }
+    @media (min-width: 820px) { .terms p { font-size:clamp(16px, 1.7vw, 26px); } }
     .tag { display:inline-block; font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--mute); }
     /* Mini player */
     #mini { position:fixed; left:0; right:0; bottom:0; background:#121216ee; backdrop-filter:blur(10px); border-top:1px solid var(--line);
@@ -148,6 +157,24 @@ const CFG = window.CANONICAL_CONFIG;
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const player = $("#player");
+// Glossary: every acronym/term in the content becomes tappable (and hoverable) to show what it means.
+let GL = {}, GLRE = null;
+function gl(text) {
+  const h = esc(text);
+  if (!GLRE) return h;
+  return h.replace(GLRE, (m, t) => `<abbr class="gl" data-t="${esc(t)}" title="${esc(GL[t])}">${m}</abbr>`);
+}
+function showTerm(t) {
+  let pop = $("#glpop");
+  if (!pop) { pop = document.createElement("div"); pop.id = "glpop"; document.body.appendChild(pop); pop.onclick = () => pop.classList.remove("on"); }
+  pop.innerHTML = `<div class="in"><b>${esc(t)}</b><p>${esc(GL[t])}</p><span class="muted small">Tap to close</span></div>`;
+  pop.classList.add("on");
+}
+document.addEventListener("click", (e) => {
+  const g = e.target.closest && e.target.closest(".gl");
+  if (!g) return;
+  e.preventDefault(); e.stopPropagation(); showTerm(g.dataset.t);
+}, true);
 let DATA, AREAS = [], LESSONS = [], QS = {}, QAREA = {};
 
 // ---------- State ----------
@@ -394,8 +421,8 @@ function fitStage() {
 addEventListener("resize", () => requestAnimationFrame(fitStage));
 function slideHTML(l, i, kicker) {
   const s = l.slides[i];
-  return `<div class="kicker">${esc(kicker)}</div><h2>${esc(s.title)}</h2>
-    <ul>${s.bullets.map((b, k) => `<li style="animation-delay:${0.3 + k * 0.6}s">${esc(b)}</li>`).join("")}</ul>`;
+  return `<div class="kicker">${esc(kicker)}</div><h2>${gl(s.title)}</h2>
+    <ul>${s.bullets.map((b, k) => `<li style="animation-delay:${0.3 + k * 0.6}s">${gl(b)}</li>`).join("")}</ul>`;
 }
 function lessonView(id) {
   const l = LESSONS.find((x) => x.id === id), a = AREAS.find((x) => x.id === l.area), ret = view.ret, startSlide = view.slide || 0;
@@ -469,8 +496,8 @@ function quizView(v) {
     <div class="lbl"><span>${label}${v.retry.has(qid) ? " · second chance" : ""}</span><span>${v.i + 1}/${v.queue.length}</span></div>
     ${bar(v.i / v.queue.length * 100)}
     <div style="margin-top:14px"><span class="tag">${a.emoji} ${esc(a.title)}</span></div>
-    <div class="qtxt">${esc(q.q)}</div>
-    <div id="opts">${order.map((k) => `<button class="opt" data-k="${k}">${esc(q.options[k])}</button>`).join("")}</div>
+    <div class="qtxt">${gl(q.q)}</div>
+    <div id="opts">${order.map((k) => `<button class="opt" data-k="${k}">${gl(q.options[k])}</button>`).join("")}</div>
     <div id="after"></div>`;
   bind();
   let answered = false;
@@ -494,13 +521,16 @@ function explain(v, q, a) {
   $("#after").innerHTML = `
     <div class="stage explain" style="min-height:0;margin-top:6px">
       <div class="kicker">Let's fix this · ${a.emoji} ${esc(a.title)}</div>
-      <h2 style="font-size:22px">✓ ${esc(q.options[q.answer])}</h2>
-      <ul><li style="font-size:17px;animation-delay:.4s">${esc(q.why)}</li></ul>
+      <h2 style="font-size:22px">✓ ${gl(q.options[q.answer])}</h2>
+      <ul><li style="font-size:17px;animation-delay:.4s">${gl(q.why)}</li></ul>
+      ${(q.terms || []).length ? `<div class="terms"><div class="kicker" style="color:var(--o)">Key terms</div>${q.terms.map(([t, d]) => `<p><b>${esc(t)}</b>: ${gl(d)}</p>`).join("")}</div>` : ""}
+      ${(() => { const sl = LESSONS.find((x) => x.id === q.lesson).slides[q.slide || 0];
+        return `<div class="terms"><div class="kicker" style="color:var(--o)">From the lesson · ${esc(sl.title)}</div><p>${gl(sl.say)}</p></div>`; })()}
     </div>
     <div class="row" style="margin-top:10px"><button class="btn" id="ex-replay">🔊 Replay</button><button class="btn o" id="ex-next">Next →</button></div>
     <button class="btn w" id="ex-lesson" style="margin-top:8px">🎧 Hear it in the lesson: “${esc(LESSONS.find((x) => x.id === q.lesson).slides[q.slide || 0].title)}”</button>`;
   $("#after").scrollIntoView({ behavior: "smooth", block: "start" });
-  const onEnd = () => setTimeout(next, 1200);
+  const onEnd = () => {}; // no auto-advance: there is more context to read, tap Next when ready
   let done = false;
   const next = () => { if (done) return; done = true; player.removeEventListener("ended", onEnd); player.pause(); v.i++; route(); };
   player.addEventListener("ended", onEnd);
@@ -669,8 +699,8 @@ function paintListenSlide() {
     const revealAt = (it.l.quizCues[i + 1] || it.l.quizDur) - (q.whyDur || 6) - 1;
     const reveal = t >= Math.max(it.l.quizCues[i] + 3, revealAt - 1);
     key = it.l.id + "q" + i + reveal;
-    html = `<div class="kicker">Quick check · ${esc(it.l.title)} · ${i + 1}/${it.l.questions.length}</div><h2 class="qq ${reveal ? "small" : ""}">${esc(q.q)}</h2>
-      ${reveal ? `<ul><li style="color:var(--ok);font-weight:700">✓ ${esc(q.options[q.answer])}</li><li style="color:#d6d6dc">${esc(q.why)}</li></ul>` : `<ul><li class="muted">Think of your answer…</li></ul>`}`;
+    html = `<div class="kicker">Quick check · ${esc(it.l.title)} · ${i + 1}/${it.l.questions.length}</div><h2 class="qq ${reveal ? "small" : ""}">${gl(q.q)}</h2>
+      ${reveal ? `<ul><li style="color:var(--ok);font-weight:700">✓ ${gl(q.options[q.answer])}</li><li style="color:#d6d6dc">${gl(q.why)}</li></ul>` : `<ul><li class="muted">Think of your answer…</li></ul>`}`;
   }
   if (key !== paintedKey || !st.innerHTML) { paintedKey = key; st.innerHTML = html; fitStage(); }
 }
@@ -694,6 +724,9 @@ document.addEventListener("click", (e) => {
 (async function boot() {
   DATA = await (await fetch("content.json", { cache: "no-cache" })).json();
   AREAS = DATA.areas;
+  (DATA.glossary || []).forEach(([t, d]) => GL[t] = d);
+  const terms = Object.keys(GL).sort((a, b) => b.length - a.length).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  if (terms.length) GLRE = new RegExp(`(?<![A-Za-z])(${terms.join("|")})s?(?![A-Za-z])`, "g");
   AREAS.forEach((a) => a.lessons.forEach((l) => { l.area = a.id; LESSONS.push(l); l.questions.forEach((q) => { q.lesson = l.id; QS[q.id] = q; QAREA[q.id] = a.id; }); }));
   applyFs();
   booted = true;

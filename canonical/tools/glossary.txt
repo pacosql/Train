@@ -1,0 +1,92 @@
+# TERM | plain-English definition (shown and spoken when a missed question mentions the term)
+PXE | Preboot Execution Environment: a server starts from its network card and downloads an installer from the network, instead of booting from a local disk.
+BMC | Baseboard Management Controller: a small separate computer inside a server that lets you power it on and off, and see its console, remotely, even when the main system is off.
+IPMI | Intelligent Platform Management Interface: the older standard protocol to talk to a server's BMC.
+Redfish | The modern, web-API based standard to talk to a server's BMC; the successor of IPMI.
+MAAS | Metal as a Service: Canonical's tool that turns physical servers into a cloud-like pool you provision through an API.
+LXD | Canonical's tool to run system containers and virtual machines with the same commands.
+KVM | Kernel-based Virtual Machine: the hypervisor built into the Linux kernel.
+ESXi | VMware's bare-metal hypervisor.
+vCenter | VMware's central management console for ESXi hosts and their VMs.
+vSAN | VMware's software-defined storage, built from the disks inside the ESXi hosts.
+NSX | VMware's software-defined networking product.
+VCF | VMware Cloud Foundation: Broadcom's bundle of vSphere, vSAN, NSX and management.
+vSphere | VMware's core virtualization product: the ESXi hypervisor plus vCenter.
+LTS | Long Term Support: an Ubuntu release published every two years in April, supported for years.
+ESM | Expanded Security Maintenance: security patches beyond the free period, included in Ubuntu Pro.
+Main | The Ubuntu repository of about 2,300 core packages maintained by Canonical.
+Universe | The large community Ubuntu repository, more than 25,000 packages, covered for security only with Ubuntu Pro.
+Livepatch | Applies critical Linux kernel security fixes while the machine runs, without a reboot.
+FIPS | A US government standard for validated cryptography, required by governments and regulated industries.
+CIS | Center for Internet Security: publishes hardening benchmarks, checklists of secure settings.
+STIG | Security Technical Implementation Guide: the US Defense (DISA) hardening standard.
+DISA | Defense Information Systems Agency: the US agency that publishes the STIG standards.
+USG | Ubuntu Security Guide: the Ubuntu Pro tool that hardens and audits a machine against CIS or DISA STIG.
+Landscape | Canonical's tool to manage, patch and audit thousands of Ubuntu machines from one place.
+Juju | Canonical's operations framework that deploys and runs applications packaged as charms.
+charm | A Juju package that contains the operational knowledge to install, configure, relate, scale and upgrade an application.
+snap | Canonical's package format: an app bundled with its dependencies, auto-updating and confined.
+apt | Ubuntu's classic package manager, which installs .deb packages from the archive.
+sudo | Runs one command with administrator (root) rights, and logs it.
+kernel | The core of the operating system that manages CPU, memory, devices and processes.
+hypervisor | Software that creates and runs virtual machines.
+CNCF | Cloud Native Computing Foundation: the body that hosts Kubernetes and certifies conformant distributions.
+pod | The smallest unit in Kubernetes: one or more containers sharing a network address.
+Helm | A package manager for Kubernetes; a Helm chart installs an application with all its manifests.
+operator | Software that automates running an application on Kubernetes, like backups, upgrades and failover.
+OCI | Open Container Initiative: the standard format for container images, the Docker kind.
+MicroK8s | Canonical's lightweight Kubernetes, installed as a snap, for developers, small clusters and edge.
+OpenShift | Red Hat's opinionated, premium-priced platform built on Kubernetes.
+MicroCloud | Canonical's small private cloud: LXD plus MicroCeph plus MicroOVN, from one to about fifty nodes.
+MicroCeph | A small, snap-installed version of Ceph storage, used in MicroCloud.
+MicroOVN | A small, snap-installed version of OVN networking, used in MicroCloud.
+OpenStack | Open source software to build a private cloud with self-service VMs, networks and storage; it uses KVM underneath.
+Sunbeam | Canonical's upstream OpenStack project that runs OpenStack services as containers on Kubernetes, managed by Juju.
+Nova | OpenStack compute: creates and schedules virtual machines.
+Neutron | OpenStack networking: virtual networks, routers, IPs and security groups.
+Cinder | OpenStack block storage: virtual disks for VMs.
+Swift | OpenStack object storage.
+Glance | OpenStack image service: stores the images VMs boot from.
+Keystone | OpenStack identity: users, projects and permissions.
+Horizon | OpenStack's web dashboard.
+Octavia | OpenStack load balancing.
+Ceph | Open source software-defined storage on ordinary servers, offering block, object and file storage.
+S3 | Amazon's object storage API, now the common standard for object storage.
+NFS | Network File System: the classic protocol for shared file systems.
+PowerStore | Dell's storage array family; MicroCloud supports it as external storage.
+quorum | The majority of nodes a cluster needs to agree on its state; with three nodes, two still form a majority.
+OVN | Open Virtual Network: defines virtual networks, routers and security groups in software.
+Open vSwitch | A virtual network switch that runs on each host.
+SDN | Software-defined networking: networks, routers and firewalls created in software.
+Terraform | An infrastructure-as-code tool that declares infrastructure in files.
+Ansible | An automation tool that configures machines from files called playbooks.
+Prometheus | Open source metrics monitoring.
+Grafana | Open source dashboards for metrics and logs.
+Loki | Open source log aggregation from Grafana Labs.
+CUDA | NVIDIA's programming platform for GPUs.
+MIG | Multi-Instance GPU: splits one NVIDIA GPU into several isolated slices.
+GPU | Graphics Processing Unit: the chip that runs AI training and inference.
+Kubeflow | Open source machine learning platform on Kubernetes: pipelines, training and serving.
+MLflow | Open source tool to track machine learning experiments and models.
+RAG | Retrieval-augmented generation: the model answers using relevant documents retrieved from your own data.
+vector store | A database that stores embeddings, numbers that represent meaning, to find similar content.
+inference | Using a trained model to answer requests, continuously, in production.
+GSI | Global System Integrator: a large consulting and outsourcing firm like Accenture, Capgemini or TCS.
+ISV | Independent Software Vendor: a company that sells its own software product.
+MSP | Managed Service Provider: a company that operates IT for customers.
+IHV | Independent Hardware Vendor: a hardware maker, like Dell, HPE or Lenovo.
+OEM | Original Equipment Manufacturer: a company that builds hardware other companies sell or embed.
+CEO | Chief Executive Officer.
+Broadcom | The chip and software company that bought VMware in November 2023.
+Nutanix | A hyperconverged infrastructure vendor with its own hypervisor, AHV.
+Proxmox | An open source virtualization platform based on KVM.
+Hyper-V | Microsoft's hypervisor.
+NVIDIA | The leading GPU maker for AI.
+API | Application Programming Interface: a way for software to request actions from another system, instead of a person clicking.
+VM | Virtual machine: a complete computer simulated in software, with its own operating system and kernel.
+CPU | Central Processing Unit: the main processor of a computer.
+AI | Artificial intelligence.
+TB | Terabyte: about one thousand gigabytes.
+IoT | Internet of Things: connected devices such as sensors, cameras and machines.
+EMEA | Europe, the Middle East and Africa.
+USD | US dollars.
