@@ -282,7 +282,7 @@
     if (!k && !pack) {                                   // otro portal: solo si la pestaña se abrió desde la app
       const r = await bg({ type: "packTab" });
       if (!r.oferta_id) return;
-      pack = r.pack && r.pack.oferta_id ? r.pack : { oferta_id: r.oferta_id, estado: "sin", respuestas: [] };
+      pack = r.pack && r.pack.oferta_id ? r.pack : { oferta_id: r.oferta_id === "manual" ? null : r.oferta_id, estado: "sin", respuestas: [] };
     }
     if (pack && pack.oferta_id) { try { sessionStorage.setItem("empleoAutofill", pack.oferta_id); } catch {} }
     if (!manual && (pack || recordada())) vigilarEnvio();
@@ -313,5 +313,7 @@
       setInterval(() => { const n = cuenta(); if (n !== antes && !enviado) { antes = n; setTimeout(() => ejecutar(true), 800); } }, 3000);
     }
   }
+  // El icono de la extensión pide rellenar otra vez (p. ej. tras aceptar cookies o pulsar «Apply»).
+  window.__empleoRellenar = () => ejecutar(true);
   ejecutar(false);
 })();

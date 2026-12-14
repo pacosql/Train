@@ -3,7 +3,20 @@ const SB = "https://dzlhsdpgyxnjwudmrnul.supabase.co/rest/v1/";
 const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6bGhzZHBneXhuand1ZG1ybnVsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk0MzEzMjgsImV4cCI6MjEwNTAwNzMyOH0.B572twWEEJjnNr1SZDrUCHBG9VgIEo9RXyZXyszjhrM";
 const H = { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" };
 
-chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
+// Icono: en una página web rellena el formulario que tengas abierto (cualquier portal); en otra cosa abre «Mis datos».
+chrome.action.onClicked.addListener(async (tab) => {
+  if (!tab || !/^https?:/.test(tab.url || "") || /pacosql\.github\.io\/Train\/empleo/.test(tab.url)) return chrome.runtime.openOptionsPage();
+  const k = "t" + tab.id, ya = (await chrome.storage.session.get(k))[k];
+  if (!ya) await chrome.storage.session.set({ [k]: "manual" });
+  // Si ya está cargado en la página, rellena otra vez; si no, se carga (y rellena al cargar).
+  let ya2 = false;
+  try { const r = await chrome.scripting.executeScript({ target: { tabId: tab.id, allFrames: true }, func: () => { if (window.__empleoRellenar) { window.__empleoRellenar(); return true; } return false; } }); ya2 = r.some((x) => x.result); } catch (e) {}
+  if (!ya2) try { await chrome.scripting.executeScript({ target: { tabId: tab.id, allFrames: true }, files: ["content.js"] }); } catch (e) {}
+});
+chrome.contextMenus && chrome.runtime.onInstalled.addListener(() => {
+  try { chrome.contextMenus.create({ id: "datos", title: "Mis datos y CV", contexts: ["action"] }); } catch (e) {}
+});
+chrome.contextMenus && chrome.contextMenus.onClicked.addListener((i) => { if (i.menuItemId === "datos") chrome.runtime.openOptionsPage(); });
 chrome.runtime.onInstalled.addListener((d) => { if (d.reason === "install") chrome.runtime.openOptionsPage(); });
 
 chrome.runtime.onMessage.addListener((msg, _s, reply) => {
@@ -33,6 +46,7 @@ chrome.runtime.onMessage.addListener((msg, _s, reply) => {
       } else if (msg.type === "packTab") {
         const id = _s.tab && (await chrome.storage.session.get("t" + _s.tab.id))["t" + _s.tab.id];
         if (!id) return reply({ ok: true, pack: null });
+        if (id === "manual") return reply({ ok: true, oferta_id: "manual", pack: null });
         const r = await fetch(SB + "empleo_paquetes?select=oferta_id,estado,respuestas,preguntas,cv,nota&oferta_id=eq." + encodeURIComponent(id), { headers: H });
         const d = await r.json();
         reply({ ok: true, oferta_id: id, pack: d[0] || null });

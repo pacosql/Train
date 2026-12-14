@@ -1,15 +1,15 @@
 {
   "manifest_version": 3,
   "name": "Empleo Autofill",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Rellena los formularios de candidatura (Greenhouse, Ashby, Lever y, abriéndolas desde la app, cualquier otro portal) con tus datos y con las respuestas preparadas en la app Empleo. Nunca envía: tú revisas y pulsas Submit.",
-  "permissions": ["storage", "scripting"],
+  "permissions": ["storage", "scripting", "contextMenus"],
   "host_permissions": [
     "<all_urls>"
   ],
   "background": { "service_worker": "bg.js" },
   "options_ui": { "page": "options.html", "open_in_tab": true },
-  "action": { "default_title": "Empleo Autofill: tus datos y tu CV" },
+  "action": { "default_title": "Empleo Autofill: pulsa para rellenar este formulario (botón derecho → Mis datos y CV)" },
   "content_scripts": [
     {
       "matches": [
