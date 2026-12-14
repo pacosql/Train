@@ -282,6 +282,38 @@
     .next-seg button.menos.selected { color: var(--stop); border-color: rgba(255, 107, 74, 0.45); background: rgba(255, 107, 74, 0.12); }
     .next-hint { font-size: 0.8rem; color: var(--text-2); margin-top: 6px; }
 
+    /* ---------- vista de cuadraditos (estilo Windows Phone) ---------- */
+    .tiles-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 4px 0 12px; }
+    .tiles-head h2 { margin: 0; }
+    .tiles-head .tiles-time { font-family: var(--display); font-weight: 800; font-size: 1.1rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+    .tiles-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .mtile {
+      position: relative; aspect-ratio: 1 / 1; border: none; border-radius: 4px; margin: 0; padding: 12px;
+      display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; text-align: left;
+      font-family: var(--body); text-transform: none; letter-spacing: 0; cursor: pointer; overflow: hidden;
+      color: #fff; background: #2b3138; transition: transform 0.08s ease;
+    }
+    .mtile:active { transform: scale(0.97); }
+    .mtile .mt-art { position: absolute; top: 26px; left: 10px; right: 10px; height: 34%; display: flex; justify-content: center; opacity: 0.95; }
+    .mtile .mt-art svg { height: 100%; width: auto; max-width: 100%; }
+    .mtile .mt-name {
+      font-weight: 700; font-size: 0.95rem; line-height: 1.15; max-width: 100%;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .mtile .mt-sub { font-size: 0.8rem; font-weight: 600; opacity: 0.9; margin-top: 3px; font-variant-numeric: tabular-nums; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mtile .mt-badge { position: absolute; top: 7px; left: 12px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; }
+    .mtile.done .mt-badge { left: auto; right: 12px; font-size: 0.9rem; }
+    .mtile.add { background: #1f6fd1; justify-content: center; align-items: center; text-align: center; }
+    .mtile.add .mt-plus { font-size: 3.6rem; font-weight: 300; line-height: 1; }
+    .mtile.add .mt-name { margin-top: 6px; }
+    .mtile.active { background: #f2c230; color: #1b1606; }
+    .mtile.active .mt-art { color: #6b4e00; }
+    .mtile.done { background: #2f9e5b; }
+    .mtile.done .mt-art { color: #0f4a28; }
+    .mtile.finish { background: #3a4048; justify-content: center; align-items: center; text-align: center; }
+    .tiles-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-2); margin: 12px 0 4px; }
+    .tiles-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+
     /* ---------- formularios ---------- */
     .row { display: flex; gap: 10px; align-items: stretch; }
     .row input { flex: 1; width: auto; }
@@ -480,6 +512,7 @@
       </div>
 
       <button id="btn-browse-catalog" class="secondary">📋 Máquinas y pesos</button>
+      <button id="btn-open-tiles" class="secondary">🟦 Vista de cuadraditos</button>
 
       <div id="history-card" hidden style="margin-top:20px;">
         <div class="group-header">Últimos entrenamientos</div>
@@ -648,8 +681,21 @@
       <button id="btn-back-cardio" class="ghost">← Ver lista de ejercicios</button>
     </section>
 
+    <!-- CUADRADITOS: el centro del entrenamiento en la vista estilo Windows Phone -->
+    <section id="screen-tiles" hidden>
+      <div class="tiles-head"><h2 id="tiles-title">Hoy</h2><span class="tiles-time" id="tiles-time"></span></div>
+      <div class="tiles-grid" id="tiles-grid"></div>
+      <div class="tiles-legend">
+        <span><i style="background:#f2c230"></i>En marcha</span>
+        <span><i style="background:#2f9e5b"></i>Hecho hoy</span>
+        <span><i style="background:#1f6fd1"></i>Añadir</span>
+      </div>
+      <button id="btn-tiles-classic" class="ghost">Volver a la vista clásica</button>
+    </section>
+
     <!-- PICK -->
     <section id="screen-pick" hidden>
+      <button id="btn-pick-back-tiles" class="ghost" style="padding-left:0;" hidden>← Volver a los cuadraditos</button>
       <h2>¿Qué toca ahora?</h2>
       <p class="sub">Evito el músculo que acabas de trabajar, alterno empuje y tirón y priorizo lo que llevas más tiempo sin hacer. Cada uno te dice por qué está ahí — tú eliges lo que tengas libre.</p>
       <div id="exercise-list"></div>
@@ -1269,10 +1315,10 @@
     }
 
     const el = (id) => document.getElementById(id);
-    const screens = ["home", "session-detail", "catalog-list", "catalog-detail", "setup", "cardio-pick", "cardio", "pick", "exercise", "add-exercise", "summary"];
+    const screens = ["home", "session-detail", "catalog-list", "catalog-detail", "setup", "cardio-pick", "cardio", "pick", "exercise", "add-exercise", "summary", "tiles"];
     // Solo estas cuentan como "dónde retomar": navegar al catálogo nunca debe
     // pisar el punto de retorno de un entrenamiento en marcha.
-    const WORKOUT_SCREENS = new Set(["setup", "cardio-pick", "cardio", "pick", "exercise", "add-exercise"]);
+    const WORKOUT_SCREENS = new Set(["setup", "cardio-pick", "cardio", "pick", "exercise", "add-exercise", "tiles"]);
 
     let client = null;
     let catalog = [];
@@ -1371,6 +1417,7 @@
     }
 
     function showScreen(name) {
+      syncBackLabels();
       for (const s of screens) el(`screen-${s}`).hidden = s !== name;
       state.screen = name;
       if (WORKOUT_SCREENS.has(name)) state.lastActiveScreen = name;
@@ -1445,6 +1492,10 @@
         box.textContent = startedAt ? formatElapsed(startedAt) : "Sin empezar";
         box.classList.toggle("idle", !startedAt);
         document.querySelectorAll("#ex-superset .ss-time").forEach((t) => { t.textContent = formatElapsed(t.dataset.started); });
+      }
+      if (state.screen === "tiles") {
+        document.querySelectorAll("#tiles-grid .mt-timer").forEach((t) => { t.textContent = formatElapsed(t.dataset.started); });
+        if (state.sessionId && state.sessionStartedAt) el("tiles-time").textContent = formatElapsed(state.sessionStartedAt);
       }
       if (state.screen === "cardio") {
         const box = el("cardio-elapsed");
@@ -2359,8 +2410,7 @@
       }
       state.cardioStartedAt = null;
       saveState();
-      renderPickScreen();
-      showScreen("pick");
+      goHub();
     }
 
     // ---------- ejercicio ----------
@@ -2378,7 +2428,117 @@
     function abandonInProgressExercise() { leaveCurrentExercise(); }
     function abandonInProgressCardio() { state.cardioStartedAt = null; }
 
-    function goToListWithoutFinishing() { leaveCurrentExercise(); saveState(); renderPickScreen(); showScreen("pick"); }
+    function goToListWithoutFinishing() { leaveCurrentExercise(); saveState(); goHub(); }
+
+    // ---------- vista de cuadraditos ----------
+    // Segunda forma de usar la app, al estilo Windows Phone: el centro del
+    // entrenamiento son cuadrados. "+" abre la lista recomendada de siempre;
+    // lo que está en marcha sale en amarillo y lo hecho hoy en verde. Al
+    // guardar o volver de un ejercicio se regresa aquí en vez de a la lista.
+    // La preferencia es del móvil, no de la sesión.
+    const UI_KEY = "weights_ui_v1";
+    function tilesMode() { try { return localStorage.getItem(UI_KEY) === "tiles"; } catch (e) { return false; } }
+    function setTilesMode(on) { try { localStorage.setItem(UI_KEY, on ? "tiles" : "classic"); } catch (e) {} }
+    // El "centro" al que se vuelve tras un ejercicio: cuadraditos o lista.
+    function goHub() {
+      if (tilesMode()) { renderTiles(); showScreen("tiles"); }
+      else { renderPickScreen(); showScreen("pick"); }
+    }
+    function openTiles() { setTilesMode(true); renderTiles(); showScreen("tiles"); }
+    function closeTiles() {
+      setTilesMode(false);
+      if (state.sessionId) { renderPickScreen(); showScreen("pick"); } else showScreen("home");
+    }
+    // "+": con sesión, a la lista; sin sesión, se crea una al momento (60 min
+    // por defecto) y también a la lista, que ya trae el cardio en su cesta.
+    async function tilesAdd() {
+      if (!state.sessionId) {
+        const btn = el("tile-add");
+        if (btn) btn.disabled = true;
+        const { data, error } = await withRetry(() => client.from(T.sessions).insert({ status: "in_progress" }).select().single());
+        if (btn) btn.disabled = false;
+        if (error) { showError("No se pudo crear la sesión: " + friendlyError(error)); return; }
+        showError("");
+        const outbox = state.outbox;
+        state = freshState();
+        state.outbox = outbox;
+        state.sessionId = data.id;
+        state.sessionStartedAt = data.started_at;
+        state.plannedDuration = 60;
+        state.cardioMinutesSuggested = suggestCardioMinutes(60);
+        saveState();
+        enqueue({ kind: "updateSession", sessionId: data.id, patch: { planned_duration_min: 60, cardio_minutes_planned: state.cardioMinutesSuggested } });
+      }
+      renderPickScreen();
+      showScreen("pick");
+    }
+    function tileHtml(cls, art, name, sub, badge, attrs) {
+      return `<button type="button" class="mtile ${cls}" ${attrs || ""}>` +
+        (art ? `<div class="mt-art">${art}</div>` : "") +
+        (badge ? `<span class="mt-badge">${badge}</span>` : "") +
+        `<div class="mt-name">${name}</div>` + (sub ? `<div class="mt-sub">${sub}</div>` : "") + `</button>`;
+    }
+    function renderTiles() {
+      const grid = el("tiles-grid");
+      const parts = [];
+      // En marcha: superserie de fuerza y el cardio que esté corriendo.
+      const running = startedIds().map((id) => catalog.find((e) => e.id === id)).filter(Boolean);
+      for (const ex of running) {
+        const a = state.active[ex.id];
+        parts.push(tileHtml("active", machineArtHtml(ex), ex.name,
+          `<span class="mt-timer" data-started="${a.startedAt}">${formatElapsed(a.startedAt)}</span> · ${fmtNum(parseFloat(a.weight) || 0)} kg`,
+          "En marcha", `data-act="ex" data-id="${ex.id}"`));
+      }
+      const cardioEx = state.cardioStartedAt ? catalog.find((e) => e.id === state.cardioExerciseId) : null;
+      if (cardioEx) {
+        parts.push(tileHtml("active", machineArtHtml(cardioEx), cardioEx.name,
+          `<span class="mt-timer" data-started="${state.cardioStartedAt}">${formatElapsed(state.cardioStartedAt)}</span>`,
+          "En marcha", `data-act="cardio" data-id="${cardioEx.id}"`));
+      }
+      parts.push(`<button type="button" class="mtile add" id="tile-add"><div class="mt-plus">+</div>` +
+        `<div class="mt-name">${state.sessionId ? (running.length || cardioEx ? "Añadir otro" : "Empezar ejercicio") : "Empezar entreno"}</div></button>`);
+      // Hechos hoy (en esta sesión o en otra de hoy), del más reciente al más antiguo.
+      const done = catalog.filter((ex) => didToday(ex) && !running.includes(ex))
+        .sort((a, b) => new Date((historyByExercise[b.id] || {}).completed_at || 0) - new Date((historyByExercise[a.id] || {}).completed_at || 0));
+      for (const ex of done) {
+        const h = historyByExercise[ex.id] || {};
+        const pts = seriesByExercise[ex.id] || [];
+        const lastPt = pts[pts.length - 1];
+        const sub = ex.movement_type === "cardio"
+          ? (lastPt && lastPt.minutes != null ? `${fmtNum(lastPt.minutes)} min` : "Hecho")
+          : (h.weight_used != null ? `${fmtNum(h.weight_used)} kg${h.next_time && h.next_time !== "igual" ? " " + (FB_SHORT[h.next_time] || "").split(" ")[0] : ""}` : "Hecho");
+        parts.push(tileHtml("done", machineArtHtml(ex), ex.name, sub, "✓", `data-act="done" data-id="${ex.id}"`));
+      }
+      if (state.sessionId) parts.push(`<button type="button" class="mtile finish" id="tile-finish"><div class="mt-name">Terminar<br>entreno</div></button>`);
+      grid.innerHTML = parts.join("");
+
+      el("tiles-title").textContent = state.sessionId ? "Entreno de hoy" : "Hoy";
+      el("tiles-time").textContent = state.sessionStartedAt && state.sessionId ? formatElapsed(state.sessionStartedAt) : "";
+      el("tile-add").addEventListener("click", tilesAdd);
+      if (el("tile-finish")) el("tile-finish").addEventListener("click", () => {
+        if (startedIds().length && !confirm("Tienes ejercicios en marcha sin guardar. ¿Terminar igualmente?")) return;
+        finishSession();
+      });
+      grid.querySelectorAll(".mtile[data-act]").forEach((b) => b.addEventListener("click", () => {
+        const ex = catalog.find((e) => e.id === Number(b.dataset.id));
+        if (!ex) return;
+        if (b.dataset.act === "cardio") startCardioFromList(ex, { resume: true });
+        else if (ex.movement_type === "cardio") {
+          if (!state.sessionId) return;
+          startCardioFromList(ex);
+        } else {
+          if (!state.sessionId) return; // sin sesión, lo verde es solo informativo
+          startExercise(ex);
+        }
+      }));
+    }
+    // Textos de "volver" según la vista.
+    function syncBackLabels() {
+      const t = tilesMode();
+      el("btn-back-exercise").textContent = t ? "← Volver a los cuadraditos" : "← Ver lista de ejercicios";
+      el("btn-back-cardio").textContent = t ? "← Volver a los cuadraditos" : "← Ver lista de ejercicios";
+      el("btn-pick-back-tiles").hidden = !t;
+    }
 
     function renderWeightDisplay() {
       const c = cur();
@@ -2550,8 +2710,7 @@
       delete state.active[exercise.id];
       state.currentExerciseId = null;
       saveState();
-      renderPickScreen();
-      showScreen("pick");
+      goHub();
     }
 
     // ---------- sesión ----------
@@ -2613,6 +2772,9 @@
       if (target === "exercise" && state.currentExerciseId && state.active[state.currentExerciseId]) {
         const ex = catalog.find((e) => e.id === state.currentExerciseId);
         if (ex) startExercise(ex, { resume: true }); else showScreen("pick");
+      } else if (target === "tiles") {
+        renderTiles();
+        showScreen("tiles");
       } else if (target === "cardio") {
         const cardioEx = catalog.find((e) => e.id === state.cardioExerciseId);
         el("cardio-title").innerHTML = cardioEx ? cardioTitle(cardioEx) : "Cardio";
@@ -2797,6 +2959,7 @@
       if (state.screen === "home") renderHome();
       else if (state.screen === "pick") renderPickScreen();
       else if (state.screen === "catalog-list") renderCatalogList();
+      else if (state.screen === "tiles") renderTiles();
     }
 
     // ---------- bandeja de salida (escrituras en segundo plano) ----------
@@ -2981,7 +3144,13 @@
         b.addEventListener("click", () => setNextTime(b.dataset.next)));
 
       el("btn-finish-session").addEventListener("click", finishSession);
-      el("btn-new-session").addEventListener("click", () => { clearState(); showScreen("home"); });
+      el("btn-new-session").addEventListener("click", () => {
+        clearState();
+        if (tilesMode()) { renderTiles(); showScreen("tiles"); } else showScreen("home");
+      });
+      el("btn-open-tiles").addEventListener("click", openTiles);
+      el("btn-tiles-classic").addEventListener("click", closeTiles);
+      el("btn-pick-back-tiles").addEventListener("click", () => { renderTiles(); showScreen("tiles"); });
     }
 
     async function init() {
@@ -3013,7 +3182,9 @@
       setInterval(flushOutbox, 20000);
       window.addEventListener("online", flushOutbox);
 
+      if (/[?&]vista=cuadros\b/.test(location.search)) setTilesMode(true);
       if (state.sessionId && state.lastActiveScreen) restoreScreen(state.lastActiveScreen);
+      else if (tilesMode()) { renderTiles(); showScreen("tiles"); }
       else showScreen("home");
       // Si no sabíamos cuándo empezó, se pregunta y se vuelve a mirar.
       hydrateSessionStart().then(sweepStaleSessions);
@@ -3031,7 +3202,7 @@
       // sola; en mitad de un entrenamiento se avisa y se recarga al tocar.
       navigator.serviceWorker.addEventListener("message", (e) => {
         if (!e.data || e.data.type !== "new-version") return;
-        if (state.screen === "home" && !state.sessionId) { location.reload(); return; }
+        if ((state.screen === "home" || state.screen === "tiles") && !state.sessionId) { location.reload(); return; }
         el("update-pill").hidden = false;
       });
       el("update-pill").addEventListener("click", () => location.reload());

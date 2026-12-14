@@ -278,6 +278,26 @@ mapa `{ id: { startedAt, weight } }` con todas las abiertas:
 `currentExerciseStartedAt`/`currentWeightDraft`) a `active`, para no
 perder un ejercicio a medias al actualizar la app.
 
+## Vista de cuadraditos (estilo Windows Phone)
+
+Segunda forma de usar la app, con el mismo motor (sesión, bandeja de
+salida, superseries, recomendaciones y fichas). Se entra con el botón
+"🟦 Vista de cuadraditos" de la portada o con `index.html?vista=cuadros`,
+y la app recuerda la elección en ese móvil (`localStorage`,
+`weights_ui_v1`); "Volver a la vista clásica" la deshace.
+
+- El centro del entrenamiento es una cuadrícula de cuadrados (`renderTiles()`):
+  **amarillo** lo que está en marcha, con cronómetro y peso (varios a la
+  vez si haces superserie, y el cardio); **azul** el "+", y **verde** lo
+  hecho hoy, en esta sesión o en otra del mismo día. Al final, "Terminar
+  entreno".
+- El "+" abre la lista recomendada de siempre. Sin sesión, la crea al
+  momento con 60 minutos por defecto y sin pasar por la elección de
+  duración ni de cardio, que ya sale en la lista.
+- Al guardar un ejercicio o volver de él (`goHub()`), se regresa a los
+  cuadraditos en vez de a la lista. Tocar uno amarillo lo retoma; uno
+  verde lo abre para repetirlo.
+
 ## Sesiones olvidadas
 
 Si te vas del gimnasio sin pulsar "Terminar", la sesión no se queda
