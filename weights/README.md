@@ -86,7 +86,8 @@ pueden incrustar aquí.
 - **`ART`**: una función por familia de máquina (extensión y prensa de
   pierna, press de pecho, pec-deck, remo con apoyo de pecho, jalón,
   asistida, banco con barra, flexión de cadera en zancada, press
-  de hombros (la ficha "Extensora de Hombros"), elíptica, bici, cinta y escaladora). Varias fichas comparten dibujo cuando son la misma
+  de hombros (la ficha "Extensora de Hombros"), abducción y
+  aducción de cadera (máquina doble, de frente), elíptica, bici, cinta y escaladora). Varias fichas comparten dibujo cuando son la misma
   máquina mecánicamente: Pectoral y Reverse Fly son el mismo pec-deck,
   visto de frente.
 - **Color**: solo va en el color del tipo de movimiento (azul empuje,
@@ -277,6 +278,26 @@ mapa `{ id: { startedAt, weight } }` con todas las abiertas:
 `currentExerciseStartedAt`/`currentWeightDraft`) a `active`, para no
 perder un ejercicio a medias al actualizar la app.
 
+## Vista de cuadraditos (estilo Windows Phone)
+
+Segunda forma de usar la app, con el mismo motor (sesión, bandeja de
+salida, superseries, recomendaciones y fichas). Se entra con el botón
+"🟦 Vista de cuadraditos" de la portada o con `index.html?vista=cuadros`,
+y la app recuerda la elección en ese móvil (`localStorage`,
+`weights_ui_v1`); "Volver a la vista clásica" la deshace.
+
+- El centro del entrenamiento es una cuadrícula de cuadrados (`renderTiles()`):
+  **amarillo** lo que está en marcha, con cronómetro y peso (varios a la
+  vez si haces superserie, y el cardio); **azul** el "+", y **verde** lo
+  hecho hoy, en esta sesión o en otra del mismo día. Al final, "Terminar
+  entreno".
+- El "+" abre la lista recomendada de siempre. Sin sesión, la crea al
+  momento con 60 minutos por defecto y sin pasar por la elección de
+  duración ni de cardio, que ya sale en la lista.
+- Al guardar un ejercicio o volver de él (`goHub()`), se regresa a los
+  cuadraditos en vez de a la lista. Tocar uno amarillo lo retoma; uno
+  verde lo abre para repetirlo.
+
 ## Sesiones olvidadas
 
 Si te vas del gimnasio sin pulsar "Terminar", la sesión no se queda
@@ -317,7 +338,10 @@ Los compañeros de estación:
 ### Parejas de superserie (`superset`)
 
 La columna `superset` agrupa máquinas distintas que se hacen siempre
-seguidas, como **Pectoral** y **Reverse Fly** (`pecho_espalda`). Se
+seguidas, como **Pectoral** y **Reverse Fly** (`pecho_espalda`) o
+**Abducción** y **Aducción de Caderas** (`cadera`, la máquina doble de
+Life Fitness: misma máquina, pero hacia fuera y hacia dentro se mueve
+distinto peso, así que no se hereda). Se
 comportan como una estación en la lista (van pegadas y, al terminar
 una, la otra sube con la razón "superserie con…") pero **no comparten
 peso**: cada una propone el suyo. En la lista llevan la etiqueta
