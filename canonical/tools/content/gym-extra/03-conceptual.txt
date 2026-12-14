@@ -1,0 +1,57 @@
+# Concepts 13: Linux and distributions, the big picture
+Q: Why does the choice of Linux distribution matter to an enterprise, if they all use the same kernel?
+Because the kernel is only a small part of what the company runs. The distribution decides which versions of thousands of packages you get, how long they are patched, how often you must upgrade, what certifications exist, which clouds and hardware vendors support it, and who you call when something breaks. Two companies on the same kernel can have very different risk and cost depending on the distribution and its maintenance.
+Q: Why is Ubuntu so common on public clouds and with AI developers?
+Because it is free, widely known, updated on a predictable rhythm, and available everywhere: on every major cloud, on laptops and on servers. Developers learn on it, so they deploy on it. Canonical also works with silicon partners like NVIDIA, so drivers and AI tooling are ready, and in twenty-six oh four CUDA is installable from the Ubuntu archive. When the developers' default becomes the production default, the enterprise needs support and maintenance, and that is Canonical's opportunity.
+Q: What is a package manager, conceptually, and why does it matter for security?
+A package manager installs, updates and removes software and handles dependencies. Conceptually, it is the supply chain of the operating system. If every package comes from a trusted, maintained archive, then one update command can patch thousands of components. That is why long-term maintenance of the archive, Main and Universe, is so valuable: it keeps the whole supply chain patched.
+Q: What is the idea behind snaps?
+A snap bundles an application with what it needs, updates automatically and runs confined, isolated from the rest of the system. The idea is safer and simpler delivery, especially for devices and edge sites where nobody is there to update things by hand. Many Canonical products, like LXD, MicroCloud and MicroK8s, are delivered as snaps, which is why they install in a few commands.
+Q: What is Ubuntu Core, and where does it fit?
+Ubuntu Core is a minimal version of Ubuntu built entirely from snaps, designed for IoT and devices: kiosks, gateways, robots, industrial equipment. Devices in the field need to stay secure for years with automatic, reliable updates. That is a different world from the data centre, and it is one of Canonical's eight partner programmes, IoT devices.
+
+# Concepts 14: data platforms and open source data
+Q: Why do companies run open source databases instead of proprietary ones?
+Cost, flexibility and avoiding lock-in. PostgreSQL, MySQL, MongoDB, Kafka and others are widely used and well understood, and they run anywhere. The challenge is operating them well for years: patching, backups, upgrades, high availability. Canonical offers supported, charmed versions with up to fifteen years of maintenance and managed options, covered by Ubuntu Pro. For a GSI, data platform modernisation is a large practice area.
+Q: What does it mean to run a database "charmed" with Juju?
+It means the database comes with its operations packaged: the charm knows how to deploy it, configure it, connect it to other applications, scale it, upgrade it and back it up. So instead of a team writing their own runbooks, they use tested automation. Conceptually it is like a Kubernetes operator, and Canonical uses the same approach across its data products.
+Q: What happened with Elasticsearch and OpenSearch, and what is the lesson?
+In twenty twenty-one Elastic changed the licensing of Elasticsearch. AWS could no longer offer its customers the new versions, so it created a fork, OpenSearch, and a managed service around it. The lesson: licensing changes in a key technology create demand for alternatives almost overnight, and partners who build a practice early capture that demand. It is the same pattern we see with VMware after Broadcom.
+Q: Why is streaming, like Kafka, important in modern data platforms?
+Because many businesses need to react to events as they happen: payments, sensor readings, clicks, logs. Kafka moves those events reliably between systems in real time. In an AI platform it feeds fresh data into models and into search. It is one of the components Canonical supports in its data portfolio.
+
+# Concepts 15: objections you may hear from partners or customers
+Q: A customer says: "Open source is risky, who do we call when it breaks?" What do you say?
+I agree that unsupported open source is a risk. That is exactly what Canonical removes: security maintenance for ten years or more, compliance features, and support options up to twenty-four seven, for the infrastructure or the full stack including applications. Large organisations already trust it: Canonical states that nine of the top ten US and EU financial institutions use Ubuntu. And the partner provides the local delivery and operations.
+Q: A customer says: "We are a Windows and VMware shop. Why would we look at Canonical?"
+I would not try to replace everything. I would ask what is driving the review: usually the VMware renewal cost, or a new initiative like private AI. Then I would show where Canonical fits: KVM virtualization with MicroCloud or OpenStack, which can also run Windows virtual machines, Kubernetes for new applications, and one subscription per machine. Windows workloads and vendor-certified applications are a risk to assess carefully, so we would start with an assessment and a pilot, not a big bang.
+Q: A partner says: "There is not enough margin for us in a subscription that cheap."
+The subscription is not where the partner's margin comes from. A lower, simpler platform cost makes the business case easier to win, and the partner's revenue is in the services around it: assessment, design, migration, integration, training and operations. A VMware exit or a private AI platform is a large services project. A cheaper platform means more budget left for those services.
+Q: A customer asks: "Is MicroCloud mature enough for production?"
+MicroCloud has an LTS release, it is built on mature components, LXD, Ceph and OVN, and it is supported under Ubuntu Pro. It is designed for small to medium clusters and edge sites. I would qualify the workload and scale, and if it is borderline, I would bring in the field engineer to validate the design before committing.
+Q: A partner says: "Canonical's managed services compete with ours."
+It is a fair concern. Canonical can operate platforms for customers, and that can overlap with a GSI's own managed service. The right answer is to agree it openly, account by account: in many cases the partner operates and Canonical supports, in others Canonical manages a component. What matters is that the partner knows the rules before investing in a deal.
+
+# Concepts 16: explain it to a CIO in thirty seconds
+Practice these as elevator answers. One or two sentences, then stop.
+Q: Explain Canonical in thirty seconds.
+Canonical publishes Ubuntu and offers one open source stack from bare metal to AI: provisioning, virtualization and private cloud, storage, Kubernetes, data and AI, all under one subscription, Ubuntu Pro, priced per machine with unlimited virtual machines per host. One vendor, one subscription, and no licence fee.
+Q: Explain Ubuntu Pro in thirty seconds.
+It is a subscription on the Ubuntu you already run, with no migration. It gives ten years of security patches for the whole open source archive, kernel patching without reboots, certified cryptography and hardening for compliance, and fleet management, with support options on top.
+Q: Explain why a VMware customer should look at Canonical, in thirty seconds.
+Because you can move to an open source virtualization platform, MicroCloud for small estates or OpenStack for large ones, priced per machine with unlimited VMs, no licence fee, and keep options like your existing storage arrays. And the same stack takes you to Kubernetes and private AI later.
+Q: Explain private AI on Canonical in thirty seconds.
+Your GPUs, Ubuntu with supported NVIDIA drivers, Kubernetes to share them, Kubeflow and MLflow for the model lifecycle, and your data in PostgreSQL, Kafka and OpenSearch for retrieval-augmented generation, all maintained for years under one subscription, on infrastructure you control.
+Q: Explain what you would do for Canonical in thirty seconds.
+I would build and grow Canonical's revenue through the global system integrators: find and qualify opportunities inside each GSI, build the practices and plays that make it easy for them to sell and deliver Canonical, and bring in field engineers like you to design and validate, so partners start bringing us deals we did not know about.
+
+# Concepts 17: Kubernetes beyond the basics
+Q: What is the difference between stateless and stateful applications, and why does it matter on Kubernetes?
+A stateless application keeps no data of its own; any copy can answer any request, so Kubernetes can restart or move it freely. A stateful application, like a database, keeps data that must survive restarts. On Kubernetes, stateful applications need persistent volumes and careful operations: backups, upgrades and failover. That is where operators and charms add a lot of value.
+Q: Why does portability matter so much with Kubernetes?
+Because Kubernetes works the same way on public clouds, in the data centre and at the edge. If applications are built for standard Kubernetes, the company can move them or run them in several places without rewriting. That reduces lock-in and gives negotiating power. Staying close to upstream Kubernetes, as Canonical does, protects that portability.
+Q: What does "CNCF-conformant" mean, and why should a customer care?
+The Cloud Native Computing Foundation runs tests that check a Kubernetes distribution behaves like standard Kubernetes. Conformant means applications and tools built for Kubernetes will work on it as expected. For a customer, it is protection against a distribution that drifts into something proprietary.
+Q: Why would a company need long-term support for Kubernetes?
+Upstream Kubernetes moves fast and each version is supported for a short time, so teams are forced into frequent upgrades. Many enterprises, especially in telco, industry and regulated sectors, want to keep a platform stable for years. Canonical Kubernetes offers up to twelve years of support under Ubuntu Pro, which fits those environments.
+That is the end of the conceptual series. You now have the technical basics, the products, the scenarios and the concepts. Rest well before Tuesday.

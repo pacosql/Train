@@ -1,0 +1,51 @@
+# Concepts 9: security, compliance and long-term maintenance
+Q: Why is long-term security maintenance such a big deal for enterprises?
+Because enterprises run systems for many years, much longer than developers expect. A banking application or a factory system can live ten years or more. Every year new vulnerabilities are found in the open source packages they depend on. If nobody is obliged to patch those packages, the company carries the risk alone. Ubuntu Pro gives ten years of security maintenance for both Main and Universe, so the thousands of open source components a company uses keep getting patched.
+Q: What is the conceptual difference between the Main and Universe repositories?
+Main is the core set of about two thousand three hundred packages that Canonical maintains directly, and it gets five years of free security updates in an LTS. Universe is the much larger community repository, more than twenty-five thousand packages: databases, languages, libraries and tools that companies use every day. Without Ubuntu Pro, Universe has no guaranteed security maintenance. That gap is one of the strongest reasons to buy Ubuntu Pro.
+Q: Why does patching without reboots matter?
+Because every reboot of a production system needs a maintenance window, coordination and sometimes downtime. So teams delay patches, and the system stays vulnerable for longer. Livepatch applies critical kernel security fixes while the machine runs. That shortens the time a company is exposed and reduces operational pain.
+Q: What do compliance standards like FIPS, CIS and STIG mean for a customer?
+They are rules that regulators or security teams require. FIPS is a US government standard for validated cryptography, required in government and many regulated industries. CIS publishes benchmarks of secure configuration settings. DISA STIG is the US defense hardening standard. The customer has to configure systems to these standards and prove it in audits. Ubuntu Pro includes FIPS-validated modules, and the Ubuntu Security Guide to apply and audit CIS and STIG profiles, which saves a lot of manual work.
+Q: How would a GSI use Ubuntu Pro in a services offer?
+As the foundation of a compliance and secure-operations offer. The GSI assesses the customer's Ubuntu estate, attaches it to Ubuntu Pro, applies hardening with the Ubuntu Security Guide, manages patching and reporting with Landscape, and then runs it as a managed service. It needs no migration, so it is a fast first project, and it opens the door to the bigger platform conversations later.
+Q: What is the security argument for open source compared with proprietary software?
+Open source code can be inspected by anyone, and large communities find and fix problems. But open source is not automatically secure: someone still has to track vulnerabilities, backport fixes and ship patches reliably for years. That is exactly the gap a vendor like Canonical fills. So the argument is transparency plus accountable maintenance.
+
+# Concepts 10: operations, automation and running things at scale
+Q: What is the difference between deploying software and operating it?
+Deploying is installing it once. Operating is everything after: configuring, connecting it to other systems, scaling, upgrading, backing up, monitoring and recovering from failures, for years. Most of the cost and risk is in operations. That is why Canonical invests in Juju and charms: a charm packages the operational knowledge of an application, so day-two operations become repeatable instead of manual.
+Q: Why does infrastructure as code matter?
+Because infrastructure described in files can be reviewed, versioned and rebuilt identically. Instead of an engineer clicking through consoles and nobody remembering what was changed, Terraform declares the infrastructure, Ansible configures machines, and Juju operates applications. For customers it means fewer surprises; for a GSI it means repeatable delivery across many clients.
+Q: What does it mean to treat bare metal like a cloud?
+It means you request a physical server through an API, the same way you request a virtual machine on a public cloud, and you get it installed and ready automatically. MAAS does that: it discovers servers, tests them, installs the operating system remotely using network boot and the server's management controller, and returns them to the pool when you are done. It removes the manual work that used to make physical servers slow to deliver.
+Q: What is observability, and why do customers need it?
+Observability is the ability to understand what is happening inside a system from its outputs: metrics, logs and traces. Without it, teams discover problems from angry users. With it, they see trends, alerts and the root cause quickly. The common open source tools are Prometheus for metrics, Loki for logs and Grafana for dashboards, which Canonical packages as the Canonical Observability Stack. This is my home ground from many years in monitoring and data.
+Q: What is a managed service, and when does a customer want one?
+A managed service means someone else operates the platform for you, with agreed service levels. Customers want it when they lack the skills or the people to run a complex platform like OpenStack, Kubernetes or Ceph, or when they prefer to focus their team on applications. Canonical offers managed services, priced per physical server, and so do GSIs. Because they can overlap, it has to be agreed account by account.
+
+# Concepts 11: networking and high availability, conceptually
+Q: Why do clouds need software-defined networking?
+Because in a cloud, every team wants its own networks, routers and firewall rules, created in seconds and isolated from others. Reconfiguring physical switches for each request would be impossible. Software-defined networking creates those networks in software, on top of the physical network. At Canonical, OVN and Open vSwitch do this, used by OpenStack Neutron and, in a small form, by MicroCloud.
+Q: What is a security group, conceptually?
+A security group is a set of firewall rules attached to a virtual machine: for example, allow web traffic in and block everything else. In a cloud, these rules are defined in software, follow the machine wherever it runs, and each tenant manages its own.
+Q: What does high availability mean, and what does it cost?
+High availability means a service keeps running when a component fails: a disk, a server, a network link. You get it with redundancy: several copies of data, several nodes, and automatic failover. The cost is more hardware and more complexity. That is why the right level of availability is a business decision: a branch office and a payment system do not need the same design.
+Q: What is the difference between high availability and disaster recovery?
+High availability keeps the service running through local failures, usually inside one site. Disaster recovery is about recovering after a major event that takes down a whole site, like a fire or a regional outage, typically using backups or a second site. Customers need both, and they are designed differently.
+
+# Concepts 12: questions about you and how you think
+These conceptual questions are about your judgement. Keep them short and true.
+Q: You come from data and search, not infrastructure. Why should we trust you with infrastructure partners?
+Because the partner role is about finding, qualifying and framing opportunities, and building practices with partners, which I have done for years. I understand enough of the stack to hold a first conversation and to know which solution fits which situation, and I know where my limit is. For design and validation I bring in the field engineer. I would rather be precise and honest than impressive and wrong.
+Q: How do you learn a new technical domain quickly?
+I start from the customer problem and the architecture, then the vocabulary, then the products. For this process I studied the Canonical stack from the basics: Linux, virtualization, containers, Kubernetes, OpenStack, storage and the products. I also learn by explaining: if I cannot explain it simply to a partner, I do not understand it yet. And I ask engineers like you where I am wrong.
+Q: What would you do in your first ninety days with the GSIs?
+First, listen: understand which GSIs already work with Canonical, which practices are active, and where deals get stuck. Second, pick a small number of partners and plays where we can win, for example VMware exit or private AI, and build the kit that makes it easy: stories, proposal text, pricing guidance and reference architectures with the field engineers. Third, get one or two real opportunities moving with each, because one closed deal activates a partner more than ten trainings.
+Q: Tell me about a time you made a partner programme work.
+The OpenSearch partner programme at AWS. After Elastic changed its licence in twenty twenty-one, AWS created OpenSearch, and partners had no practice around it. We worked inside each GSI with the alliance manager, practice directors and industry directors, across use cases like product search, security analytics and observability. We made it easy with stories, proposal paragraphs, pricing, reference architectures, a standard migration offer with funding, and enablement. The result was active partners, and partners bringing us deals we did not know about.
+Q: What do you do when you do not know the answer to a customer's technical question?
+I say so, clearly. I write the question down, I make sure I understand the context, and I come back with the right answer after checking with the field engineer or product team, quickly. A wrong answer in front of a customer's architects costs much more trust than saying "let me confirm that".
+Q: Why Canonical?
+Because Canonical is at the centre of the changes I see in the market: customers reconsidering VMware, enterprises building private AI, and open source becoming the default platform. It is the same pattern I lived with OpenSearch, a market shift where partners need a new practice. And I like that Canonical's model is simple and open: one stack from bare metal to AI, one subscription, priced per machine.
+That is the end of this conceptual set. Pattern for every answer: answer first, one example, stop. Good luck on Tuesday, Paco.
