@@ -164,25 +164,24 @@
   <div class="wrap">
     <div class="top">
       <h1>💼 Empleo · tabla rápida</h1>
-      <a class="back" href="index.html">← Interfaz clásica</a>
       <button class="icon" id="reload" title="Recargar">↻</button>
     </div>
     <div class="bar">
       <button class="save" id="save" disabled>Guardar</button>
       <button class="undo" id="undo" disabled>Deshacer marcas</button>
       <input id="q" type="search" placeholder="Buscar empresa o puesto…" autocomplete="off" />
-      <label class="chk"><input type="checkbox" id="solo-remoto" /> Solo remoto</label>
+      <span class="ocultas">🏠 <button class="oculta rmt" data-rmt="">Todas</button><button class="oculta rmt" data-rmt="si">Remoto</button><button class="oculta rmt" data-rmt="no">No remoto</button></span>
       <label class="chk" title="Muestra solo las ofertas cuyo formulario ya está preparado (se abren rellenas)"><input type="checkbox" id="solo-prep" /> Solo ⚡ preparadas</label>
       <span class="ocultas" title="Quita de Pendientes, Aplicar, En detalle y High/Medium/Low las ofertas de empresas a las que ya has aplicado hace poco">🙈 Empresas aplicadas:
         <button class="oculta" data-dias="0">Mostrar todas</button><button class="oculta" data-dias="30">Ocultar 30 días</button><button class="oculta" data-dias="60">Ocultar 60 días</button><span class="ocultas-n" id="oculta-n"></span></span>
     </div>
-    <p class="leyenda">🎯 Aplicar → grupo <b>Aplicar</b> · 🔍 Detalle → <b>En detalle</b> · ✅ Aplicado → <b>Aplicados</b> · ✕ Descartar → <b>👎 Descartadas</b> (abajo del todo; ↺ para recuperarla). Nada se mueve hasta que pulsas <b>Guardar</b>.</p>
+    <p class="leyenda">Ordenadas por el día en que te las presenté (la más nueva arriba). ⚡ <b>Abrir rellena</b> abre el formulario ya relleno · ✅ Aplicado → <b>Aplicados</b> · 🔍 Detalle → <b>En detalle</b> · ✕ Descartar → <b>👎 Descartadas</b> (↺ para recuperarla). Nada se mueve hasta que pulsas <b>Guardar</b>.</p>
     <div class="auto" id="auto">
       <div class="l1">
         <b>🚀 Formularios rellenos</b>
         <span class="st" id="auto-st">…</span>
       </div>
-      <div class="pasos"><span><b>1.</b> En Pendientes marca <b>🎯 Aplicar</b> y pulsa Guardar</span><span><b>2.</b> Baja al grupo <b>🎯 Aplicar</b>: arriba salen las <b style="color:#4ad18a">⚡ Preparadas</b></span><span><b>3.</b> Pulsa <b>⚡ Abrir rellena</b> en la que quieras, revisa y dale a Submit</span></div>
+      <div class="pasos"><span><b>1.</b> En <b>Pendientes</b>, las que llevan <b style="color:#4ad18a">⚡ preparada</b> se abren ya rellenas</span><span><b>2.</b> Pulsa <b>⚡ Abrir rellena</b>, revisa y dale a Submit</span><span><b>3.</b> Sube la captura del correo y pasan a ✅ Aplicados</span></div>
       <div class="st" id="auto-ext" style="margin-top:6px"></div>
       <div class="lnk" id="auto-lnk"></div>
       <details id="auto-help">
@@ -194,7 +193,7 @@
           <li>Se abre sola la página <b>«Mis datos»</b>: rellénala una vez (nombre, correo, teléfono, LinkedIn, sueldo esperado) y sube tu <b>CV en PDF</b>. Se guarda solo en tu Chrome, no sale de tu ordenador.</li>
           <li>Vuelve aquí y recarga: arriba debe poner «✅ Extensión instalada».</li>
         </ol>
-        <p><b>El día a día:</b> marca <b>🎯 Aplicar</b> y pulsa Guardar. Dentro del grupo Aplicar las ofertas se ordenan en tres bloques: <b style="color:#4ad18a">⚡ Preparadas</b> (pulsa «⚡ Abrir rellena» en la que quieras: el formulario se abre ya relleno y con el CV adjunto), <b style="color:#e6b84a">⏳ Preparándose</b> (la rutina de esta noche les prepara las respuestas) y <b>✋ A mano</b> (portales que aún no se rellenan solos: se abre la oferta y la rellenas tú). Tú revisas y pulsas <b>Submit</b>; la extensión nunca envía nada por ti. Al enviar, la oferta baja a <b>📨 Enviadas</b>; pasa a ✅ Aplicados cuando subes la captura del correo de confirmación.</p>
+        <p><b>El día a día:</b> en Pendientes, las ofertas con <span class="pk lista">⚡ preparada</span> tienen el formulario preparado: pulsa <b>⚡ Abrir rellena</b> y se abre en una pestaña ya relleno y con el CV adjunto. Las demás se abren con «Abrir» y la extensión pone tus datos y el CV. Tú revisas y pulsas <b>Submit</b>; la extensión nunca envía nada por ti. Al enviar queda como «📨 Enviada» y pasa a ✅ Aplicados cuando subes la captura del correo de confirmación.</p>
         
       </details>
     </div>
@@ -244,17 +243,15 @@
     // Adónde va cada oferta al guardar (se muestra en la fila al marcarla).
     const DESTINO = { aplicar: "🎯 Aplicar", aplicar_detalle: "🔍 En detalle", aplicada: "✅ Aplicados", no_gusta: "👎 Descartadas", pendiente: "🕐 Pendientes" };
     const GRUPOS = [
-      { id: "pendiente", t: "🕐 Pendientes", match: (o) => o.decision === "pendiente", acts: ["aplicar", "aplicar_detalle", "aplicada", "no_gusta"], open: true,
-        hint: "marca 🎯 Aplicar, 🔍 Detalle, ✅ Aplicado o ✕ y pulsa Guardar" },
-      { id: "aplicar", t: "🎯 Aplicar", match: (o) => o.decision === "aplicar", acts: ["aplicada", "aplicar_detalle", "no_gusta"], open: true,
-        hint: "arriba las ⚡ preparadas (se abren rellenas), luego las que se preparan esta noche y las de a mano" },
-      { id: "aplicar_detalle", t: "🔍 En detalle", match: (o) => o.decision === "aplicar_detalle", acts: ["aplicada", "aplicar", "no_gusta"], open: true,
+      { id: "pendiente", t: "🕐 Pendientes", match: (o) => o.decision === "pendiente" || o.decision === "aplicar", acts: ["aplicar_detalle", "aplicada", "no_gusta"], open: true,
+        hint: "la más nueva primero (fecha en que te la presenté); ⚡ Abrir rellena en las preparadas; marca ✅ Aplicado, 🔍 Detalle o ✕ y pulsa Guardar" },
+      { id: "aplicar_detalle", t: "🔍 En detalle", match: (o) => o.decision === "aplicar_detalle", acts: ["aplicada", "pendiente", "no_gusta"], open: true,
         hint: "aplicar con calma" },
       { id: "aplicada", t: "✅ Aplicados", match: (o) => o.decision === "aplicada", todas: true, acts: ["pendiente"], open: false,
         hint: "a las que ya has aplicado, la más reciente primero (también las ya cerradas)" },
-      { id: "clasificadas", t: "👌 High / Medium / Low", match: (o) => ["high", "medium", "low"].includes(o.decision), acts: ["aplicar", "aplicar_detalle", "aplicada", "no_gusta"], open: false,
+      { id: "clasificadas", t: "👌 High / Medium / Low", match: (o) => ["high", "medium", "low"].includes(o.decision), acts: ["pendiente", "aplicar_detalle", "aplicada", "no_gusta"], open: false,
         hint: "las que ya clasificaste antes" },
-      { id: "no_gusta", t: "👎 Descartadas", match: (o) => o.decision === "no_gusta", acts: ["pendiente", "aplicar", "aplicar_detalle", "aplicada"], open: false,
+      { id: "no_gusta", t: "👎 Descartadas", match: (o) => o.decision === "no_gusta", acts: ["pendiente", "aplicar_detalle", "aplicada"], open: false,
         hint: "aquí van las que marcas ✕ Descartar; ↺ para recuperarlas" },
     ];
 
@@ -290,14 +287,15 @@
       return `<span class="ap ${d <= 15 ? "rec" : "vieja"}">✅ ${f} · ${EmpleoCand.hace(d)}${o.activa === false ? " · cerrada" : ""}</span>`;
     }
 
-    const fechaOf = (o) => o.fecha_publicacion || o.encontrado_en || "";
+    // Fecha = el día en que la app te la presentó por primera vez (aunque la oferta se publicara antes).
+    const fechaOf = (o) => o.encontrado_en || o.fecha_publicacion || "";
     function fechaEl(o) {
       const f = fechaOf(o);
       if (!f) return `<div class="fecha"></div>`;
       const d = Math.max(0, Math.floor((Date.now() - new Date(f + "T12:00:00").getTime()) / 864e5));
       const txt = new Date(f + "T12:00:00").toLocaleDateString("es-ES", { day: "numeric", month: "short" });
-      const tip = o.fecha_publicacion ? "Publicada el " + f : "Encontrada el " + f + " (la oferta no da fecha de publicación)";
-      return `<div class="fecha${d <= 3 ? " nueva" : ""}" title="${tip}"><b>${txt}</b><br>${d === 0 ? "hoy" : d === 1 ? "ayer" : "hace " + d + " d"}${o.fecha_publicacion ? "" : " *"}</div>`;
+      const tip = "Te la presenté el " + f + (o.fecha_publicacion && o.fecha_publicacion !== f ? " · la empresa la publicó el " + o.fecha_publicacion : "");
+      return `<div class="fecha${d <= 3 ? " nueva" : ""}" title="${tip}"><b>${txt}</b><br>${d === 0 ? "hoy" : d === 1 ? "ayer" : "hace " + d + " d"}</div>`;
     }
 
     // Enlace oficial: la oferta en el portal de la propia empresa (no en un agregador).
@@ -321,7 +319,7 @@
       env: [`📨 Enviadas · esperando el correo`, `ya enviaste el formulario; pasará a ✅ Aplicados cuando subas la captura del correo de confirmación (o márcala tú ✅ Aplicado)`],
       mano: [`✋ A mano (con ayuda)`, `no se pudo leer su formulario por adelantado (pide cuenta o sesión): al abrirla, la extensión pone tus datos, el CV y las respuestas típicas; el resto lo completas tú`],
     };
-    const enAplicar = (g) => g.id === "aplicar" || g.id === "aplicar_detalle";
+    const enAplicar = (g) => g.id === "pendiente" || g.id === "aplicar_detalle";
     // En Pendientes y demás grupos, solo un aviso de que esa oferta ya tiene el formulario preparado.
     function paqueteEl(o, g) {
       const p = paquetes.get(o.id);
@@ -332,8 +330,7 @@
         : n === null ? "" : n === 0 ? ` <span class="pk lista" title="Ensayado: se rellena entero y adjunta el CV">✓ entera</span>`
         : ` <span class="pk prep" title="Ensayado: quedan por completar a mano:\n· ${esc((t.faltan || []).join("\n· "))}">✍️ ${n} a mano</span>`;
       const av = p.nota ? ` <span class="pk prep" title="${esc(p.nota)}">⚠️ aviso</span>` : "";
-      if (enAplicar(g)) return ens + av;
-      return ` <span class="pk lista" title="Su formulario ya está preparado: márcala 🎯 Aplicar y podrás abrirlo ya relleno">⚡ preparada</span>` + ens + av;
+      return ` <span class="pk lista" title="Su formulario ya está preparado: pulsa «⚡ Abrir rellena» y se abre relleno">⚡ preparada</span>` + ens + av;
     }
     function abrirEl(o, g, link) {
       if (!enAplicar(g)) return "";
@@ -345,12 +342,9 @@
     const listas = () => ofertas.filter((o) => ["aplicar", "aplicar_detalle"].includes(o.decision) && o.activa !== false && (paquetes.get(o.id) || {}).estado === "lista");
     function pintarAuto() {
       const L = listas(), d = document.documentElement.dataset, ext = d.empleoExt;
-      const marcadas = ofertas.filter((o) => ["aplicar", "aplicar_detalle"].includes(o.decision) && o.activa !== false).length;
-      const M = ofertas.filter((o) => ["aplicar", "aplicar_detalle"].includes(o.decision) && o.activa !== false);
-      const n = { auto: 0, prep: 0, mano: 0, env: 0 }; M.forEach((o) => n[clase(o)]++);
-      const pend = ofertas.filter((o) => o.decision === "pendiente" && o.activa !== false && clase(o) === "auto").length;
-      $("auto-st").innerHTML = M.length ? `De tus ${M.length} marcadas para aplicar: <b style="color:#4ad18a">⚡ ${n.auto} preparadas</b> · <b style="color:#e6b84a">⏳ ${n.prep} preparándose</b> · ✋ ${n.mano} a mano${n.env ? ` · 📨 ${n.env} enviadas, esperando el correo` : ""}.` + (pend ? ` En Pendientes hay otras ${pend} con ⚡.` : "")
-        : `Aún no has marcado ninguna. En Pendientes hay ${pend} con <b style="color:#4ad18a">⚡ preparada</b>: márcalas 🎯 Aplicar y podrás abrirlas ya rellenas.`;
+      const P = ofertas.filter((o) => ["pendiente", "aplicar"].includes(o.decision) && o.activa !== false);
+      const n = { auto: 0, prep: 0, mano: 0, env: 0 }; P.forEach((o) => n[clase(o)]++);
+      $("auto-st").innerHTML = `En Pendientes: <b style="color:#4ad18a">⚡ ${n.auto} preparadas</b> (se abren rellenas) · ${n.mano + n.prep} sin preparar${n.env ? ` · 📨 ${n.env} enviadas, esperando el correo` : ""}.`;
       $("auto-ext").innerHTML = !ext ? `⚠️ <b>Falta instalar la extensión</b> en este Chrome (despliega la ayuda de abajo).`
         : d.empleoExtDatos !== "1" || d.empleoExtCv !== "1" ? `⚠️ Extensión instalada, pero falta ${d.empleoExtDatos !== "1" ? "rellenar tus datos" : "subir tu CV"}: <a href="#" id="auto-op">abrir «Mis datos»</a>.`
         : `✅ Extensión instalada (v${esc(ext)}), con tus datos y tu CV. <a href="#" id="auto-op">Cambiar mis datos</a>`;
@@ -390,23 +384,23 @@
 
     function render() {
       const q = $("q").value.trim().toLowerCase();
-      const soloRem = $("solo-remoto").checked;
+      document.querySelectorAll(".rmt").forEach((b) => b.classList.toggle("on", b.dataset.rmt === filtroRem));
       const abiertos = new Set([...document.querySelectorAll("details.g[open]")].map((d) => d.dataset.g));
       const primera = !document.querySelector("details.g");
       let ocultas = 0;
       $("groups").innerHTML = GRUPOS.map((g) => {
         let list = ofertas.filter((o) => (g.todas || o.activa !== false) && g.match(o));
-        if (soloRem) list = list.filter((o) => o.modalidad === "remoto");
+        if (filtroRem) list = list.filter((o) => (o.modalidad === "remoto") === (filtroRem === "si"));
         if ($("solo-prep").checked && g.id !== "aplicada") list = list.filter((o) => (paquetes.get(o.id) || {}).estado === "lista");
         if (ocultaDias && g.id !== "aplicada") { const n = list.length; list = list.filter((o) => !aplicadaEmpresaEn(o, ocultaDias)); ocultas += n - list.length; }
         if (q) list = list.filter((o) => (o.empresa + " " + o.puesto).toLowerCase().includes(q));
         if (g.id === "aplicada") list.sort((a, b) => (b.aplicada_en || "").localeCompare(a.aplicada_en || ""));
-        else list.sort((a, b) => (enAplicar(g) ? ORDEN_CLASE[clase(a)] - ORDEN_CLASE[clase(b)] || porHacer(a) - porHacer(b) : 0) || RANGO(a) - RANGO(b) || fechaOf(b).localeCompare(fechaOf(a)) || (b.encontrado_en || "").localeCompare(a.encontrado_en || "") || a.empresa.localeCompare(b.empresa));
+        else list.sort((a, b) => (g.id === "aplicar_detalle" ? ORDEN_CLASE[clase(a)] - ORDEN_CLASE[clase(b)] || porHacer(a) - porHacer(b) : 0) || fechaOf(b).localeCompare(fechaOf(a)) || RANGO(a) - RANGO(b) || (b.encontrado_en || "").localeCompare(a.encontrado_en || "") || a.empresa.localeCompare(b.empresa));
         const open = primera ? g.open : abiertos.has(g.id);
         return `<details class="g" data-g="${g.id}"${open ? " open" : ""}>
           <summary>${g.t} <span class="n">${list.length}</span><span class="hint">${g.hint}</span></summary>
           <div class="row head"><div>Empresa</div><div>Oferta</div><div>Web empresa</div><div>Fecha</div><div>Sueldo</div><div>Remoto</div><div>${g.id === "aplicada" ? "Aplicaste el" : "Ya aplicaste"}</div><div></div></div>
-          ${list.length ? list.map((o, i) => (enAplicar(g) && (i === 0 || clase(o) !== clase(list[i - 1]))
+          ${list.length ? list.map((o, i) => (g.id === "aplicar_detalle" && (i === 0 || clase(o) !== clase(list[i - 1]))
             ? `<div class="sub s-${clase(o)}">${SUB[clase(o)][0]} · ${list.filter((x) => clase(x) === clase(o)).length}<small>${SUB[clase(o)][1]}</small></div>` : "") + fila(o, g)).join("") : `<div class="empty">Nada por aquí.</div>`}
         </details>`;
       }).join("");
@@ -560,7 +554,11 @@
 
     $("undo").addEventListener("click", () => { marcas.clear(); render(); });
     $("q").addEventListener("input", render);
-    $("solo-remoto").addEventListener("change", render);
+    // Remoto: todas / solo remoto / no remoto (híbrido, presencial o sin confirmar). Se recuerda en este navegador.
+    let filtroRem = (() => { try { return localStorage.getItem("empleo.tabla.remoto") || ""; } catch { return ""; } })();
+    document.querySelectorAll(".rmt").forEach((b) => b.addEventListener("click", () => {
+      filtroRem = b.dataset.rmt; try { localStorage.setItem("empleo.tabla.remoto", filtroRem); } catch {} render();
+    }));
     $("solo-prep").addEventListener("change", render);
 
     // 🙈 Ocultar ofertas de empresas a las que ya he aplicado en los últimos 60 días (se recuerda en este navegador).
