@@ -360,13 +360,13 @@ function home() {
   ${S.pos.lid ? `<p class="muted small" style="margin:-4px 0 10px">You were at: ${esc((LESSONS.find((l) => l.id === S.pos.lid) || {}).title || "")}${S.pos.kind === "quiz" ? " (quick check)" : ""}, ${Math.floor(S.pos.t / 60)}:${String(Math.floor(S.pos.t % 60)).padStart(2, "0")}</p>` : ""}
   ${(() => { const hl = heardLessons(), H = heardPool("heard"), A = heardPool("all");
     const btn = (scope, n, P, o) => { const left = P.wrong.length + P.fresh.length;
-      return `<button class="btn ${o ? "o" : ""}" data-go='${G({ name: "quiz", mode: "heard", scope, n })}' ${left ? "" : "disabled"}>${Math.min(n, left) < n ? Math.min(n, left) : n}</button>`; };
+      return `<button class="btn ${o ? "o" : ""}" data-go='${G({ name: "quiz", mode: "heard", scope, n })}' ${left ? "" : "disabled"}>${left ? `▶ ${Math.min(n, left)} questions` : "All done ✓"}</button>`; };
     return `<div class="card" style="margin-bottom:10px"><b>🧠 Adaptive test</b>
       <div class="muted small" style="margin:2px 0 10px">Asks again what you missed, then new questions you have never seen, mixed across areas. Questions you got right are not repeated.</div>
       <div class="small" style="margin-bottom:4px">What I've heard <span class="muted">(${hl.length} lessons · ${H.fresh.length} new · ${H.wrong.length} missed)</span></div>
-      <div class="row" style="margin-bottom:10px">${btn("heard", 25, H, true)}${btn("heard", 50, H)}${btn("heard", 100, H)}</div>
+      <div class="row" style="margin-bottom:10px">${btn("heard", 25, H, true)}</div>
       <div class="small" style="margin-bottom:4px">Everything <span class="muted">(${A.fresh.length} new · ${A.wrong.length} missed)</span></div>
-      <div class="row">${btn("all", 25, A)}${btn("all", 50, A)}${btn("all", 100, A)}</div></div>`; })()}
+      <div class="row">${btn("all", 25, A, true)}</div></div>`; })()}
   <div class="row" style="margin-bottom:6px">
     <button class="btn" data-go='${G({ name: "quiz", mode: "review" })}' ${due ? "" : "disabled"}>🔁 Review mistakes (${due})</button>
 
