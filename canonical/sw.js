@@ -15,6 +15,7 @@ const CACHE_NAME = `${CACHE_PREFIX}__BUILD_ID__`;
 const SHELL = [
   "./",
   "./index.html",
+  "./ppa.html",
   "./manifest.json",
   "./config.js",
   "./fonts/atkinson-400.woff2",

@@ -379,6 +379,7 @@ function home() {
     <button class="btn" data-go='${G({ name: "quiz", mode: "review" })}' ${due ? "" : "disabled"}>🔁 Review mistakes (${due})</button>
 
   </div>
+  <a class="btn w" href="ppa.html" style="margin:4px 0 10px;text-decoration:none;background:linear-gradient(135deg,#3b82f6,#77216F);color:#fff">🧭 Thomas PPA: behavioural test practice + guide</a>
   <p class="muted small">Questions you get right are not asked again. Missed ones come back in your next round, and in Review after 10 minutes.</p>
   <h3>Areas</h3>
   ${AREAS.map((a, i) => { const s = stats[i]; return `

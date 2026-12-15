@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Thomas PPA · práctica</title>
+  <meta name="theme-color" content="#1b1b1f">
+  <meta name="build-id" content="__BUILD_ID__">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <style>
+    @font-face { font-family:"Atkinson"; src:url("fonts/atkinson-400.woff2") format("woff2"); font-weight:400; font-display:swap; }
+    @font-face { font-family:"Atkinson"; src:url("fonts/atkinson-700.woff2") format("woff2"); font-weight:700 900; font-display:swap; }
+    :root { --bg:#1b1b1f; --card:#26262c; --card2:#303038; --ink:#f4f4f6; --mute:#a3a3ad; --line:#3a3a44;
+      --o:#E95420; --ok:#2fbf71; --bad:#e5484d; --D:#e5484d; --I:#f5a524; --S:#2fbf71; --C:#3b82f6;
+      --sans:"Atkinson",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Ubuntu,Arial,sans-serif; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); line-height:1.5;
+      padding:max(12px,env(safe-area-inset-top)) 14px calc(40px + env(safe-area-inset-bottom)); font-size:17px; }
+    .wrap { max-width:600px; margin:0 auto; }
+    button, a.btn { font:inherit; color:inherit; cursor:pointer; text-decoration:none; }
+    .top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+    .back { border:0; background:none; font-size:16px; color:var(--mute); padding:6px 0; }
+    .lang { border:0; background:var(--card2); border-radius:8px; padding:4px 10px; font-weight:700; font-size:14px; }
+    h1 { font-size:22px; margin:4px 0 10px; } h2 { font-size:19px; margin:18px 0 8px; } h3 { font-size:17px; margin:14px 0 6px; }
+    .muted { color:var(--mute); } .small { font-size:14px; }
+    .card { background:var(--card); border-radius:16px; padding:14px; margin-bottom:10px; }
+    .hero { background:linear-gradient(135deg,#E95420,#77216F); border-radius:20px; padding:16px; margin-bottom:12px; }
+    .btn { display:flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:14px; width:100%;
+      padding:13px 16px; font-weight:700; font-size:16px; min-height:52px; background:var(--card2); margin-bottom:8px; }
+    .btn.o { background:var(--o); color:#fff; } .btn:disabled { opacity:.35; }
+    .row { display:flex; gap:8px; } .row > .btn { flex:1 1 0; }
+    ul { padding-left:20px; margin:6px 0; } li { margin:4px 0; }
+    .tag { display:inline-block; border-radius:6px; padding:0 6px; font-weight:800; color:#111; font-size:14px; }
+    .tD { background:var(--D); } .tI { background:var(--I); } .tS { background:var(--S); } .tC { background:var(--C); }
+    .bar { height:8px; background:#44444e; border-radius:9px; overflow:hidden; margin:10px 0 14px; } .bar i { display:block; height:100%; background:var(--o); }
+    /* test block */
+    .hdr { display:grid; grid-template-columns:1fr 64px 64px; gap:6px; font-size:13px; color:var(--mute); font-weight:700; text-align:center; padding:0 4px 4px; }
+    .hdr span:first-child { text-align:left; }
+    .item { display:grid; grid-template-columns:1fr 64px 64px; gap:6px; align-items:center; background:var(--card); border-radius:14px; padding:6px 6px 6px 14px; margin-bottom:8px; }
+    .item .w { font-weight:700; font-size:19px; }
+    .pick { height:52px; border-radius:12px; border:2px solid var(--line); background:var(--card2); font-weight:800; font-size:20px; }
+    .pick.m.on { background:var(--ok); border-color:var(--ok); color:#fff; }
+    .pick.l.on { background:var(--bad); border-color:var(--bad); color:#fff; }
+    /* results */
+    .g { display:grid; grid-template-columns:28px 1fr 38px; gap:8px; align-items:center; margin:6px 0; }
+    .track { position:relative; height:18px; background:#33333b; border-radius:6px; overflow:hidden; }
+    .track i { position:absolute; top:0; bottom:0; border-radius:6px; }
+    .track .mid { position:absolute; left:50%; top:0; bottom:0; width:2px; background:#666; }
+    .num { text-align:right; font-weight:800; }
+    details { background:var(--card); border-radius:14px; padding:10px 14px; margin-bottom:8px; }
+    summary { font-weight:700; cursor:pointer; }
+    .q { border-left:3px solid var(--o); padding-left:10px; margin:10px 0; }
+    .build { text-align:center; color:#555; font-size:11px; margin-top:24px; }
+  </style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="build">build __BUILD_ID__</div>
+<script>
+"use strict";
+// Thomas PPA practice. Items are ORIGINAL (not Thomas's), same format: 24 blocks of 4 words, one word per DISC factor,
+// pick one MOST like you and one LEAST like you. Scoring here is a simple approximation (counts), not Thomas's norms.
+// Nothing is sent to Supabase: practice runs stay on this device (localStorage) so only real activity is recorded.
+const F = ["D", "I", "S", "C"];
+const BLOCKS = [
+  [["Decidido","Decisive"],["Sociable","Sociable"],["Paciente","Patient"],["Meticuloso","Meticulous"]],
+  [["Competitivo","Competitive"],["Entusiasta","Enthusiastic"],["Leal","Loyal"],["Preciso","Precise"]],
+  [["Directo","Direct"],["Persuasivo","Persuasive"],["Tranquilo","Calm"],["Ordenado","Orderly"]],
+  [["Audaz","Bold"],["Optimista","Optimistic"],["Constante","Steady"],["Prudente","Cautious"]],
+  [["Exigente","Demanding"],["Expresivo","Expressive"],["Comprensivo","Understanding"],["Riguroso","Rigorous"]],
+  [["Independiente","Independent"],["Encantador","Charming"],["Colaborador","Cooperative"],["Analítico","Analytical"]],
+  [["Firme","Firm"],["Hablador","Talkative"],["Servicial","Helpful"],["Correcto","Proper"]],
+  [["Ambicioso","Ambitious"],["Espontáneo","Spontaneous"],["Previsible","Predictable"],["Diplomático","Diplomatic"]],
+  [["Resolutivo","Results-driven"],["Inspirador","Inspiring"],["Amable","Kind"],["Sistemático","Systematic"]],
+  [["Impaciente","Impatient"],["Impulsivo","Impulsive"],["Complaciente","Easy-going"],["Perfeccionista","Perfectionist"]],
+  [["Enérgico","Forceful"],["Animado","Lively"],["Sereno","Serene"],["Reservado","Reserved"]],
+  [["Arriesgado","Risk-taker"],["Confiado","Trusting"],["Satisfecho","Content"],["Cuidadoso","Careful"]],
+  [["Tenaz","Tenacious"],["Popular","Popular"],["Buen oyente","Good listener"],["Exacto","Exact"]],
+  [["Dominante","Dominant"],["Convincente","Convincing"],["Moderado","Moderate"],["Disciplinado","Disciplined"]],
+  [["Pionero","Pioneering"],["Divertido","Fun-loving"],["Considerado","Considerate"],["Lógico","Logical"]],
+  [["Testarudo","Stubborn"],["Emotivo","Emotional"],["Reacio al cambio","Slow to change"],["Crítico","Critical"]],
+  [["Seguro de sí mismo","Self-assured"],["Cordial","Warm"],["Estable","Stable"],["Concienzudo","Conscientious"]],
+  [["Combativo","Combative"],["Extrovertido","Outgoing"],["Tolerante","Tolerant"],["Escrupuloso","Scrupulous"]],
+  [["Retador","Challenging"],["Carismático","Charismatic"],["Fiable","Dependable"],["Metódico","Methodical"]],
+  [["Mandón","Bossy"],["Desenfadado","Carefree"],["Sosegado","Unhurried"],["Detallista","Detail-oriented"]],
+  [["Determinado","Determined"],["Jovial","Cheerful"],["Atento","Attentive"],["Objetivo","Objective"]],
+  [["Atrevido","Daring"],["Comunicativo","Communicative"],["Generoso","Generous"],["Respetuoso con las normas","Rule-abiding"]],
+  [["Rápido","Fast-paced"],["Simpático","Likeable"],["Sencillo","Unassuming"],["Discreto","Discreet"]],
+  [["Emprendedor","Enterprising"],["Influyente","Influential"],["Conciliador","Conciliatory"],["Exhaustivo","Thorough"]],
+];
+// Shuffle the order of the 4 words inside each block once (stable per device) so the factor is not given away by position.
+const ORDER = (() => { let o = null; try { o = JSON.parse(localStorage.getItem("canonical_ppa_order")); } catch {}
+  if (!o || o.length !== BLOCKS.length) { o = BLOCKS.map(() => [0, 1, 2, 3].sort(() => Math.random() - .5)); localStorage.setItem("canonical_ppa_order", JSON.stringify(o)); }
+  return o; })();
+
+const T = {
+  es: {
+    title: "Thomas PPA · práctica", back: "‹ Canonical Prep", sw: "EN",
+    heroT: "Test conductual de Thomas (PPA)", heroS: "24 bloques de 4 palabras · eliges la que MÁS y la que MENOS te describe · unos 8 min · no se aprueba ni se suspende",
+    guide: "📖 Guía: cómo es y cómo afrontarlo", start: "▶ Hacer el simulacro (24 bloques)", resume: "▶ Continuar simulacro", last: "📊 Ver mi último resultado",
+    instr: "Piensa en cómo te comportas <b>en el trabajo</b>. En cada bloque marca <b>M</b> en la palabra que <b>más</b> te describe y <b>L</b> en la que <b>menos</b>. Aunque ninguna (o todas) encaje, tienes que elegir. Ve rápido: la primera impresión suele ser la buena.",
+    word: "Palabra", most: "Más", least: "Menos", next: "Siguiente →", prev: "‹ Anterior", finish: "Ver resultado →", block: "Bloque",
+    pickBoth: "Elige una palabra en M y otra distinta en L.",
+    res: "Tu resultado (aproximado)", took: "Tiempo", again: "↺ Repetir el simulacro", home: "Volver al inicio",
+    g1: "Gráfico I · Cómo crees que tienes que comportarte en el trabajo (de tus «Más»)",
+    g2: "Gráfico II · Cómo tiendes a reaccionar bajo presión (de tus «Menos», invertido)",
+    g3: "Gráfico III · Tu autoimagen, el «yo» de fondo (Más − Menos)",
+    disc: "Esto NO es la puntuación de Thomas: es un recuento sencillo con palabras propias del simulacro para que entiendas la mecánica. El test real usa sus propias palabras y baremos.",
+    high: "Tus factores más altos", review: "Repasar mis respuestas (qué factor era cada palabra)",
+    fac: { D: "Dominancia", I: "Influencia", S: "Estabilidad", C: "Cumplimiento" },
+    hi: { D: "Directo, competitivo, va a resultados, decide rápido, asume riesgos.", I: "Sociable, persuasivo, optimista, motiva e influye a través de las personas.",
+          S: "Paciente, constante, leal, buen oyente; prefiere estabilidad y trabajar en equipo.", C: "Preciso, analítico, sigue normas y estándares, cuida la calidad y el detalle." },
+    hist: "Intentos anteriores",
+  },
+  en: {
+    title: "Thomas PPA · practice", back: "‹ Canonical Prep", sw: "ES",
+    heroT: "Thomas behavioural test (PPA)", heroS: "24 blocks of 4 words · pick the one MOST and the one LEAST like you · about 8 min · no pass or fail",
+    guide: "📖 Guide: what it is and how to approach it", start: "▶ Take the mock test (24 blocks)", resume: "▶ Continue mock test", last: "📊 See my last result",
+    instr: "Think about how you behave <b>at work</b>. In each block tap <b>M</b> on the word <b>most</b> like you and <b>L</b> on the one <b>least</b> like you. Even if none (or all) fit, you must choose. Go fast: your first impression is usually right.",
+    word: "Word", most: "Most", least: "Least", next: "Next →", prev: "‹ Back", finish: "See result →", block: "Block",
+    pickBoth: "Pick one word for M and a different one for L.",
+    res: "Your result (approximate)", took: "Time", again: "↺ Take it again", home: "Back to start",
+    g1: "Graph I · How you think you need to behave at work (from your “Most”)",
+    g2: "Graph II · How you tend to react under pressure (from your “Least”, inverted)",
+    g3: "Graph III · Your self-image, the underlying “you” (Most − Least)",
+    disc: "This is NOT Thomas's scoring: it is a simple count with this mock test's own words so you understand the mechanics. The real test uses its own words and norms.",
+    high: "Your highest factors", review: "Review my answers (which factor each word was)",
+    fac: { D: "Dominance", I: "Influence", S: "Steadiness", C: "Compliance" },
+    hi: { D: "Direct, competitive, results-driven, decides fast, takes risks.", I: "Sociable, persuasive, optimistic, motivates and influences through people.",
+          S: "Patient, steady, loyal, good listener; prefers stability and teamwork.", C: "Precise, analytical, follows rules and standards, cares about quality and detail." },
+    hist: "Previous attempts",
+  },
+};
+
+const GUIDE = {
+  es: `
+<h2>Qué es exactamente</h2>
+<ul>
+<li>Es el <b>Thomas Behaviour / PPA</b> (Personal Profile Analysis), basado en el modelo <b>DISC</b>: <span class="tag tD">D</span> Dominancia, <span class="tag tI">I</span> Influencia, <span class="tag tS">S</span> Estabilidad y <span class="tag tC">C</span> Cumplimiento.</li>
+<li><b>Formato único:</b> 24 bloques de 4 palabras o frases cortas (96 en total). En cada bloque eliges <b>una que MÁS</b> te describe y <b>una que MENOS</b>. Las otras dos se quedan sin marcar. No hay otro tipo de pregunta.</li>
+<li>Es <b>ipsativo</b> (te compara contigo mismo, no con otros): cada palabra de un bloque suele corresponder a un factor distinto, así que cada elección suma a un factor y resta a otro.</li>
+<li><b>Sin límite de tiempo</b>, pero se tarda unos 6-8 minutos. <b>No hay respuestas correctas</b> ni se aprueba o suspende.</li>
+<li>Lo que tú intuías es justo esto: muchas veces <b>ninguna palabra te representa</b> (o todas), y aun así tienes que marcar una «más» y una «menos». Thomas lo dice tal cual en su página para candidatos.</li>
+</ul>
+<h2>Qué saca de tus respuestas</h2>
+<ul>
+<li><b>Gráfico I</b> (sale de tus «Más»): cómo crees que tienes que comportarte en tu trabajo, la «máscara» laboral.</li>
+<li><b>Gráfico II</b> (sale de tus «Menos»): cómo tiendes a comportarte bajo presión.</li>
+<li><b>Gráfico III</b> (Más − Menos): tu autoimagen, cómo eres de fondo.</li>
+<li>Con eso Thomas genera un informe (estilo de trabajo, motivadores, miedos, cómo comunicarte contigo) que el equipo de Talent usará en la <b>Talent Interview</b> para hacerte preguntas.</li>
+</ul>
+<h2>Cómo afrontarlo</h2>
+<ul>
+<li><b>Contexto:</b> responde pensando en tu trabajo actual o más reciente, no en casa ni en cómo te gustaría ser. Es lo que pide Thomas.</li>
+<li><b>Ve rápido</b>, primera impresión. Si te atascas más de 15-20 segundos en un bloque, elige la que esté «menos lejos» de ti y sigue.</li>
+<li><b>Cuando ninguna encaja:</b> para «Más», ¿cuál me dirían mis compañeros si tuvieran que elegir? Para «Menos», ¿cuál me sorprendería más que dijeran de mí?</li>
+<li><b>Cuando todas encajan:</b> en «Más», la que mejor explica cómo consigues resultados; en «Menos», la que menos usarías en una semana mala.</li>
+<li><b>Palabras negativas</b> (testarudo, impaciente, crítico…): son normales y equilibran el bloque. Elegirlas no te penaliza; a menudo son la «Menos» más fácil.</li>
+<li><b>No intentes amañarlo.</b> Al ser ipsativo, forzar un perfil «de vendedor» se nota (perfil comprimido o incoherente) y luego en la Talent Interview te preguntarán con ejemplos concretos. Lo que mejor funciona es un perfil auténtico que sepas defender.</li>
+<li>Hazlo en <b>español</b> (te lo recomiendan en tu idioma nativo: los matices de las palabras cuentan), en un sitio tranquilo, sin interrupciones y con buena conexión. Mejor en ordenador si puedes.</li>
+<li>Abre el enlace del correo de Thomas <b>solo cuando vayas a hacerlo de verdad</b>, y como muy tarde <b>24 h antes</b> de la Talent Interview.</li>
+</ul>
+<h2>Para la Talent Interview después</h2>
+<p class="muted small">El PPA no se aprueba, pero sí se conversa. Prepara una historia corta (situación, qué hiciste, resultado) para cada uno de estos:</p>
+<div class="q">«Tu perfil sale alto en Influencia. Cuéntame cómo has movido a un partner (un GSI) para que apostara por tu producto.»</div>
+<div class="q">«Sales alto en Dominancia: ¿cuándo empujar resultados te ha generado fricción con un compañero, y cómo lo resolviste?»</div>
+<div class="q">«Sales bajo en Cumplimiento: ¿cómo te aseguras del detalle en precios, contratos o forecast?»</div>
+<div class="q">«Bajo presión cambias de estilo (Gráfico II). ¿Qué haces cuando un deal grande se tuerce a final de trimestre?»</div>
+<div class="q">«¿Te reconoces en este informe? ¿En qué no?» (ten una respuesta honesta: algo en lo que sí y algo que matizarías.)</div>
+<p class="muted small">Haz el simulacro de esta página primero: verás qué factores te salen y podrás preparar esas historias con tu perfil real.</p>
+<p class="muted small">Fuentes públicas: thomas.co/candidates y thomas.co/thomas-candidate-test (formato, 8 min, «más/menos», trabajo actual, sin respuestas correctas), thomas.co/assessments/ppa (24 preguntas, 96 palabras, ipsativo). Las palabras del simulacro son propias, no las del test real.</p>`,
+  en: `
+<h2>What it is exactly</h2>
+<ul>
+<li>It is the <b>Thomas Behaviour / PPA</b> (Personal Profile Analysis), based on the <b>DISC</b> model: <span class="tag tD">D</span> Dominance, <span class="tag tI">I</span> Influence, <span class="tag tS">S</span> Steadiness and <span class="tag tC">C</span> Compliance.</li>
+<li><b>One single format:</b> 24 blocks of 4 words or short phrases (96 in total). In each block you pick <b>one MOST</b> like you and <b>one LEAST</b> like you. The other two stay unmarked. There is no other question type.</li>
+<li>It is <b>ipsative</b> (compares you with yourself, not with others): each word in a block usually maps to a different factor, so each choice adds to one factor and takes from another.</li>
+<li><b>Untimed</b>, but it takes about 6-8 minutes. <b>No right answers</b>, no pass or fail.</li>
+<li>Your hunch is exactly right: often <b>no word fits you</b> (or all do), and you still have to mark one “most” and one “least”. Thomas says so on its candidate page.</li>
+</ul>
+<h2>What it gets from your answers</h2>
+<ul>
+<li><b>Graph I</b> (from your “Most”): how you think you need to behave in your job, your work “mask”.</li>
+<li><b>Graph II</b> (from your “Least”): how you tend to behave under pressure.</li>
+<li><b>Graph III</b> (Most − Least): your self-image, how you are underneath.</li>
+<li>Thomas turns that into a report (work style, motivators, fears, how to communicate with you) that Talent will use in the <b>Talent Interview</b>.</li>
+</ul>
+<h2>How to approach it</h2>
+<ul>
+<li><b>Context:</b> answer thinking of your current or latest job, not home or who you'd like to be. That is what Thomas asks.</li>
+<li><b>Go fast</b>, first impression. If you're stuck for more than 15-20 seconds, pick the one “least far” from you and move on.</li>
+<li><b>When none fits:</b> for “Most”, which one would colleagues pick for me if forced? For “Least”, which would surprise me most to hear about myself?</li>
+<li><b>When all fit:</b> for “Most”, the one that best explains how you get results; for “Least”, the one you'd use least in a bad week.</li>
+<li><b>Negative words</b> (stubborn, impatient, critical…) are normal and balance the block. Choosing them does not penalise you; they are often the easiest “Least”.</li>
+<li><b>Don't try to game it.</b> Because it is ipsative, forcing a “salesperson” profile shows (compressed or incoherent profile), and in the Talent Interview they will ask for concrete examples. An authentic profile you can defend works best.</li>
+<li>Take it in <b>Spanish</b> (they recommend your native language: word nuances matter), somewhere quiet, without interruptions and with a good connection. A computer is better if you can.</li>
+<li>Open the Thomas email link <b>only when you are ready to do it for real</b>, and at the latest <b>24 h before</b> the Talent Interview.</li>
+</ul>
+<h2>For the Talent Interview afterwards</h2>
+<p class="muted small">You can't fail the PPA, but they will discuss it. Prepare a short story (situation, what you did, result) for each of these:</p>
+<div class="q">“Your profile is high in Influence. Tell me how you got a partner (a GSI) to bet on your product.”</div>
+<div class="q">“You're high in Dominance: when has pushing for results created friction with a colleague, and how did you fix it?”</div>
+<div class="q">“You're low in Compliance: how do you make sure pricing, contracts or forecasts are accurate?”</div>
+<div class="q">“Under pressure your style changes (Graph II). What do you do when a big deal goes sideways at quarter end?”</div>
+<div class="q">“Do you recognise yourself in this report? What not?” (have an honest answer: one thing yes, one thing you'd nuance.)</div>
+<p class="muted small">Take this page's mock test first: you'll see which factors come out and can prepare those stories with your real profile.</p>
+<p class="muted small">Public sources: thomas.co/candidates and thomas.co/thomas-candidate-test (format, 8 min, most/least, current job, no right answers), thomas.co/assessments/ppa (24 questions, 96 words, ipsative). The mock test words are original, not the real test's.</p>`,
+};
+
+let lang = localStorage.getItem("canonical_ppa_lang") || "es";
+const L = () => T[lang];
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+let run = load("canonical_ppa_run", null);     // { ans:[{m,l}], i, t0 }
+let hist = load("canonical_ppa_hist", []);     // [{ at, secs, M, Lc }]
+let view = "home";
+const $ = (s) => document.querySelector(s);
+
+function score(ans) {
+  const M = { D: 0, I: 0, S: 0, C: 0 }, Lc = { D: 0, I: 0, S: 0, C: 0 };
+  ans.forEach((a) => { if (a && a.m != null) M[F[a.m]]++; if (a && a.l != null) Lc[F[a.l]]++; });
+  return { M, Lc };
+}
+
+function topBar() {
+  return `<div class="top"><a class="back" href="./">${L().back}</a><button class="lang" id="lang">${L().sw}</button></div>`;
+}
+
+function home() {
+  const last = hist[hist.length - 1];
+  return `${topBar()}
+  <div class="hero"><h1 style="margin:0 0 6px">🧭 ${L().heroT}</h1><div class="small" style="opacity:.92">${L().heroS}</div></div>
+  <button class="btn" data-v="guide">${L().guide}</button>
+  ${run ? `<button class="btn o" id="resume">${L().resume} (${run.i + 1}/24)</button>` : ""}
+  <button class="btn ${run ? "" : "o"}" id="start">${L().start}</button>
+  ${last ? `<button class="btn" data-v="result">${L().last}</button>` : ""}`;
+}
+
+function guide() { return `${topBar()}<h1>${L().guide.replace("📖 ", "")}</h1>${GUIDE[lang]}<button class="btn o" id="start" style="margin-top:14px">${L().start}</button>`; }
+
+function test() {
+  const i = run.i, a = run.ans[i] || {};
+  const words = ORDER[i].map((f) => ({ f, w: BLOCKS[i][f][lang === "es" ? 0 : 1] }));
+  const ok = a.m != null && a.l != null && a.m !== a.l;
+  return `${topBar()}
+  <div class="muted small">${L().block} ${i + 1} / 24</div>
+  <div class="bar"><i style="width:${(i / 24) * 100}%"></i></div>
+  ${i === 0 ? `<p class="small">${L().instr}</p>` : ""}
+  <div class="hdr"><span>${L().word}</span><span>M · ${L().most}</span><span>L · ${L().least}</span></div>
+  ${words.map(({ f, w }) => `<div class="item"><span class="w">${w}</span>
+    <button class="pick m ${a.m === f ? "on" : ""}" data-m="${f}">M</button>
+    <button class="pick l ${a.l === f ? "on" : ""}" data-l="${f}">L</button></div>`).join("")}
+  <p class="muted small" style="min-height:22px">${ok ? "" : L().pickBoth}</p>
+  <div class="row">${i ? `<button class="btn" id="prev">${L().prev}</button>` : ""}<button class="btn o" id="next" ${ok ? "" : "disabled"}>${i === 23 ? L().finish : L().next}</button></div>`;
+}
+
+function graph(vals, kind) {
+  // kind 1: count of Most (0..~12), kind 2: Least inverted (high Least -> low bar), kind 3: Most-Least centred at 0
+  const max = 12;
+  return F.map((f) => { const v = vals[f]; let bar;
+    if (kind === 3) { const w = Math.min(Math.abs(v), max) / max * 50; bar = `<i style="background:var(--${f});${v >= 0 ? `left:50%` : `left:${50 - w}%`};width:${w}%"></i><span class="mid"></span>`; }
+    else { const p = kind === 1 ? Math.min(v, max) / max * 100 : 100 - Math.min(v, max) / max * 100; bar = `<i style="background:var(--${f});left:0;width:${p}%"></i>`; }
+    return `<div class="g"><span class="tag t${f}" style="text-align:center">${f}</span><div class="track">${bar}</div><span class="num">${kind === 3 && v > 0 ? "+" : ""}${kind === 2 ? -v : v}</span></div>`; }).join("");
+}
+
+function result() {
+  const r = hist[hist.length - 1]; if (!r) return home();
+  const diff = {}; F.forEach((f) => (diff[f] = r.M[f] - r.Lc[f]));
+  const order = [...F].sort((a, b) => diff[b] - diff[a]);
+  const ans = r.ans || [];
+  return `${topBar()}<h1>${L().res}</h1>
+  <p class="muted small">${L().took}: ${Math.floor(r.secs / 60)}:${String(r.secs % 60).padStart(2, "0")} · ${new Date(r.at).toLocaleString(lang === "es" ? "es-ES" : "en-GB", { dateStyle: "short", timeStyle: "short" })}</p>
+  <div class="card"><b>${L().g3}</b>${graph(diff, 3)}</div>
+  <div class="card"><b>${L().g1}</b>${graph(r.M, 1)}</div>
+  <div class="card"><b>${L().g2}</b>${graph(r.Lc, 2)}</div>
+  <div class="card"><b>${L().high}</b>${order.slice(0, 2).map((f) => `<p style="margin:8px 0 0"><span class="tag t${f}">${f}</span> <b>${L().fac[f]}</b> (${diff[f] > 0 ? "+" : ""}${diff[f]}): ${L().hi[f]}</p>`).join("")}
+    <p class="muted small" style="margin-top:10px">${F.map((f) => `<span class="tag t${f}">${f}</span> ${L().fac[f]}`).join(" · ")}</p></div>
+  <p class="muted small">${L().disc}</p>
+  ${ans.length ? `<details><summary>${L().review}</summary>${ans.map((a, i) => `<p class="small" style="margin:8px 0">${i + 1}. ${[0, 1, 2, 3].map((f) => `<span style="${a.m === f ? "color:var(--ok);font-weight:800" : a.l === f ? "color:var(--bad);font-weight:800;text-decoration:line-through" : "opacity:.7"}">${BLOCKS[i][f][lang === "es" ? 0 : 1]}</span> <span class="tag t${F[f]}" style="font-size:11px">${F[f]}</span>`).join(" &nbsp;")}</p>`).join("")}</details>` : ""}
+  ${hist.length > 1 ? `<details><summary>${L().hist} (${hist.length - 1})</summary>${hist.slice(0, -1).reverse().map((h) => `<p class="small">${new Date(h.at).toLocaleDateString()} · ${F.map((f) => `${f} ${h.M[f] - h.Lc[f] > 0 ? "+" : ""}${h.M[f] - h.Lc[f]}`).join(" · ")}</p>`).join("")}</details>` : ""}
+  <button class="btn o" id="start">${L().again}</button>
+  <button class="btn" data-v="guide">${L().guide}</button>
+  <button class="btn" data-v="home">${L().home}</button>`;
+}
+
+function render() {
+  document.documentElement.lang = lang; document.title = L().title;
+  $("#app").innerHTML = view === "guide" ? guide() : view === "test" && run ? test() : view === "result" ? result() : home();
+  window.scrollTo(0, 0);
+}
+
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.id === "lang") { lang = lang === "es" ? "en" : "es"; localStorage.setItem("canonical_ppa_lang", lang); return render(); }
+  if (t.dataset.v) { view = t.dataset.v; return render(); }
+  if (t.id === "start") { run = { ans: [], i: 0, t0: Date.now() }; save("canonical_ppa_run", run); view = "test"; return render(); }
+  if (t.id === "resume") { view = "test"; return render(); }
+  if (!run) return;
+  const a = (run.ans[run.i] = run.ans[run.i] || {});
+  if (t.dataset.m != null) { const f = +t.dataset.m; a.m = f; if (a.l === f) a.l = null; }
+  else if (t.dataset.l != null) { const f = +t.dataset.l; a.l = f; if (a.m === f) a.m = null; }
+  else if (t.id === "prev") { run.i--; }
+  else if (t.id === "next") {
+    if (run.i < 23) run.i++;
+    else { const { M, Lc } = score(run.ans); hist.push({ at: Date.now(), secs: Math.round((Date.now() - run.t0) / 1000), M, Lc, ans: run.ans });
+      save("canonical_ppa_hist", hist); run = null; localStorage.removeItem("canonical_ppa_run"); view = "result"; return render(); }
+  } else return;
+  save("canonical_ppa_run", run);
+  const y = window.scrollY; render(); if (t.dataset.m != null || t.dataset.l != null) window.scrollTo(0, y);
+});
+render();
+</script>
+</body>
+</html>
