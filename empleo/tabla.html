@@ -362,9 +362,18 @@
     document.addEventListener("click", (e) => {
       // Cualquier enlace a una oferta (título, 🏢 Empresa, Abrir): así la extensión sabe qué oferta es y la rellena en cualquier portal.
       const a = e.target.closest("a[data-oid]");
-      if (!a || !document.documentElement.dataset.empleoExt || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      // Solo con una extensión que confirma la apertura (1.7.1 o más); con una antigua, el enlace se abre normal.
+      const v = (document.documentElement.dataset.empleoExt || "0").split(".").map(Number);
+      const nueva = v[0] > 1 || (v[0] === 1 && (v[1] > 7 || (v[1] === 7 && (v[2] || 0) >= 1)));
+      if (!a || !nueva || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
       e.preventDefault();
-      window.postMessage({ empleo: "abrir1", url: a.href, oferta_id: a.dataset.oid }, "*");
+      // La extensión confirma que abrió la pestaña; si no contesta (versión antigua) o no puede, se abre normal.
+      const id = Math.random().toString(36).slice(2), url = a.href;
+      let hecho = false;
+      const ok = (ev) => { if (ev.data && ev.data.empleo === "abierta1" && ev.data.id === id) { hecho = true; window.removeEventListener("message", ok); if (!ev.data.ok) window.open(url, "_blank", "noopener"); } };
+      window.addEventListener("message", ok);
+      window.postMessage({ empleo: "abrir1", url, oferta_id: a.dataset.oid, id }, "*");
+      setTimeout(() => { if (!hecho) { window.removeEventListener("message", ok); window.open(url, "_blank", "noopener"); } }, 800);
     });
     // Última versión publicada de la extensión (para avisar si la instalada es antigua).
     let ultimaExt = null;

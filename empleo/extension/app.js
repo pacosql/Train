@@ -13,7 +13,8 @@
     chrome.runtime.sendMessage({ type: "abrir", urls: e.data.urls }, (r) => window.postMessage({ empleo: "abiertas", n: (r && r.n) || 0 }, "*"));
   });
   window.addEventListener("message", (e) => {
-    if (e.source === window && e.data && e.data.empleo === "abrir1") chrome.runtime.sendMessage({ type: "abrir1", url: e.data.url, oferta_id: e.data.oferta_id });
+    if (e.source === window && e.data && e.data.empleo === "abrir1")
+      chrome.runtime.sendMessage({ type: "abrir1", url: e.data.url, oferta_id: e.data.oferta_id }, (r) => window.postMessage({ empleo: "abierta1", ok: !!(r && r.ok), id: e.data.id }, "*"));
   });
   window.addEventListener("message", (e) => {
     if (e.source === window && e.data && e.data.empleo === "opciones") chrome.runtime.sendMessage({ type: "opciones" });
