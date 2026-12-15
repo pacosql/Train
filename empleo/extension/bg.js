@@ -39,7 +39,7 @@ chrome.runtime.onMessage.addListener((msg, _s, reply) => {
         reply({ ok: true, n: ok.length });
       } else if (msg.type === "abrir1") {
         // Abre UNA oferta desde la app y recuerda qué oferta es esa pestaña: así se puede rellenar en cualquier portal.
-        if (!/^https:\/\//.test(msg.url || "")) return reply({ ok: false });
+        if (!/^https?:\/\//.test(msg.url || "")) return reply({ ok: false });
         const tab = await chrome.tabs.create({ url: msg.url, active: true });
         await chrome.storage.session.set({ ["t" + tab.id]: msg.oferta_id });
         reply({ ok: true });
