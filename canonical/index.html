@@ -222,6 +222,7 @@ function pushState() {
   for (const [id, v] of Object.entries(S.lessons)) if (v && !sent.lessons[id]) { sent.lessons[id] = v; enqueue("events", { kind: "lesson", ref: id, value: 1 }); }
   for (const [id, v] of Object.entries(S.heard || {})) if (v >= (sent.heard[id] || 0) + 10 || (v >= 90 && (sent.heard[id] || 0) < 90)) { sent.heard[id] = v; enqueue("events", { kind: "heard", ref: id, value: v }); }
   if (S.gym && S.gym.id && (S.gym.at || 0) > (sent.gymAt || 0) + 1000) { sent.gymAt = S.gym.at; enqueue("events", { kind: "gym", ref: S.gym.id, value: Math.round(S.gym.t) }); }
+  for (const id of Object.keys(S.irr || {})) if (!(sent.irr || (sent.irr = {}))[id]) { sent.irr[id] = 1; enqueue("events", { kind: "irrelevant", ref: id, value: 1 }); }
   for (const id of Object.keys(S.gymDone || {})) if (!(sent.gymDone || (sent.gymDone = {}))[id]) { sent.gymDone[id] = 1; enqueue("events", { kind: "gymdone", ref: id, value: 1 }); }
   if (S.pos.lid && (S.pos.at || 0) > sent.posAt + 1000) { sent.posAt = S.pos.at; enqueue("events", { kind: "pos", ref: S.pos.lid, value: Math.round(S.pos.t), data: { kind: S.pos.kind } }); }
 }
@@ -247,17 +248,18 @@ async function pullState() {
     const A = [...answers, ...pending.filter((x) => x._t === "answers")].sort((x, y) => Date.parse(x.created_at) - Date.parse(y.created_at));
     const E = [...events, ...pending.filter((x) => x._t === "events")].sort((x, y) => Date.parse(x.created_at) - Date.parse(y.created_at));
     const q = {}; A.forEach((a) => QS[a.qid] && replayAnswer(q, a));
-    const lessons = {}, heard = {}, gymDone = {}; let pos = null, gymPos = null;
+    const lessons = {}, heard = {}, gymDone = {}, irr = {}; let pos = null, gymPos = null;
     for (const e of E) {
       if (e.kind === "lesson") lessons[e.ref] = lessons[e.ref] || Date.parse(e.created_at);
       else if (e.kind === "heard") heard[e.ref] = Math.max(heard[e.ref] || 0, e.value);
       else if (e.kind === "pos") pos = e;
       else if (e.kind === "gym") gymPos = e;
       else if (e.kind === "gymdone") gymDone[e.ref] = 1;
+      else if (e.kind === "irrelevant") irr[e.ref] = 1;
     }
-    S.q = q; S.lessons = lessons; S.heard = heard; S.gymDone = gymDone;
+    S.q = q; S.lessons = lessons; S.heard = heard; S.gymDone = gymDone; S.irr = irr;
     if (gymPos && !(gymOn && !player.paused)) { S.gym = { id: gymPos.ref, t: gymPos.value, at: Date.parse(gymPos.created_at) }; sent.gymAt = S.gym.at; }
-    sent = { lessons: { ...lessons }, heard: { ...heard }, posAt: pos ? Date.parse(pos.created_at) : 0, gymAt: gymPos ? Date.parse(gymPos.created_at) : 0, gymDone: { ...gymDone } };
+    sent = { lessons: { ...lessons }, heard: { ...heard }, posAt: pos ? Date.parse(pos.created_at) : 0, gymAt: gymPos ? Date.parse(gymPos.created_at) : 0, gymDone: { ...gymDone }, irr: { ...irr } };
     let changed = false;
     if (pos && !(listening && !player.paused)) {
       S.pos = { lid: pos.ref, kind: (pos.data || {}).kind || "lesson", t: pos.value, at: Date.parse(pos.created_at), i: 0 };
@@ -275,14 +277,15 @@ function grade(qid, correct, chosen, mode) {
   save(false);
   logAnswer(qid, correct, chosen, mode);
 }
-const dueList = () => Object.keys(QS).filter((id) => S.q[id] && !S.q[id].ok && S.q[id].due <= Date.now())
+const live = (id) => !(S.irr || {})[id]; // questions marked irrelevant are never asked again and don't count
+const dueList = () => Object.keys(QS).filter((id) => live(id) && S.q[id] && !S.q[id].ok && S.q[id].due <= Date.now())
   .sort((a, b) => (S.q[a].box - S.q[b].box) || (S.q[a].due - S.q[b].due));
 const heardLessons = () => LESSONS.filter((l) => S.lessons[l.id] || ((S.heard || {})[l.id] || 0) >= 50);
 // A round on what you've heard: never repeats a question whose last answer was right.
 // Missed ones come back (spread through the round), the rest are new questions balanced across areas.
 function scopeIds(scope = "heard") {
   const ls = scope === "heard" ? heardLessons() : scope === "all" ? LESSONS : LESSONS.filter((l) => l.area === scope);
-  return ls.flatMap((l) => l.questions.map((q) => q.id));
+  return ls.flatMap((l) => l.questions.map((q) => q.id)).filter(live);
 }
 function heardPool(scope = "heard") {
   const ids = scopeIds(scope);
@@ -305,7 +308,7 @@ function heardQueue(n = 25, scope = "heard", onlyWrong = false) {
   return out;
 }
 function areaStats(a) {
-  const qs = a.lessons.flatMap((l) => l.questions.map((q) => q.id));
+  const qs = a.lessons.flatMap((l) => l.questions.map((q) => q.id)).filter(live);
   const ready = qs.filter((id) => S.q[id] && S.q[id].ok).length / qs.length; // share of the area answered right (last answer)
   const done = a.lessons.filter((l) => S.lessons[l.id]).length;
   const seen = qs.filter((id) => S.q[id]).length;
@@ -486,12 +489,12 @@ function cycleRate() {
 // ---------- Quiz ----------
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function buildQueue(v) {
-  if (v.mode === "lesson") return LESSONS.find((l) => l.id === v.id).questions.map((q) => q.id);
-  if (v.mode === "area") return shuffle(AREAS.find((a) => a.id === v.area).lessons.flatMap((l) => l.questions.map((q) => q.id)));
+  if (v.mode === "lesson") return LESSONS.find((l) => l.id === v.id).questions.map((q) => q.id).filter(live);
+  if (v.mode === "area") return shuffle(AREAS.find((a) => a.id === v.area).lessons.flatMap((l) => l.questions.map((q) => q.id)).filter(live));
   if (v.mode === "review") return dueList().slice(0, 15);
   if (v.mode === "heard") return heardQueue(v.n || 25, v.scope || "heard", !!v.onlyWrong);
   // weakest: lowest box first, unseen included, max 12
-  return balanced(Object.keys(QS).filter((id) => !(S.q[id] && S.q[id].ok))).sort((a, b) => ((S.q[a] ? 0 : 1) - (S.q[b] ? 0 : 1))).slice(0, 12);
+  return balanced(Object.keys(QS).filter((id) => live(id) && !(S.q[id] && S.q[id].ok))).sort((a, b) => ((S.q[a] ? 0 : 1) - (S.q[b] ? 0 : 1))).slice(0, 12);
 }
 function quizView(v) {
   if (!v.queue) { v.queue = buildQueue(v); v.i = 0; v.right = 0; v.firstTry = {}; v.retry = new Set(); }
@@ -507,9 +510,16 @@ function quizView(v) {
     <div style="margin-top:14px"><span class="tag">${a.emoji} ${esc(a.title)}</span></div>
     <div class="qtxt">${gl(q.q)}</div>
     <div id="opts">${order.map((k) => `<button class="opt" data-k="${k}">${gl(q.options[k])}</button>`).join("")}</div>
-    <div id="after"></div>`;
+    <div id="after"></div>
+    <button class="btn w" id="irrelevant" style="margin-top:14px;background:none;border:1.5px solid var(--line);color:var(--mute);font-size:14px;min-height:42px">🚫 Irrelevant question · never ask it again</button>`;
   bind();
   let answered = false;
+  $("#irrelevant").onclick = () => {
+    // one tap: no confirm dialog
+    (S.irr = S.irr || {})[qid] = Date.now(); save(true);
+    if (cleanup) { cleanup(); cleanup = null; } player.pause();
+    v.queue = v.queue.filter((x, k) => k <= v.i || x !== qid); v.i++; route();
+  };
   document.querySelectorAll(".opt").forEach((b) => b.onclick = () => {
     if (answered) return; answered = true;
     const k = +b.dataset.k, ok = k === q.answer;
