@@ -305,6 +305,11 @@ function heardQueue(n = 25, scope = "heard", onlyWrong = false) {
   const f = balanced(fresh).slice(0, n - w.length);
   const out = f.slice(), step = Math.max(1, Math.floor((f.length + w.length) / Math.max(1, w.length)));
   w.forEach((id, k) => out.splice(Math.min(out.length, k * step + 1), 0, id));
+  if (!onlyWrong && out.length < n) { // run out of new/missed: top up with ones answered right, oldest first
+    const have = new Set(out), right = scopeIds(scope).filter((id) => !have.has(id) && S.q[id] && S.q[id].ok)
+      .sort((a, b) => (S.q[a].last || 0) - (S.q[b].last || 0));
+    out.push(...balanced(right.slice(0, Math.max(n - out.length, Math.min(right.length, 2 * (n - out.length))))).slice(0, n - out.length));
+  }
   return out;
 }
 function areaStats(a) {
@@ -362,10 +367,10 @@ function home() {
   </div>
   ${S.pos.lid ? `<p class="muted small" style="margin:-4px 0 10px">You were at: ${esc((LESSONS.find((l) => l.id === S.pos.lid) || {}).title || "")}${S.pos.kind === "quiz" ? " (quick check)" : ""}, ${Math.floor(S.pos.t / 60)}:${String(Math.floor(S.pos.t % 60)).padStart(2, "0")}</p>` : ""}
   ${(() => { const hl = heardLessons(), H = heardPool("heard"), A = heardPool("all");
-    const btn = (scope, n, P, o) => { const left = P.wrong.length + P.fresh.length;
-      return `<button class="btn ${o ? "o" : ""}" data-go='${G({ name: "quiz", mode: "heard", scope, n })}' ${left ? "" : "disabled"}>${left ? `▶ ${Math.min(n, left)} questions` : "All done ✓"}</button>`; };
+    const btn = (scope, n, P, o) => { const left = P.wrong.length + P.fresh.length, all = scopeIds(scope).length;
+      return `<button class="btn ${o ? "o" : ""}" data-go='${G({ name: "quiz", mode: "heard", scope, n })}' ${all ? "" : "disabled"}>${all ? `▶ ${Math.min(n, all)} questions` : "Listen to a lesson first"}${all && left < Math.min(n, all) ? ` <span style="font-weight:400;opacity:.8">(${left ? left + " new/missed + " : ""}refresher)</span>` : ""}</button>`; };
     return `<div class="card" style="margin-bottom:10px"><b>🧠 Adaptive test</b>
-      <div class="muted small" style="margin:2px 0 10px">Asks again what you missed, then new questions you have never seen, mixed across areas. Questions you got right are not repeated.</div>
+      <div class="muted small" style="margin:2px 0 10px">Asks again what you missed, then new questions you have never seen, mixed across areas. Questions you got right only come back as a refresher once nothing new or missed is left.</div>
       <div class="small" style="margin-bottom:4px">What I've heard <span class="muted">(${hl.length} lessons · ${H.fresh.length} new · ${H.wrong.length} missed)</span></div>
       <div class="row" style="margin-bottom:10px">${btn("heard", 25, H, true)}</div>
       <div class="small" style="margin-bottom:4px">Everything <span class="muted">(${A.fresh.length} new · ${A.wrong.length} missed)</span></div>
@@ -399,7 +404,7 @@ function areaView(id) {
     <div class="lbl" style="margin-top:8px"><span>Lessons watched</span><span>${s.done}/${s.total}</span></div>${bar(s.done / s.total * 100, "g")}</div>
   <div class="row" style="margin:12px 0">
     <button class="btn" data-listen="${LESSONS.findIndex((l) => l.area === a.id)}">🎧 Listen</button>
-    <button class="btn o" data-go='${G({ name: "quiz", mode: "heard", scope: a.id, n: 100 })}' ${heardPool(a.id).fresh.length + heardPool(a.id).wrong.length ? "" : "disabled"}>🧠 Adaptive test (${heardPool(a.id).fresh.length} new · ${heardPool(a.id).wrong.length} missed)</button>
+    <button class="btn o" data-go='${G({ name: "quiz", mode: "heard", scope: a.id, n: 100 })}' ${scopeIds(a.id).length ? "" : "disabled"}>🧠 Adaptive test (${heardPool(a.id).fresh.length} new · ${heardPool(a.id).wrong.length} missed)</button>
   </div>
   <div class="row" style="margin:-4px 0 12px">
     <button class="btn" data-go='${G({ name: "quiz", mode: "heard", scope: a.id, n: 100, onlyWrong: true })}' ${heardPool(a.id).wrong.length ? "" : "disabled"}>🔁 Missed only (${heardPool(a.id).wrong.length})</button>
@@ -578,7 +583,7 @@ function quizDone(v) {
       <p class="muted">${missed.length ? (v.mode === "heard" ? "The ones you missed will come back in your next round." : "The ones you missed will come back in Review in 10 minutes.") : "Clean sheet. Questions you got right won't be asked again."}</p>
     </div>
     ${Object.keys(byArea).length > 1 ? `<div class="card"><b>This round by area</b>${areaRows}</div>` : ""}
-    ${v.mode === "heard" && !v.onlyWrong && heardPool(v.scope || "heard").wrong.length + heardPool(v.scope || "heard").fresh.length ? `<button class="btn o w" style="margin-bottom:10px" data-go='${G({ name: "quiz", mode: "heard", n: v.n || 25, scope: v.scope || "heard" })}'>Next round →</button>` : ""}
+    ${v.mode === "heard" && !v.onlyWrong && scopeIds(v.scope || "heard").length ? `<button class="btn o w" style="margin-bottom:10px" data-go='${G({ name: "quiz", mode: "heard", n: v.n || 25, scope: v.scope || "heard" })}'>Next round →</button>` : ""}
     ${missed.map((q) => `<div class="card"><div class="small muted">${esc(q.q)}</div><b>✓ ${esc(q.options[q.answer])}</b></div>`).join("")}
     <div style="display:grid;gap:8px;margin-top:10px">${nextBtn}
       <button class="btn w" data-go='${G({ name: "home" })}'>Home</button></div>`;
