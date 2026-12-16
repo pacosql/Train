@@ -484,10 +484,12 @@ def aplicar_resumenes(*paths):
 def limpiar_regla():
     """Retira (activa=false) las PENDIENTES que, con la modalidad ya confirmada, no cumplen la regla:
     no remotas -> partner/direccion/ejecutivo solo si Data & AI; sales/arquitecto/devrel solo si Top AI."""
-    rows = api("GET", "empleo_ofertas?select=id,empresa,puesto,modalidad,categoria,empresa_data_ai,empresa_top"
+    rows = api("GET", "empleo_ofertas?select=id,empresa,puesto,modalidad,categoria,empresa_data_ai,empresa_top,etiquetas"
                       "&activa=eq.true&decision=eq.pendiente&modalidad=in.(hibrido,presencial)&encaje=eq.completo")
     n = 0
     for r in rows:
+        if {"lista del usuario", "visto en LinkedIn"} & set(r.get("etiquetas") or []):
+            continue  # las eligió el usuario (listas 📋 / marcador): la regla no las retira
         bad = not r["empresa_data_ai"] if r["categoria"] in ("partner", "direccion", "ejecutivo") else not r["empresa_top"]
         if bad:
             api("PATCH", f"empleo_ofertas?id=eq.{r['id']}", {"activa": False}, "return=minimal")
