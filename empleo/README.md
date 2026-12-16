@@ -207,6 +207,11 @@ por partes. Trabajar en `/tmp/r/` (crear la carpeta).
    frases: rol + dónde/cómo) y `empleados` si falta. Guardar como
    `[{id, resumen, modalidad, remoto_claro, activa, empleados}]` y
    `python3 empleo/tools/guardar.py aplicar_resumenes /tmp/r/pr_out*.json`.
+   **Idiomas**: el usuario habla SOLO español e inglés. Si la oferta exige
+   otro idioma (francés, alemán, italiano, neerlandés, portugués, nórdicos…
+   como requisito, no «valorable»), no es para él: `activa=false` en la
+   revisión. `insertar` ya descarta las que lo dicen en el título («German
+   speaking», «DACH», «French market»…).
 7b. **Duplicados**: `python3 empleo/tools/guardar.py duplicados` (misma empresa
    y mismo puesto salvo ubicación: deja la de decisión más avanzada, le pasa
    los enlaces y desactiva las demás con la etiqueta `duplicada`).

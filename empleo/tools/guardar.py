@@ -179,6 +179,12 @@ def _apuntar_busquedas(cands, nuevas_ids):
         api("POST", "empleo_busquedas", list(por.values()), "return=minimal")
 
 
+OTRO_IDIOMA = re.compile(r"\b(german|french|italian|dutch|portuguese|polish|swedish|norwegian|danish|finnish|nordic|czech|turkish|"
+                         r"hebrew|arabic|japanese|russian|greek|romanian|hungarian)[- ]?(speak(ing|er)|native|fluent)|"
+                         r"\b(dach|nordics|benelux|french market|italian market|german market)\b|"
+                         r"\b(alem[aá]n|franc[eé]s|italiano|neerland[eé]s|portugu[eé]s)\s+(nativo|fluido|imprescindible)", re.I)
+
+
 def insertar(*paths):
     cands = [c for p in paths for c in json.load(open(p))]
     # Encaje parcial: solo tras ESPERA_PARCIAL de rutina y solo hasta llegar a OBJETIVO nuevas.
@@ -204,6 +210,10 @@ def insertar(*paths):
             by_url[nurl(l["url"])] = r
     nuevas, ampliadas = [], 0
     for c in cands:
+        # El usuario solo habla español e inglés: fuera las que piden otro idioma ya en el título.
+        if OTRO_IDIOMA.search(c.get("puesto") or ""):
+            print(f"[idioma] {c.get('empresa')} | {c.get('puesto')}", file=sys.stderr)
+            continue
         enl = c.get("enlaces") or [{"label": c.get("fuente", "Oferta"), "url": c["url"]}]
         ex = next((by_url[nurl(l["url"])] for l in enl if nurl(l["url"]) in by_url), None) \
             or next((r for r in rows if misma(r["empresa"], r["puesto"], c["empresa"], c["puesto"])), None)
