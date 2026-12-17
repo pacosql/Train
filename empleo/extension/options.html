@@ -34,6 +34,17 @@
     <label>Puesto actual o último<input type="text" id="title"></label>
     <label>Expectativa salarial (texto que se pondrá)<input type="text" id="salario" placeholder="p. ej. 120,000 EUR base + variable"></label>
   </div>
+  <h2>Preguntas demográficas (voluntarias)</h2>
+  <p>Muchos formularios (sobre todo de EE. UU.) preguntan esto. Lo que elijas aquí se queda <b>solo en este Chrome</b>. Si dejas algo en «Prefiero no decirlo», la extensión marca esa opción.</p>
+  <div class="grid">
+    <label>Género<select id="d_genero"><option value="">Prefiero no decirlo</option><option>Man</option><option>Woman</option><option>Non-binary</option></select></label>
+    <label>Raza / origen étnico<select id="d_raza"><option value="">Prefiero no decirlo</option><option>White or European</option><option>Hispanic or Latino</option></select></label>
+    <label>¿Hispano / latino? (pregunta aparte en formularios de EE. UU.)<select id="d_hispano"><option value="">Prefiero no decirlo</option><option>No</option><option>Yes</option></select></label>
+    <label>Orientación sexual<select id="d_orientacion"><option value="">Prefiero no decirlo</option><option>Heterosexual</option><option>Gay</option><option>Bisexual</option></select></label>
+    <label>¿Transgénero?<select id="d_trans"><option value="">Prefiero no decirlo</option><option>No</option><option>Yes</option></select></label>
+    <label>¿Discapacidad?<select id="d_discapacidad"><option value="">Prefiero no decirlo</option><option>No</option><option>Yes</option></select></label>
+    <label>¿Veterano de las Fuerzas Armadas de EE. UU.?<select id="d_veterano"><option value="">Prefiero no decirlo</option><option>No</option><option>Yes</option></select></label>
+  </div>
   <h2>Tus CV (PDF)</h2>
   <p>El principal es obligatorio y es el que se adjunta por defecto. Mejor el de <b>una columna y solo texto</b> (tu página 2). Los otros dos son opcionales.</p>
   <div class="cv"><b>CV principal (Partner / Alliances)</b><br><input type="file" id="cv_partner" accept=".pdf,.doc,.docx"> <span class="st" id="st_partner"></span></div>

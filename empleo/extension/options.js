@@ -1,4 +1,4 @@
-const F = ["first", "last", "preferred", "legal", "email", "phone", "linkedin", "website", "address", "postal", "city", "region", "country", "company", "title", "salario"];
+const F = ["first", "last", "preferred", "legal", "email", "phone", "linkedin", "website", "address", "postal", "city", "region", "country", "company", "title", "salario", "d_genero", "d_raza", "d_orientacion", "d_trans", "d_discapacidad", "d_veterano", "d_hispano"];
 const CV = ["partner", "preventa", "direccion"];
 const $ = (id) => document.getElementById(id);
 const b64 = (file) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(file); });

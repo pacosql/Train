@@ -33,9 +33,30 @@
     el.dispatchEvent(new Event("change", { bubbles: true }));
     el.blur();
   }
+  const DEMO = "__demo__:";
+  // Respuestas demográficas que el usuario guardó en «Mis datos» (solo en su Chrome). Vacío = prefiero no decirlo.
+  const demo = (valor, tabla) => {
+    const v = norm(valor);
+    if (!v) return DECLINA;
+    const fila = tabla.find((f) => f.some((x) => norm(x) === v)) || [];
+    return DEMO + [valor, ...fila].join("||");
+  };
+  const D_GENERO = [["Man", "Male", "Hombre", "Cisgender man", "Cis man", "Masculino"], ["Woman", "Female", "Mujer", "Cisgender woman", "Cis woman", "Femenino"], ["Non-binary", "Nonbinary", "No binario"]];
+  const D_RAZA = [["White or European", "White", "European", "Caucasian", "White (not Hispanic or Latino)", "Blanco", "Blanco o europeo"], ["Hispanic or Latino", "Hispanic", "Latino", "Hispanic/Latino", "Hispano o latino"]];
+  const D_ORIENT = [["Heterosexual", "Straight", "Heterosexual / Straight", "Straight / Heterosexual", "Heterosexual or straight"], ["Gay", "Gay or lesbian", "Homosexual"], ["Bisexual"]];
+  const D_SINO = [["No"], ["Yes", "Sí", "Si"]];
+  const D_DISC = [["No", "No, I do not have a disability", "No, I don't have a disability", "I do not have a disability", "No, I do not have a disability and have not had one in the past"], ["Yes", "Yes, I have a disability"]];
+  const D_VET = [["No", "I am not a veteran", "I am not a protected veteran", "Not a veteran", "No, I am not a veteran or active member", "I am not a veteran or active member"], ["Yes", "I am a veteran"]];
   const DECLINA = "__declina__";   // preguntas demográficas: "prefiero no contestar"
   const visible = (el) => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
   function mejor(opciones, respuesta, texto = (o) => o.textContent) {
+    if (typeof respuesta === "string" && respuesta.startsWith(DEMO)) {   // demográficas: la opción que diga lo mismo (sin confundir Man con Woman); si no hay, «prefiero no decirlo»
+      for (const alt of respuesta.slice(DEMO.length).split("||").map(norm).filter(Boolean)) {
+        const o = opciones.find((x) => norm(texto(x)) === alt) || opciones.find((x) => norm(texto(x)).startsWith(alt + " "));
+        if (o) return o;
+      }
+      respuesta = DECLINA;
+    }
     if (respuesta === DECLINA) return opciones.find((o) => /declin|prefer not|not wish|don t wish|do not wish|not to (answer|say|disclose|identify)|no deseo|prefiero no/.test(norm(texto(o)))) || null;
     const r = norm(respuesta);
     if (!r) return null;
@@ -58,6 +79,14 @@
   // ---------- respuestas ----------
   let perfil = {}, cvs = {}, pack = null;
   const LOCAL = [
+    // Demográficas primero: sus enunciados son largos y contienen palabras como «States» que confunden a las reglas de abajo.
+    [/transgender|transgenero/, () => demo(perfil.d_trans, D_SINO)],
+    [/veteran|armed forces|military status/, () => demo(perfil.d_veterano, D_VET)],
+    [/disabilit|discapacidad|chronic condition/, () => demo(perfil.d_discapacidad, D_DISC)],
+    [/sexual orientation|orientacion sexual/, () => demo(perfil.d_orientacion, D_ORIENT)],
+    [/hispanic|latino/, () => demo(perfil.d_hispano, D_SINO)],
+    [/(^| )(race|racial|ethnicity|ethnic|etnia)( |$)/, () => demo(perfil.d_raza, D_RAZA)],
+    [/gender|^sex$|sexo|genero/, () => demo(perfil.d_genero, D_GENERO)],
     [/first and last name|first last name|^full name|name and surname/, () => `${perfil.first} ${perfil.last}`],
     [/^(legal )?first name|^nombre$|given name/, () => perfil.first],
     [/last name|surname|family name|apellido/, () => perfil.last],
@@ -79,7 +108,7 @@
     [/website|portfolio|other url|pagina web/, () => perfil.website],
     [/salary|compensation|salario|sueldo|retribu/, () => perfil.salario],
     [/pronoun|pronombre/, () => "He/Him"],
-    [/gender|^sex$|sexo|race|ethnic|hispanic|latino|veteran|disabilit|discapacidad|sexual orientation|transgender|communit(y|ies) do you belong|lgbt|(^| )age( range| group)?$|^what is your age|edad/, () => DECLINA],
+    [/communit(y|ies) do you belong|lgbt|(^| )age( range| group)?$|^what is your age|edad/, () => DECLINA],
   ];
   // Siempre igual, en cualquier formulario (lo pidió el usuario): autorizado a trabajar = Sí, patrocinio/visado = No.
   const SIEMPRE = [
@@ -230,7 +259,7 @@
         for (let i = 0; i < 8 && !document.querySelector(".dropdown-location"); i++) await sleep(300);
         const d = document.querySelector(".dropdown-location"); if (d) { raton(d); ok = true; } else { setter.call(el, r); ok = !!el.value; }
       } else if (combo) ok = await elegirCombo(el, r);
-      else if (r !== DECLINA) { setValue(el, r); ok = true; }
+      else if (r !== DECLINA && !String(r).startsWith(DEMO)) { setValue(el, r); ok = true; }
       else continue;
       if (ok) { n++; marca(el, true); } else { faltan.push(lab); marca(el, false); }
     }
