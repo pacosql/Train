@@ -359,7 +359,12 @@ def workday(e):
     if e.get("top"):
         qs += ["Spain", "Madrid", "Barcelona", "Spain Remote", "solutions architect", "developer relations",
                "developer advocate", "account manager Spain", "sales Spain", "sales EMEA remote", "architect EMEA remote", "country manager", "general manager Spain", "head of sales Spain"]
+    t0 = time.time()
+    tope = float(os.environ.get("WORKDAY_MAX", "180"))  # s por empresa: con 429 en bucle un Workday bloqueaba el lote > 10 min
     for q in qs:
+        if time.time() - t0 > tope:
+            log(f"[aviso] {e['nombre']}: Workday corta por tiempo ({int(tope)} s)")
+            break
         body = json.dumps({"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": q}).encode()
         # Workday responde 429 de forma intermitente: una búsqueda fallida no
         # debe tirar todo el portal (antes se perdía la empresa entera).
@@ -377,7 +382,7 @@ def workday(e):
             seen.add(url)
             loc = j.get("locationsText", "") + " " + j["externalPath"].split("/")[2]
             desc = ""
-            if re.match(r"\d+ Locations", j.get("locationsText", "")) or SPAIN.search(loc) or REMOTE.search(loc):
+            if time.time() - t0 < tope + 60 and (re.match(r"\d+ Locations", j.get("locationsText", "")) or SPAIN.search(loc) or REMOTE.search(loc)):
                 try:
                     info = get(api + j["externalPath"], tries=5).get("jobPostingInfo", {})
                     loc = " / ".join([info.get("location", "")] + info.get("additionalLocations", []))
