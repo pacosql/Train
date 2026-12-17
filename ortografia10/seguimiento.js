@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 105, f: "2026-12-17", h: "20:45", ap: "App", est: "revisa",
+    t: "Vídeos cortos y lecciones rehechos desde cero para verse sin sonido, en claro y en oscuro",
+    d: "Cada regla tiene «La lección», «Vídeo corto» y, si hay material, «Más ejemplos». Una idea por pantalla, con letra grande: la regla va por partes, la opción mala se tacha, la buena se recuadra y debajo sale el porqué. El fondo ya no cambia a mitad de vídeo: blanco en modo claro y negro en modo oscuro. Arriba solo queda la barra de progreso; «Volver», «Compartir», «Practicar» y «Siguiente» van en una línea abajo.",
+    url: "app/",
+  },
+  {
     n: 104, f: "2026-12-12", h: "19:36", ap: "Notas de voz y Prueba A/B", est: "revisa",
     t: "Tus notas 12 y 13: fuera los enlaces de debajo del marcador y botón de compartir pegado a la nota",
     d: "En la portada de la App ya no están «Ver versiones de este cuadro» ni «Ver tu progreso» debajo del marcador; «Ver tu progreso» va ahora dentro de la casilla de la nota. En la prueba del botón de compartir, la opción D lo lleva pegado a la cifra.",

@@ -1,0 +1,84 @@
+/* Ortografía10 · Vídeos cortos y lecciones (reels.js). Rehecho el 2026-12-17.
+   Papel blanco y tinta negra; en modo oscuro lo invierte html.oscuro, como al
+   resto de la página, así que aquí no hay ningún color más y ninguna escena
+   cambia de fondo. Las medidas van en --u (una centésima del ancho del vídeo)
+   para que se vea igual en un móvil que en una pantalla grande. */
+.vd { position: fixed; inset: 0; background: #fff; z-index: 40; display: grid; place-items: center; }
+.vd-st { --u: min(1vw, 0.5625dvh); position: relative; width: calc(var(--u) * 100); height: 100dvh; background: #fff; color: #000; overflow: hidden; font-family: var(--sans); }
+.vd-st.sube { animation: vd-sube .22s ease both; }
+.vd-st.baja { animation: vd-baja .22s ease both; }
+@keyframes vd-sube { from { transform: translateY(100%); } }
+@keyframes vd-baja { from { transform: translateY(-100%); } }
+
+/* Arriba: solo la barra de progreso (y «Pausa» cuando toca) */
+.vd-barra { position: absolute; top: max(calc(var(--u) * 3), env(safe-area-inset-top)); left: calc(var(--u) * 6); right: calc(var(--u) * 6); height: 3px; background: #0002; z-index: 5; }
+.vd-barra i { display: block; height: 100%; width: 0; background: #000; }
+.vd-pausa { position: absolute; top: calc(max(calc(var(--u) * 3), env(safe-area-inset-top)) + var(--u) * 4); right: calc(var(--u) * 6); font-size: calc(var(--u) * 3.6); font-weight: 700; z-index: 5; }
+.vd-pausa[hidden] { display: none; }
+.vd.pausado .vd-e * , .vd.pausado .vd-e *::after { animation-play-state: paused !important; }
+
+/* Abajo: una sola línea de acciones, con filete */
+.vd-pie { position: absolute; left: calc(var(--u) * 6); right: calc(var(--u) * 6); bottom: max(calc(var(--u) * 3), env(safe-area-inset-bottom)); display: flex; justify-content: space-between; gap: calc(var(--u) * 2); border-top: 1px solid #000; padding-top: calc(var(--u) * 1); z-index: 6; }
+.vd-pie button { background: none; border: 0; color: #000; font: 700 calc(var(--u) * 3.7)/1 var(--sans); padding: calc(var(--u) * 3) 0; }
+.vd-pie button:disabled { opacity: 1; }
+.vd-tap { position: absolute; inset: calc(var(--u) * 8) 0 calc(var(--u) * 16); z-index: 3; -webkit-user-select: none; user-select: none; }
+
+/* Escena */
+.vd-e { position: absolute; inset: 0; padding: calc(var(--u) * 12) calc(var(--u) * 7) calc(var(--u) * 20); display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 4.4); }
+.vd-k { font-size: calc(var(--u) * 3.8); font-weight: 700; }
+.vd-t { font-family: var(--disp); font-weight: 800; font-size: calc(var(--u) * 10.4); line-height: 1.08; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.vd-x { font-family: var(--disp); font-weight: 800; line-height: 1.2; letter-spacing: -.005em; }
+.vd-x.g { font-size: calc(var(--u) * 8.4); line-height: 1.12; }
+.vd-x.m { font-size: calc(var(--u) * 6.8); }
+.vd-x.p { font-size: calc(var(--u) * 5.6); line-height: 1.25; }
+.vd-x.pp { font-size: calc(var(--u) * 4.7); line-height: 1.28; }
+.vd-ej { font-size: calc(var(--u) * 4.7); line-height: 1.38; font-weight: 400; }
+.ap { opacity: 0; animation: vd-ap .4s ease forwards; animation-delay: var(--d, .1s); }
+@keyframes vd-ap { from { opacity: 0; transform: translateY(calc(var(--u) * 2)); } to { opacity: 1; transform: none; } }
+
+/* Barrita de espera: «piensa» */
+.vd-espera { height: 2px; background: #0002; margin-top: calc(var(--u) * -2.4); }
+.vd-espera i { display: block; height: 100%; background: #000; width: 100%; transform-origin: left; animation: vd-espera var(--t, 2s) linear forwards; }
+@keyframes vd-espera { to { transform: scaleX(0); } }
+
+/* Opciones: la mala se tacha, la buena se recuadra */
+.vd-ops { display: flex; flex-direction: column; gap: calc(var(--u) * 3.6); align-items: flex-start; }
+.vd-op { display: flex; align-items: center; gap: calc(var(--u) * 3); }
+.vd-op .w { position: relative; padding: calc(var(--u) * .4) calc(var(--u) * 2); margin-left: calc(var(--u) * -2); }
+.vd-op.mal .w, .vd-caza { text-decoration: line-through; text-decoration-thickness: .1em; text-decoration-color: transparent; animation: vd-tacha .4s ease forwards; animation-delay: var(--d, 2s); }
+@keyframes vd-tacha { to { text-decoration-color: #000; } }
+.vd-op.bien .w { animation: vd-buena .35s ease forwards; animation-delay: var(--d, 2s); }
+@keyframes vd-buena { to { background: #000; color: #fff; } }
+.vd-et { flex: none; font-size: calc(var(--u) * 3.5); font-weight: 700; border: 2px solid #000; padding: calc(var(--u) * .5) calc(var(--u) * 2); opacity: 0; animation: vd-ap .3s ease forwards; animation-delay: calc(var(--d, 2s) + .15s); }
+.vd-hueco { display: inline-block; min-width: calc(var(--u) * 14); border-bottom: calc(var(--u) * .8) solid #000; text-align: center; vertical-align: baseline; line-height: 1.05; padding: 0 calc(var(--u) * 1); animation: vd-buena .35s ease forwards, vd-sinraya 0s forwards; animation-delay: var(--d, 2s); }
+@keyframes vd-sinraya { to { border-bottom-color: transparent; } }
+.vd-hueco b { font-weight: 800; opacity: 0; animation: vd-ver .3s ease forwards; animation-delay: var(--d, 2s); }
+@keyframes vd-ver { to { opacity: 1; } }
+.vd-asi { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--u) * 1.6); }
+.vd-asi span { font-size: calc(var(--u) * 3.8); font-weight: 700; }
+.vd-asi b { background: #000; color: #fff; padding: calc(var(--u) * .4) calc(var(--u) * 2); font-weight: 800; }
+
+/* Listas de ejemplos, parejas y frases */
+.vd-lista { display: grid; gap: calc(var(--u) * 2.6); }
+.vd-lista b { font-family: var(--disp); font-weight: 800; font-size: calc(var(--u) * 8.6); line-height: 1.1; overflow-wrap: anywhere; }
+.vd-lista.largo b { font-size: calc(var(--u) * 6.4); }
+.vd-lista span { display: block; font-size: calc(var(--u) * 4.2); line-height: 1.3; margin-top: calc(var(--u) * .6); }
+.vd-lista mark { background: #000; color: #fff; padding: 0 calc(var(--u) * .8); margin: 0 calc(var(--u) * .3); }
+.vd-par { display: grid; gap: calc(var(--u) * 5); }
+.vd-par > div + div { border-top: 1px solid #000; padding-top: calc(var(--u) * 5); }
+.vd-par b { display: block; }
+.vd-par span { display: block; font-size: calc(var(--u) * 4.7); line-height: 1.35; margin-top: calc(var(--u) * 1.4); }
+.vd-frases { display: grid; gap: calc(var(--u) * 3); border-left: calc(var(--u) * .8) solid #000; padding-left: calc(var(--u) * 4); }
+.vd-frases div { font-family: var(--disp); font-weight: 600; font-size: calc(var(--u) * 6); line-height: 1.22; }
+.vd-frases.largo div { font-size: calc(var(--u) * 4.9); }
+
+/* Sílaba a sílaba */
+.vd-sil { display: flex; gap: calc(var(--u) * 2); flex-wrap: wrap; }
+.vd-sil span { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.4); border: calc(var(--u) * .7) solid #000; padding: calc(var(--u) * 1) calc(var(--u) * 2.4); font-family: var(--disp); font-weight: 800; font-size: calc(var(--u) * 8.4); line-height: 1.1; }
+.vd-sil small { font-family: var(--sans); font-size: calc(var(--u) * 3.3); font-weight: 700; }
+.vd-sil span.ton { animation: vd-ap .4s ease forwards, vd-buena .35s ease forwards; animation-delay: var(--d, .1s), var(--dt, 2s); }
+
+/* Final */
+.vd-fin { display: grid; gap: calc(var(--u) * 2.5); margin-top: calc(var(--u) * 2); position: relative; z-index: 7; }
+.vd-fin button { border: 1px solid #000; background: #000; color: #fff; padding: calc(var(--u) * 3.6); font: 700 calc(var(--u) * 4.2)/1 var(--sans); }
+.vd-fin button.sec { background: #fff; color: #000; }

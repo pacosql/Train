@@ -959,7 +959,7 @@ async function siguiente() {
   const paso = (ts) => {
     if (sesion !== ses || ses.auto !== marca || !relleno.isConnected) return;
     const dt = ts - ult; ult = ts;
-    if (!document.querySelector(".rp") && !document.hidden) quedan -= dt;
+    if (!document.querySelector(".vd") && !document.hidden) quedan -= dt;
     relleno.style.width = Math.max(0, (100 * quedan) / dur) + "%";
     if (quedan <= 0) { ses.auto = null; return siguiente(); }
     requestAnimationFrame(paso);
@@ -969,7 +969,7 @@ async function siguiente() {
   fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
   if (!r.ok && autoReel && !ses.vistos.has(q.f)) {
     ses.vistos.add(q.f);
-    setTimeout(() => { if (sesion === ses && !document.querySelector(".rp")) verReel(q.f, { corto: true, fallo: { mal: r.elegido, bien: q.bien } }); }, 1100);
+    setTimeout(() => { if (sesion === ses && !document.querySelector(".vd")) verReel(q.f, { corto: true, fallo: { mal: r.elegido, bien: q.bien } }); }, 1100);
   }
 }
 function finSesion() {
@@ -1064,7 +1064,7 @@ function reels() {
   const porArea = AREAS.map((a) => ({ a, fs: l.filter((x) => x.f.area === a.id) })).filter((x) => x.fs.length);
   const etq = (x) => (x.f && statsFicha(x.f.id).fallosRec ? `<span class="tag">${esc(x.por)}</span>` : "");
   $main.innerHTML = `<button class="volver" id="vol">Volver</button><h2>Vídeos cortos</h2>
-    <p class="sub">Sin sonido. Desliza hacia arriba para pasar al siguiente; también avanzan solos.</p>
+    <p class="sub">Sin sonido: todo se lee en pantalla. Desliza hacia arriba para pasar al siguiente; también avanzan solos. Toca para parar.</p>
     <button class="btn neg big" id="todo">Empezar a ver para tu nivel</button>
     <p class="sub" style="margin-top:8px">Adaptativo: primero las reglas que has fallado hace poco y las de tu nivel.</p>
     <h3>Por regla</h3>
@@ -1090,7 +1090,7 @@ function reels() {
 // Una regla: sus vídeos, uno detrás de otro.
 function verRegla(id) {
   sesion = null; pararReloj(); scrollTo(0, 0);
-  const f = FICHAS[id], vs = videosDe(f), st = statsFicha(id);
+  const f = FICHAS[id], vs = videosDe(f, ctx()), st = statsFicha(id);
   $main.innerHTML = `<button class="volver" id="vol">Volver</button>
     <p class="lab-a" style="margin-top:12px">${esc(AREA[f.area].n)}</p><h2>${esc(f.titulo)}</h2>
     ${st.fallosRec ? `<p class="sub"><span class="tag">Fallaste ${st.fallosRec} ${st.fallosRec === 1 ? "vez" : "veces"} hace poco</span></p>` : ""}

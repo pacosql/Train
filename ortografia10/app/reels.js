@@ -1,15 +1,29 @@
-// Ortografía 10 · Reels: «vídeos» verticales (9:16) hechos con HTML, CSS y
-// JS, uno por ficha, generados con su material:
-//   gancho (¿cuál está bien?) → la regla palabra a palabra → la letra que
-//   cambia (flip) o la palabra sílaba a sílaba → más ejemplos → ojo con las
-//   excepciones → truco → tu turno (pregunta) → practicar esta ficha.
-// La versión corta (al fallar en Practicar) empieza con tu fallo y va directa
-// a regla, ejemplo y truco (~15 s). Sin sonido: Ortografía 10 no tiene audio;
-// cada escena dura lo que tarda en leerse.
+// Ortografía10 · Vídeos cortos y lecciones (rehechos el 2026-12-17).
 //
-// Controles: deslizar hacia arriba = siguiente vídeo (como Instagram), hacia
-// abajo = anterior (la pantalla sigue al dedo); tocar = pausa; una sola barra
-// de progreso continua; Esc = cerrar. Compartir graba el vídeo.
+// Son «vídeos» verticales hechos con HTML, CSS y JS a partir del material de
+// cada regla. Están pensados PARA VERSE SIN SONIDO (Ortografía10 no tiene voz):
+//   · una sola idea por pantalla, con letra grande, y el tiempo justo para
+//     leerla (unos 400 ms por palabra);
+//   · la regla se trocea en frases, listas de ejemplos y parejas, en vez de
+//     soltar el párrafo entero como si alguien lo fuese a leer en voz alta;
+//   · lo que antes «decía» la voz ahora se ve: una barrita de espera para
+//     pensar, la opción mala se tacha, la buena se recuadra y debajo sale el
+//     porqué;
+//   · un solo color de fondo en todo el vídeo: papel blanco y tinta negra en
+//     modo claro, y al revés en modo oscuro (lo invierte html.oscuro). Ninguna
+//     escena cambia de fondo.
+//
+// Cada regla tiene hasta tres vídeos (videosDe):
+//   0 · La lección: portada, pregunta, la regla por partes, ejemplos, ojo,
+//       truco y repaso.
+//   1 · Vídeo corto: pregunta, lo esencial y el truco (unos 20 s). Es también
+//       el que entra al fallar en Entrenar, empezando por tu fallo.
+//   2 · Más ejemplos: una tanda de preguntas resueltas.
+//
+// Pantalla: arriba solo la barra de progreso; abajo, una línea con Volver,
+// Compartir, Practicar y Siguiente. Tocar = pausa; deslizar hacia arriba o
+// hacia abajo = vídeo siguiente o anterior; Esc = volver.
+// Estilos en reels.css (clases vd-…).
 
 let actual = null;
 const HAB = {
@@ -25,184 +39,317 @@ function diff(w, alt) {
   let b = 0; while (b < w.length - a && b < alt.length - a && w[w.length - 1 - b] === alt[alt.length - 1 - b]) b++;
   return { pre: w.slice(0, a), ws: w.slice(a, w.length - b), as: alt.slice(a, alt.length - b), suf: w.slice(w.length - b) };
 }
-const etq = (txt, d) => `<span class="et" style="animation-delay:${d}s">${txt}</span>`;
-const palabras = (t, e, d0 = 0.25, paso = 0.08) => t.split(/\s+/).filter(Boolean).map((x, i) => `<span class="w" style="animation-delay:${(d0 + i * paso).toFixed(2)}s">${e(x)}</span>`).join("");
-const durLectura = (t, base = 1400) => base + String(t).split(/\s+/).length * 330;
-
-export function ganchoHTML(f, c) {
-  const e = c.esc;
-  if (HAB[f.id]) return e(HAB[f.id].gancho);
-  if (f.pals.length) { const p = c.pal(f.pals[0]); return `<s>${e(p.alts[0])}</s><br>${e(p.w)}`; }
-  const m = (f.man.hueco || [])[0];
-  if (m && m.o.join("").length < 22) return e(m.o.join(" / ")) + "?";
-  const k = (f.man.caza || []).find((x) => x.mal);
-  if (k) return `<s>${e(k.mal)}</s><br>${e(k.bien)}`;
-  const t = f.titulo.split(/[(:]/)[0].trim();
-  return e(t.length > 34 ? t.slice(0, 32) + "…" : t);
-}
-
-// ------------------------------------------------------------ escenas
-// Vídeos de cada regla: 0 = completo, 1 = en 15 segundos, 2 = más ejemplos (si hay material).
-export function videosDe(f) {
-  const vs = [{ v: 0, nombre: "La regla completa", dur: "1 min" }, { v: 1, nombre: "En 15 segundos", dur: "15 s" }];
-  if (f.pals.length >= 12) vs.push({ v: 2, nombre: "Más ejemplos", dur: "40 s" });
-  return vs;
-}
+const nPal = (t) => String(t || "").split(/\s+/).filter(Boolean).length;
+// Tiempo de lectura en silencio: 400 ms por palabra, con un mínimo.
+const lectura = (t, base = 1500) => Math.max(2800, base + nPal(t) * 400);
+const d = (s) => `style="--d:${s.toFixed(2)}s"`;
 function azar(str) {
   let h = 2166136261; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   return () => { h += 0x6d2b79f5; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
-export function escenas(f, c, o) {
-  const rnd = azar(f.id + ":" + (o.v || 0));
-  const e = c.esc, S = c.S, A = c.AREA[f.area];
-  if (o.v === 1) o = { ...o, corto: true };
-  const off = o.v === 2 ? 6 : 0;
-  const ps = f.pals.slice(off, off + 14).map(c.pal).filter((p) => p.alts[0]);
+
+// ------------------------------------------------------------ trocear la regla
+// Corta un texto por los separadores que estén fuera de paréntesis y comillas.
+function cortar(t, es) {
+  const out = []; let prof = 0, ini = 0;
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (ch === "(" || ch === "«") prof++;
+    else if (ch === ")" || ch === "»") prof = Math.max(0, prof - 1);
+    if (prof) continue;
+    const n = es(t, i);
+    if (n) { out.push(t.slice(ini, i + n[0]).trim()); ini = i + n[1]; i = ini - 1; }
+  }
+  out.push(t.slice(ini).trim());
+  return out.filter(Boolean);
+}
+const finFrase = (t, i) => (".?!…".includes(t[i]) && t[i + 1] === " " && /[A-ZÁÉÍÓÚÑ¿¡«]/.test(t[i + 2] || "") ? [1, 2] : null);
+const puntoYComa = (t, i) => (t[i] === ";" && t[i + 1] === " " ? [0, 2] : null);
+const dosPuntos = (t, i) => (t[i] === ":" && t[i + 1] === " " ? [0, 2] : null);
+const coma = (t, i) => (t[i] === "," && t[i + 1] === " " ? [0, 2] : null);
+const barra = (t, i) => (t[i] === "/" && t[i - 1] === " " && t[i + 1] === " " ? [0, 2] : null);
+const sinPunto = (s) => s.replace(/\.$/, "");
+const conPunto = (s) => (/[.?!…:]$/.test(s) ? s : s + ".");
+const lineaEj = (s) => (/^[\p{Lu}«¿¡]/u.test(s) ? conPunto(s) : sinPunto(s));
+const minus = (s) => s.replace(/^\p{Lu}/u, (a) => a.toLowerCase());
+const parLados = (ls) => { const l = ls.map(terminoYNota); if (l[1] && /^\p{Ll}/u.test(l[1][0])) l[0][0] = minus(l[0][0]); return l; };
+const mayus = (s) => s.replace(/^([«¿¡(]*)(\p{Ll})/u, (_, a, b) => a + b.toUpperCase());
+// «término (aclaración)» → [término, aclaración]
+function terminoYNota(s) {
+  const m = s.match(/^([^(]+?)\s*\((.+)\)$/);
+  return m ? [m[1], m[2]] : [s, ""];
+}
+// Un paréntesis o unas comillas al final, si son los únicos: es el ejemplo de la frase.
+function ejemploFinal(s) {
+  const t = sinPunto(s);
+  const m = t.match(/^([^(«]+?)\s*\(([^()]+(?:\([^()]*\)[^()]*)*)\)$/);
+  if (m && m[1].length > 8) return [m[1], m[2]];
+  return [s, ""];
+}
+// ¿Es una lista de ejemplos cortos? Devuelve los elementos o null.
+function lista(tail, noLista) {
+  if (noLista) return null;
+  const its = cortar(sinPunto(tail), coma);
+  if (its.length < 2 || (its.length === 2 && !/^[\p{Ll}-]/u.test(its[0]))) return null;
+  for (const it of its) {
+    if (cortar(it, dosPuntos).length > 1) return null;
+    if (nPal(terminoYNota(it)[0]) > 3 || nPal(it) > 7) return null;
+  }
+  if (its.length >= 3 && its.slice(0, -1).every((x) => nPal(x) === 1) && nPal(terminoYNota(its[its.length - 1])[0]) > 2) return null;
+  return its;
+}
+// La regla (o una excepción), en tarjetas: una idea por pantalla.
+//   txt   frase suelta (con su ejemplo final aparte, si lo tiene)
+//   def   palabra que se define + definición («Hay: del verbo haber»)
+//   par   pareja de palabras que se confunden («tuvo (tener) / tubo (cilindro)»)
+//   lista frase + ejemplos cortos, uno debajo de otro
+//   ejs   frase + ejemplos largos (frases)
+export function tarjetas(texto, noLista = false) {
   const out = [];
-
-  // 1 · Gancho
-  if (o.fallo && o.fallo.bien) {
-    const corto = (s) => String(s || "").length <= 26;
-    const cl = corto(o.fallo.bien) && corto(o.fallo.mal) ? "t" : "m";
-    out.push({
-      html: `<div class="k">Antes has fallado esta</div><div class="vs">${o.fallo.mal ? `<div class="fila-vs"><div class="${cl} tacha" style="--d:.9s">${e(o.fallo.mal)}</div>${etq("Mal", 1.1)}</div>` : ""}<div class="fila-vs"><div class="${cl} buena" style="--d:1.4s">${e(o.fallo.bien)}</div>${etq("Bien", 1.6)}</div></div><div class="s pop" style="animation-delay:2s">Vamos a ver por qué.</div>`,
-      dur: 4200,
-    });
-  } else if (HAB[f.id]) {
-    out.push({ html: `<div class="k">${e(A.n)}</div><div class="t pop">${e(HAB[f.id].gancho)}</div><div class="s pop" style="animation-delay:.8s">${e(f.titulo)}</div>`, dur: 3000 });
-  } else if (ps.length) {
-    const p6 = ps.slice(0, 6), p = p6[Math.floor(rnd() * p6.length)], alt = p.alts[0], arriba = rnd() < 0.5;
-    const mal = `<div class="fila-vs"><div class="t tacha" style="--d:2.4s">${e(alt)}</div>${etq("Mal", 2.6)}</div>`, bien = `<div class="fila-vs"><div class="t buena" style="--d:2.6s">${e(p.w)}</div>${etq("Bien", 2.8)}</div>`;
-    out.push({ html: `<div class="k">¿Cuál de las dos está bien escrita?</div><div class="vs">${arriba ? mal + bien : bien + mal}</div>`, dur: 4600 });
-  } else {
-    const m = (f.man.hueco || [])[0] || (f.man.eligeM || [])[0] || (f.man.frase || [])[0];
-    const k = (f.man.caza || []).find((x) => x.mal);
-    if (m && m.o) {
-      const ops = m.o.map((x, i) => `<div class="fila-vs"><div class="${m.o.join("").length < 30 ? "t" : "m"} ${i === m.a ? "buena" : "tacha"}" style="--d:${i === m.a ? 2.8 : 2.5}s">${e(x)}</div>${etq(i === m.a ? "Bien" : "Mal", i === m.a ? 3 : 2.7)}</div>`).join("");
-      out.push({ html: `<div class="k">¿Cuál va en el hueco?</div><div class="m">${palabras(m.q || "", e)}</div><div class="vs">${ops}</div>`, dur: 5200 });
-    } else if (k) {
-      out.push({ html: `<div class="k">¿Ves la falta?</div><div class="m">${palabras(k.q, e)}</div><div class="vs"><div class="fila-vs"><div class="t tacha" style="--d:2.4s">${e(k.mal)}</div>${etq("Mal", 2.6)}</div><div class="fila-vs"><div class="t buena" style="--d:2.8s">${e(k.bien)}</div>${etq("Bien", 3)}</div></div>`, dur: 4800 });
-    } else {
-      out.push({ html: `<div class="t pop" style="animation-delay:.3s">${e(f.titulo)}</div>`, dur: 3000 });
-    }
-  }
-
-  // 2 · La regla
-  out.push({ html: `<div class="k">La regla</div><div class="m" style="${f.regla.length > 150 ? "font-size:20px" : ""}">${palabras(f.regla, e, 0.2, 0.09)}</div>`, dur: durLectura(f.regla) });
-
-  // 3 · Demostración
-  if (HAB[f.id] || (!o.corto && /^ACE\.(AGUDA|LLANA|ESDRU)/.test(f.id) && ps.length)) {
-    const ws = HAB[f.id] ? HAB[f.id].palabras : [ps[0].w];
-    for (const w of o.corto ? ws.slice(0, 1) : ws) out.push(escSilabas(w, f, S, e));
-  } else if (ps.length) {
-    const tres = ps.slice(0, 3);
-    out.push({
-      html: `<div class="k">Así se escribe</div><div class="lista-e">${tres.map((p, i) => {
-        const d = diff(p.w, p.alts[0]), del = 0.5 + i * 1.1;
-        return `<div style="animation-delay:${(0.2 + i * 1.1).toFixed(2)}s">${e(d.pre)}<span class="flip" style="--d:${del + 0.5}s"><span class="a">${e(d.as || "·")}</span><span class="b">${e(d.ws || "·")}</span></span>${e(d.suf)}</div>`;
-      }).join("")}</div>`,
-      dur: 1600 + tres.length * 1200,
-    });
-    if (!o.corto && ps.length > 4) {
-      const mas = ps.slice(3, 8);
-      out.push({
-        claro: true,
-        html: `<div class="k">Más ejemplos</div><div class="lista-e">${mas.map((p, i) => { const d = diff(p.w, p.alts[0]); return `<div style="animation-delay:${(0.2 + i * 0.5).toFixed(2)}s">${e(d.pre)}<mark>${e(d.ws || "")}</mark>${e(d.suf)}</div>`; }).join("")}</div>`,
-        dur: 1400 + mas.length * 650,
-      });
-    }
-  } else {
-    const fr = [...(f.man.hueco || []).slice(0, 3).map((m) => [m.q.split("___")[0], m.o[m.a], m.q.split("___")[1] || ""]), ...(f.man.caza || []).filter((m) => m.mal).slice(0, 2).map((m) => { const i = m.q.indexOf(m.mal); return [m.q.slice(0, i), m.bien, m.q.slice(i + m.mal.length)]; })].slice(0, o.corto ? 1 : 2);
-    if (fr.length) out.push({
-      claro: true,
-      html: `<div class="k">En frases</div>${fr.map(([a, b, z], i) => `<div class="m pop" style="animation-delay:${0.2 + i * 1.6}s">${e(a)}<mark style="background:#000;color:#fff;padding:0 4px;border-radius:6px">${e(b)}</mark>${e(z)}</div>`).join("")}`,
-      dur: 1500 + fr.reduce((s, x) => s + x.join("").split(/\s+/).length * 330, 0),
+  for (const frase of cortar(texto, finFrase)) {
+    const trozos = cortar(frase, puntoYComa);
+    trozos.forEach((tr, k) => {
+      const suelto = trozos.length > 1;
+      const lados = cortar(sinPunto(tr), barra);
+      const hc = cortar(tr, dosPuntos);
+      if (lados.length > 1 && hc.length === 1 && lados.every((l) => nPal(terminoYNota(l)[0]) <= 3)) return out.push({ tipo: "par", lados: parLados(lados) });
+      if (hc.length > 1) {
+        const h = hc[0], tail = tr.slice(tr.indexOf(": ", h.length) + 2);
+        const lt = cortar(sinPunto(tail), barra);
+        if (lt.length > 1) { out.push({ tipo: "txt", t: mayus(h) + ":" }); return out.push({ tipo: "par", lados: parLados(lt) }); }
+        const its = nPal(h) <= 3 && cortar(sinPunto(tail), coma).length < 3 ? null : lista(tail, noLista);
+        if (its) {
+          const n = Math.ceil(its.length / 5), por = Math.ceil(its.length / n);
+          for (let j = 0; j < n; j++) out.push({ tipo: "lista", h: j ? "" : mayus(h) + ":", items: its.slice(j * por, (j + 1) * por).map(terminoYNota), sigue: j > 0 });
+          return;
+        }
+        if (nPal(h) <= 3) { const [t, ej] = ejemploFinal(tail); return out.push({ tipo: "def", h: mayus(h), t: conPunto(mayus(sinPunto(t))), ej }); }
+        if (!/^[\p{Lu}«¿¡]/u.test(tail) && !tail.includes("→") && nPal(tail) >= 4) return out.push({ tipo: "txt", t: conPunto(mayus(tr)), ej: "" });
+        const citas = cortar(sinPunto(tail), coma);
+        const lineas = citas.length > 1 && citas.every((x) => x.startsWith("«")) ? citas.map(conPunto) : [lineaEj(tail)];
+        return out.push({ tipo: "ejs", h: mayus(h) + ":", lineas });
+      }
+      const ant = out[out.length - 1];
+      if (ant && ant.tipo === "ejs" && tr.length <= 46 && ant.lineas.length < 6 && (k > 0 || !suelto)) return ant.lineas.push(lineaEj(tr));
+      const [t, ej] = ejemploFinal(tr);
+      out.push({ tipo: "txt", t: conPunto(mayus(ej ? t : tr)), ej: ej ? ej : "" });
     });
   }
-
-  // 4 · Ojo
-  if (!o.corto && f.exc.length) {
-    const t = f.exc.slice(0, 2).join(" ");
-    out.push({ html: `<div class="k">Ojo</div><div class="m">${palabras(t, e)}</div>`, dur: durLectura(t) });
-  }
-
-  // 5 · Truco
-  if (f.truco) out.push({ claro: true, html: `<div class="k">Truco</div><div class="${f.truco.length > 70 ? "m" : "t"} pop">${e(f.truco)}</div>`, dur: durLectura(f.truco, 1800) });
-
-  // 6 · Tu turno: quitado (2026-12-08). Los vídeos se ven sin tocar; para ejercicios, «Practicar».
-  if (false) {
-    const prefer = ["clase", "elige", "hueco", "bienmal", "eligeM", "diptongo", "separa"];
-    let q = null;
-    for (const fmt of prefer) if (!q && f.formatos.includes(fmt)) { q = c.generar(f.id, { formato: fmt }); if (q && (q.k !== "op" || q.ops.join(" ").length > 90)) q = null; }
-    if (q) out.push(escQuiz(q, e));
-  }
-
-  // 7 · Fin
-  out.push({ fin: true, html: `<div class="k">${e(A.n)}</div><div class="m">${e(f.titulo)}</div>`, dur: 2200 });
   return out;
 }
 
+// ------------------------------------------------------------ escenas
+// Tamaño de letra según lo largo que sea el texto (en unidades del vídeo).
+const cuerpo = (t) => { const n = String(t).length; return n <= 45 ? "g" : n <= 95 ? "m" : n <= 170 ? "p" : "pp"; };
+const ejemplo = (s) => (/^[\p{Lu}«¿¡]/u.test(s) ? conPunto(s) : s);
+
+function escTarjeta(c, e, k) {
+  if (c.tipo === "txt") {
+    const t0 = 0.35 + nPal(c.t) * 0.3;
+    return { html: `<div class="vd-k">${k}</div><div class="vd-x ${cuerpo(c.t)} ap">${e(c.t)}</div>${c.ej ? `<div class="vd-ej ap" ${d(t0)}>${e(ejemplo(c.ej))}</div>` : ""}`, dur: lectura(c.t + " " + (c.ej || "")) };
+  }
+  if (c.tipo === "def") {
+    const t0 = 0.9 + nPal(c.t) * 0.3;
+    return { html: `<div class="vd-k">${k}</div><div class="vd-t ap">${e(c.h)}</div><div class="vd-x ${cuerpo(c.t) === "g" ? "m" : cuerpo(c.t)} ap" ${d(0.5)}>${e(c.t)}</div>${c.ej ? `<div class="vd-ej ap" ${d(t0)}>${e(ejemplo(c.ej))}</div>` : ""}`, dur: lectura(c.h + " " + c.t + " " + (c.ej || ""), 1900) };
+  }
+  if (c.tipo === "par") {
+    const largo = c.lados.some(([w]) => w.length > 16);
+    return {
+      html: `<div class="vd-k">${k}</div><div class="vd-par">${c.lados.map(([w, n], i) => `<div class="ap" ${d(0.1 + i * 0.9)}><b class="${largo ? "vd-x m" : "vd-t"}">${e(w)}</b>${n ? `<span>${e(n)}</span>` : ""}</div>`).join("")}</div>`,
+      dur: 1600 + c.lados.length * 900 + nPal(c.lados.flat().join(" ")) * 330,
+    };
+  }
+  if (c.tipo === "lista") {
+    const t0 = c.h ? 0.5 + nPal(c.h) * 0.28 : 0.1, largo = c.items.some(([w, n]) => (w + n).length > 20);
+    return {
+      html: `<div class="vd-k">${k}</div>${c.h ? `<div class="vd-x ${cuerpo(c.h) === "g" ? "m" : cuerpo(c.h)} ap">${e(c.h)}</div>` : ""}<div class="vd-lista ${largo ? "largo" : ""}">${c.items.map(([w, n], i) => `<div class="ap" ${d(t0 + i * 0.55)}><b>${e(w)}</b>${n ? `<span>${e(n)}</span>` : ""}</div>`).join("")}</div>`,
+      dur: Math.round(t0 * 1000) + 1300 + c.items.length * 800 + nPal(c.items.map((x) => x[1]).join(" ")) * 300,
+    };
+  }
+  // ejs
+  const t0 = 0.5 + nPal(c.h) * 0.28, todo = c.lineas.join(" ");
+  return {
+    html: `<div class="vd-k">${k}</div><div class="vd-x ${cuerpo(c.h) === "g" ? "m" : cuerpo(c.h)} ap">${e(c.h)}</div><div class="vd-frases ${todo.length > 110 ? "largo" : ""}">${c.lineas.map((l, i) => `<div class="ap" ${d(t0 + i * 0.9)}>${e(l)}</div>`).join("")}</div>`,
+    dur: lectura(c.h + " " + todo, 1700 + c.lineas.length * 400),
+  };
+}
+function escRegla(texto, e, etiqueta, noLista) {
+  const cs = tarjetas(texto, noLista);
+  return cs.map((c, i) => escTarjeta(c, e, cs.length > 1 ? `${etiqueta}, ${i + 1} de ${cs.length}` : etiqueta));
+}
+
+// Pregunta resuelta sin tocar: se ve, una barrita da tiempo a pensar, la mala
+// se tacha, la buena se recuadra y (si hay) sale el porqué.
+const espera = (s) => `<div class="vd-espera" style="--t:${s}s"><i></i></div>`;
+const tamOp = (ops) => { const n = Math.max(...ops.map((x) => String(x).length)); return n <= 13 ? "vd-t" : n <= 24 ? "vd-x m" : n <= 44 ? "vd-x p" : "vd-x pp"; };
+function opciones(ops, ok, e, r) {
+  const cl = tamOp(ops);
+  return `<div class="vd-ops">${ops.map((x, i) => `<div class="vd-op ${i === ok ? "bien" : "mal"}" ${d(r + (i === ok ? 0.25 : 0))}><span class="w ${cl}">${e(x)}</span><span class="vd-et">${i === ok ? "Bien" : "Mal"}</span></div>`).join("")}</div>`;
+}
+const porque = (x, e, r) => (x ? `<div class="vd-ej ap" ${d(r + 1)}>${e(x)}</div>` : "");
+function escPar(p, e, rnd, k = "¿Cuál está bien escrita?", pensar = 2.2) {
+  const ops = rnd() < 0.5 ? [p.alts[0], p.w] : [p.w, p.alts[0]];
+  return { html: `<div class="vd-k">${k}</div>${espera(pensar)}${opciones(ops, ops.indexOf(p.w), e, pensar + 0.2)}`, dur: Math.round(pensar * 1000) + 2600 };
+}
+function escPregunta(m, e, o = {}) {
+  const k = o.k || "", conX = o.x !== false && m.x;
+  if (m.t === "caza" || m.mal) {
+    const i = m.q.indexOf(m.mal), pensar = 1.2 + nPal(m.q) * 0.3, r = pensar + 0.2;
+    const fr = i < 0 ? e(m.q) : `${e(m.q.slice(0, i))}<span class="vd-caza" ${d(r)}>${e(m.mal)}</span>${e(m.q.slice(i + m.mal.length))}`;
+    return {
+      html: `<div class="vd-k">${k || "¿Ves la falta?"}</div>${espera(pensar)}<div class="vd-x ${cuerpo(m.q) === "g" ? "m" : cuerpo(m.q)}">${fr}</div><div class="vd-asi ap" ${d(r + 0.4)}><span>Se escribe</span><b class="${tamOp([m.bien])}">${e(m.bien)}</b></div>${conX ? porque(m.x, e, r) : ""}`,
+      dur: Math.round(r * 1000) + 2200 + (conX ? lectura(m.x, 600) : 0),
+    };
+  }
+  const hueco = (m.q || "").includes("___");
+  const pensar = 1.4 + nPal(m.q) * 0.28 + (hueco ? 0 : nPal(m.o.join(" ")) * 0.2), r = pensar + 0.2;
+  const enun = hueco
+    ? `<div class="vd-x ${cuerpo(m.q) === "g" ? "m" : cuerpo(m.q)}">${e(m.q.split("___")[0])}<span class="vd-hueco" ${d(r)}><b>${e(m.o[m.a])}</b></span>${e(m.q.split("___")[1] || "")}</div>`
+    : m.q && !/^¿Cuál está bien/.test(m.q) ? `<div class="vd-x ${cuerpo(m.q) === "g" ? "m" : cuerpo(m.q)}">${e(m.q)}</div>` : "";
+  return {
+    html: `<div class="vd-k">${k || (hueco ? "¿Cuál va en el hueco?" : "¿Cuál está bien escrita?")}</div>${espera(pensar)}${enun}${opciones(m.o, m.a, e, r)}${conX ? porque(m.x, e, r) : ""}`,
+    dur: Math.round(r * 1000) + 2400 + (conX ? lectura(m.x, 600) : 0),
+  };
+}
 function escSilabas(w, f, S, e) {
   const a = S.analizar(w), sil = a.silabas, n = sil.length;
   const g = f.id === "ACE.DIPTONGO" ? S.gruposVocalicos(w)[0] : null;
-  const desde = sil.map((_, i) => n - i);
   const tipo = n === 1 ? "monosílaba" : a.tipo;
-  const regla = f.id === "ACE.SILABAS" ? `${n} sílabas` : g ? `«${g.grupo}»: ${g.clase}` : tipo === "aguda" ? (a.pide ? "termina en vocal, n o s: lleva tilde" : "no termina en vocal, n ni s: sin tilde")
-    : tipo === "llana" ? (a.pide || a.conTilde ? "no termina en vocal, n ni s: lleva tilde" : "termina en vocal, n o s: sin tilde") : tipo === "monosílaba" ? "sin tilde" : "siempre con tilde";
-  const dT = 0.3 + n * 0.35;
-  const verTon = f.id !== "ACE.SILABAS" && !g;
+  const regla = f.id === "ACE.SILABAS" ? "" : g ? `«${g.grupo}»: ${g.clase}.` : tipo === "aguda" ? (a.pide ? "Termina en vocal, n o s: lleva tilde." : "No termina en vocal, n ni s: sin tilde.")
+    : tipo === "llana" ? (a.pide || a.conTilde ? "No termina en vocal, n ni s: lleva tilde." : "Termina en vocal, n o s: sin tilde.") : tipo === "monosílaba" ? "Una sola sílaba: sin tilde." : "Siempre lleva tilde.";
+  const dT = 0.9 + n * 0.45, verTon = f.id !== "ACE.SILABAS" && !g;
+  const nombre = g ? g.clase[0].toUpperCase() + g.clase.slice(1) : f.id === "ACE.SILABAS" ? `${n} ${n === 1 ? "sílaba" : "sílabas"}` : tipo[0].toUpperCase() + tipo.slice(1);
   return {
-    html: `<div class="k">Sílaba a sílaba</div><div class="t pop">${e(w)}</div>
-      <div class="silsr">${sil.map((s, i) => `<span class="${verTon && i === a.tonica ? "ton" : ""}" style="animation-delay:${(0.3 + i * 0.35).toFixed(2)}s">${e(s)}</span>`).join("")}</div>
-      ${verTon ? `<div class="cuenta">${desde.map((d, i) => `<span style="animation-delay:${(dT + 0.3 + (n - 1 - i) * 0.3).toFixed(2)}s">${d}.ª</span>`).join("")}</div>` : ""}
-      <div class="tipo-r" style="animation-delay:${(dT + 1.4).toFixed(2)}s">${g ? e(g.clase[0].toUpperCase() + g.clase.slice(1)) : f.id === "ACE.SILABAS" ? `${n} sílabas` : e(tipo[0].toUpperCase() + tipo.slice(1))}</div>
-      <div class="s pop" style="animation-delay:${(dT + 1.9).toFixed(2)}s">${e(regla)}</div>`,
-    dur: 2600 + n * 600,
+    html: `<div class="vd-k">Sílaba a sílaba</div><div class="vd-t ap">${e(w)}</div>
+      <div class="vd-sil">${sil.map((s, i) => `<span class="ap ${verTon && i === a.tonica ? "ton" : ""}" style="--d:${(0.7 + i * 0.45).toFixed(2)}s;--dt:${(dT + 0.5).toFixed(2)}s">${e(s)}${verTon ? `<small>${n - i}.ª</small>` : ""}</span>`).join("")}</div>
+      <div class="vd-x m ap" ${d(dT + 1.2)}>${e(nombre)}</div>${regla ? `<div class="vd-ej ap" ${d(dT + 1.7)}>${e(regla)}</div>` : ""}`,
+    dur: Math.round(dT * 1000) + 3600 + (regla ? 900 : 0),
+  };
+}
+// Palabras con la letra clave recuadrada.
+function escFijate(ps, e, k = "Fíjate en la letra") {
+  return {
+    html: `<div class="vd-k">${k}</div><div class="vd-lista">${ps.map((p, i) => { const x = diff(p.w, p.alts[0]); return `<div class="ap" ${d(0.2 + i * 0.7)}><b>${e(x.pre)}${x.ws ? `<mark>${e(x.ws)}</mark>` : ""}${e(x.suf)}</b></div>`; }).join("")}</div>`,
+    dur: 1700 + ps.length * 950,
   };
 }
 
-function escQuiz(q, e) {
-  return {
-    interactivo: true,
-    html: `<div class="k">Tu turno</div><div class="m">${e(q.enun)}</div>${q.palabra ? `<div class="t">${q.palabra}</div>` : ""}${q.frase ? `<div class="s">${q.frase}</div>` : ""}
-      <div class="rq" style="${q.ops.length === 3 && q.ops.join("").length < 30 ? "grid-template-columns:1fr 1fr 1fr" : ""}">${q.ops.map((x, i) => `<button data-i="${i}" style="${q.ops.length === 3 && q.ops.join("").length < 30 ? "font-size:17px;padding:14px 4px" : ""}">${e(x)}</button>`).join("")}</div><div class="s" id="rq-s"></div>`,
-    dur: 999999,
-    montar(el, api) {
-      el.querySelectorAll(".rq button").forEach((b) => b.onclick = (ev) => {
-        ev.stopPropagation();
-        const ok = +b.dataset.i === q.ok;
-        el.querySelectorAll(".rq button").forEach((x) => { x.disabled = true; if (+x.dataset.i === q.ok) x.classList.add("ok"); });
-        if (!ok) b.classList.add("mal");
-        el.querySelector("#rq-s").textContent = ok ? "¡Bien! " : `Era: ${q.bien}`;
-        setTimeout(() => api.seguir(), ok ? 1300 : 2600);
-      });
-    },
-  };
+// Material «de manual» de la regla (frases con hueco, faltas que cazar, opciones), sin las que no tienen fallo.
+const manual = (f) => [...(f.man.hueco || []), ...(f.man.eligeM || []), ...(f.man.frase || []), ...(f.man.caza || []).filter((x) => x.mal)]
+  .filter((m) => m.mal || (m.o && m.o.join(" ").length <= 150 && (m.q || "").length <= 110));
+// Reparte el material alternando tipos, para que no salgan cuatro iguales seguidos.
+function alternar(f) {
+  const gr = [(f.man.hueco || []), (f.man.caza || []).filter((x) => x.mal), (f.man.eligeM || []), (f.man.frase || [])].map((g) => g.filter((m) => manual(f).includes(m)));
+  const out = []; for (let i = 0; out.length < gr.reduce((s, g) => s + g.length, 0); i++) for (const g of gr) if (g[i]) out.push(g[i]);
+  return out;
+}
+
+// Vídeos de cada regla: 0 = la lección, 1 = vídeo corto, 2 = más ejemplos (si hay material).
+export function videosDe(f, c) {
+  const vs = [{ v: 0, nombre: "La lección" }, { v: 1, nombre: "Vídeo corto" }];
+  if (f.pals.length >= 12 || manual(f).length >= 8) vs.push({ v: 2, nombre: "Más ejemplos" });
+  if (c) for (const x of vs) x.dur = durTxt(escenas(f, c, { v: x.v }).reduce((s, y) => s + y.dur, 0));
+  return vs;
+}
+function durTxt(ms) {
+  const s = Math.round(ms / 5000) * 5;
+  return s < 60 ? `${s} s` : s % 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s / 60} min`;
+}
+
+export function escenas(f, c, o = {}) {
+  const rnd = azar(f.id + ":" + (o.v || 0));
+  const e = c.esc, S = c.S, A = c.AREA[f.area];
+  const corto = o.v === 1 || o.corto, mas = o.v === 2 && !corto;
+  const noLista = f.id.startsWith("PUN.");
+  const ps = f.pals.slice(0, 40).map(c.pal).filter((p) => p.alts[0]);
+  const man = alternar(f);
+  const out = [];
+  const fin = () => out.push({ fin: true, html: `<div class="vd-k">${e(A.n)}</div><div class="vd-x m">${e(f.titulo)}</div>`, dur: 2000 });
+
+  // ---- Más ejemplos: una tanda de preguntas resueltas
+  if (mas) {
+    out.push({ html: `<div class="vd-k">Más ejemplos</div><div class="vd-x ${cuerpo(f.titulo)} ap">${e(f.titulo)}</div>`, dur: 2400 });
+    if (ps.length >= 12) {
+      ps.slice(6, 12).forEach((p, i) => out.push(escPar(p, e, rnd, `¿Cuál está bien escrita? ${i + 1} de 6`, 1.6)));
+      out.push(escFijate(ps.slice(6, 11), e, "Todas juntas"));
+    } else {
+      const ms = man.slice(4, 9);
+      ms.forEach((m, i) => out.push(escPregunta(m, e, { k: `Ejemplo ${i + 1} de ${ms.length}` })));
+    }
+    out.push({ html: `<div class="vd-k">Truco</div><div class="vd-x ${cuerpo(f.truco)} ap">${e(f.truco)}</div>`, dur: lectura(f.truco, 1800) });
+    fin();
+    return out;
+  }
+
+  // ---- 1 · Portada (solo en la lección)
+  if (!corto) out.push({ html: `<div class="vd-k">Lección</div><div class="vd-x ${cuerpo(f.titulo)} ap">${e(f.titulo)}</div>`, dur: 2600 });
+
+  // ---- 2 · Pregunta para empezar (o tu fallo)
+  if (o.fallo && o.fallo.bien) {
+    const ops = [o.fallo.mal, o.fallo.bien].filter(Boolean);
+    out.push({ html: `<div class="vd-k">Antes has fallado esta</div>${opciones(ops, ops.length - 1, e, 1)}<div class="vd-ej ap" ${d(2.2)}>Vamos a ver por qué.</div>`, dur: 4400 });
+  } else if (HAB[f.id]) {
+    out.push({ html: `<div class="vd-k">${e(A.n)}</div><div class="vd-t ap">${e(HAB[f.id].gancho)}</div>${corto ? `<div class="vd-ej ap" ${d(0.8)}>${e(f.titulo)}.</div>` : ""}`, dur: 2800 });
+  } else if (ps.length) {
+    const p6 = ps.slice(0, 6);
+    out.push(escPar(p6[Math.floor(rnd() * p6.length)], e, rnd));
+  } else if (man.length) {
+    out.push(escPregunta(man[0], e, { x: false }));
+  }
+
+  // ---- 3 · La regla, por partes (en el corto, solo si cabe en dos pantallas)
+  const regla = escRegla(f.regla, e, "La regla", noLista);
+  if (!corto) out.push(...regla);
+  else if (regla.length <= 2 && f.regla.length <= 130) out.push(...regla);
+
+  // ---- 4 · Ejemplos
+  if (HAB[f.id]) {
+    for (const w of corto ? HAB[f.id].palabras.slice(0, 1) : HAB[f.id].palabras) out.push(escSilabas(w, f, S, e));
+  } else if (ps.length) {
+    if (!corto && /^ACE\.(AGUDA|LLANA|ESDRU)/.test(f.id)) out.push(escSilabas(ps[0].w, f, S, e));
+    out.push(escFijate(ps.slice(0, corto ? 3 : 5), e));
+  } else if (!corto) {
+    man.slice(1, 3).forEach((m, i, a) => out.push(escPregunta(m, e, { k: a.length > 1 ? `Ejemplo ${i + 1} de ${a.length}` : "Ejemplo" })));
+  }
+
+  // ---- 5 · Ojo (excepciones)
+  if (!corto) for (const x of f.exc.slice(0, 2)) out.push(...escRegla(x, e, "Ojo", noLista));
+
+  // ---- 6 · Truco
+  if (f.truco) out.push({ html: `<div class="vd-k">Truco</div><div class="vd-x ${cuerpo(f.truco)} ap">${e(f.truco)}</div>`, dur: lectura(f.truco, 1800) });
+
+  // ---- 7 · Repaso (solo en la lección)
+  if (!corto && !HAB[f.id]) {
+    if (ps.length > 7) out.push(escPar(ps[6], e, rnd, "Repaso"), escPar(ps[7], e, rnd, "Repaso", 1.8));
+    else if (man[3]) out.push(escPregunta(man[3], e, { k: "Repaso" }));
+  }
+
+  fin();
+  return out;
 }
 
 // ------------------------------------------------------------ reproductor
 
 export function abrirReel(f, c, o = {}) {
   if (actual) actual.cerrar(true);
-  const e = c.esc, A = c.AREA[f.area];
   const sc = escenas(f, c, o);
   const sig = o.lista && o.idx != null && o.idx + 1 < o.lista.length ? o.lista[o.idx + 1] : null;
   const ant = o.lista && o.idx > 0 ? o.lista[o.idx - 1] : null;
-  const otro = (d) => o.onOtro(null, { lista: o.lista, idx: o.idx + d, dir: d });
+  const otro = (dir) => o.onOtro(null, { lista: o.lista, idx: o.idx + dir, dir });
   const root = document.createElement("div");
-  root.className = "rp";
-  root.innerHTML = `<div class="rp-st">
-    <div class="rp-bars"><span><i></i></span></div>
-    <div class="rp-top"><span class="marca">Orto-<br>grafía<br>10</span><span><button data-b="comp" aria-label="Compartir">Compartir</button><button data-b="x" aria-label="Cerrar">Cerrar</button></span></div>
-    <div class="rp-esc"></div>
-    <div class="rp-tap"></div><div class="pausa" hidden>Pausa</div>
-    <div class="rp-pie"><span><b>${e(f.titulo)}</b>${e(A.n)}</span><span class="acc">${f.formatos.length ? `<button data-b="prac" aria-label="Practicar">Practicar</button>` : ""}<button data-b="sig" aria-label="Siguiente">Siguiente</button></span></div>
+  root.className = "vd";
+  root.innerHTML = `<div class="vd-st">
+    <div class="vd-barra"><i></i></div>
+    <div class="vd-pausa" hidden>Pausa</div>
+    <div class="vd-esc"></div>
+    <div class="vd-tap"></div>
+    <nav class="vd-pie"><button data-b="x">Volver</button><button data-b="comp">Compartir</button>${f.formatos.length ? `<button data-b="prac">Practicar</button>` : ""}${sig ? `<button data-b="sig">Siguiente</button>` : ""}</nav>
   </div>`;
   document.body.appendChild(root);
   document.body.style.overflow = "hidden";
-  if (o.dir) root.querySelector(".rp-st").classList.add(o.dir > 0 ? "sube" : "baja");
-  const st = root.querySelector(".rp-st"), cont = root.querySelector(".rp-esc"), tap = root.querySelector(".rp-tap");
-  const barra = root.querySelector(".rp-bars i"), $pausa = root.querySelector(".pausa");
+  const st = root.querySelector(".vd-st"), cont = root.querySelector(".vd-esc"), tap = root.querySelector(".vd-tap");
+  if (o.dir) st.classList.add(o.dir > 0 ? "sube" : "baja");
+  const barra = root.querySelector(".vd-barra i"), $pausa = root.querySelector(".vd-pausa");
   const TOTAL = sc.reduce((a, x) => a + x.dur, 0), antes = sc.map((_, k) => sc.slice(0, k).reduce((a, x) => a + x.dur, 0));
   let i = -1, t = 0, pausa = false, raf = 0, ult = 0, cerrado = false;
 
@@ -210,46 +357,39 @@ export function abrirReel(f, c, o = {}) {
     if (k >= sc.length) { if (sig) return otro(1); i = sc.length - 1; t = sc[i].dur; return; }
     k = Math.max(0, k);
     i = k; t = 0;
-    const s = sc[i];
+    const s = sc[i], ultimo = s.fin && !sig;
     barra.style.width = (100 * antes[i]) / TOTAL + "%";
-    cont.innerHTML = `<div class="esc ${s.claro ? "blanca" : ""}">${s.html}${s.fin && !sig ? finBotones() : ""}</div>`;
-    st.classList.toggle("claro", !!s.claro);
-    tap.style.display = s.fin && !sig ? "none" : "";
-    const el = cont.firstElementChild;
-    if (s.montar) s.montar(el, { seguir: () => ir(i + 1) });
-    if (s.fin && !sig) montarFin(el);
+    cont.innerHTML = `<div class="vd-e">${s.html}${ultimo ? finBotones() : ""}</div>`;
+    tap.style.display = ultimo ? "none" : "";
+    if (ultimo) cont.querySelectorAll("[data-b]").forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); boton(b.dataset.b); });
   };
-  const finBotones = () => `<div class="fin-b" style="margin-top:10px">
+  const finBotones = () => `<div class="vd-fin">
       ${f.formatos.length ? `<button data-b="prac">Entrenar esta regla</button>` : ""}
-      ${sig ? `<button data-b="sig" class="sec">Siguiente vídeo</button>` : ""}
       <button data-b="otra" class="sec">Verlo otra vez</button>
       <button data-b="ficha" class="sec">Leer la regla</button>
     </div>`;
-  const montarFin = (el) => el.querySelectorAll("[data-b]").forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); boton(b.dataset.b); });
   function boton(b) {
     if (b === "x") return cerrar();
     if (b === "prac") { cerrar(); return o.onPracticar && o.onPracticar(f.id); }
     if (b === "ficha") { cerrar(); return o.onFicha && o.onFicha(f.id); }
     if (b === "otra") return ir(0);
-    if (b === "sig") { if (sig) return otro(1); if (i < sc.length - 1) return ir(i + 1); return cerrar(); }
+    if (b === "sig") { if (sig) return otro(1); return cerrar(); }
     if (b === "comp") {
-      pausa = true;
+      ponPausa(true);
       const btn = root.querySelector('[data-b="comp"]'); btn.textContent = "Preparando…"; btn.disabled = true;
       Promise.resolve(o.onCompartir && o.onCompartir(f, o.v || 0)).catch(() => false).then((r) => {
         if (cerrado) return;
-        pausa = false; btn.disabled = false; btn.textContent = r === false ? "No disponible" : "Compartir";
+        ponPausa(false); btn.disabled = false; btn.textContent = r === false ? "No disponible" : "Compartir";
         if (r === false) setTimeout(() => { if (!cerrado) btn.textContent = "Compartir"; }, 2500);
       });
-      return;
     }
   }
-  root.querySelectorAll(".rp-top [data-b], .rp-pie [data-b]").forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); boton(b.dataset.b); });
+  root.querySelectorAll(".vd-pie [data-b]").forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); boton(b.dataset.b); });
 
-  // Tocar: izquierda = atrás, derecha = adelante; mantener = pausa.
-  let hold = null, porHold = false, y0 = 0;
-  const desliza = (d) => { if (d > 0 && sig) return otro(1); if (d < 0 && ant) return otro(-1); if (d > 0) return ir(sc.length - 1); };
-  const ponPausa = (v) => { pausa = v; $pausa.hidden = !v; };
-  let arrastre = false;
+  // Tocar = pausa (mantener también); arrastrar = el vídeo sigue al dedo.
+  let hold = null, porHold = false, y0 = 0, arrastre = false;
+  const desliza = (dir) => { if (dir > 0 && sig) return otro(1); if (dir < 0 && ant) return otro(-1); if (dir > 0) return ir(sc.length - 1); };
+  function ponPausa(v) { pausa = v; $pausa.hidden = !v; root.classList.toggle("pausado", v); }
   tap.addEventListener("pointermove", (ev) => {
     if (ev.buttons === 0 && ev.pointerType === "mouse") return;
     const dy = ev.clientY - y0;
@@ -274,7 +414,7 @@ export function abrirReel(f, c, o = {}) {
     if (porHold) return ponPausa(false);
     ponPausa(!pausa);
   });
-  tap.addEventListener("pointercancel", () => { clearTimeout(hold); if (porHold) { pausa = false; } });
+  tap.addEventListener("pointercancel", () => { clearTimeout(hold); if (porHold) ponPausa(false); });
   const tecla = (ev) => {
     if (ev.key === "Escape") cerrar();
     else if (ev.key === "ArrowRight") ir(i + 1);
@@ -287,14 +427,15 @@ export function abrirReel(f, c, o = {}) {
   let rueda = 0;
   root.addEventListener("wheel", (ev) => { ev.preventDefault(); const ahora = Date.now(); if (ahora - rueda < 700 || Math.abs(ev.deltaY) < 25) return; rueda = ahora; desliza(ev.deltaY > 0 ? 1 : -1); }, { passive: false });
   tap.style.touchAction = "none";
-  const vis = () => { if (document.hidden) { pausa = true; } else pausa = false; };
+  let oculto = false;
+  const vis = () => { oculto = document.hidden; };
   document.addEventListener("visibilitychange", vis);
 
   const bucle = (ts) => {
     if (cerrado) return;
     const dt = ult ? Math.min(100, ts - ult) : 0; ult = ts;
     const s = sc[i];
-    if (s && !pausa && !(s.fin && !sig)) {
+    if (s && !pausa && !oculto && !(s.fin && !sig)) {
       t += dt;
       barra.style.width = Math.min(100, (100 * (antes[i] + Math.min(t, s.dur))) / TOTAL) + "%";
       if (t >= s.dur) ir(i + 1);
@@ -304,24 +445,24 @@ export function abrirReel(f, c, o = {}) {
   function cerrar(silencio = false) {
     if (cerrado) return; cerrado = true;
     cancelAnimationFrame(raf); clearTimeout(hold);
-   
     document.removeEventListener("keydown", tecla);
     document.removeEventListener("visibilitychange", vis);
     root.remove(); if (!silencio) document.body.style.overflow = "";
     if (actual && actual.root === root) actual = null;
     if (!silencio && o.onCerrar) o.onCerrar();
   }
-  actual = { root, cerrar };
+  actual = { root, cerrar, ir, escenas: sc };
   ir(0);
   raf = requestAnimationFrame(bucle);
   return actual;
 }
 
 // ------------------------------------------------------------ compartir el vídeo
-// Graba en un lienzo 720×1280 una versión del reel (gancho, regla, ejemplos,
-// truco y cierre con «Ortografía10.com») con MediaRecorder y la comparte con
-// la Web Share API (o la descarga si el navegador no deja compartir archivos).
-// El vídeo va sin sonido, con texto, como todos los de Ortografía 10.
+// Graba en un lienzo 720×1280 una versión del vídeo corto (pregunta, la regla
+// por partes, ejemplos, truco y cierre con «Ortografía10.com») con
+// MediaRecorder y la comparte con la Web Share API (o la descarga si el
+// navegador no deja compartir archivos). Sin sonido, y siempre en papel blanco
+// con tinta negra: quien lo recibe no tiene «modo».
 export async function compartirVideo(f, c, o = {}) {
   const W = 720, H = 1280, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const x = cv.getContext("2d");
@@ -329,14 +470,18 @@ export async function compartirVideo(f, c, o = {}) {
   try { await Promise.all([document.fonts.load('800 60px "P10"'), document.fonts.load('600 30px "P10"')]); } catch {}
   const off = o.v === 2 ? 6 : 0;
   const ps = f.pals.slice(off, off + 8).map(c.pal).filter((p) => p.alts[0]);
+  const man = alternar(f);
   const esc = [];
-  if (ps.length) esc.push({ k: "¿Cuál está bien?", mal: ps[0].alts[0], bien: ps[0].w, dur: 3200 });
-  else esc.push({ k: c.AREA[f.area].n, t: f.titulo, dur: 2600 });
-  esc.push({ k: "La regla", t: f.regla, dur: 1800 + f.regla.split(/\s+/).length * 260, peq: true });
-  if (ps.length > 1) esc.push({ k: "Así se escribe", lista: ps.slice(0, 4).map((p) => p.w), dur: 3600, claro: true });
-  if (f.truco && o.v !== 1) esc.push({ k: "Truco", t: f.truco, dur: 1800 + f.truco.split(/\s+/).length * 260 });
-  esc.push({ fin: true, k: "Aprende ortografía en", t: "Ortografía10.com", sub: f.titulo, dur: 3000, claro: true });
-  const total = esc.reduce((s, e) => s + e.dur, 0);
+  if (ps.length) esc.push({ k: "¿Cuál está bien escrita?", ops: [ps[0].alts[0], ps[0].w], ok: 1, dur: 4400 });
+  else if (man[0] && man[0].mal) esc.push({ k: "¿Ves la falta?", t: man[0].q, pie: `Se escribe «${man[0].bien}».`, dur: lectura(man[0].q, 3200) });
+  else if (man[0] && man[0].o.join("").length < 40) esc.push({ k: man[0].q.includes("___") ? "¿Cuál va en el hueco?" : man[0].q || "¿Cuál está bien escrita?", t: man[0].q.includes("___") ? man[0].q : "", ops: man[0].o, ok: man[0].a, dur: 5200 });
+  else esc.push({ k: c.AREA[f.area].n, t: f.titulo, dur: 2800 });
+  const frases = cortar(f.regla, finFrase).slice(0, o.v === 1 ? 1 : 4);
+  frases.forEach((t, i) => esc.push({ k: frases.length > 1 ? `La regla, ${i + 1} de ${frases.length}` : "La regla", t, dur: lectura(t) }));
+  if (ps.length > 1) esc.push({ k: "Así se escribe", lista: ps.slice(0, 4).map((p) => p.w), dur: 4200 });
+  if (f.truco) esc.push({ k: "Truco", t: f.truco, dur: lectura(f.truco, 1800) });
+  esc.push({ fin: true, k: "Aprende ortografía en", t: "Ortografía10.com", sub: f.titulo, dur: 3000 });
+  const total = esc.reduce((s, y) => s + y.dur, 0);
 
   const envolver = (txt, ancho) => {
     const ws = String(txt).split(/\s+/), ls = []; let l = "";
@@ -345,24 +490,34 @@ export async function compartirVideo(f, c, o = {}) {
   };
   const pinta = (t) => {
     let acc = 0, j = 0; while (j < esc.length - 1 && t >= acc + esc[j].dur) acc += esc[j++].dur;
-    const e = esc[j], fondo = e.claro ? "#fff" : "#000", tinta = e.claro ? "#000" : "#fff";
-    x.fillStyle = fondo; x.fillRect(0, 0, W, H); x.fillStyle = tinta; x.textBaseline = "alphabetic";
-    // barras
-    let a2 = 0; esc.forEach((s, k) => { const bw = (W - 60 - (esc.length - 1) * 6) / esc.length, bx = 30 + k * (bw + 6); x.globalAlpha = .35; x.fillRect(bx, 40, bw, 5); x.globalAlpha = 1; x.fillRect(bx, 40, bw * Math.max(0, Math.min(1, (t - a2) / s.dur)), 5); a2 += s.dur; });
-    x.font = '800 30px "P10", Arial'; x.fillText("Ortografía10.com", 30, 100);
-    x.font = '600 26px "P10", Arial'; x.fillText(e.k, 60, 420);
-    if (e.mal) {
-      const p = Math.min(1, Math.max(0, (t - acc - 1200) / 500));
-      x.font = '800 92px "P10", Arial'; x.fillText(e.mal, 60, 560); x.fillText(e.bien, 60, 720);
-      if (p > 0) { x.fillRect(50, 528, (x.measureText(e.mal).width + 20) * p, 10); x.fillRect(50, 735, (x.measureText(e.bien).width + 20) * p, 8); }
-    } else if (e.lista) {
-      x.font = '800 70px "P10", Arial'; e.lista.forEach((w, k) => { if (t - acc > k * 600) x.fillText(w, 60, 540 + k * 110); });
-    } else if (e.fin) {
-      x.font = '800 72px "P10", Arial'; x.fillText(e.t, 60, 560);
-      x.font = '600 32px "P10", Arial'; envolver(e.sub, W - 120).slice(0, 3).forEach((l, k) => x.fillText(l, 60, 640 + k * 44));
-    } else {
-      const fs = e.peq ? (e.t.length > 160 ? 36 : 44) : (e.t.length > 70 ? 48 : 64);
-      x.font = `800 ${fs}px "P10", Arial`; envolver(e.t, W - 120).slice(0, 12).forEach((l, k) => x.fillText(l, 60, 500 + k * fs * 1.25));
+    const s = esc[j], tl = t - acc;
+    x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.fillStyle = "#000"; x.textBaseline = "alphabetic";
+    // una sola barra de progreso
+    x.globalAlpha = 0.2; x.fillRect(30, 40, W - 60, 5); x.globalAlpha = 1; x.fillRect(30, 40, (W - 60) * Math.min(1, t / total), 5);
+    if (!s.fin) { x.font = '800 26px "P10", Arial'; x.fillText("Ortografía10.com", 60, H - 70); }
+    x.font = '600 28px "P10", Arial'; x.fillText(s.k, 60, 400);
+    let y = 500;
+    if (s.t && !s.fin) {
+      const fs = s.t.length > 170 ? 36 : s.t.length > 95 ? 42 : s.t.length > 45 ? 50 : 62;
+      x.font = `800 ${fs}px "P10", Arial`;
+      const ls = envolver(s.t, W - 120).slice(0, 14);
+      ls.forEach((l, k) => x.fillText(l, 60, y + k * fs * 1.25));
+      y += ls.length * fs * 1.25 + 50;
+    }
+    if (s.pie && tl > s.dur * 0.55) { x.font = '800 44px "P10", Arial'; envolver(s.pie, W - 120).forEach((l, k) => x.fillText(l, 60, y + 20 + k * 56)); }
+    if (s.ops) {
+      const fs = Math.max(...s.ops.map((w) => w.length)) > 13 ? 52 : 84, rev = tl > 2400;
+      x.font = `800 ${fs}px "P10", Arial`;
+      s.ops.forEach((w, k) => {
+        const yy = y + fs + k * (fs * 1.7), an = x.measureText(w).width;
+        if (rev && k === s.ok) { x.fillRect(46, yy - fs * 0.92, an + 28, fs * 1.24); x.fillStyle = "#fff"; x.fillText(w, 60, yy); x.fillStyle = "#000"; }
+        else { x.fillText(w, 60, yy); if (rev) x.fillRect(50, yy - fs * 0.34, an + 20, 8); }
+      });
+    } else if (s.lista) {
+      x.font = '800 70px "P10", Arial'; s.lista.forEach((w, k) => { if (tl > k * 700) x.fillText(w, 60, 540 + k * 110); });
+    } else if (s.fin) {
+      x.font = '800 72px "P10", Arial'; x.fillText(s.t, 60, 500);
+      x.font = '600 32px "P10", Arial'; envolver(s.sub, W - 120).slice(0, 3).forEach((l, k) => x.fillText(l, 60, 580 + k * 44));
     }
   };
   const tipos = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"];
