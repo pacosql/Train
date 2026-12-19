@@ -3,7 +3,7 @@ Keys are "<lessonId>:<slideIndex>". Types are rendered by viz.js: ha, hub, plane
 stats, bars, vs, map, timeline, quote, people, funnel. A slide may also take a list of specs (stacked)."""
 import json, pathlib
 
-CODE = 1    # bump when viz.js changes (and set window.S9_VIZ_CODE in viz.js to the same number)
+CODE = 2    # bump when viz.js changes (and set window.S9_VIZ_CODE in viz.js to the same number)
 LOGOS = 1   # bump when logos.js changes (tools/logos.py writes window.S9_LOGOS_CODE)
 V = {}
 def add(lid, *specs):
@@ -85,6 +85,54 @@ add("role-1",
     {"t": "stats", "items": [{"n": "ARR", "l": "new, from partners you recruit"}, {"n": "#", "l": "partners signed and activated", "c": "#19c3a6"}, {"n": "⏱", "l": "time to first deal", "c": "#ffb020"}]},
     {"t": "grid", "cols": 2, "items": [{"i": "🏗️", "l": "Built a partner program"}, {"i": "💰", "l": "Partner-sourced revenue"}, {"i": "🗄️", "l": "Talks open-source databases"}, {"k": "hubspot", "l": "HubSpot, remote"}]},
     {"t": "flow", "steps": [{"i": "🙋", "l": "No partner owner", "s": "until now"}, {"i": "📋", "l": "~33 partners", "s": "quality unknown"}, {"k": "ccx", "l": "Provider products", "s": "CCX, metering, MCP"}]},
+)
+
+# ---------------- Ring 2 ----------------
+add("company-3",
+    {"t": "timeline", "items": [{"y": "2011", "l": "Founded: automate MySQL Cluster and Galera"}, {"y": "early", "l": "A cluster 'configurator'"}, {"y": "later", "l": "Multi-database automation platform"}, {"y": "2023", "l": "Coins 'Sovereign DBaaS'"}, {"y": "2026", "l": "CCX, DBscout, ClickHouse"}]},
+    {"t": "grid", "cols": 3, "items": [{"i": "🤝", "l": "Team first"}, {"i": "🏔️", "l": "High standards"}, {"i": "🎯", "l": "Extreme ownership"}, {"i": "💡", "l": "Pragmatic creativity"}, {"i": "🫱", "l": "Sincerity"}]},
+    {"t": "logos", "groups": [{"t": "Standard, unmodified open source", "items": ["mysql", "mariadb", "postgres", "mongodb", "valkey"]}], "cap": "Free Community tier · founders are ex-MySQLers"},
+    {"t": "quote", "q": "Cloud is an operating model, not a place.", "by": "The Sovereign DBaaS thesis, 2023"},
+    {"t": "stats", "items": [{"n": "100s", "l": "of customers"}, {"n": "3,000+", "l": "nodes at ABSA", "c": "#19c3a6"}, {"n": "99.999%", "l": "NHS hospital uptime", "c": "#3ddc97"}]},
+)
+add("company-5",
+    {"t": "stats", "items": [{"n": "🇸🇪 Kalmar", "l": "legal seat · 100% remote"}, {"n": "€0 VC", "l": "bootstrapped", "c": "#3ddc97"}, {"n": "40–50", "l": "people", "c": "#19c3a6"}, {"n": "12,000+", "l": "ClusterControl deployments", "c": "#ffb020"}]},
+    {"t": "stack", "layers": [{"l": "DBscout", "s": "2026 virtual DBA · covers RDS & Aurora", "k": "dbscout", "c": "#a87bff"}, {"l": "CCX", "s": "multi-tenant DBaaS: Cloud or for Service Providers", "k": "ccx", "c": "#19c3a6"}, {"l": "ClusterControl", "s": "self-managed ops · ClickHouse in 2.5.0", "k": "cc"}]},
+    {"t": "people", "items": [{"img": T("simona-lazea"), "l": "Simona", "s": "Oracle, MongoDB, Bunnyshell"}, {"img": T("vinay-joosery"), "l": "Vinay", "s": "MySQL, Sun, Oracle, Pentaho"}, {"img": T("johan-andersson"), "l": "Johan", "s": "MySQL Cluster, Ericsson"}, {"img": T("alexander-yu"), "l": "Alexander", "s": "VP Product, Japan"}, {"img": T("kyle-buzzell"), "l": "Kyle", "s": "Aiven's first marketer"}]},
+    {"t": "grid", "cols": 2, "items": [{"i": "🧑‍💼", "l": "Michał Kardasz", "s": "recruiting, your first contact"}, {"i": "📣", "l": "Guillermo E.", "s": "marketing operations"}, {"i": "✈️", "l": "Natalia Cristea", "s": "sales & events"}, {"i": "❓", "l": "Mark Rubin", "s": "VP BD? confirm", "c": "#ffb020"}]},
+    {"t": "timeline", "items": [{"y": "2014–17", "l": "Percona Live: MySQL & Galera"}, {"y": "2024", "l": "Data Community Conf, Bern"}, {"y": "Dec 25", "l": "IT Press Tour, Athens"}, {"y": "Jun 26", "l": "Money20/20 Europe"}, {"y": "Oct 26", "l": "Jakarta summit, Gold Partner"}, {"y": "Nov 26", "l": "MRO Europe · NEXXT AI"}]},
+)
+add("dbbasics-3",
+    {"t": "flow", "steps": [{"i": "✍️", "l": "Change"}, {"i": "📜", "l": "Log first", "s": "redo log / WAL"}, {"i": "🧠", "l": "Memory", "s": "buffer pool"}, {"i": "💽", "l": "Disk", "s": "later"}], "cap": "After a crash, replay the log"},
+    {"t": "vs", "a": {"t": "Without index", "i": "🐢", "items": ["Read every row", "Full table scan"]}, "b": {"t": "With index", "i": "⚡", "items": ["Jump to the row", "Writes slightly slower"]}},
+    {"t": "flow", "steps": [{"i": "❓", "l": "SQL query"}, {"i": "🧮", "l": "Optimizer", "s": "picks a plan"}, {"i": "🗺️", "l": "EXPLAIN", "s": "shows it"}]},
+    {"t": "grid", "cols": 3, "items": [{"i": "👥", "l": "Many sessions"}, {"i": "🔒", "l": "Locks or MVCC"}, {"i": "💥", "l": "Deadlocks", "c": "#ff5a5a"}]},
+    {"t": "flow", "steps": [{"i": "📱", "l": "1,000 app connections"}, {"i": "🚰", "l": "Pooler", "s": "PgBouncer, ProxySQL"}, {"i": "🗄️", "l": "50 DB connections"}]},
+)
+add("mysql-3",
+    {"t": "ha", "mode": "lb", "db": "mysql", "lb": "Proxy"},
+    {"t": "ha", "mode": "lb", "db": "mysql", "lb": "ProxySQL: R/W split"},
+    {"t": "grid", "cols": 3, "items": [{"i": "⚖️", "l": "HAProxy", "s": "generic TCP"}, {"k": "mariadb", "l": "MaxScale", "s": "commercial"}, {"i": "🎈", "l": "Keepalived", "s": "floating virtual IP"}]},
+    {"t": "grid", "cols": 2, "items": [{"i": "⚡", "l": "Queries / second"}, {"i": "⏳", "l": "Replication lag"}, {"i": "🔌", "l": "Connections"}, {"i": "🧠", "l": "Buffer pool"}], "cap": "MySQL Enterprise Monitor is end-of-life: an opening"},
+)
+add("postgres-2",
+    {"t": "ha", "mode": "replication", "db": "postgres"},
+    {"t": "vs", "a": {"t": "Patroni + etcd", "k": "patroni", "items": ["Failover only", "You glue the rest"]}, "b": {"t": "ClusterControl", "k": "cc", "c": "#00a3e0", "items": ["Failover", "Backups, upgrades, monitoring", "One UI for day 2"]}},
+    {"t": "ha", "mode": "backup", "db": "postgres", "note": "pg_dump · pg_basebackup · pgBackRest / Barman (point-in-time)"},
+    {"t": "flow", "steps": [{"k": "postgres", "l": "Old version"}, {"i": "🔁", "l": "Logical replication", "s": "table changes"}, {"k": "postgres", "l": "New version / system"}]},
+    {"t": "flow", "steps": [{"i": "✏️", "l": "Updates"}, {"i": "👻", "l": "Dead rows", "s": "bloat"}, {"i": "🧹", "l": "VACUUM", "s": "autovacuum"}]},
+)
+add("engines-2",
+    {"t": "stack", "layers": [{"l": "Enterprise", "s": "per core, expensive", "k": "sqlserver", "c": "#E2403A"}, {"l": "Standard", "s": "per core", "c": "#ff8a65"}, {"l": "Developer", "s": "free, non-production", "c": "#7b8cff"}, {"l": "Express", "s": "free, small", "c": "#3ddc97"}]},
+    {"t": "vs", "a": {"t": "Availability Groups", "k": "sqlserver", "items": ["Replicas of databases", "Readable secondaries"]}, "b": {"t": "Failover Cluster Instance", "i": "🗄️", "items": ["Shared storage", "On Linux: Pacemaker"]}},
+    {"t": "timeline", "items": [{"y": "2019", "l": "Supported in CCX"}, {"y": "2022", "l": "Supported in CCX"}, {"y": "Nov 2025", "l": "SQL Server 2025: vectors"}]},
+    {"t": "flow", "steps": [{"k": "azure", "l": "Azure", "s": "US CLOUD Act"}, {"k": "sqlserver", "l": "SQL Server on Linux"}, {"i": "🇪🇺", "l": "evroc · Safespring · Cleura", "s": "via CCX"}]},
+)
+add("ha-2",
+    {"t": "ha", "mode": "failover", "db": "mysql"},
+    {"t": "ha", "mode": "galera", "db": "galera", "app": "Majority: 2 of 3"},
+    {"t": "ha", "mode": "lb", "db": "postgres", "lb": "VIP + proxy"},
+    {"t": "ha", "mode": "dr", "db": "mysql", "a": "Site A", "b": "Site B", "as": "active", "bs": "passive / standby", "note": "Active-active needs Galera; distance limits synchronous replication"},
 )
 
 out = pathlib.Path(__file__).resolve().parent.parent / "visuals.json"

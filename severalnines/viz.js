@@ -2,7 +2,7 @@
 // visuals.json maps "<lessonId>:<slideIndex>" to a spec {t: type, ...}; this file turns a spec into HTML/SVG.
 // The page re-fetches visuals.json (and this file, when its "code" number changes) while you listen,
 // so new visuals appear without reloading. Brand icons come from logos.js (window.S9_LOGOS).
-window.S9_VIZ_CODE = 1;
+window.S9_VIZ_CODE = 2;
 (function () {
   const LG = () => window.S9_LOGOS || {};
   const e = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -33,7 +33,7 @@ window.S9_VIZ_CODE = 1;
       <rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="10" fill="#17202e" stroke="${c}" stroke-width="2"/>
       ${o.k ? slogo(o.k, x, y - 6, 26) : `<g fill="none" stroke="${c}" stroke-width="2"><ellipse cx="${x}" cy="${y - 14}" rx="14" ry="5"/><path d="M${x - 14} ${y - 14}v20c0 3 6 5 14 5s14-2 14-5v-20"/></g>`}
       <text x="${x}" y="${y + h / 2 - 7}" text-anchor="middle" font-size="11" font-weight="700" fill="#cfe3f5">${e(o.label || "")}</text>
-      ${o.role ? `<rect x="${x - 22}" y="${y - h / 2 - 9}" width="44" height="16" rx="8" fill="${o.rc || c}"/><text x="${x}" y="${y - h / 2 + 3}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0b1320">${e(o.role)}</text>` : ""}
+      ${o.role ? `<rect x="${x - (o.role.length * 3.4 + 8)}" y="${y - h / 2 - 9}" width="${o.role.length * 6.8 + 16}" height="16" rx="8" fill="${o.rc || c}"/><text x="${x}" y="${y - h / 2 + 3}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0b1320">${e(o.role)}</text>` : ""}
     </g>`;
   }
   const arrow = (x1, y1, x2, y2, o = {}) => `<line class="vz-flowline ${o.cls || ""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o.c || "#00a3e0"}" stroke-width="${o.w || 2.5}" marker-end="url(#vzA${o.m || ""})" style="${o.style || ""}"/>`;
@@ -147,7 +147,7 @@ window.S9_VIZ_CODE = 1;
       return `<div class="vz-stack">${(s.layers || []).map((x, i, a) => `<div class="vz-layer vz-slide" style="${D(a.length - 1 - i, 0.3, 0.3)};--c:${x.c || ["#00a3e0", "#19c3a6", "#7b8cff", "#ffb020", "#ff7a59", "#a87bff"][i % 6]}">${x.k ? logo(x.k) : x.i ? `<span class="vz-emo">${e(x.i)}</span>` : ""}<b>${e(x.l)}</b>${x.s ? `<i>${e(x.s)}</i>` : ""}${x.logos ? `<span class="vz-ll">${x.logos.map((k) => logo(k)).join("")}</span>` : ""}</div>`).join("")}</div>`;
     },
     stats(s) {
-      return `<div class="vz-stats">${(s.items || []).map((x, i) => `<div class="vz-stat vz-pop" style="${D(i, 0.3, 0.4)};${x.c ? `--c:${x.c}` : ""}"><b data-count="${e(x.n)}">${e(x.n)}</b><span>${e(x.l)}</span></div>`).join("")}</div>`;
+      return `<div class="vz-stats">${(s.items || []).map((x, i) => `<div class="vz-stat vz-pop" style="${D(i, 0.3, 0.4)};${x.c ? `--c:${x.c}` : ""}"><b style="font-size:${String(x.n).length <= 4 ? 12 : String(x.n).length <= 6 ? 9.5 : 7.5}cqmin">${e(x.n)}</b><span>${e(x.l)}</span></div>`).join("")}</div>`;
     },
     bars(s) {
       const max = Math.max(...(s.items || []).map((x) => x.v));
