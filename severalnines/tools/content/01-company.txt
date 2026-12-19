@@ -300,3 +300,87 @@ When you talk to the executives in your first weeks, show that you have read thi
 - From 2027 the US CLOUD Act no longer applies to Europe
 - From 2027 all EU databases must be on-premises
 ! The Data Act has obliged providers to support switching since September 2025, and switching charges are banned from 12 January 2027.
+
+@lesson [2] Briefing: careers, numbers and the public calendar
+= The company in numbers
+* Severalnines AB, legal seat in Kalmar, Sweden; fully remote, no head office
+* Bootstrapped: no venture capital, only a public grant of about fifty thousand euros
+* Roughly 40 to 50 people; third-party revenue estimates from about 5 to 10 million dollars
+* More than 12,000 ClusterControl deployments; SOC 2 Type II
+This lesson comes from your own briefing document. Severalnines AB, which sometimes signs as Several9s, was founded in twenty eleven by Vinay Joosery and Johan Andersson, both from MySQL. Its legal seat is in Kalmar, Sweden, but the team is one hundred percent remote, with no central office. It has never raised venture capital: the only outside money that shows up is a public grant of around fifty thousand euros. Headcount is somewhere between thirty-nine and forty-eight people depending on the source. Revenue is not published. Third parties guess: Latka and Growjo say around five point three million dollars for twenty twenty-five, ZoomInfo says ten point five million. Treat those as rumours, not facts, and never quote them to a partner. What the company does say publicly: more than twelve thousand ClusterControl deployments, SOC 2 Type Two certification, and five values: Team first, High standards, Extreme ownership, Pragmatic creativity, and Sincerity.
+
+= Three products, one platform
+* ClusterControl: self-managed database ops; ClickHouse added in 2.5.0, August 2026; from 250 dollars a month
+* CCX: multi-tenant DBaaS on ClusterControl, as CCX Cloud or CCX for Service Providers
+* DBscout: the 2026 "virtual DBA" in public preview, also covering RDS and Aurora
+Remember the product family as one platform with three faces. ClusterControl is the original product: it automates deployment, monitoring, backups, high availability, failover and scaling for self-managed databases, on-premises, in the cloud, hybrid and air-gapped. Version two point five point zero, in August twenty twenty-six, added ClickHouse. It has a Kubernetes operator and an MCP integration, and the public price starts at two hundred and fifty dollars a month on the Advanced plan. CCX is the multi-tenant database-as-a-service built on ClusterControl. CCX Cloud is run by Severalnines; CCX for Service Providers is what cloud providers and MSPs resell as their own service, on OpenStack, VMware, CloudStack, AWS or GCP. DBscout is the newest product, in public preview in twenty twenty-six: a virtual DBA that detects problems and applies fixes automatically, within limits the user sets. Interestingly, it also covers Amazon RDS and Aurora, so it can enter accounts that live on AWS today.
+
+= The careers behind the titles
+* Simona: Sales Director 2017-2021, Bunnyshell, back as VP Sales in May 2022; ex-Oracle and MongoDB
+* Vinay: MySQL, Sun, Oracle, Ericsson, Pentaho, IBM, Swedbank; UK top 50 data leaders
+* Johan: MySQL Cluster practice, Ericsson developer, Linköping University
+* Kyle: Aiven's first marketer, Head of Growth Marketing until 2021
+Now the career details that help you in conversation. Simona Lazea joined Severalnines as Sales Director from twenty seventeen to twenty twenty-one, left to be Senior Sales Director at Bunnyshell, and came back as VP of Sales in May twenty twenty-two. Before that she sold for Oracle and MongoDB. She holds a business management degree from The Open University and belongs to the sales communities Pavilion and Modern Sales Pros. She knows the company from the inside and thinks in pipeline. Vinay Joosery was VP for Europe, the Middle East and Africa at Pentaho, held leadership roles at MySQL, Sun and Oracle and at Ericsson, and earlier worked at IBM and Swedbank. Information Age named him one of the UK's top fifty data leaders. Johan Andersson was Cluster Practice Manager and Principal Field Technologist at MySQL and Oracle, before that a developer at Ericsson, and studied computer science at Linköping University. Alexander Yu, VP Product, works from the Asian side of the team in Japan and writes the series on the ClusterControl API and SDK. Kyle Buzzell was the first marketer at Aiven, where he became Head of Growth Marketing, and before that worked at Adcash. At Severalnines he moved marketing from lead generation to category positioning with Sovereign DBaaS.
+
+= Other people you will meet
+* Michał Kardasz: Global Recruitment and Talent Manager, your first contact
+* Guillermo E.: Head of Marketing Operations
+* Natalia Cristea: sales and events, at MRO Europe
+* Mark Rubin: listed as VP Business Development on theorg; confirm
+A few more names. Michał Kardasz, Global Recruitment and Talent Manager, was your very first contact. Guillermo E. is Head of Marketing Operations, useful when you need partner campaigns in HubSpot. Natalia Cristea works in sales and events and represented the company at MRO Europe in Amsterdam. Agus Syafaat and Sucahyo Ardy Prasetiyo, the Indonesian database engineers, joined Simona and Vinay with the partner Lintas Media Danawa. And one open question: theorg lists a VP of Business Development called Mark Rubin. The Severalnines website does not confirm it. Ask early whether he is still there and how partner work is divided, because that defines your boundaries.
+
+= The public calendar
+* Percona Live 2014-2017: Vinay and Johan teach MySQL and Galera
+* Dec 2025: IT Press Tour in Athens; 2024: Data Community Conference, Bern
+* Jun 2026: Money20/20 Europe; Oct 2026: Digital Transformation Summit Indonesia, Gold Partner
+* Nov 2026: MRO Europe Amsterdam; Simona at the NEXXT AI Summit
+Finally, the public calendar, which tells you where the company invests. From twenty fourteen to twenty seventeen, Vinay and Johan spoke at Percona Live in Santa Clara and Amsterdam, with "Become a MySQL DBA" tutorials. In twenty twenty-four Vinay presented Sovereign DBaaS as a deployment model at the Data Community Conference in Bern. In December twenty twenty-five he did the IT Press Tour in Athens, "Sovereign DBaaS in three acts", covered by PCR, Dutch IT Channel and StorageNewsletter. In June twenty twenty-six the team had a stand at Money20/20 Europe, talking data stack sovereignty in payments. On the fourteenth and fifteenth of October twenty twenty-six, Severalnines was Gold Partner of the Digital Transformation Summit Indonesia in Jakarta, with a keynote by Vinay on sovereign data architectures and Simona attending. In November the team was at MRO Europe in Amsterdam, for aviation, and Simona attended the NEXXT AI Summit, posting that AI depends on reliable data infrastructure. The pattern: payments, aviation, public sector, and Indonesia. Notice that almost all public presence is Vinay's, while Simona appears at commercial and partner events.
+
+@q Where is Severalnines AB's legal seat?
++ Kalmar, Sweden, with a fully remote team
+- Stockholm, with a central head office
+- Jakarta, Indonesia
+- London, United Kingdom
+! The legal seat is Kalmar; the team is one hundred percent remote with no head office.
+
+@q How should you treat the revenue figures from Latka, Growjo and ZoomInfo?
++ As unofficial third-party estimates that disagree, never to be quoted to partners
+- As audited figures published by Severalnines
+- As the official 2027 sales target
+- As the ARR from partners only
+! Estimates range from about 5.3 to 10.5 million dollars; none are official.
+
+@q Which product, in public preview in 2026, also covers Amazon RDS and Aurora?
++ DBscout, the virtual DBA
+- CCX Cloud
+- ClusterControl Advanced
+- The ClusterControl Kubernetes operator
+! DBscout detects issues and applies fixes within user-set limits, including on RDS and Aurora.
+
+@q Where did Simona Lazea work between her two periods at Severalnines?
++ Bunnyshell, as Senior Sales Director
+- Aiven, as Head of Growth
+- Pentaho, as VP EMEA
+- Percona, as Sales Director
+! She was Sales Director 2017-2021, went to Bunnyshell, and returned as VP Sales in May 2022.
+
+@q Which company was Kyle Buzzell's employer before Severalnines, where he was the first marketer?
++ Aiven
+- MongoDB
+- Oracle
+- Ericsson
+! He was Aiven's first marketer and became Head of Growth Marketing (2017-2021).
+
+@q At which 2026 event was Severalnines a Gold Partner, with a keynote by Vinay?
++ Digital Transformation Summit Indonesia, in Jakarta
+- Money20/20 Europe, in Amsterdam
+- MRO Europe, in Amsterdam
+- Percona Live, in Santa Clara
+! October 14-15, 2026, Jakarta: Vinay spoke on sovereign data architectures, with Simona attending.
+
+@q Which person should you ask about early, because theorg lists him but the website doesn't?
++ Mark Rubin, listed as VP of Business Development
+- Michał Kardasz, the recruiter
+- Guillermo E., Head of Marketing Operations
+- Johan Andersson, the CTO
+! If a BD VP exists, he shapes the boundaries of partner work. Confirm his status and the split.
