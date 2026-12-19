@@ -1,0 +1,221 @@
+@area market | Competitors & the market | 🧭
+
+@lesson [1] Who else is in the game
+= Four kinds of competitors
+* Hyperscaler DBaaS: AWS, Google, Azure
+* Managed open-source DBaaS: Aiven, Instaclustr, others
+* Single-engine vendors: Oracle (MySQL), EDB, MongoDB, MariaDB, Percona
+* Do it yourself: scripts, Ansible, Kubernetes operators
+Severalnines competes against four kinds of alternatives. First, the hyperscalers' database services: RDS, Aurora, Cloud SQL, Azure Database. Second, independent managed open-source database providers like Aiven and Instaclustr. Third, single-engine vendors with their own management tools: Oracle for MySQL, EDB for Postgres, MongoDB with Ops Manager and Atlas, MariaDB with its enterprise platform, and Percona. And fourth, the most common competitor of all: do it yourself, with scripts, Ansible, Patroni and Kubernetes operators.
+
+= Aiven
+* Finnish, founded 2016; managed open-source data platform
+* Runs on the hyperscalers' infrastructure (plus some others)
+* Strong developer brand; competes for "open-source DBaaS"
+Aiven, founded in Helsinki in twenty sixteen, offers managed open-source data services: PostgreSQL, MySQL, Kafka, Valkey, OpenSearch, ClickHouse and more, running on the hyperscalers' clouds. It became a unicorn. It is a strong competitor for customers who want managed open source without running it themselves. The key difference: Aiven runs the service for you, mostly on hyperscaler infrastructure. Severalnines gives you, or your local provider, the platform to run it yourselves, anywhere, with full control.
+
+= Instaclustr and NetApp
+* Australian, acquired by NetApp in 2022
+* Managed Cassandra, Kafka, PostgreSQL, OpenSearch and more
+* Can run in customer's cloud accounts
+Instaclustr, originally Australian, was acquired by NetApp in twenty twenty-two. It provides managed open-source technologies like Cassandra, Kafka, PostgreSQL, OpenSearch and Valkey, and can run inside the customer's own cloud accounts. Again, a managed service model, with NetApp's enterprise sales force behind it.
+
+= Percona and EDB
+* Percona: free software (PMM, operators, Everest) plus support and services
+* EDB: enterprise Postgres, Oracle compatibility, Postgres AI platform
+* Both partner and competitor in different deals
+Percona is the open-source database support and services company. Its free Percona Monitoring and Management and its Kubernetes operators, plus Percona Everest, an open-source private DBaaS platform on Kubernetes, overlap with Severalnines. Yet Percona is also on Severalnines' partner page. EDB, EnterpriseDB, sells enterprise PostgreSQL with Oracle compatibility and its Postgres AI platform for hybrid and sovereign deployments. Expect EDB in Postgres-heavy enterprise and government deals.
+
+= Do it yourself: the biggest competitor
+* Ansible, Terraform, Patroni, scripts, operators
+* "Free", but costs engineering time forever
+* Breaks when the expert leaves
+The most common competitor is not a company. It is the in-house team with Ansible playbooks, custom scripts, Patroni and Kubernetes operators. It looks free. But it costs engineering time forever, and it often depends on one or two experts. Blue Light Card's case study describes a setup held together with custom scripts and a prayer. GooshCloud outgrew its Ansible automation. Severalnines' blog "Automated database failover: why homegrown high availability struggles at scale" is your ammunition here.
+
+@q Which company acquired Instaclustr in 2022?
++ NetApp
+- Oracle
+- Snowflake
+- Databricks
+! Instaclustr provides managed open-source data technologies under NetApp.
+
+@q What is the main difference between Aiven and Severalnines?
++ Aiven runs managed services for you, mostly on hyperscalers; Severalnines gives you or your provider the platform to run databases anywhere with control
+- Aiven only supports Oracle
+- Severalnines only works on AWS
+- There is no difference
+! Managed service versus a platform you or your provider control.
+
+@q What is often the biggest competitor to Severalnines?
++ Do-it-yourself automation with scripts, Ansible and operators
+- Microsoft Excel
+- Oracle Exadata hardware
+- Mainframes
+! DIY looks free but costs engineering time and depends on a few experts.
+
+@q Which Percona product is an open-source private DBaaS platform on Kubernetes?
++ Percona Everest
+- Percona XtraBackup
+- Percona Toolkit
+- Percona Server for MySQL
+! Everest overlaps with CCX for some in-house teams.
+
+@q Which company sells enterprise PostgreSQL with Oracle compatibility?
++ EDB
+- Aiven
+- Codership
+- ClickHouse Inc.
+! EDB is a strong competitor in Postgres-heavy enterprise and government deals.
+
+@q Which customer described its old setup as "custom scripts and a prayer"?
++ Blue Light Card
+- ABSA
+- NHS
+- Elastx
+! Blue Light Card replaced fragile scripts with ClusterControl automation.
+
+@lesson [2] Positioning against each competitor
+= Versus hyperscaler DBaaS
+* Same convenience, your choice of infrastructure
+* Same operating model across clouds and on-premises
+* No proprietary engine lock-in; sovereignty
+Against RDS and friends, the message is: keep the convenience, lose the trade-offs. ClusterControl and CCX give you automation comparable to a cloud DBaaS, on any infrastructure, with one operating model across clouds and on-premises, using standard open-source engines, so there is no Aurora-style lock-in, and with full sovereignty. Don't attack the hyperscalers' quality. Attack concentration, cost at scale, and loss of control.
+
+= Versus managed providers like Aiven
+* They run it; you depend on them
+* Severalnines lets you, or your local provider, run it
+* For providers: Aiven is a competitor; CCX makes them a peer
+Against managed providers like Aiven, the difference is the operating model. With Aiven, a third party runs your databases, usually on a hyperscaler. With Severalnines, you or your chosen local provider runs them, with full control. For a cloud provider partner, this is crucial: Aiven, running on hyperscalers, competes for their customers, whereas CCX lets the provider offer the same experience under its own brand. CCX turns a provider into a peer of Aiven, not a customer of it.
+
+= Versus single-engine tools
+* Oracle Enterprise Manager for MySQL: MySQL only, from about 5,350 euros per server
+* MongoDB Ops Manager, EDB tools, MariaDB Enterprise: one engine each
+* ClusterControl: eleven technologies, one platform
+Against single-engine tools, the message is breadth. Oracle Enterprise Manager for MySQL only covers MySQL and is bundled into MySQL Enterprise Edition. EDB's tools focus on Postgres. MongoDB's Ops Manager covers MongoDB. Each means another tool, another training, another contract. ClusterControl covers eleven technologies with one operating model. The MySQL Enterprise Monitor end-of-life campaign is a perfect example of using a competitor's change to open conversations.
+
+= Versus Kubernetes operators alone
+* Operators handle deployment primitives
+* Day-2 still needs visibility, backups, governance, audit
+* ClusterControl adds an operations layer on top of operators
+Against "we'll just use Kubernetes operators", the message is from the ClusterControl Kubernetes page: operators are great at deployment primitives, but day-two operations still need a consistent operational layer: visibility, backups, tuning, governance and an audit trail. ClusterControl doesn't replace the operators. It manages them, and it handles virtual machine databases and Kubernetes databases from one control plane. That is a collaborative message, not a competitive one, which platform engineering teams appreciate.
+
+= Versus DIY scripts
+* Total cost: engineers' time, knowledge risk, incident risk
+* Free Community edition and 30-day trial lower the risk to switch
+* Import existing clusters: start in an afternoon
+Against do-it-yourself, the message is total cost and risk. How many engineer-hours go into maintaining scripts? What happens when the person who wrote them leaves? What did the last failed failover cost? Then lower the barrier: the Community edition is free, the trial is thirty days with Enterprise features, and existing clusters can be imported in an afternoon without rebuilding anything. For a partner, the DIY customer is a services opportunity: replace the scripts, standardise, then run it.
+
+@q How should you position against hyperscaler DBaaS?
++ Keep the convenience, lose the trade-offs: any infrastructure, one operating model, no lock-in, sovereignty
+- Say the hyperscalers are insecure
+- Say cloud databases don't work
+- Avoid mentioning them
+! Attack concentration, cost at scale and loss of control, not quality.
+
+@q Why is CCX attractive to a cloud provider that competes with Aiven?
++ It lets the provider offer the same managed experience under its own brand, becoming a peer instead of losing customers
+- It lets the provider resell Aiven
+- It prevents customers from using PostgreSQL
+- It is cheaper than electricity
+! Aiven runs on hyperscalers and competes for the provider's customers.
+
+@q What is the key argument against single-engine management tools?
++ Breadth: one platform for eleven technologies instead of one tool per engine
+- Single-engine tools are illegal
+- They only run on Windows
+- They are always free
+! One operating model, one training, one contract.
+
+@q How does ClusterControl relate to Kubernetes operators?
++ It manages operators and adds a day-2 operations layer, instead of replacing them
+- It replaces all operators with its own proprietary one
+- It does not support Kubernetes
+- It forbids GitOps
+! Visibility, backups, governance and audit across VM and Kubernetes databases.
+
+@q Which offer lowers the barrier for a DIY team to try ClusterControl?
++ Free Community edition, 30-day Enterprise trial and importing existing clusters
+- A mandatory five-year contract
+- Rebuilding all databases from scratch
+- A paid proof of concept only
+! Low risk to start is a key message against DIY.
+
+@q What campaign used a competitor's change to open conversations?
++ "MySQL Enterprise Monitor is end of life, now what?"
+- "Oracle is free now"
+- "AWS is shutting down"
+- "Postgres is deprecated"
+! MEM was deprecated in January 2025 in favour of Oracle Enterprise Manager for MySQL.
+
+@lesson [3] Market trends shaping the next three years
+= Postgres everywhere, and consolidation
+* Databricks bought Neon; Snowflake bought Crunchy Data (2025)
+* Data platforms want the transactional database too
+* Independence becomes a differentiator
+In twenty twenty-five, the data platform giants moved into transactional databases: Databricks bought Neon and Snowflake bought Crunchy Data. The analytics platforms want the operational database too, so that all data lands in their ecosystem. For customers who worry about concentration, an independent, engine-neutral automation layer becomes more attractive. That is Severalnines' position: not owned by a cloud or a data platform.
+
+= Repatriation and local clouds
+* Rising steady-state cloud costs
+* Geopolitics and the sovereignty wave in Europe
+* Growth of European providers: evroc, Cleura, Safespring, Elastx, OVHcloud, Scaleway, STACKIT
+The second trend is repatriation and the rise of local clouds. Steady-state costs and geopolitics push European organisations to diversify. European providers are growing: evroc in Sweden, Cleura, Safespring and Elastx in the Nordics, OVHcloud and Scaleway in France, STACKIT from the Schwarz Group in Germany, and many national providers. Most of them lack a rich managed database portfolio compared with AWS. That is the gap CCX and ClusterControl fill, and the reason your provider partner pipeline can grow fast.
+
+= AI and agentic operations
+* AI assistants operating infrastructure via MCP
+* Governance: approvals, audit, dry runs
+* Vector workloads inside existing databases
+The third trend is AI in operations. Every vendor now has an AI assistant. The differentiator is governance: can the AI act safely, with approvals, audit and dry runs, and can it run within the customer's rules? Severalnines' MCP servers for ClusterControl and CCX, and DBscout's guardrailed agents, are built around evidence before action. At the same time, AI workloads push vector search into existing databases, which favours engines like PostgreSQL with pgvector and MariaDB.
+
+= Platform engineering and GitOps
+* Internal developer platforms on Kubernetes
+* Databases as self-service, through Git and pull requests
+* The DBA role becomes the platform team's database expert
+The fourth trend is platform engineering. Companies build internal developer platforms on Kubernetes, where developers self-serve everything through Git and pull requests. Databases are the hardest part to fit in. ClusterControl's GitOps integration with Argo CD and its support for operators target exactly these teams. The DBA role changes: from doing every task by hand to designing the automated database service. Severalnines' podcast episode "Charting the uncharted" discusses this shift.
+
+= What this means for partner strategy
+* Priority 1: European and regional cloud providers (CCX)
+* Priority 2: database consultancies and integrators (ClusterControl, migrations)
+* Priority 3: technology alliances (infrastructure platforms like Mirantis, Nutanix, Zadara, FishOS)
+Translate the trends into partner strategy. Priority one: regional and European cloud providers and telcos, who need a database portfolio to compete with hyperscalers, using CCX or ClusterControl. Priority two: database consultancies and systems integrators, who deliver migrations, Oracle exits and high availability projects, using ClusterControl. Priority three: technology alliances with infrastructure platforms like Mirantis, Nutanix, Zadara and Sardina's FishOS, which bring Severalnines into their customers' stacks. We will build this out in the partner program section.
+
+@q What did Databricks and Snowflake do in 2025?
++ Databricks bought Neon and Snowflake bought Crunchy Data, both Postgres companies
+- They merged
+- They acquired Severalnines
+- They stopped supporting Postgres
+! Data platforms are moving into transactional databases.
+
+@q Which of these is a German cloud from the Schwarz Group?
++ STACKIT
+- evroc
+- Cleura
+- Aiven
+! STACKIT is the cloud of the Schwarz Group (Lidl and Kaufland).
+
+@q What is the key differentiator for AI in operations, according to Severalnines' approach?
++ Governance: approvals, audit and dry runs, evidence before action
+- Making the AI act without any limits
+- Replacing all DBAs immediately
+- Using only proprietary models
+! MCP servers and DBscout use guardrails, permissions and audit.
+
+@q Which partner type is priority one for CCX?
++ Regional and European cloud providers and telcos
+- Hardware distributors
+- Mobile app developers
+- Universities
+! They need a database portfolio to compete with hyperscalers.
+
+@q How is the DBA role changing with platform engineering?
++ From doing tasks by hand to designing the automated, self-service database service
+- It is disappearing entirely
+- DBAs now only write SQL reports
+- DBAs move to sales
+! GitOps and operators turn DBAs into designers of the database platform.
+
+@q Why does consolidation by data platforms help Severalnines?
++ An independent, engine-neutral automation layer becomes more attractive to customers worried about concentration
+- It makes databases illegal
+- It forces customers to use Oracle
+- It has no impact
+! Severalnines is not owned by a cloud or a data platform.

@@ -1,0 +1,293 @@
+@area dbbasics | Database fundamentals | 🗄️
+
+@lesson [1] What a database is, and why companies care
+= A database is a promise
+* Store data safely
+* Find it again fast
+* Let many users change it at once without chaos
+A database is software that makes three promises. First, it stores data safely: when it says "saved", the data survives a crash or a power cut. Second, it finds data again quickly, even among billions of records. Third, it lets thousands of users read and change data at the same time without corrupting it. Every bank transfer, every online order, every login uses a database. That is why companies are so nervous about them: if the database stops, the business stops.
+
+= Relational databases and SQL
+* Data in tables: rows and columns
+* Tables linked by keys
+* SQL: the language to query them
+The most common kind is the relational database. Data lives in tables, like spreadsheets: a customers table, an orders table. Each row is one record and each column is one attribute. Tables are linked by keys: an order row stores the customer's identifier. You ask questions with SQL, the Structured Query Language, for example: select all orders from customers in Spain this month. MySQL, MariaDB, PostgreSQL, SQL Server and Oracle are all relational databases that speak SQL.
+
+= Transactions and ACID
+* Atomic: all or nothing
+* Consistent, Isolated
+* Durable: once committed, it stays
+The magic word is transaction. A bank transfer takes money from one account and adds it to another. Both changes must happen, or neither. Databases guarantee this with four properties called ACID. Atomic: all or nothing. Consistent: the rules of the data are never broken. Isolated: two transactions running at the same time do not see each other's half-finished work. Durable: once the database says committed, the change survives even a crash. When a customer says "mission-critical data", they mean they need ACID.
+
+= Open source versus proprietary
+* Proprietary: Oracle, Microsoft SQL Server, IBM Db2: license fees
+* Open source: MySQL, MariaDB, PostgreSQL: free to use
+* You still pay for operations, support and expertise
+Databases come in two commercial flavours. Proprietary databases, like Oracle, Microsoft SQL Server and IBM Db2, charge license fees, often very high, per processor core. Open-source databases, like MySQL, MariaDB and PostgreSQL, are free to download and use. But free software is not free to run. Someone has to install it, make it highly available, back it up, patch it and monitor it at three in the morning. That is the gap Severalnines fills: it gives you the operational automation, so open source becomes enterprise-grade.
+
+= Operations: day 1 and day 2
+* Day 1: deploy the database
+* Day 2: monitor, back up, patch, upgrade, scale, recover
+* Day 2 is where the money and the pain are
+People in this industry talk about day one and day two. Day one is deployment: installing and configuring the database. Day two is everything that comes after, forever: monitoring, backups, patches, upgrades, scaling up and out, failing over when a server dies, and restoring after a mistake. Day two is where most of the cost and the pain is, and it is exactly what ClusterControl automates. When you hear "day two operations" in a meeting, you now know what it means.
+
+@q What does ACID stand for?
++ Atomic, Consistent, Isolated, Durable
+- Available, Clustered, Indexed, Distributed
+- Automated, Controlled, Integrated, Deployed
+- Asynchronous, Cached, Isolated, Durable
+! ACID is the set of guarantees for transactions: all or nothing, rules never broken, no half-finished work visible, and committed changes survive crashes.
+
+@q Which of these is a proprietary database with license fees?
++ Microsoft SQL Server
+- PostgreSQL
+- MariaDB
+- MySQL Community Edition
+! SQL Server, Oracle and IBM Db2 are proprietary. MySQL Community, MariaDB and PostgreSQL are open source.
+
+@q What are "day 2 operations"?
++ Everything after deployment: monitoring, backups, patching, upgrades, scaling and recovery
+- The second day of a proof of concept
+- Installing the database for the first time
+- Writing the application's SQL queries
+! Day 1 is deploying; day 2 is running it forever. ClusterControl's value is mostly in day 2.
+
+@q In a relational database, how are tables linked to each other?
++ By keys, such as a customer identifier stored in the orders table
+- By physical cables between servers
+- By copying all data into every table
+- They cannot be linked
+! Foreign keys reference primary keys in other tables, which lets SQL join related data.
+
+@q Why is "free" open-source software not free to run?
++ Someone still has to deploy, protect, patch, monitor and recover it
+- Open-source licenses expire after one year
+- You must pay per query
+- Open-source databases require proprietary hardware
+! Operations cost people and time; automation platforms like ClusterControl reduce that cost.
+
+@q What does "durable" mean in ACID?
++ Once committed, a change survives a crash or power cut
+- The database runs for many years without upgrades
+- Data is copied to tape every night
+- Queries can never fail
+! Durability is usually achieved by writing a log to disk before confirming the commit.
+
+@lesson [1] The database family tree
+= SQL databases: the classic
+* MySQL and MariaDB: the web's workhorses
+* PostgreSQL: the feature-rich favourite
+* SQL Server: Microsoft's enterprise database
+Let's draw the family tree. On the relational, SQL side: MySQL, the most widely deployed open-source database, the M in the old LAMP stack that powered the web. MariaDB, a fork of MySQL created by MySQL's original founder after Oracle bought MySQL. PostgreSQL, often called Postgres, open source, very rich in features, and the fastest growing in recent years. And Microsoft SQL Server, proprietary, everywhere in corporate IT, and since twenty seventeen also available on Linux.
+
+= NoSQL: documents and key-value
+* MongoDB: JSON-like documents, flexible schema
+* Redis and Valkey: in-memory key-value, super fast
+* Used for caches, sessions, catalogues
+NoSQL means "not only SQL". These databases drop some relational rules to gain flexibility or speed. MongoDB stores documents that look like JSON, so each record can have a different shape, which developers love. Redis, and its open-source fork Valkey, keep data in memory as keys and values. They answer in microseconds, so they are used as caches, for user sessions, leaderboards and queues.
+
+= Search and analytics engines
+* Elasticsearch: full-text search and logs
+* ClickHouse: very fast analytics on huge tables (OLAP)
+* TimescaleDB: time series on top of PostgreSQL
+Then there are specialists. Elasticsearch is a search engine: think of the search box on a website, or searching through billions of log lines. ClickHouse is an analytical database, built to scan and aggregate huge tables very fast, for dashboards and reporting. TimescaleDB is an extension of PostgreSQL for time series, like sensor readings or metrics over time. ClusterControl supports all of these, so a customer can manage their whole data estate from one place.
+
+= OLTP versus OLAP
+* OLTP: many small transactions (orders, payments)
+* OLAP: few big analytical queries (reports, dashboards)
+* Modern stacks combine both
+Two acronyms you will hear constantly. OLTP, online transaction processing: many small, fast reads and writes, like placing an order or paying. MySQL, PostgreSQL and SQL Server are OLTP databases. OLAP, online analytical processing: a few huge queries that scan millions of rows to answer business questions, like total sales by region last year. ClickHouse is an OLAP database. A modern data stack often copies data from the OLTP database into the OLAP one. ClusterControl now supports this pattern, with ClickHouse next to MySQL and PostgreSQL.
+
+= Polyglot persistence
+* Different databases for different jobs
+* A typical company runs 3 to 6 database technologies
+* Pain: different tools and skills for each one
+Most companies do not run one database. They run several: Postgres for the main app, Redis as a cache, Elasticsearch for search, MongoDB for a product catalogue, SQL Server for the finance system. This is called polyglot persistence. The pain is that each technology has its own tools, its own backup method, its own failover logic and its own experts. A big selling point of ClusterControl is one platform and one operating model across all of them.
+
+@q What is MariaDB?
++ A fork of MySQL created by MySQL's original founder after Oracle acquired MySQL
+- Microsoft's cloud version of SQL Server
+- A NoSQL document database
+- A PostgreSQL extension for time series
+! Monty Widenius forked MySQL into MariaDB in 2009, around Oracle's acquisition of Sun (and therefore MySQL).
+
+@q Which database is an in-memory key-value store often used as a cache?
++ Valkey (and Redis)
+- ClickHouse
+- SQL Server
+- Elasticsearch
+! Redis and its open-source fork Valkey keep data in memory and answer in microseconds.
+
+@q What is OLAP used for?
++ Large analytical queries, like reports and dashboards over millions of rows
+- Many small transactions like payments
+- Storing user sessions in memory
+- Managing database users
+! OLAP is analytics. ClickHouse is an OLAP engine; MySQL and PostgreSQL are OLTP.
+
+@q What does "polyglot persistence" mean?
++ Using several different database technologies, each for the job it does best
+- Translating SQL into several languages
+- Storing the same data in every country
+- Keeping a database running forever
+! Most companies run several engines; one operating model across them is a key ClusterControl benefit.
+
+@q Which engine is best described as a search engine for text and logs?
++ Elasticsearch
+- MariaDB
+- TimescaleDB
+- Valkey
+! Elasticsearch powers full-text search and log analytics.
+
+@q What is TimescaleDB?
++ A PostgreSQL extension for time-series data such as metrics and sensor readings
+- A fork of MongoDB
+- An Oracle backup tool
+- A Kubernetes operator
+! TimescaleDB adds time-series features on top of PostgreSQL and is supported by ClusterControl.
+
+@lesson [2] How a database really works inside
+= Memory, disk and the log
+* Data pages cached in memory (buffer pool)
+* Changes written first to a log: redo log, WAL
+* The log makes crash recovery possible
+Let's open the box. A database keeps its data on disk in pages, usually a few kilobytes each. Recently used pages are cached in memory: in MySQL this cache is called the InnoDB buffer pool, in PostgreSQL shared buffers. When you change data, the database does not immediately rewrite the data file. It first writes a short record of the change into a log. MySQL calls it the redo log, PostgreSQL calls it the write-ahead log, or WAL. If the server crashes, the database replays the log on restart. This is how durability works, and the same log is the basis for replication.
+
+= Indexes
+* Like the index of a book
+* Make reads fast, make writes a bit slower
+* Missing indexes cause most performance problems
+An index is like the index at the back of a book: instead of reading every page to find a word, you jump straight to it. Most indexes are B-trees, sorted structures that find any value in a few steps. Indexes make reads very fast but slow down writes a little, because every insert must also update the index. A huge share of real-world performance problems are simply missing or wrong indexes. When a tool like ClusterControl's query monitor shows the slowest queries, the fix is often an index.
+
+= Query plans
+* The optimizer decides how to run a query
+* EXPLAIN shows the plan
+* Full table scan versus index lookup
+When you send a SQL query, the database's optimizer decides how to run it: which index to use, in which order to join tables. You can see that decision with the command EXPLAIN. A plan that says "full table scan" on a big table is usually bad news. DBscout has a dedicated Query Plan agent for exactly this. You don't need to read plans yourself, but you should know the words, because engineers on partner calls will use them.
+
+= Concurrency and locking
+* Many sessions change data at once
+* Locks or multiple versions (MVCC)
+* Deadlocks and lock waits
+Thousands of sessions may want to change the same data at the same time. Databases handle this either with locks, where one session waits for another, or with MVCC, multi-version concurrency control, where readers see a consistent snapshot while writers create new versions. Both MySQL's InnoDB and PostgreSQL use MVCC. Problems still happen: a lock wait timeout, when a session waited too long, or a deadlock, when two sessions wait for each other. These are common support tickets.
+
+= Connections and pooling
+* Each connection costs memory
+* Applications open many connections
+* Poolers and proxies: PgBouncer, ProxySQL
+Every client connection costs the database server memory and CPU, especially in PostgreSQL, where each connection is a separate process. Modern applications with many microservices can open thousands of connections. The solution is a connection pooler or proxy in between: PgBouncer for PostgreSQL, ProxySQL for MySQL. The proxy keeps a small pool of real connections and shares them. ClusterControl deploys and manages these proxies, which you will hear about in the high availability section.
+
+@q Why does a database write changes to a log (redo log or WAL) before the data files?
++ So it can recover after a crash by replaying the log, and the log also feeds replication
+- To make the data files smaller
+- Because data files are read-only
+- To encrypt the data
+! Write-ahead logging gives durability and is also what replicas consume to stay in sync.
+
+@q What is the PostgreSQL name for its transaction log?
++ WAL, the write-ahead log
+- The binlog
+- The buffer pool
+- The oplog
+! PostgreSQL calls it WAL. MySQL has the InnoDB redo log, plus the binary log (binlog) used for replication; MongoDB has the oplog.
+
+@q What is the usual trade-off of adding an index?
++ Faster reads, slightly slower writes
+- Faster writes, slower reads
+- More security, less availability
+- Smaller disk usage, slower reads
+! Each insert or update must also maintain the index, but lookups become much faster.
+
+@q Which SQL command shows how the database will execute a query?
++ EXPLAIN
+- DESCRIBE TABLE
+- SHOW USERS
+- VACUUM
+! EXPLAIN shows the query plan chosen by the optimizer, for example index lookup versus full table scan.
+
+@q What does MVCC let readers do?
++ Read a consistent snapshot while writers create new row versions
+- Lock the whole database while reading
+- Read data from other databases
+- Skip authentication
+! Multi-version concurrency control avoids readers blocking writers; both InnoDB and PostgreSQL use it.
+
+@q Why do PostgreSQL deployments often use PgBouncer?
++ Each connection is a separate process, so a pooler shares a small number of real connections
+- PgBouncer is required to run SQL
+- It encrypts backups
+- It converts MySQL queries into PostgreSQL
+! Connection pooling protects the server from thousands of expensive connections.
+
+@lesson [3] Data modelling, scale and the vocabulary of experts
+= Scaling up and scaling out
+* Vertical: a bigger server
+* Horizontal: more servers
+* Reads scale easily with replicas; writes are hard
+There are two ways to scale a database. Scale up, or vertical scaling: move to a bigger machine with more CPU, memory and faster disks. Simple, but there is a ceiling and it gets expensive. Scale out, or horizontal scaling: add more servers. Scaling reads is fairly easy: add read replicas, copies of the database that serve read queries. Scaling writes is hard, because every write must be coordinated. ClusterControl's scale feature adds or removes replicas and nodes with a click.
+
+= Sharding
+* Split data across servers by a key
+* Each shard holds part of the data
+* Powerful, but complex to operate
+When one server cannot take all the writes, you shard: split the data by a key, for example customers A to M on one server and N to Z on another. Each piece is a shard. MongoDB has built-in sharding, ClickHouse shards analytical tables, and for MySQL there are tools like Vitess. Sharding is powerful but complex: cross-shard queries, rebalancing and backups become hard. It is a typical topic where customers need expert help, which is where integration partners earn money.
+
+= The CAP theorem in plain words
+* Consistency, Availability, Partition tolerance
+* During a network split you must choose: consistent or available
+* Why clusters use quorum
+In distributed systems there is a famous idea called the CAP theorem. When the network between your database servers breaks, which is called a partition, you must choose. Either you stay consistent, refusing some requests so nobody reads stale or conflicting data. Or you stay available, answering everything but risking conflicts. Most database clusters choose consistency, using a quorum: only the side with the majority of nodes keeps accepting writes. That is why clusters have three nodes, not two.
+
+= Schema changes and migrations
+* Changing a table's structure in production
+* Online schema change tools
+* Galera: TOI versus rolling schema upgrade
+Changing the structure of a big table in production, like adding a column to a table with a billion rows, can lock it for hours. So there are online schema change techniques and tools, like pt-online-schema-change and gh-ost for MySQL. In Galera clusters there are two methods: Total Order Isolation, where the change runs on all nodes at once, and Rolling Schema Upgrade, node by node. Severalnines has blogs and webinars on exactly this, because it is one of the scariest day-two operations.
+
+= Vectors and AI workloads
+* Embeddings: numbers that represent meaning
+* Vector similarity search for AI and RAG
+* pgvector for PostgreSQL, vector search in MariaDB 11.8
+The newest frontier is AI. AI models represent text and images as embeddings, long lists of numbers. Finding similar meaning becomes finding nearby vectors. This is vector similarity search, and it is the heart of RAG, retrieval-augmented generation, where an AI assistant first looks up relevant documents. You can use specialised vector databases, but PostgreSQL with the pgvector extension and MariaDB eleven point eight with built-in vector search can do it inside the databases companies already run. ClusterControl markets these as AI-ready databases.
+
+@q Why do database clusters typically use three nodes rather than two?
++ With three, a majority (quorum) survives one failure and avoids split brain
+- Two nodes are not supported by any database
+- Three nodes make queries three times faster
+- Licensing requires an odd number
+! With two nodes, a network split leaves two halves with no majority; with three, the side with two nodes keeps working.
+
+@q What is sharding?
++ Splitting data across several servers by a key so each holds part of it
+- Copying the full database to many replicas
+- Encrypting data at rest
+- Compressing old data
+! Sharding scales writes but adds complexity: cross-shard queries, rebalancing and backups.
+
+@q What is the easiest way to scale read traffic?
++ Add read replicas
+- Add more columns
+- Shard every table
+- Turn off indexes
+! Replicas copy the primary and serve reads; writes still go to the primary.
+
+@q Which extension makes PostgreSQL an AI-ready vector database?
++ pgvector
+- PgBouncer
+- pg_dump
+- Patroni
+! pgvector stores embeddings and runs similarity search, enabling RAG inside PostgreSQL.
+
+@q In the CAP theorem, what must a distributed database choose during a network partition?
++ Between consistency and availability
+- Between speed and cost
+- Between SQL and NoSQL
+- Between disk and memory
+! During a partition you can't have both; most clusters keep consistency using a quorum.
+
+@q What are the two Galera methods for schema changes?
++ Total Order Isolation (TOI) and Rolling Schema Upgrade (RSU)
+- Hot and cold backups
+- Sharding and replication
+- Vertical and horizontal scaling
+! TOI applies the change on all nodes in the same order; RSU applies it node by node.

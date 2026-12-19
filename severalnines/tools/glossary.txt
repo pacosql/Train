@@ -1,0 +1,99 @@
+# TERM | plain-English definition (shown and spoken when a missed question mentions the term)
+ACID | Atomic, Consistent, Isolated, Durable: the guarantees that make database transactions safe.
+DBaaS | Database as a Service: you get a working database endpoint and the provider runs servers, backups, patches and failover.
+Sovereign DBaaS | Severalnines' term for a database service you control: run anywhere, by whom you choose, with open-source databases you can take elsewhere.
+ClusterControl | Severalnines' database automation platform you install yourself: deploy, monitor, back up, fail over, scale and upgrade databases anywhere.
+CCX | Severalnines' ready-made, white-label DBaaS platform that providers and in-house teams run on their own infrastructure.
+CCX Cloud | The DBaaS fully managed and hosted by Severalnines, on AWS, GCP, Cleura, Safespring and evroc.
+DBscout | Severalnines' new SaaS with AI agents that scan PostgreSQL, MySQL and MariaDB servers and propose or apply fixes.
+CMON | The ClusterControl controller daemon that holds the automation logic.
+MCP | Model Context Protocol: an open standard that lets AI assistants call tools, such as ClusterControl operations.
+OLTP | Online transaction processing: many small, fast reads and writes, like orders and payments.
+OLAP | Online analytical processing: large queries over many rows, for reports and dashboards.
+SQL | Structured Query Language, used to query and change relational databases.
+NoSQL | "Not only SQL": databases like MongoDB or Valkey that drop some relational rules for flexibility or speed.
+MySQL | The most widely deployed open-source relational database, created by MySQL AB in Sweden, now owned by Oracle.
+MariaDB | A fork of MySQL created in 2009 by MySQL's original founder, Monty Widenius.
+PostgreSQL | Postgres: the feature-rich, community-run open-source relational database, the fastest growing in recent years.
+Galera | Synchronous multi-primary replication for MySQL and MariaDB, made by Codership: every node can take writes.
+Codership | The Finnish company that develops Galera Cluster, a Severalnines partner.
+Percona | A company offering enhanced open-source MySQL and MongoDB builds, tools, support and services.
+InnoDB | MySQL's default transactional, crash-safe storage engine.
+binlog | MySQL's binary log of changes, read by replicas to stay in sync.
+GTID | Global transaction identifier: a unique ID per transaction in MySQL, making failover safe and simple.
+WAL | Write-ahead log: PostgreSQL's transaction log, used for crash recovery and replication.
+MVCC | Multi-version concurrency control: readers see a consistent snapshot while writers create new row versions.
+VACUUM | PostgreSQL's process that cleans up dead row versions left by MVCC.
+Patroni | A popular open-source high availability manager for PostgreSQL that uses etcd or Consul.
+PgBouncer | A lightweight connection pooler for PostgreSQL.
+ProxySQL | A SQL-aware proxy for MySQL and MariaDB that routes reads and writes and hides failovers.
+HAProxy | A fast, generic TCP load balancer often used in front of database clusters.
+MaxScale | MariaDB's own database proxy.
+Keepalived | Software that moves a floating virtual IP between servers so a standby can take over.
+pgvector | A PostgreSQL extension that stores embeddings and runs vector similarity search for AI.
+RAG | Retrieval-augmented generation: an AI first retrieves relevant data, then answers based on it.
+TimescaleDB | A PostgreSQL extension for time-series data.
+PostGIS | A PostgreSQL extension for geographic data.
+MongoDB | The leading document database, storing flexible JSON-like records.
+SSPL | Server Side Public License: MongoDB's license since 2018, not considered open source by the OSI.
+Valkey | The open-source fork of Redis under the Linux Foundation, created in 2024.
+Redis | A popular in-memory key-value store used as a cache, which changed its license in 2024.
+Elasticsearch | A search and log analytics engine made by Elastic.
+ClickHouse | A columnar OLAP database for very fast analytics, supported since ClusterControl 2.5.
+SQL Server | Microsoft's proprietary enterprise database, available on Linux since 2017.
+Always On | SQL Server's Availability Groups feature for high availability.
+Pacemaker | The Linux cluster manager that handles SQL Server failover on Linux.
+replica | A copy of a database that follows the primary and can serve reads or take over.
+primary | The database server that accepts writes in a replicated setup.
+failover | Switching service from a failed primary to a replica.
+split brain | Two servers both acting as primary and accepting writes, so data diverges.
+quorum | Majority rule in a cluster: only the side with most nodes keeps working.
+sharding | Splitting data across servers by a key so each holds part of it.
+RPO | Recovery Point Objective: how much data, in time, you can afford to lose.
+RTO | Recovery Time Objective: how long it takes to get the service back.
+PITR | Point-in-time recovery: restoring a backup and replaying logs up to a chosen moment.
+DR | Disaster recovery: surviving the loss of a whole site or region.
+SLA | Service level agreement: the availability a provider promises, with compensation if missed.
+Kubernetes | The standard open-source platform that runs and heals containers across many servers.
+operator | Software that automates a specific application, like a database, inside Kubernetes.
+GitOps | Managing systems by describing the desired state in Git; tools like Argo CD apply it.
+Argo CD | A GitOps tool that keeps a Kubernetes cluster in sync with a Git repository.
+Helm | A package manager for Kubernetes applications.
+CloudNativePG | The Kubernetes operator for PostgreSQL that ClusterControl supports.
+MOCO | The Kubernetes operator for MySQL that ClusterControl supports.
+ECK | Elastic Cloud on Kubernetes: the operator for Elasticsearch.
+control plane | The brain of a platform: APIs, portal and automation that create and manage resources.
+data plane | Where the workloads, such as databases and their data, actually run.
+multi-tenancy | Serving many customers on one platform while keeping them isolated.
+white-label | Selling a product under your own brand instead of the maker's.
+OpenStack | An open-source platform for building private and public clouds, popular with regional providers.
+CloudStack | Apache CloudStack: another open-source cloud platform.
+FishOS | Sardina Systems' OpenStack-based cloud management platform, used by GooshCloud.
+egress | Data transferred out of a cloud, usually charged per gigabyte.
+TCO | Total cost of ownership: licenses, infrastructure, people and risk over the lifetime.
+repatriation | Moving workloads out of a hyperscaler, back on-premises or to a local cloud.
+hyperscaler | One of the giant public clouds: AWS, Microsoft Azure or Google Cloud.
+CSP | Cloud service provider.
+MSP | Managed service provider: a partner that runs software or infrastructure for its customers.
+VAR | Value-added reseller: a partner that resells software and adds services.
+SI | Systems integrator: a partner that delivers projects that combine several technologies.
+MDF | Marketing development funds: money a vendor gives partners for joint marketing.
+PRM | Partner relationship management software.
+deal registration | A process that protects a partner's opportunity once registered, usually with a better margin.
+ARR | Annual recurring revenue: the yearly value of subscription contracts.
+RFP | Request for proposal: a formal tender in which a customer asks vendors for offers.
+POC | Proof of concept: a short trial to show the product works in the customer's environment.
+NPS | Net promoter score: a measure of how likely people are to recommend you.
+GDPR | The EU's General Data Protection Regulation, in force since May 2018.
+CLOUD Act | A 2018 US law that lets US authorities require US companies to hand over data wherever it is stored.
+FISA | The US Foreign Intelligence Surveillance Act; Section 702 allows surveillance of non-US persons' data held by US providers.
+Schrems II | The 2020 EU court ruling that struck down the EU-US Privacy Shield.
+NIS2 | The EU cybersecurity directive for essential and important entities, including supply-chain security.
+DORA | The EU Digital Operational Resilience Act for financial entities, applying since 17 January 2025.
+Data Act | The EU law that makes cloud switching easier and bans switching charges from 12 January 2027.
+ISO 27001 | The international standard for information security management systems.
+SOC 2 | An audit report on a service organisation's security controls; Type II covers a period of time.
+PCI DSS | The security standard for organisations that handle payment card data.
+HubSpot | The CRM that Severalnines uses for pipeline and partner records.
+OpenBao | An open-source secrets manager, used by ClusterControl's controller pool for configuration and secrets.
+WHMCS | A billing and service management platform popular with hosting providers.

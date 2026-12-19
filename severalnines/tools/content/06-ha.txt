@@ -1,0 +1,214 @@
+@area ha | High availability, backup & disaster recovery | 🛟
+
+@lesson [1] Uptime, nines, RPO and RTO
+= Counting nines
+* 99.9% = about 8.8 hours of downtime a year
+* 99.99% = about 53 minutes
+* 99.999% = about 5 minutes
+Let's do the maths behind the company name. Ninety-nine point nine percent availability, three nines, allows about eight point eight hours of downtime per year. Four nines, ninety-nine point nine nine, allows about fifty-three minutes. Five nines allows about five minutes. Each extra nine costs a lot more: redundant servers, automation and testing. The CCX Cloud SLA promises at least ninety-nine point nine eight percent. The NHS hospital case study claims five nines.
+
+= RPO: how much data can you lose?
+* Recovery Point Objective
+* Measured in time: "at most 5 minutes of data"
+* Zero RPO needs synchronous replication
+Two acronyms every database buyer uses. The first is RPO, Recovery Point Objective: how much data, measured in time, you can afford to lose. If you back up every night and the server dies at six in the evening, you lose almost a day of data, so your RPO is twenty-four hours. If you replicate synchronously, like Galera, your RPO is zero. Banks and payment processors want an RPO of zero or close to it.
+
+= RTO: how long can you be down?
+* Recovery Time Objective
+* Manual failover: often 30 minutes to hours
+* Automatic failover: seconds to a minute or two
+The second is RTO, Recovery Time Objective: how long the service can be down before it is back. If a human has to wake up, log in and promote a replica, RTO is thirty minutes to several hours. With automatic failover, like ClusterControl provides, it is seconds to a couple of minutes. Kimoby's case study claims fifty percent faster failover. When you talk to a customer, ask for their RPO and RTO targets. If they don't know them, they are not ready, and that is a consulting opportunity for a partner.
+
+= High availability is not backup
+* HA: survive a server failure without stopping
+* Backup: recover from mistakes, corruption, ransomware
+* Replicas copy mistakes instantly
+A key misconception: high availability is not backup. Replication protects you when a server dies. But if someone runs a delete on the wrong table, or ransomware encrypts the data, replication copies the disaster to every replica within milliseconds. Only a backup, ideally stored somewhere else and tested, lets you go back in time. A mature setup needs both, and ClusterControl provides both.
+
+= Disaster recovery
+* A whole data centre or region is lost
+* Second site with a replica or cluster-to-cluster replication
+* Plan, document, test
+Disaster recovery, or DR, is about losing a whole site: a fire, a flood, a region-wide cloud outage. The answer is a second site, with a replica or a whole standby cluster kept in sync, plus off-site backups. ClusterControl supports cluster-to-cluster replication, for example a Galera cluster in one data centre replicating to another in a second data centre. Severalnines has a disaster recovery solution page and a whitepaper on disaster recovery planning for MySQL and MariaDB.
+
+@q About how much downtime per year does 99.99% availability allow?
++ About 53 minutes
+- About 5 minutes
+- About 8.8 hours
+- About 3.6 days
+! Three nines is about 8.8 hours, four nines about 53 minutes, five nines about 5 minutes.
+
+@q What does RPO measure?
++ How much data, in time, you can afford to lose
+- How long the service can be down
+- How many replicas you have
+- How fast queries run
+! Recovery Point Objective. Synchronous replication can bring it to zero.
+
+@q What does RTO measure?
++ How long it takes to get the service back after a failure
+- How much data is lost
+- The number of nines in the SLA
+- The cost of the backup storage
+! Recovery Time Objective. Automatic failover cuts it from hours to seconds or minutes.
+
+@q Why is replication not a substitute for backups?
++ Replicas copy mistakes and corruption instantly; only backups let you go back in time
+- Replication is too slow
+- Backups are required by Oracle
+- Replicas cannot be read
+! An accidental delete or ransomware is replicated everywhere; tested backups are the safety net.
+
+@q What does the CCX Cloud SLA guarantee?
++ At least 99.98% availability
+- 100% availability
+- 95% availability
+- No SLA
+! The CCX Cloud FAQ guarantees a minimum SLA of at least 99.98%.
+
+@q What protects you against losing a whole data centre?
++ A second site with replicas or cluster-to-cluster replication, plus off-site backups
+- More indexes
+- A bigger server in the same rack
+- Turning off monitoring
+! Disaster recovery needs geographic separation and tested procedures.
+
+@lesson [2] Failover, quorum and load balancing in practice
+= How automatic failover works
+* Detect: is the primary really dead?
+* Decide: pick the most up-to-date replica
+* Act: fence old primary, promote, re-point replicas and proxies
+Automatic failover has three steps. Detect: the controller checks the primary from several angles, so a short network blip does not cause a false failover. Decide: choose the replica with the most data, using GTIDs or WAL positions, and avoid replicas with errant transactions. Act: fence the old primary so it can't accept writes, promote the chosen replica, point the other replicas to it, and update the proxies so the application follows. ClusterControl does all of this and also recovers failed nodes automatically when they come back.
+
+= Quorum and arbitrators
+* Majority rules: 2 of 3, 3 of 5
+* Galera Arbitrator (garbd): a vote without data
+* Odd numbers of nodes or sites
+Quorum means majority rules. In a three-node Galera cluster, two nodes can keep working when one fails, but a single isolated node stops accepting writes, to avoid split brain. If you only have two data centres, you add a cheap tie-breaker in a third location, like the Galera Arbitrator, which votes but stores no data. The same idea appears in ClusterControl's own high availability: the controller pool uses three sites so one site can be lost.
+
+= Load balancers and virtual IPs
+* Applications connect to a proxy, not to a server
+* ProxySQL, HAProxy, PgBouncer, MaxScale
+* Keepalived for a floating IP
+As you learned in the MySQL section, applications should connect to a proxy layer, not to individual database servers. For MySQL and MariaDB that is ProxySQL, HAProxy or MaxScale. For PostgreSQL, HAProxy plus PgBouncer. A floating virtual IP with Keepalived protects the proxy layer itself. ClusterControl deploys this whole stack, which is what the marketing calls "high availability clusters and load balancers with one click".
+
+= Multi-data-center patterns
+* Active-passive: one site writes, another stands by
+* Active-active: both sites write: needs Galera or conflict handling
+* Latency between sites limits synchronous replication
+Across data centres there are two patterns. Active-passive: one site takes all writes, the other has replicas and takes over in a disaster. Simple and common. Active-active: both sites take writes, which requires synchronous multi-primary replication like Galera, or careful conflict handling with bi-directional replication. The enemy is latency: synchronous replication across a hundred milliseconds of distance makes every commit slow. Paytrail, a Finnish payment company, runs multi-data-center MariaDB Galera managed by ClusterControl.
+
+@q In a three-node Galera cluster, what happens to a single node isolated by a network split?
++ It stops accepting writes because it has no quorum
+- It becomes the new primary for everyone
+- It deletes its data
+- It continues writing and merges later
+! Only the majority side keeps working, which prevents split brain.
+
+@q What is the Galera Arbitrator (garbd)?
++ A lightweight member that votes for quorum but stores no data
+- A backup tool
+- A proxy for reads
+- A monitoring dashboard
+! It acts as a tie-breaker, typically in a third location.
+
+@q What is the first step of a safe automatic failover?
++ Make sure the primary is really dead, checking from several angles
+- Promote any replica immediately
+- Restart all servers
+- Delete the old primary's data
+! False positives cause unnecessary failovers and even split brain.
+
+@q What is the main enemy of synchronous replication across distant data centres?
++ Network latency, which slows every commit
+- Disk encryption
+- Too many indexes
+- The SQL standard
+! Each commit waits for remote confirmation, so distance adds delay.
+
+@q Which pattern is simplest for multi-data-center setups?
++ Active-passive: one site writes, the other stands by
+- Active-active with bi-directional replication
+- Sharding across continents
+- No replication at all
+! Active-active needs Galera or conflict handling; active-passive is common and simpler.
+
+@q Which customer runs multi-data-center MariaDB Galera for e-payments with ClusterControl?
++ Paytrail
+- Wyscout
+- CNRS
+- Blue Light Card
+! Paytrail's case study: multi-data-center secure e-payment processing using MariaDB Galera.
+
+@lesson [3] Backup strategy and resilience at expert level
+= The golden backup rule
+* 3-2-1: three copies, two media, one off-site
+* Plus: one immutable or offline copy, zero errors after verification
+* Severalnines blog: "Implementing the golden backup rule"
+Experts follow the three-two-one rule: three copies of your data, on two different media, with one copy off-site. The modern version is three-two-one-one-zero: add one immutable or offline copy that ransomware cannot touch, and zero errors after verification. Severalnines wrote a blog called "Implementing the golden backup rule for your databases". Using these words with a customer's CISO shows maturity.
+
+= Verify your backups
+* An untested backup is a hope, not a backup
+* ClusterControl backup verification: restore on a separate host automatically
+* Enterprise tier feature
+The most important point: a backup you have never restored is a hope, not a backup. Many companies discover during an incident that their backups are incomplete or corrupt. ClusterControl's backup verification automatically restores a backup on a separate host and checks it. That feature is in the Enterprise tier. In regulated sectors like banking and healthcare, proving that restores work is often an audit requirement, which makes this feature a strong selling point.
+
+= Point-in-time recovery
+* Full backup plus transaction logs
+* Restore to the second before the mistake
+* Supported for MySQL, MariaDB, PostgreSQL in ClusterControl
+Point-in-time recovery, or PITR, combines a full backup with the transaction logs saved since then: binlogs in MySQL, WAL archives in Postgres. You restore the backup and replay the logs up to the exact moment before the mistake. Severalnines even compared its PITR with Amazon RDS point-in-time recovery in a blog. ClusterControl supports PITR for the main engines, and backups can be encrypted, compressed and uploaded to cloud object storage.
+
+= Resilience of the management layer
+* What if the automation tool itself fails?
+* ClusterControl 2.5.1: controller pool high availability across three sites
+* Uses a clustered CMON database and OpenBao for secrets
+An expert question: what if ClusterControl itself goes down? The databases keep running, because ClusterControl is not in the data path. But you lose automation during the outage. Version two point five point one added controller pool high availability: three sites, each with a controller, a member of the clustered CMON database, and an OpenBao node for configuration and secrets. It tolerates losing one site. For a service provider running a DBaaS business on ClusterControl, this answers the due-diligence question about single points of failure.
+
+= Selling resilience
+* Outages are now public and expensive
+* Vinay's "Monolithic Trap": concentration creates fragility
+* Multi-cloud and hybrid as resilience, not only cost
+Outages of AWS, Azure and Cloudflare in twenty twenty-five made headlines. Vinay's essay "The Monolithic Trap" argues that cloud economics favour cost-cutting over real redundancy, and that concentration on a few providers makes the whole digital economy fragile. The partner pitch is: resilience means being able to run your databases on more than one provider and to fail over between them, which ClusterControl makes operationally possible. Regulators agree: DORA in financial services explicitly asks about concentration risk on ICT providers.
+
+@q What does the 3-2-1 backup rule mean?
++ Three copies, on two different media, with one copy off-site
+- Three backups per day, two per night, one per week
+- Three databases, two replicas, one proxy
+- Three nines, two sites, one cloud
+! The modern 3-2-1-1-0 adds one immutable or offline copy and zero errors after verification.
+
+@q What does ClusterControl's backup verification do?
++ Automatically restores a backup on a separate host and checks it
+- Counts the files in the backup folder
+- Emails the backup to the DBA
+- Compresses the backup twice
+! It is an Enterprise feature and a strong argument for regulated customers.
+
+@q Which two things do you combine for point-in-time recovery?
++ A full backup and the transaction logs saved since then
+- Two full backups
+- A replica and a proxy
+- An index and a query plan
+! Binlogs in MySQL or archived WAL in Postgres let you replay up to the exact moment needed.
+
+@q What happens to the databases if the ClusterControl controller goes down?
++ They keep running, because ClusterControl is not in the data path; only automation pauses
+- They all stop immediately
+- They lose all their data
+- They switch to read-only forever
+! That is why 2.5.1 added controller pool HA: to keep automation available too.
+
+@q What does ClusterControl 2.5.1 use to tolerate the loss of one management site?
++ A controller pool across three sites, with a clustered CMON database and OpenBao
+- A single controller with a bigger disk
+- Two sites with manual failover
+- A SaaS controller run by AWS
+! Losing two of three sites needs manual recovery.
+
+@q Which EU regulation for financial services explicitly addresses concentration risk on ICT providers?
++ DORA, the Digital Operational Resilience Act
+- The Cookie Directive
+- PSD1
+- The Copyright Directive
+! DORA applies since January 2025 to banks, insurers and other financial entities.

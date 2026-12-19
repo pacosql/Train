@@ -1,0 +1,302 @@
+@area company | Severalnines, the company | 🏢
+
+@lesson [1] Who Severalnines is, in five minutes
+= Welcome to Severalnines Prep
+* You start on 18 January 2027
+* Partner Development Manager: the first one
+* This course: from essentials to expert, in rings
+Welcome. On the eighteenth of January twenty twenty-seven you start at Severalnines as Partner Development Manager. You are the first person in that role, so in practice you are building the partner function. This course is built in rings, like an onion. The first ring gives you the essentials of every topic: the company, databases, cloud, sovereignty, the products, the customers and the partner program. The second ring goes back over the same topics with working knowledge. The third ring makes you an expert. So if you only listen for one hour, you already have a complete picture, just a simple one. Every hour after that adds depth.
+
+= The one-sentence pitch
+* Database automation and DBaaS for open-source databases
+* Anywhere: on-premises, any cloud, hybrid, Kubernetes
+* With total control: "sovereignty"
+Here is the one sentence you should be able to say in your sleep. Severalnines helps organisations deploy, manage and scale fleets of open-source databases anywhere, on their own servers, in any cloud, or both, with the automation you would expect from a cloud database service, but without giving up control. The company calls this Sovereign DBaaS. DBaaS means Database as a Service. Sovereign means you keep control: of where the data lives, of who operates it, and of your freedom to move.
+
+= Three products
+* ClusterControl: automation platform you run yourself
+* CCX: a ready-made DBaaS platform, white-label, for providers and in-house teams
+* DBscout: new AI agents SaaS for database health (public preview)
+There are three products. ClusterControl, often shortened to CC, is the flagship: a database automation platform that you install on your own infrastructure, and that deploys, monitors, backs up, fails over and scales your database clusters. CCX is a complete Database as a Service platform, with a self-service portal, that a cloud provider or a large company can run on its own infrastructure, often white-labelled under its own brand. There is also CCX Cloud, a version of CCX that Severalnines hosts and runs for you. And the newest product is DBscout, a software-as-a-service that uses AI agents to scan your database servers and propose fixes.
+
+= Founded by MySQL people
+* Founded 2011
+* Founders: Vinay Joosery (CEO) and Johan Andersson (CTO)
+* Both from the early MySQL AB days
+Severalnines was founded in twenty eleven by Vinay Joosery, the CEO, and Johan Andersson, the CTO. Both come from the early days of MySQL AB, the Swedish company that created MySQL, before it was bought by Sun Microsystems and then Oracle. Vinay ran the telecoms business for MySQL, which means selling highly available database clusters to telephone companies. That is the DNA of Severalnines: high availability for demanding customers, built on open-source databases.
+
+= Why the name
+* "Several nines" of availability
+* 99.999% = about 5 minutes of downtime per year
+* The brand promise: always on
+The name is a joke that every database person understands. Availability is measured in nines. Ninety-nine point nine percent is three nines. Ninety-nine point nine nine nine percent is five nines, which means only about five minutes of downtime in a whole year. So Severalnines means: we keep your databases up. When you introduce the company, you can use that: our name is our promise, several nines of uptime.
+
+= Small company, global reach
+* Headquarters: Kalmar, Sweden
+* Remote team of about 50+ people worldwide
+* Self-funded, profitable mindset
+* Certified: ISO 27001 and SOC 2 Type II
+Severalnines is headquartered in Kalmar, in the south-east of Sweden, but it is a fully remote company, with fifty-plus people working from many countries. The About page says it is self-funded, which means no big venture capital round driving it. It holds ISO twenty-seven-thousand-and-one and SOC two Type Two certifications, which matter a lot when you sell to banks, governments and cloud providers. Remember this picture: a small, expert, bootstrapped company, with hundreds of customers and a strong reputation among database engineers.
+
+@q What does Severalnines mainly sell?
++ Automation and DBaaS platforms for open-source databases, deployable anywhere
+- A proprietary relational database that competes with Oracle
+- Hosting space in Swedish data centres
+- Consulting services for migrating to AWS
+! Severalnines sells software that automates the operation of open-source databases (ClusterControl) and a ready-made DBaaS platform (CCX), on-premises, in any cloud or hybrid.
+
+@q Who are the co-founders of Severalnines?
++ Vinay Joosery (CEO) and Johan Andersson (CTO)
+- Simona Lazea and Kyle Buzzell
+- Monty Widenius and David Axmark
+- Alexander Yu and Mark Rubin
+! Vinay Joosery and Johan Andersson founded Severalnines in 2011. Monty Widenius and David Axmark founded MySQL itself.
+
+@q What does the name "Severalnines" refer to?
++ The nines of availability, like 99.999% uptime
+- Nine founders from MySQL AB
+- The ninth version of MySQL
+- Nine supported database engines
+! Availability is counted in nines: 99.999% is "five nines", about five minutes of downtime per year. Severalnines promises always-on databases.
+
+@q Where is Severalnines headquartered?
++ Kalmar, Sweden
+- Stockholm, Sweden
+- Helsinki, Finland
+- Dublin, Ireland
+! The registered headquarters is in Kalmar, Sweden, although the team is fully remote and global.
+
+@q What is the difference between CCX and CCX Cloud?
++ CCX is a DBaaS platform others run on their infrastructure; CCX Cloud is the same service hosted and run by Severalnines
+- CCX is for MySQL only; CCX Cloud is for PostgreSQL only
+- CCX is the free tier; CCX Cloud is the paid tier
+- They are two names for the same product
+! CCX is the white-label DBaaS platform a provider or in-house team runs itself. CCX Cloud is the fully managed version operated by Severalnines on clouds such as AWS, GCP, Cleura, Safespring and evroc.
+
+@q What is DBscout?
++ A new SaaS with AI agents that scan database servers and propose or apply fixes
+- A tool to migrate Oracle databases to MySQL
+- The Kubernetes operator for ClusterControl
+- A partner portal for resellers
+! DBscout, in public preview, is an agent-backed SaaS for PostgreSQL, MySQL and MariaDB that delivers severity-ranked findings and guardrailed remediation.
+
+@lesson [1] The leadership team and the people you will meet
+= Vinay Joosery, CEO and co-founder
+* Ex-MySQL, Sun, Oracle: led the Global MySQL Telecoms Unit
+* Before: Ericsson; after: VP EMEA at Pentaho
+* Voice of "Sovereign DBaaS" and host of the podcast
+Let's meet the people. Vinay Joosery is CEO and co-founder. Before Severalnines he held senior roles at MySQL, Sun Microsystems and Oracle, where he headed the global telecoms unit for MySQL and built the business around high availability and clustering. Earlier he worked at Ericsson, and he was also vice president for Europe, the Middle East and Africa at Pentaho, a business intelligence company. Vinay is the public voice of the Sovereign DBaaS idea. He writes the opinion pieces, for example "The Monolithic Trap" about cloud outages, and he hosts the podcast Sovereign DBaaS Decoded. Expect him to think in market terms: concentration, lock-in, choice.
+
+= Johan Andersson, CTO and co-founder
+* Also from MySQL AB's early days
+* The technical father of ClusterControl
+* Deep high availability and clustering background
+Johan Andersson is CTO and co-founder. He also comes from the MySQL AB days, from the world of MySQL Cluster and high availability. ClusterControl grew out of that experience: automating the hard, repetitive work of deploying and operating database clusters. With Johan, talk architecture and operations, not slogans. He will appreciate partners who are technically credible.
+
+= Alexander Yu, VP Product
+* Owns product strategy and roadmap
+* Based between Tokyo and Stockholm
+* Key ally for partner feedback and roadmap asks
+Alexander Yu is vice president of product. His public profile places him between Tokyo and Stockholm, and he is responsible for product strategy and execution. For you he is a key ally. Partners will ask for features: a connector, a billing integration, a new database engine. Part of your job is to bring structured partner feedback to product. Alexander is the person who decides what goes into the roadmap.
+
+= Simona Lazea, VP Sales: your manager
+* Leads the global sales team
+* The partner role reports to the VP of Sales
+* Until now, partners were handled from sales
+Simona Lazea is vice president of sales and leads the global sales team. According to the job posting, the Partner Development Manager reports to the VP of Sales. Until now there has been no dedicated partner person, so partners were managed from the sales side. That means two things. First, Simona's team already has relationships and opinions about partners: listen to them early. Second, you must design rules that make sales and partners work together, not compete, for example clear deal registration.
+
+= Kyle Buzzell, Director of Marketing
+* Runs marketing, content, events and press
+* Media contact on press releases
+* Your partner for joint marketing and launch announcements
+Kyle Buzzell is director of marketing. He signs many of the product announcements, for example the ClusterControl two point five releases and the GooshCloud partner announcement, and he is the media contact on press releases. When you recruit a partner, you will want a joint announcement, a case study, a webinar or an event. Kyle is your partner for all of that, so build that relationship in week one.
+
+= The engineers behind the content
+* Support and engineering authors: Ashraf Sharif, Sebastian Insausti, and others
+* Strong presence in Indonesia: Agus Syafaat, Sucahyo Ardy Prasetiyo
+* They run webinars and engineer demos
+Behind the scenes there is a strong technical team. You will see their names on blogs and webinars: Ashraf Sharif, Sebastian Insausti, a senior support engineer who presents the PostgreSQL and replication webinars, Agus Syafaat and Sucahyo Ardy Prasetiyo, who are based in Indonesia, Jessie Baynas, Divine Odazie, Dean Maree. These people are very useful for partner enablement: technical training, demos and proof-of-concept support. The Indonesian presence also explains why Indonesia is such an active partner market.
+
+@q Who do you report to as Partner Development Manager, according to the job posting?
++ The VP of Sales, Simona Lazea
+- The CEO, Vinay Joosery
+- The VP of Product, Alexander Yu
+- The Director of Marketing, Kyle Buzzell
+! The posting says the role reports to the VP of Sales and works with a small sales team, product and support.
+
+@q Who hosts the podcast "Sovereign DBaaS Decoded" and writes the market opinion pieces?
++ Vinay Joosery, the CEO
+- Johan Andersson, the CTO
+- Kyle Buzzell, Director of Marketing
+- Sebastian Insausti, Senior Support Engineer
+! Vinay is the public voice of Sovereign DBaaS: he hosts the podcast and writes pieces like "The Monolithic Trap".
+
+@q Before Severalnines, what did Vinay Joosery lead at MySQL, Sun and Oracle?
++ The Global MySQL Telecoms Unit, built around high availability and clustering
+- The MySQL Workbench development team
+- Oracle's cloud infrastructure sales in Asia
+- MySQL's community and documentation team
+! He headed the global telecoms business for MySQL, selling highly available clustered databases, which became the DNA of Severalnines.
+
+@q Which executive owns the product roadmap, where partner feature requests should go?
++ Alexander Yu, VP Product
+- Simona Lazea, VP Sales
+- Kyle Buzzell, Director of Marketing
+- Vinay Joosery, CEO
+! Alexander Yu is VP Product, responsible for product strategy and execution.
+
+@q Who is the natural partner for joint announcements, case studies and events?
++ Kyle Buzzell, Director of Marketing
+- Johan Andersson, CTO
+- Alexander Yu, VP Product
+- The support team in Indonesia
+! Kyle runs marketing, content and press; he is the media contact on Severalnines press releases.
+
+@q Why is it important to listen to the sales team early in your new role?
++ Partners were handled from sales until now, so they hold the relationships and you need rules so sales and partners don't compete
+- Because sales will run the partner program instead of you
+- Because sales owns the product roadmap
+- Because all partners are managed by marketing
+! You are the first partner person. Sales already knows the partners; you must design rules such as deal registration so both sides win.
+
+@lesson [2] Values, history and how the company thinks
+= From MySQL Cluster to ClusterControl
+* 2011: founded to automate MySQL Cluster and Galera deployments
+* Early tool: a "configurator" for clusters
+* Grew into a multi-database automation platform
+In the beginning, around twenty eleven, Severalnines helped people deploy MySQL Cluster and Galera Cluster, which were powerful but painful to set up by hand. The first tools generated the configuration and deployment scripts. That grew into ClusterControl, which today automates eleven database technologies: MySQL, MariaDB, Galera, PostgreSQL, TimescaleDB, MongoDB, SQL Server on Linux, Redis, Valkey, Elasticsearch and ClickHouse. The early customers were telecoms and other enterprises with demanding uptime needs, and that is still the sweet spot.
+
+= Five values
+* Team first
+* High standards
+* Extreme ownership
+* Pragmatic creativity
+* Sincerity
+The About page lists five values. Team first. High standards. Extreme ownership. Pragmatic creativity. And sincerity. Learn them, because you will be measured against them, and because they are a good language for your partner program too. Extreme ownership, for example, means you don't blame sales or product when a partner stalls: you diagnose and fix. Pragmatic creativity means small, practical innovations rather than big theory. Sincerity fits the way partners like to be treated: no overpromising.
+
+= Committed to open source
+* Founders are "ex-MySQLers"
+* Free Community tier of ClusterControl
+* Presents at open-source events; uses standard, unmodified database binaries
+Severalnines says it is committed not only to the promise of open source but to its spirit. In practice: there is a free Community edition of ClusterControl, the team presents at open-source conferences, and the products deploy standard database binaries, not modified forks. That last point matters. A customer can stop using ClusterControl tomorrow and their databases keep running as normal MySQL or PostgreSQL. That is an argument against lock-in, and it is central to the sovereignty message.
+
+= "We predicted sovereignty"
+* 2023: Severalnines coins "Sovereign DBaaS"
+* Thesis: cloud is an operating model, not a place
+* 2025 and 2026: the market catches up
+The Sovereign DBaaS page says: in twenty twenty-three we predicted that sovereignty would become an architectural decision, and we are glad the market finally caught up. The thesis is that the cloud is an operating model, self-service, automation, elasticity, and not a place you rent from one vendor. You should be able to get the cloud experience on infrastructure you choose. With the European push for digital sovereignty in twenty twenty-five and twenty twenty-six, this message went from niche to mainstream.
+
+= Hundreds of customers, thousands of nodes
+* "Hundreds of customers" across banking, telco, government, healthcare, e-commerce
+* ABSA: more than 3,000 database nodes
+* NHS hospital: 99.999% uptime
+The site talks about hundreds of customers. Some names to remember now, and we will go deeper later. ABSA, a big African bank, runs more than three thousand database nodes with ClusterControl. The Royal National Orthopaedic Hospital, part of the NHS in the UK, reached five nines of uptime. Kimoby cut costs by sixty-three percent by moving from AWS to bare metal with ClusterControl. DRT Solutions uses CCX to keep data in Sweden. These stories are your ammunition with partners.
+
+@q Which of these is NOT one of Severalnines' published values?
++ Move fast and break things
+- Extreme ownership
+- Pragmatic creativity
+- Sincerity
+! The five values are Team first, High standards, Extreme ownership, Pragmatic creativity and Sincerity.
+
+@q Why does using standard, unmodified database binaries matter for the sovereignty message?
++ Customers can stop using Severalnines software and their databases keep running as normal
+- It makes the databases faster than vendor builds
+- It is required by GDPR
+- It lets Severalnines charge per binary
+! No proprietary fork means no lock-in: the database stays plain MySQL, PostgreSQL and so on.
+
+@q In which year did Severalnines say it predicted that sovereignty would become an architectural decision?
++ 2023
+- 2011
+- 2019
+- 2026
+! The Sovereign DBaaS page says: "In 2023, we predicted that sovereignty would become an architectural decision."
+
+@q What is the core thesis behind Sovereign DBaaS?
++ Cloud is an operating model, not a place; you should get it on infrastructure you choose
+- Data must always stay on-premises
+- Only European clouds are safe
+- Databases should be closed-source for security
+! The cloud experience (self-service, automation, elasticity) can be delivered anywhere, with the customer in control.
+
+@q Roughly how many database nodes does ABSA run with ClusterControl?
++ More than 3,000
+- About 30
+- About 300
+- More than 300,000
+! ABSA's case study describes an estate of over 3,000 database nodes in 12 countries.
+
+@q What kind of customers were Severalnines' early sweet spot?
++ Telcos and enterprises with demanding uptime needs
+- Small personal blogs
+- Gaming consoles
+- Universities only
+! The founders came from MySQL's telecoms unit; high availability for demanding enterprises is still the core.
+
+@lesson [3] Reading the company like an insider
+= The size question
+* About 50-plus employees
+* Hundreds of customers, about 33 listed partners
+* Every partner deal is visible to the CEO
+Let's think like an insider. With fifty-plus people and hundreds of customers, Severalnines is small. That has consequences for you. Every partner deal will be visible to the CEO. Resources for partner support, like engineers for proofs of concept, are scarce, so you must choose partners that can stand on their own feet. And the company cannot afford a channel conflict that costs a direct customer. Design your program for leverage: partners who bring their own customers, their own engineers, and their own marketing reach.
+
+= Two business models in one company
+* ClusterControl: subscription per node (software you run)
+* CCX platform: providers resell DBaaS to their customers
+* CCX Cloud and DBscout: consumption and SaaS
+Severalnines actually has several business models. ClusterControl is software licensed by subscription per database node. CCX as a platform is sold to cloud providers and big in-house teams who then deliver a database service, often with revenue linked to their own consumption. CCX Cloud is a managed service paid by the hour. DBscout is a SaaS with monthly plans per database server. For partners this means different motions: resellers and integrators for ClusterControl, and hosting and cloud providers for CCX. The job posting says exactly that.
+
+= Where the momentum is in late 2026
+* ClusterControl 2.5: ClickHouse, AI with MCP, usage metering
+* ClusterControl 2.5.1: SSO, controller HA, Kubernetes operators
+* Partner wins: GooshCloud on FishOS, providers in Indonesia
+Where is the momentum right now? In August twenty twenty-six, ClusterControl two point five added ClickHouse for analytics, PostgreSQL backups streamed to S3, and usage metering for pay-as-you-go billing, which is a feature made for service providers. In December, version two point five point one added single sign-on, high availability of the ClusterControl controllers themselves, AI assistance through an MCP server, and more Kubernetes operators. And in November the company announced GooshCloud, a Dutch provider that built a sovereign DBaaS on ClusterControl and the FishOS OpenStack platform. Read the pattern: the product is getting ready for service providers.
+
+= What this means for your first conversations
+* Show you understand the provider play
+* Ask about metering, billing and white-label
+* Bring the sovereignty regulation timeline
+When you talk to the executives in your first weeks, show that you have read this pattern. Ask Alexander how usage metering will connect to partner billing. Ask Simona which deals were partner-sourced last year and which partners actually transacted. Ask Vinay which countries he sees as the next sovereignty markets. And bring the regulatory timeline: the EU Data Act banning switching charges from January twenty twenty-seven, and Gartner's forecast that European sovereign cloud spending grows eighty-three percent in twenty twenty-six. You will look like someone who already works there.
+
+@q Why should a small company like Severalnines favour partners who "stand on their own feet"?
++ Engineering and support resources are scarce, so partners must bring their own engineers, customers and reach
+- Because partners are not allowed to contact Severalnines support
+- Because the CEO forbids partner training
+- Because the products are only sold direct
+! With about 50 people, every POC engineer is precious; a scalable program relies on capable partners.
+
+@q Which ClusterControl 2.5 feature is especially aimed at service providers' business models?
++ Usage metering and operator billing for pay-as-you-go
+- Dark mode in the UI
+- Support for Windows desktops
+- A mobile game for DBAs
+! 2.5.0 introduced hourly usage snapshots and sealed billing reports, the foundation for PAYG offers on infrastructure you control.
+
+@q Which partner announcement in November 2026 shows the "provider builds sovereign DBaaS" pattern?
++ GooshCloud building managed databases on ClusterControl and FishOS
+- AWS acquiring Severalnines
+- Oracle reselling CCX
+- Snowflake integrating DBscout
+! GooshCloud, a Dutch provider, runs Galera MySQL, PostgreSQL and Valkey from European data centres with ClusterControl on Sardina Systems' FishOS.
+
+@q According to the job posting, which partner types go with which product?
++ Hosting and cloud providers for CCX; resellers and integrators for ClusterControl
+- Resellers for CCX; hosting providers for DBscout
+- Only hyperscalers for every product
+- Integrators for CCX Cloud only
+! The posting describes two motions: CCX to providers who deliver DBaaS, and ClusterControl through resellers and system integrators.
+
+@q How is ClusterControl licensed?
++ By subscription per database node
+- One perpetual license per company
+- Per user seat in the UI
+- Free, with paid stickers
+! ClusterControl tiers are priced per node; Advanced Self-Serve starts at 250 euros per node per month.
+
+@q Which regulatory date can you bring to an executive conversation about sovereignty?
++ From 12 January 2027 the EU Data Act prohibits cloud switching charges
+- From 2027 GDPR is repealed
+- From 2027 the US CLOUD Act no longer applies to Europe
+- From 2027 all EU databases must be on-premises
+! The Data Act has obliged providers to support switching since September 2025, and switching charges are banned from 12 January 2027.

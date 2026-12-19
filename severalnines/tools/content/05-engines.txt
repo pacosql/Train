@@ -1,0 +1,208 @@
+@area engines | SQL Server, MongoDB, Valkey, Elasticsearch & ClickHouse | 🧩
+
+@lesson [1] The other engines Severalnines manages
+= SQL Server
+* Microsoft's enterprise database, everywhere in corporate IT
+* On Linux since SQL Server 2017
+* Severalnines supports SQL Server on Linux, in ClusterControl and CCX
+Microsoft SQL Server is the database of corporate IT: finance systems, ERPs, internal applications. It is proprietary, licensed per core, and traditionally runs on Windows. Since twenty seventeen it also runs on Linux, and that is what Severalnines supports: SQL Server on Linux, in ClusterControl, and as a service in CCX and CCX Cloud, with versions twenty nineteen and twenty twenty-two. For a customer, this means one platform for their open-source databases and their Microsoft databases, outside of Azure.
+
+= MongoDB
+* The leading document database
+* Replica sets for high availability, sharding for scale
+* License: SSPL since 2018, not OSI open source
+MongoDB is the most popular document database. Developers like it because records are flexible JSON-like documents. For high availability it uses replica sets: one primary and several secondaries that elect a new primary automatically. For scale it uses sharding. Note the license: since twenty eighteen MongoDB uses the Server Side Public License, SSPL, which is not considered open source by the Open Source Initiative, because it restricts cloud providers. ClusterControl supports MongoDB and Percona Server for MongoDB.
+
+= Redis and Valkey
+* Redis: in-memory key-value store, cache and more
+* 2024: Redis changes license; Valkey fork under the Linux Foundation
+* Valkey: backed by AWS, Google, Oracle and others; supported in CCX
+Redis is the in-memory key-value store used as a cache by almost every web company. In March twenty twenty-four, Redis changed its license away from open source. The community, with AWS, Google, Oracle and others, forked it as Valkey under the Linux Foundation. In twenty twenty-five Redis added the AGPL open-source license back as an option, but Valkey kept its momentum. Severalnines supports both in ClusterControl, Sentinel and Cluster modes, and offers Valkey in CCX. Remember the lesson: license changes push customers towards truly open alternatives.
+
+= Elasticsearch
+* Search and log analytics engine
+* License changes in 2021, AGPL option added in 2024
+* ClusterControl supports Elasticsearch, now 8.19
+Elasticsearch, by the company Elastic, powers search and log analytics. In twenty twenty-one Elastic moved away from open source, and AWS forked it as OpenSearch. In twenty twenty-four Elastic added AGPL as an open-source option again. ClusterControl supports Elasticsearch, and version two point five point one added Elasticsearch eight point nineteen, plus Kubernetes support through the Elastic operator, ECK.
+
+= ClickHouse
+* Columnar OLAP database, extremely fast analytics
+* Open source, Apache 2.0, company ClickHouse Inc.
+* Added in ClusterControl 2.5 (August 2026)
+ClickHouse is a column-oriented analytical database, originally created at Yandex, now developed by ClickHouse Inc. under the Apache two license. It scans billions of rows per second for dashboards, observability and real-time analytics. ClusterControl two point five, in August twenty twenty-six, added ClickHouse: deploy single nodes or replicated clusters with ClickHouse Keeper, monitor, back up, scale and import existing clusters. Version two point five point one added scale-out and sharded cluster import. The message: run your analytics tier on your own infrastructure instead of sending data to a vendor's cloud.
+
+@q Which SQL Server platform does Severalnines support?
++ SQL Server on Linux
+- SQL Server on Windows only
+- Azure SQL Database only
+- SQL Server 2008 on Windows
+! ClusterControl and CCX support SQL Server on Linux; CCX supports versions 2019 and 2022.
+
+@q Why is MongoDB's SSPL not considered open source by the OSI?
++ It restricts offering the software as a service without open-sourcing the whole service stack
+- It forbids commercial use
+- It requires paying per query
+- It only allows use in the USA
+! SSPL was designed to stop cloud providers from offering MongoDB as a service.
+
+@q What is Valkey?
++ An open-source fork of Redis under the Linux Foundation, created after Redis changed its license in 2024
+- A ClickHouse extension
+- A MongoDB backup tool
+- Microsoft's cache for SQL Server
+! AWS, Google, Oracle and others backed Valkey; CCX offers it as a service.
+
+@q What kind of database is ClickHouse?
++ A columnar OLAP database for fast analytics
+- An in-memory cache
+- A document database
+- A proprietary Microsoft database
+! ClickHouse was added to ClusterControl in version 2.5.0.
+
+@q How does MongoDB provide high availability?
++ Replica sets that elect a new primary automatically
+- Galera certification
+- A shared disk between nodes
+- It has no high availability
+! Replica sets have one primary and several secondaries with automatic election.
+
+@q Which fork did AWS create when Elasticsearch left open source in 2021?
++ OpenSearch
+- Valkey
+- MariaDB
+- Percona
+! Elastic later added AGPL as an option again in 2024.
+
+@lesson [2] SQL Server deep enough to sell it
+= SQL Server editions and licensing
+* Enterprise, Standard, Developer, Express
+* Licensed per core, Enterprise is expensive
+* License optimisation is a big buying driver
+SQL Server comes in editions. Enterprise, with all high availability and performance features, is expensive and licensed per CPU core, in packs of two. Standard is cheaper with limits. Developer is free for non-production, and Express is free but small. Many companies overpay for Enterprise licences. Moving workloads to SQL Server on Linux, or to Standard edition, or migrating some applications to Postgres, are common cost-saving projects, and good conversations for partners.
+
+= SQL Server high availability
+* Always On Availability Groups: replicas of databases
+* Failover Cluster Instances: shared storage
+* On Linux, Pacemaker manages the cluster
+SQL Server high availability mainly means Always On Availability Groups: a primary replica and secondary replicas of a group of databases, with synchronous or asynchronous commit, and readable secondaries in Enterprise edition. The older approach is Failover Cluster Instances on shared storage. On Windows, Windows Server Failover Clustering manages failover; on Linux, the cluster manager Pacemaker does. ClusterControl automates deploying and operating SQL Server on Linux, including availability groups, backups and monitoring, alongside open-source engines.
+
+= SQL Server versions
+* 2019 and 2022 supported in CCX
+* SQL Server 2025 released November 2025, with vector support
+* End of support dates drive upgrades
+Versions to know: twenty nineteen and twenty twenty-two are supported in CCX. Microsoft released SQL Server twenty twenty-five in November twenty twenty-five, with AI features like a native vector data type. Older versions reaching end of support, like twenty fourteen in July twenty twenty-four, and twenty sixteen in July twenty twenty-six, push customers to upgrade or migrate. Each of those deadlines is a reason to talk.
+
+= Why SQL Server matters for sovereignty
+* Microsoft is a US company: CLOUD Act exposure in Azure
+* SQL Server on Linux on a local European cloud
+* CCX: "SQL Server as a Service" on evroc, Safespring, Cleura
+Here is the sovereignty angle. Many European organisations depend on SQL Server, and the default path is Azure, a US cloud, subject to the US CLOUD Act. CCX lets a local European provider offer SQL Server as a Service, on clouds like evroc, Safespring or Cleura, and CCX Cloud offers it directly. The CCX SQL Server page says it plainly: run your SQL Server clusters on hyperscalers, or opt for the EU's contender evroc and local clouds to minimise your risks. For a provider partner, adding SQL Server to their catalogue is a serious revenue opportunity.
+
+@q What is the main high availability feature of SQL Server?
++ Always On Availability Groups
+- Galera Cluster
+- Patroni
+- Replica sets
+! Availability Groups replicate a group of databases to secondary replicas with automatic failover.
+
+@q Which cluster manager handles SQL Server failover on Linux?
++ Pacemaker
+- Windows Server Failover Clustering
+- etcd
+- Keepalived
+! On Linux, Pacemaker plays the role that WSFC plays on Windows.
+
+@q How is SQL Server Enterprise edition typically licensed?
++ Per CPU core
+- Per database user
+- Per gigabyte stored
+- It is free
+! Core-based licensing makes Enterprise edition expensive, a driver for optimisation projects.
+
+@q Why does CCX offering SQL Server on local European clouds matter?
++ It gives organisations SQL Server as a service without depending on a US hyperscaler
+- It makes SQL Server open source
+- It removes the need for licences entirely
+- It only works on Windows desktops
+! Local clouds like evroc, Safespring and Cleura reduce exposure to the US CLOUD Act.
+
+@q Which SQL Server version came out in November 2025 with a native vector type?
++ SQL Server 2025
+- SQL Server 2019
+- SQL Server 2016
+- SQL Server 2008 R2
+! SQL Server 2025 added AI-oriented features such as vector support.
+
+@q Which SQL Server versions does CCX support according to its page?
++ 2019 and 2022
+- 2005 and 2008
+- Only 2025
+- 2012 and 2014
+! The CCX SQL Server FAQ lists 2019 and 2022.
+
+@lesson [3] Engines at expert level: licenses, Kubernetes and fit
+= The license wars, summarised
+* MongoDB to SSPL (2018), Elastic (2021), HashiCorp (2023), Redis (2024)
+* Community forks: OpenSearch, OpenTofu, Valkey
+* Lesson: true open source reduces vendor risk
+There is a pattern you should be able to tell in one breath. Companies built on open source changed their licenses to stop cloud providers: MongoDB in twenty eighteen, Elastic in twenty twenty-one, HashiCorp in twenty twenty-three, Redis in twenty twenty-four. Each time, the community forked: OpenSearch, OpenTofu, Valkey. For customers the lesson is clear: a database is a twenty-year decision, and license risk is real. Severalnines' position, standard open-source binaries plus automation that works across engines, is a hedge against exactly this risk.
+
+= Kubernetes operators by engine
+* MySQL: MOCO; Postgres: CloudNativePG
+* MongoDB: Percona and Community operators; Elasticsearch: ECK
+* ClusterControl manages them via GitOps
+On Kubernetes, each engine has operators, controllers that automate the database inside the cluster. ClusterControl supports MOCO for MySQL, CloudNativePG for PostgreSQL, the Percona Operator and the MongoDB Community Operator for MongoDB, and Elastic Cloud on Kubernetes for Elasticsearch. Capabilities differ: for example, Percona MongoDB supports scheduled backups to S3, while the MongoDB Community operator and Elasticsearch have no backup support in this release. Knowing that capabilities vary by engine and operator keeps you honest with partners.
+
+= Matching engine to workload
+* Transactions: Postgres, MySQL, SQL Server
+* Flexible documents: MongoDB; cache: Valkey
+* Search: Elasticsearch; analytics: ClickHouse; time series: TimescaleDB
+When a partner asks "which database should my customer use", you don't have to answer, but you should recognise a good answer. Transactions and business data: Postgres, MySQL or SQL Server. Flexible documents and fast-changing schemas: MongoDB. Caching and sessions: Valkey or Redis. Search and logs: Elasticsearch. Analytics and dashboards: ClickHouse. Time series: TimescaleDB. ClusterControl's certification course even has a lesson called "picking the right database for the job".
+
+= Breadth as a moat
+* Eleven technologies in one platform
+* Competitors are often single-engine
+* One operating model, one support contract
+ClusterControl supports eleven database technologies. Many competitors are single-engine: EDB for Postgres, MongoDB Ops Manager for MongoDB, Oracle Enterprise Manager for MySQL. Breadth is a moat, especially for service providers who want a full catalogue, and for enterprises with polyglot estates like ABSA, which runs MySQL, MariaDB, PostgreSQL, MongoDB and Redis. In your partner pitch, breadth translates into: one platform, one training, one support contract, many revenue lines.
+
+@q Which pattern links MongoDB, Elastic, HashiCorp and Redis?
++ They changed licenses away from open source, and communities created forks
+- They were all acquired by Oracle
+- They all merged into one company
+- They all became part of Severalnines
+! Forks: OpenSearch (Elastic), OpenTofu (Terraform), Valkey (Redis).
+
+@q Which Kubernetes operator does ClusterControl use for PostgreSQL?
++ CloudNativePG
+- MOCO
+- ECK
+- Percona Operator for MongoDB
+! MOCO is for MySQL, ECK for Elasticsearch, and Percona/Community operators for MongoDB.
+
+@q Which engine is the best fit for caching and user sessions?
++ Valkey or Redis
+- ClickHouse
+- SQL Server
+- TimescaleDB
+! In-memory key-value stores answer in microseconds.
+
+@q Why is engine breadth valuable for service providers?
++ They can offer a full database catalogue on one platform with one training and one support contract
+- Because they can avoid backups
+- Because it makes every engine free
+- Because customers only use one database
+! More engines on one platform means more revenue lines for the provider.
+
+@q Which Kubernetes database setups have no backup support in ClusterControl's current release?
++ MongoDB Community operator and Elasticsearch (ECK)
+- CloudNativePG and MOCO
+- Percona Operator for MongoDB
+- All of them have full backup and PITR
+! The Kubernetes page states that capabilities vary by operator.
+
+@q Which single-engine tool competes with ClusterControl for MySQL estates?
++ Oracle Enterprise Manager for MySQL
+- ClickHouse Keeper
+- PgBouncer
+- OpenTofu
+! Severalnines positions ClusterControl as multi-database versus Oracle's MySQL-only tool.

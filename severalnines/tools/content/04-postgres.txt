@@ -1,0 +1,220 @@
+@area postgres | PostgreSQL | 🐘
+
+@lesson [1] PostgreSQL, the fastest-growing database
+= Where Postgres comes from
+* Born at UC Berkeley (Michael Stonebraker, 1986)
+* Open source, run by a community, not a company
+* Permissive PostgreSQL license
+PostgreSQL, usually just called Postgres, was born at the University of California, Berkeley, in a project led by Michael Stonebraker in the mid-eighties. Unlike MySQL, no single company owns it. It is developed by a global community, with companies like EDB, Microsoft, AWS, Crunchy Data and others paying developers to contribute. Its license is very permissive. This independence is a big part of its appeal: nobody can buy Postgres and change the rules.
+
+= Why everyone loves Postgres
+* Standards-compliant SQL, rich data types, JSON
+* Extensions: pgvector, PostGIS, TimescaleDB
+* Most-used database in developer surveys
+Postgres has become the developers' favourite. It follows the SQL standard closely, supports rich data types, including JSON documents, and above all it has extensions. PostGIS turns it into a geographic database. TimescaleDB turns it into a time-series database. pgvector turns it into a vector database for AI. In the big Stack Overflow developer surveys of recent years, PostgreSQL is the most used and most admired database. When you meet a startup or a modern software company, assume they run Postgres.
+
+= The Postgres money rush
+* Snowflake bought Crunchy Data (2025)
+* Databricks bought Neon (2025)
+* Supabase: a Postgres platform for developers
+The market agrees. In twenty twenty-five, Databricks bought Neon, a serverless Postgres company, and Snowflake bought Crunchy Data, a long-standing enterprise Postgres company. Supabase, a developer platform built on Postgres, became one of the hottest startups. Every hyperscaler pushes its own managed Postgres: Amazon RDS and Aurora, Google Cloud SQL and AlloyDB, Azure Database for PostgreSQL. For Severalnines this is good news: Postgres is the engine where demand grows fastest, and ClusterControl gives customers the same automation without being tied to one of those clouds.
+
+= Postgres and high availability
+* Built-in streaming replication
+* No built-in automatic failover
+* Tools: Patroni, repmgr, ClusterControl
+Here is the key technical point for sales. Postgres has excellent built-in replication, but it has no built-in automatic failover and allows only one writable primary. You need an external tool to detect a failure and promote a replica: Patroni, repmgr, or ClusterControl. That is exactly what the Viafirma customer said on the Severalnines homepage: ClusterControl is a very good tool for high availability for a database like Postgres, which doesn't natively allow more than one master node.
+
+= Versions
+* A new major version every year, in autumn
+* Each supported for 5 years
+* PostgreSQL 17: incremental backups; PostgreSQL 18: asynchronous I/O
+Postgres releases one major version every year, usually in September, and supports each one for five years. Postgres seventeen, from twenty twenty-four, introduced native incremental backups, which ClusterControl two point five uses, including direct upload to S3. Postgres eighteen, from September twenty twenty-five, introduced asynchronous input and output for faster reads, and other improvements. Severalnines has blogs on what each version means for operations.
+
+@q Where was PostgreSQL born?
++ At UC Berkeley, in a project led by Michael Stonebraker
+- At MySQL AB in Sweden
+- At Oracle in California
+- At Microsoft Research
+! Postgres started at Berkeley in the 1980s and is run by an independent community.
+
+@q What does PostgreSQL lack natively that ClusterControl provides?
++ Automatic failover with promotion of a replica
+- Replication
+- SQL support
+- Transactions
+! Postgres has streaming replication but needs a tool like Patroni, repmgr or ClusterControl for automatic failover.
+
+@q Which company acquired Crunchy Data in 2025?
++ Snowflake
+- Databricks
+- Oracle
+- Severalnines
+! Snowflake bought Crunchy Data; Databricks bought Neon. Both show how valuable Postgres expertise is.
+
+@q How often does PostgreSQL release a major version?
++ Once a year, usually in September, each supported for five years
+- Every five years
+- Every month
+- Only when Oracle approves
+! Yearly major releases with five years of support each.
+
+@q Which PostgreSQL extension adds geographic data support?
++ PostGIS
+- pgvector
+- PgBouncer
+- Patroni
+! PostGIS adds geospatial types and functions; pgvector adds vectors; TimescaleDB adds time series.
+
+@q What did PostgreSQL 17 add that ClusterControl 2.5 uses?
++ Native incremental backups with pg_basebackup
+- Multi-primary writes
+- A graphical user interface
+- Built-in sharding
+! ClusterControl 2.5 uses PG17 incremental backups, including streaming to S3-compatible storage.
+
+@lesson [2] Postgres replication, failover and backups
+= Streaming replication
+* Replicas stream the WAL from the primary
+* Hot standby: replicas can serve reads
+* Asynchronous or synchronous
+In Postgres, replicas, called standbys, connect to the primary and continuously stream the write-ahead log. A hot standby can serve read-only queries while it replays changes. You can configure replication as asynchronous, which is fast, or synchronous, where the primary waits for a standby to confirm, which protects against data loss. Replication slots make sure the primary keeps the WAL that a standby still needs. But careful: a forgotten slot can fill the primary's disk, a classic outage that Severalnines has blogged about.
+
+= Patroni and friends
+* Patroni: popular failover manager, uses etcd or Consul for consensus
+* repmgr: simpler replication manager
+* ClusterControl: failover plus the rest of day 2 in one UI
+Patroni, originally from Zalando, is the most popular open-source high availability manager for Postgres. It uses a distributed store like etcd or Consul to agree on who is the leader. It is powerful but you have to assemble and operate the pieces yourself. repmgr is a simpler alternative. ClusterControl takes a different approach: it monitors the cluster from its controller, handles failover, and also does backups, monitoring, user management and upgrades from one interface. Severalnines has a blog comparing Patroni and other integrated approaches.
+
+= Postgres backups
+* pg_dump: logical backup of one database
+* pg_basebackup: physical backup of the whole cluster
+* pgBackRest and Barman: enterprise backup tools with point-in-time recovery
+For backups, pg_dump exports one database logically, and pg_dumpall exports everything. pg_basebackup takes a physical copy of the whole server. For serious production, people use pgBackRest or Barman, which manage full, differential and incremental backups, compression, retention and point-in-time recovery by replaying archived WAL. ClusterControl supports these methods, streams backups to object storage, and can verify a backup by restoring it on another host.
+
+= Logical replication
+* Replicates table changes, not the whole server
+* Useful for upgrades, migrations, and feeding other systems
+* Bi-directional replication: powerful but tricky
+Besides physical streaming, Postgres has logical replication, which sends row changes per table. It is great for zero-downtime major upgrades, for migrations between clouds and on-premises, and for feeding data into other systems, like ClickHouse for analytics. If you set it up in both directions, you get bi-directional replication, a form of multi-master. Sebastian Insausti gave a whole webinar on this: it is powerful but has consistency and conflict pitfalls. Customers who want multi-region active-active Postgres will ask about it.
+
+= VACUUM and bloat
+* MVCC leaves dead row versions behind
+* VACUUM cleans them up; autovacuum does it automatically
+* Neglected vacuum means bloat and slow queries
+One Postgres-specific concept: because of MVCC, every update leaves the old row version behind as a dead tuple. A process called VACUUM cleans these up, and autovacuum runs it automatically. If autovacuum is misconfigured or blocked by a long transaction, tables bloat, queries slow down, and in the worst case the database risks transaction ID wraparound, a famous emergency. If you hear "vacuum" and "bloat" in a meeting, now you know what it means.
+
+@q What do Postgres standbys stream from the primary?
++ The write-ahead log (WAL)
+- The binlog
+- CSV exports
+- The oplog
+! Streaming replication ships WAL records to standbys, which replay them.
+
+@q What does Patroni use to agree on which node is the leader?
++ A distributed consensus store such as etcd or Consul
+- The binlog
+- ProxySQL
+- A shared Excel file
+! Patroni stores leader state in etcd, Consul or ZooKeeper to avoid split brain.
+
+@q Which tools are enterprise-grade Postgres backup managers?
++ pgBackRest and Barman
+- ProxySQL and HAProxy
+- Galera and Group Replication
+- Redis and Valkey
+! Both handle full and incremental backups, retention and point-in-time recovery.
+
+@q What is a classic risk of a forgotten replication slot?
++ The primary keeps WAL forever and fills its disk
+- Replicas get too fast
+- Queries return wrong results
+- Passwords are exposed
+! Slots retain WAL needed by a consumer; if the consumer is gone, WAL piles up.
+
+@q What is logical replication useful for?
++ Zero-downtime upgrades, migrations and feeding other systems with row changes
+- Making physical backups
+- Replacing VACUUM
+- Encrypting traffic
+! Logical replication sends per-table row changes, independent of the physical layout.
+
+@q What does VACUUM do in PostgreSQL?
++ Cleans up dead row versions left behind by MVCC
+- Deletes old backups
+- Removes unused indexes automatically
+- Empties the cache
+! Without vacuum, tables bloat and the database can face transaction ID wraparound.
+
+@lesson [3] Postgres at expert level: extensions, AI and the ecosystem
+= The extension economy
+* TimescaleDB, PostGIS, pgvector, Citus
+* Extensions decide which managed services you can use
+* ClusterControl supports TimescaleDB and pgvector
+Postgres extensions are an economy of their own. TimescaleDB for time series, PostGIS for maps, pgvector for AI, Citus for distributed sharded Postgres, now owned by Microsoft. Here is an expert point: managed cloud services only allow a curated list of extensions. If your application needs an extension the cloud does not support, you cannot use that cloud service. Running Postgres yourself, with ClusterControl, removes that limitation. That is a concrete, technical sovereignty argument.
+
+= pgvector and RAG
+* Store embeddings next to business data
+* Similarity search with HNSW or IVFFlat indexes
+* RAG: AI retrieves relevant rows before answering
+With pgvector you store embeddings, the numeric representations of text or images, in a normal table next to your business data, and search them with special indexes, called HNSW and IVFFlat. This enables retrieval-augmented generation: an AI assistant first retrieves the most relevant rows, then answers based on them. Severalnines blogs about improving AI accuracy with RAG and pgvector. The sovereignty angle: your company's knowledge stays in your own database, not in a third-party vector service.
+
+= Postgres plus ClickHouse
+* Postgres for transactions, ClickHouse for analytics
+* Replicate changes into ClickHouse
+* Back up and test recovery of the whole data service
+A popular modern architecture combines Postgres for transactions and ClickHouse for analytics, with changes replicated from one to the other. ClusterControl two point five added ClickHouse, and the roadmap mentions replication from MySQL and PostgreSQL into ClickHouse. Severalnines' recent blogs go further: "PostgreSQL plus ClickHouse recovery: test the whole data service", meaning you must be able to restore both tiers consistently, not just one database.
+
+= The Postgres competitive map
+* Enterprise Postgres: EDB
+* Managed Postgres: RDS, Aurora, Cloud SQL, AlloyDB, Azure, Aiven, Crunchy (Snowflake)
+* Developer platforms: Supabase, Neon (Databricks)
+Know who else sells Postgres. EDB, EnterpriseDB, sells enterprise Postgres with Oracle compatibility and its own tools. The hyperscalers sell managed Postgres. Aiven, a Finnish company, sells managed open-source databases on any hyperscaler. Crunchy Data, now part of Snowflake, sold enterprise Postgres and a Kubernetes operator. Supabase and Neon target developers. Severalnines' position is different: it does not host your data or sell a Postgres distribution. It automates standard Postgres on infrastructure the customer or the provider controls.
+
+= Oracle to Postgres migrations
+* Oracle license costs push migrations
+* Quod Financial: from Oracle RAC to Postgres with ClusterControl
+* Partners do the migration, ClusterControl runs the result
+One of the biggest projects in the database market is migrating away from Oracle to Postgres, to escape license costs and audits. A good example is Quod Financial, a trading software company whose clients moved from Oracle RAC, Oracle's clustered database, to PostgreSQL with ClusterControl providing the high availability. In such projects, a systems integrator partner does the migration work, and ClusterControl runs the resulting Postgres estate. That is a perfect partner play: services revenue for the partner, license revenue for Severalnines.
+
+@q Why can an unsupported extension push a customer away from a managed cloud Postgres service?
++ Managed services only allow a curated list of extensions
+- Extensions are illegal in the cloud
+- Extensions only work on Windows
+- Extensions require Oracle licenses
+! Self-managed Postgres with ClusterControl lets customers run the extensions they need.
+
+@q What does RAG stand for?
++ Retrieval-augmented generation
+- Replication and governance
+- Rapid application gateway
+- Redundant array of gateways
+! An AI system retrieves relevant data, for example via pgvector similarity search, before generating an answer.
+
+@q Which company sells enterprise Postgres with Oracle compatibility?
++ EDB (EnterpriseDB)
+- Codership
+- Percona Server for MySQL
+- Valkey
+! EDB is a major enterprise Postgres vendor and a competitor in some deals.
+
+@q Which customer moved from Oracle RAC to PostgreSQL with ClusterControl?
++ Quod Financial
+- Wyscout
+- AVG
+- Blue Light Card
+! Quod Financial's case study shows ClusterControl enabling clients to leave Oracle RAC for Postgres.
+
+@q In an Oracle-to-Postgres migration, what is the natural division of work with a partner?
++ The integrator does the migration services; ClusterControl runs the resulting Postgres estate
+- Severalnines rewrites the application code
+- The partner resells Oracle licenses
+- The customer does everything alone
+! Services revenue for the partner and subscription revenue for Severalnines.
+
+@q What type of index does pgvector use for fast similarity search?
++ HNSW or IVFFlat
+- B-tree only
+- Hash partitions
+- Bitmap indexes on text
+! HNSW and IVFFlat are approximate nearest-neighbour indexes for vectors.

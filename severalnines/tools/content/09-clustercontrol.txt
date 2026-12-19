@@ -1,0 +1,295 @@
+@area cc | ClusterControl | 🎛️
+
+@lesson [1] ClusterControl in plain words
+= What it is
+* A database automation platform you install yourself
+* Deploy, monitor, manage and scale database clusters
+* On-premises, any cloud, hybrid, Kubernetes
+ClusterControl, CC for short, is Severalnines' flagship. It is a database automation platform that you install on your own server. From one web interface, or from a command line and an API, it deploys database clusters, monitors them, backs them up, fails them over, scales them, upgrades them and secures them. It works on bare metal, virtual machines, any cloud, hybrid setups and Kubernetes. The marketing line: ClusterControl gives you the full experience of a DBaaS in any environment.
+
+= The twelve core operations
+* Deploy, Secure, Backup, Scale, Failover, Observe
+* Integrate, Upgrade, Manage, Report, DevOps tools
+* AI-augmented ops
+The website says ClusterControl automates twelve core operations. Deploy: launch highly available clusters and load balancers with one click. Secure: user privileges and patching. Backup: automated, verified backups with point-in-time recovery. Scale: up or down. Failover: automated, for high availability. Observe: dashboards and alerting. Integrate: with popular tools. Upgrade: automated patches. Manage: configuration and performance. Report: operational reports. DevOps tools: command line, API, graphical interface and Terraform. And AI-augmented ops, the newest one.
+
+= Eleven database technologies
+* MySQL, MariaDB, Galera, PostgreSQL, TimescaleDB
+* MongoDB, SQL Server, Redis, Valkey
+* Elasticsearch, ClickHouse
+ClusterControl manages eleven technologies: MySQL, MariaDB, MySQL Galera Cluster, PostgreSQL, TimescaleDB, MongoDB, Microsoft SQL Server on Linux, Redis, Valkey, Elasticsearch and ClickHouse. The tagline: ClusterControl manages the databases you'd expect, and some you wouldn't. Features vary by engine. For example, promotion of a replica doesn't apply to Galera, and MongoDB uses step down instead of promote.
+
+= Import, don't migrate
+* Bring existing clusters under management
+* No need to rebuild
+* Standard binaries: no lock-in
+A very important point for sales: ClusterControl can import existing database clusters. A customer doesn't need to rebuild or migrate anything to start. They point ClusterControl at their running MySQL or Postgres servers, and it starts monitoring and managing them. And because ClusterControl uses standard database binaries, if they stop using it, the databases keep running. Low risk to start, low risk to stop. That makes proofs of concept easy.
+
+= Who uses it
+* Platform and DevOps teams managing internal database services
+* DBAs managing large fleets
+* Service providers building managed database offers
+Who are the users? Platform and DevOps teams who provide databases to internal developers. DBA teams who run large fleets, like ABSA with more than three thousand nodes. And service providers who build managed database offers for their own customers, like GooshCloud, Bulutistan in Turkey, or VentraIP in Australia. That last group is especially important for you, because they are partners and customers at the same time.
+
+@q What is ClusterControl?
++ A database automation platform you install yourself to deploy, monitor, manage and scale database clusters anywhere
+- A cloud-only database hosted by Severalnines
+- A proprietary database engine
+- A Kubernetes distribution
+! CC automates database operations on-premises, in any cloud, hybrid or Kubernetes.
+
+@q Why is ClusterControl's ability to import existing clusters important for sales?
++ Customers can start without rebuilding anything, which makes proofs of concept low-risk
+- It lets Severalnines copy the customer's data
+- It is required by GDPR
+- It replaces the database engine
+! Import plus standard binaries means low risk to start and to stop.
+
+@q Which of these is NOT one of the technologies ClusterControl manages?
++ Oracle Database
+- ClickHouse
+- Valkey
+- SQL Server on Linux
+! CC manages 11 technologies, but not Oracle Database.
+
+@q What does ClusterControl give you, according to its website?
++ The full experience of a DBaaS in any environment
+- A free cloud server
+- An Oracle license
+- A managed Kubernetes cluster
+! That is the core positioning: DBaaS-like automation wherever you run.
+
+@q Which DevOps interfaces does ClusterControl offer?
++ CLI, API, GUI and a Terraform provider
+- Only a mobile app
+- Only email commands
+- Only a Windows desktop client
+! The s9s CLI, the API, the web UI and Terraform let teams use it their way.
+
+@q Which user group is both a partner and a customer for Severalnines?
++ Service providers building managed database offers on ClusterControl
+- Students learning SQL
+- Hardware manufacturers
+- Mobile game players
+! Providers like GooshCloud, Bulutistan and VentraIP buy ClusterControl and sell database services on it.
+
+@lesson [1] Editions, pricing and how to try it
+= Four tiers
+* Community: free, deploy and monitor
+* Advanced Self-Serve: from 250 euros per node per month
+* Advanced and Enterprise: custom pricing
+ClusterControl comes in four tiers. Community is free forever: deploy and monitor, performance advisors, community support. Advanced Self-Serve is bought online with a credit card: clusters of two to five nodes, monthly subscription, starting at two hundred and fifty euros per node per month, or thirty-five cents per node per hour. Advanced is quoted, with load balancers, scaling, failover, backup and recovery, monitoring and alerting, user management and business-hours support. Enterprise, also quoted, adds the enterprise features.
+
+= What Enterprise adds
+* Ops Centre (CC Ops-C) for large fleets
+* Backup verification, ops reports, audit logs
+* RBAC, LDAP and Active Directory, federated SSO with OIDC and SAML 2.0
+* Key management, TLS, 24x7 support with 2-hour response
+Enterprise adds what big organisations need. The Ops Centre, CC Ops-C, a view across many controllers and clusters for large fleets. Backup verification. Operational reports and audit logs. Role-based access control, LDAP and Active Directory authentication, and, new in two point five point one, native federated single sign-on with OIDC and SAML two point oh. Key management and TLS encryption. And twenty-four-seven support by web, email and phone, with a two-hour response time, against one business day in Advanced.
+
+= Free trial and sandbox
+* 30-day free trial of Enterprise, no credit card
+* Install with one script in about 10 minutes
+* Online sandbox demo
+The way in is easy. A thirty-day free trial, including Enterprise features, with no credit card required. Installation is one script, install-cc, which takes around ten minutes, and offline installation is supported. There is also an online sandbox demo where anyone can click around. For partners, this means their engineers can learn the product hands-on in an afternoon, and they can run a proof of concept for a customer quickly.
+
+= Price points to remember
+* Self-serve: 250 euros per node per month
+* MEM comparison: from about 3,000 euros per node per year
+* Promotions: up to 40% off first year for 10+ nodes
+Some price points to remember. Self-serve starts at two hundred and fifty euros per node per month. In the comparison with Oracle Enterprise Manager for MySQL, ClusterControl is quoted starting at about three thousand euros per node, against about five thousand three hundred and fifty euros per server for Oracle. Event promotions in twenty twenty-six offered up to forty percent off the first-year subscription for ten or more nodes, with annual and multi-year discounts. Don't quote prices to partners from memory: confirm the current price list with sales. But you should know the order of magnitude.
+
+= Training and certification
+* ClusterControl Certified Administrator course
+* Galera Cluster one-day training: 750 euros per student
+* Building blocks for partner enablement
+There is already training material. The ClusterControl certification course covers requirements, installation, configuration, choosing databases, high availability, load balancing, monitoring, security, LDAP, integrations, the command line, backups, recovery and troubleshooting, and ends with an exam to become a ClusterControl Certified Administrator. There is also a one-day instructor-led Galera Cluster training for seven hundred and fifty euros per student. These are the building blocks of your partner enablement program: certified engineers per partner as a tier requirement.
+
+@q How much does ClusterControl Advanced Self-Serve start at?
++ 250 euros per node per month (or 0.35 euros per node per hour)
+- Free forever
+- 25 euros per company per year
+- 5,350 euros per server
+! Self-serve is bought by credit card for 2 to 5 node clusters.
+
+@q Which feature is only in the Enterprise tier?
++ Backup verification and 24x7 support with 2-hour response
+- Deploy and monitor
+- Performance advisors
+- Community support
+! Enterprise adds Ops-C, backup verification, audit logs, RBAC, LDAP, SSO, key management, TLS and 24x7 support.
+
+@q How long is the ClusterControl free trial?
++ 30 days, Enterprise features included, no credit card
+- 7 days, credit card required
+- 1 year
+- There is no trial
+! The trial and the free Community edition make it easy for partners to learn.
+
+@q What new Enterprise feature arrived in ClusterControl 2.5.1 for identity?
++ Native federated SSO with OIDC and SAML 2.0
+- Password-only logins
+- Fingerprint login on mobile
+- Removing LDAP support
+! It connects ClusterControl to the corporate identity provider.
+
+@q What is the response time for Enterprise support versus Advanced?
++ 2 hours versus 1 business day
+- 1 week versus 1 month
+- 5 minutes versus 1 hour
+- No support in either
+! Enterprise is 24x7 by web, email and phone; Advanced is business hours.
+
+@q What does the ClusterControl certification lead to?
++ The title ClusterControl Certified Administrator, after an exam
+- An Oracle Certified Professional title
+- A university degree
+- A free Enterprise license for life
+! The course plus exam can become a partner tier requirement.
+
+@lesson [2] Architecture and the features engineers ask about
+= Architecture
+* CMON: the controller daemon that does the automation
+* A web UI and the s9s command line, through an API
+* Agentless: connects to database hosts over SSH
+Under the hood, the core of ClusterControl is the controller, a daemon called CMON. It holds the automation logic and stores its own state in a small database. There is a web interface, and a command-line tool called s9s, both talking to the controller's API. ClusterControl is mostly agentless: it connects to the database hosts over SSH to install, configure and operate them, and collects metrics with exporters for Prometheus. This design is why it can manage databases anywhere: if it can reach a server by SSH, it can automate it.
+
+= Monitoring and the query monitor
+* Dashboards built on Prometheus metrics
+* Query monitor: top queries, slow queries
+* Advisors: scripted checks, you can write your own
+Engineers will ask about monitoring. ClusterControl provides dashboards, using Prometheus to collect metrics, plus alarms and notifications to email, Slack, PagerDuty and similar. The query monitor shows the top and slowest queries. Advisors are small scripts that check for problems, like a replica falling behind or a configuration that could be better, and you can write your own advisors. Alarm History arrived in version two point five point one.
+
+= Integrations
+* Notifications: Slack, PagerDuty, email, webhooks
+* Terraform provider, Ansible and Puppet modules
+* Cloud storage for backups: S3 and compatible
+ClusterControl plugs into existing tools. Notifications go to services like Slack, PagerDuty, Opsgenie or webhooks. Infrastructure-as-code users can drive it with the Terraform provider, or with Ansible and Puppet. Backups upload to Amazon S3 and S3-compatible storage like MinIO, Google Cloud Storage, DigitalOcean Spaces or Wasabi. For a systems integrator partner, these integrations are where they add value: wiring ClusterControl into a customer's service portal, like ServiceNow, or a workflow engine, as Severalnines showed with Netflix Conductor.
+
+= Security features
+* Database user management
+* TLS encryption, backup encryption, key management
+* Audit logs, RBAC, LDAP, SSO, PowerBroker pbrun support
+Security features: database user management, now including PostgreSQL roles down to schema and table level. TLS encryption in transit, backup encryption, key management. Audit logs that can be filtered and exported. Role-based access control, LDAP and Active Directory, and single sign-on. ClusterControl even supports PowerBroker pbrun for privilege escalation in very locked-down environments. And Content-Security-Policy headers in the web interface. These details matter for banks and governments.
+
+= Kubernetes Database Ops Panel
+* Connect a Kubernetes cluster with the CC agent
+* Deploy operators: MOCO, CloudNativePG, MongoDB, ECK
+* GitOps with GitHub and Argo CD; can also run ClusterControl itself via Helm
+For Kubernetes, ClusterControl has a Database Ops Panel. You install the ClusterControl agent in the Kubernetes cluster, connect a GitHub repository and Argo CD, and then deploy database operators and clusters from the ClusterControl interface. Changes become pull requests, merged and applied by Argo CD. Clusters already running on a known operator can be discovered in read-only mode. Separately, ClusterControl itself can be installed inside Kubernetes with a Helm chart. The pitch: one control plane for virtual machine and Kubernetes databases.
+
+@q What is CMON?
++ The ClusterControl controller daemon that runs the automation
+- A MySQL storage engine
+- A Kubernetes operator for MongoDB
+- A Severalnines sales report
+! CMON holds the automation logic; the UI and the s9s CLI talk to it via its API.
+
+@q How does ClusterControl mostly connect to database hosts?
++ Agentless, over SSH
+- Through a proprietary kernel module
+- By email
+- Only through the cloud provider's console
+! SSH-based, agentless design lets it manage databases anywhere it can reach.
+
+@q What are ClusterControl advisors?
++ Scripted checks for problems or improvements, and you can write your own
+- Human consultants included in every license
+- Paid add-ons from partners
+- Kubernetes operators
+! Advisors run checks such as replication lag or configuration issues.
+
+@q What happens when you deploy a database through the Kubernetes Ops Panel with GitOps?
++ ClusterControl creates a pull request with manifests; once merged, Argo CD applies it
+- ClusterControl SSHs into every pod
+- The database is created in AWS automatically
+- Nothing is recorded in Git
+! Git is the source of truth, Argo CD reconciles, ClusterControl is the workflow and operations layer.
+
+@q Which notification and incident tools can ClusterControl integrate with?
++ Slack, PagerDuty and webhooks
+- Only fax
+- Only SMS from Severalnines
+- None
+! Integrations let it fit into existing on-call workflows.
+
+@q Which privilege-escalation tool for locked-down environments does ClusterControl support?
++ PowerBroker pbrun
+- Telnet
+- FTP
+- Windows Paint
+! A Severalnines blog announced pbrun support, useful for strict enterprises.
+
+@lesson [3] What's new: 2.5, 2.5.1 and AI-augmented operations
+= ClusterControl 2.5.0 (August 2026)
+* ClickHouse support: deploy, monitor, back up, scale, import
+* PostgreSQL: streaming backups to S3, PG17 incremental backups, user management
+* Usage metering for pay-as-you-go; cluster-wide config changes; faster parallel deployments
+Version two point five, August twenty twenty-six, was a milestone. ClickHouse joined the family: standalone or as the analytics tier next to transactional databases. PostgreSQL got streaming backups directly to S3-compatible storage, native incremental backups for Postgres seventeen and later, and full user and role management. Usage metering arrived: hourly usage snapshots and cryptographically sealed billing reports, for pay-as-you-go models. Cluster-wide configuration changes came back by popular demand, and deployments got faster, installing four nodes in parallel.
+
+= ClusterControl 2.5.1 (December 2026)
+* Native SSO with OIDC and SAML 2.0
+* MCP Server 1.0 for governed AI assistance
+* ClickHouse scale-out, MongoDB and Elasticsearch operators, controller-pool high availability
+* RHEL, Rocky Linux and AlmaLinux 10
+Version two point five point one, the eleventh of December twenty twenty-six, focused on fleet operations. Single sign-on with your corporate identity provider. The ClusterControl MCP Server one point zero, for AI assistance within your operating rules. ClickHouse scale-out and sharded cluster import. MongoDB and Elasticsearch operators on Kubernetes, with clearer GitOps delivery status. Controller-pool high availability across three sites. Support for Red Hat Enterprise Linux ten, Rocky Linux ten and AlmaLinux ten. And Alarm History. Kyle Buzzell's announcement summarises it as more control across your database fleet.
+
+= MCP: AI that operates your databases
+* Model Context Protocol: lets AI assistants use tools
+* Ask about health and alarms, trace incidents, find runaway queries, schedule backups
+* Dry-run first; admins control permissions and approvals; audit and secret redaction
+MCP, the Model Context Protocol, is an open standard that lets AI assistants call tools. The ClusterControl MCP server lets an assistant work directly with your clusters. In plain language you can ask about health and alarms, trace an incident to its root cause, find and kill runaway queries, or schedule backups. Every action can be tried first with a dry run. Administrators decide which tools are allowed and which actions need approval, and the server keeps attribution, audit records and redacts secrets. The workflow: inspect the fleet, review the evidence, authorise the action, verify the result. Severalnines' blog calls it "evidence before action".
+
+= Support Assistant GPT
+* The same GPT Severalnines' support engineers use
+* Helps interpret metrics, logs and behaviours
+* Faster root-cause analysis
+There is also the ClusterControl Support Assistant GPT, built from the same tool the Severalnines support team uses internally to resolve tickets faster. It helps DBAs and DevOps engineers interpret metrics, logs and system behaviour. Together with MCP, it makes the AI story concrete, and practical, not hype. There was even an Indonesian-language webinar demoing ClusterControl MCP, which shows how important that market is.
+
+= Fleet management positioning
+* "Standardize database operations. Keep control of your infrastructure."
+* Consistent operations, recovery you can verify, controlled change
+* Safe change at fleet scale: canaries, maintenance waves, recovery gates
+The newest positioning is database fleet management: standardise database operations, keep control of your infrastructure. Three promises: consistent operations across engines and environments, recovery you can verify, and controlled change with reviewable workflows. Sebastian Insausti's November twenty twenty-six blog describes safe change at fleet scale: canaries, meaning trying a change on a few clusters first, maintenance waves, and recovery gates. This is the language of large enterprises and service providers, the customers your partners will bring.
+
+@q Which analytics database was added in ClusterControl 2.5.0?
++ ClickHouse
+- Snowflake
+- BigQuery
+- Oracle Exadata
+! ClickHouse can run standalone or as the OLAP tier next to MySQL and PostgreSQL.
+
+@q What does the ClusterControl MCP server let you do?
++ Use an AI assistant to inspect health, trace incidents, find runaway queries and schedule backups, with dry runs and approvals
+- Replace the database engine with an AI model
+- Send customer data to train public AI models
+- Write SQL automatically without any controls
+! Admins control allowed tools and approvals; actions are audited and secrets redacted.
+
+@q When was ClusterControl 2.5.1 released?
++ December 2026
+- January 2020
+- August 2024
+- It is not released yet
+! Announced on 11 December 2026.
+
+@q What is the MCP workflow Severalnines describes?
++ Inspect the fleet, review the evidence, authorise the action, verify the result
+- Guess, act, apologise
+- Deploy, delete, redeploy
+- Ask, ignore, escalate
+! "Evidence before action" is the governing principle.
+
+@q Which feature of 2.5.0 supports service providers' pay-as-you-go offers?
++ Usage metering with sealed billing reports
+- Dark mode
+- Cluster-wide configuration changes
+- Alarm History
+! Hourly snapshots and verifiable billing reports, exportable to JSON or CSV.
+
+@q What is a "canary" in safe database change at fleet scale?
++ Applying a change to a few clusters first before rolling it out widely
+- A yellow dashboard theme
+- A backup stored off-site
+- A failover tie-breaker
+! Canaries, maintenance waves and recovery gates reduce the risk of fleet-wide changes.
