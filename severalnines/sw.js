@@ -21,6 +21,7 @@ const SHELL = [
   "./fonts/atkinson-700.woff2",
   "./content.json",
   "./media.json",
+  "./conferences.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
 ];
@@ -53,7 +54,7 @@ self.addEventListener("fetch", (event) => {
   // The page itself and the content lists: network first (always the latest version when online),
   // cache only as an offline fallback. Everything else: stale-while-revalidate.
   const path = new URL(request.url).pathname;
-  if (request.mode === "navigate" || /\/(index\.html)?$/.test(path) || /\/(content|gym)\.json$/.test(path)) {
+  if (request.mode === "navigate" || /\/(index\.html)?$/.test(path) || /\/(content|gym|conferences)\.json$/.test(path)) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
         try {
