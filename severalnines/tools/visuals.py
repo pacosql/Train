@@ -3,7 +3,7 @@ Keys are "<lessonId>:<slideIndex>". Types are rendered by viz.js: ha, hub, plane
 stats, bars, vs, map, timeline, quote, people, funnel. A slide may also take a list of specs (stacked)."""
 import json, pathlib
 
-CODE = 2    # bump when viz.js changes (and set window.S9_VIZ_CODE in viz.js to the same number)
+CODE = 3    # bump when viz.js changes (and set window.S9_VIZ_CODE in viz.js to the same number)
 LOGOS = 1   # bump when logos.js changes (tools/logos.py writes window.S9_LOGOS_CODE)
 V = {}
 def add(lid, *specs):
@@ -133,6 +133,82 @@ add("ha-2",
     {"t": "ha", "mode": "galera", "db": "galera", "app": "Majority: 2 of 3"},
     {"t": "ha", "mode": "lb", "db": "postgres", "lb": "VIP + proxy"},
     {"t": "ha", "mode": "dr", "db": "mysql", "a": "Site A", "b": "Site B", "as": "active", "bs": "passive / standby", "note": "Active-active needs Galera; distance limits synchronous replication"},
+)
+
+add("dbaas-3",
+    {"t": "flow", "steps": [{"k": "aws", "l": "Public cloud"}, {"i": "🏠", "l": "On-prem, colo or local cloud"}], "cap": "37signals left AWS and published the savings"},
+    {"t": "grid", "cols": 3, "items": [{"i": "💶", "l": "Cost", "s": "at steady state"}, {"i": "🎛️", "l": "Control", "s": "and performance", "c": "#19c3a6"}, {"i": "⚖️", "l": "Regulation", "s": "and sovereignty", "c": "#a87bff"}]},
+    {"t": "vs", "a": {"t": "Leave RDS, no automation", "k": "rds", "items": ["Lose failover & backups", "Hire many more DBAs"]}, "b": {"t": "Leave RDS with ClusterControl", "k": "cc", "items": ["Cloud-style operations on-prem", "Same small team"]}},
+    {"t": "stack", "layers": [{"l": "Egress", "s": "per GB out", "i": "📤"}, {"l": "IOPS", "s": "per operation", "i": "⚡"}, {"l": "Storage", "s": "per GB", "i": "💽"}, {"l": "Instance", "s": "per hour · 2 vCPU 8 GB ≈ $0.30", "i": "🖥️"}]},
+    {"t": "bars", "title": "Total cost of ownership", "items": [{"l": "People", "v": 50, "t": "biggest", "c": "#ff7a59"}, {"l": "Infrastructure", "v": 25}, {"l": "Licenses", "v": 15, "c": "#a87bff"}, {"l": "Downtime risk", "v": 10, "t": "hidden", "c": "#ff5a5a"}], "cap": "Automation shrinks the people bar"},
+)
+add("sovereignty-2",
+    {"t": "stats", "items": [{"n": "NIS2", "l": "essential & important entities · Oct 2024"}, {"n": "🔗", "l": "your suppliers are your risk", "c": "#ffb020"}]},
+    {"t": "grid", "cols": 2, "items": [{"i": "🏦", "l": "Banks"}, {"i": "🛡️", "l": "Insurers"}, {"i": "💳", "l": "Payment firms"}, {"i": "📈", "l": "Investment firms"}], "cap": "DORA · 17 Jan 2025 · concentration risk & exit plans"},
+    {"t": "timeline", "items": [{"y": "Sep 2025", "l": "EU Data Act applies"}, {"y": "now", "l": "Providers must help you switch"}, {"y": "12 Jan 2027", "l": "Switching charges banned", "i": "🚫"}]},
+    {"t": "timeline", "items": [{"y": "2025→", "l": "AI Act phased in, risk-based"}, {"y": "Jun 2026", "l": "Cloud and AI Development Act proposed"}, {"y": "next", "l": "Sovereignty scored in public tenders"}]},
+    {"t": "bars", "title": "European sovereign cloud IaaS spend (Gartner)", "items": [{"l": "2025", "v": 6.9, "t": "$6.9B", "c": "#5d7a99"}, {"l": "2026", "v": 12.6, "t": "$12.6B (+83%)", "c": "#3ddc97"}]},
+)
+add("cc-3",
+    {"t": "flow", "steps": [{"i": "🖥️", "l": "Web UI / s9s CLI"}, {"i": "🔌", "l": "API"}, {"k": "cc", "l": "CMON controller"}, {"i": "🔑", "l": "SSH, agentless"}, {"k": "mysql", "l": "DB hosts"}]},
+    {"t": "logos", "groups": [{"t": "Observe", "items": ["prometheus", "grafana"]}], "cap": "Query monitor: top & slow queries · Advisors: scripted checks you can write"},
+    {"t": "logos", "groups": [{"t": "Notify", "items": [{"i": "💬", "l": "Slack"}, {"i": "📟", "l": "PagerDuty"}, {"i": "📧", "l": "Email"}, {"i": "🪝", "l": "Webhooks"}]}, {"t": "Automate & store", "items": ["terraform", "ansible", "aws"]}]},
+    {"t": "grid", "cols": 3, "fast": 1, "items": [{"i": "👤", "l": "DB users"}, {"i": "🔐", "l": "TLS"}, {"i": "🗝️", "l": "Key management"}, {"i": "📜", "l": "Audit logs"}, {"i": "🧑‍🤝‍🧑", "l": "RBAC, LDAP, SSO"}, {"i": "🛂", "l": "pbrun"}]},
+    {"t": "hub", "center": "kubernetes", "label": "K8s Ops Panel", "items": [{"k": "mysql", "l": "MOCO"}, {"k": "postgres", "l": "CloudNativePG"}, {"k": "mongodb", "l": "MongoDB op."}, {"k": "elasticsearch", "l": "ECK"}, {"k": "github", "l": "GitOps"}, {"k": "cc", "l": "CC via Helm"}]},
+)
+add("ccx-3",
+    {"t": "grid", "cols": 3, "items": [{"k": "openstack", "l": "Runs its own cloud", "s": "OpenStack, CloudStack, VMware, K8s"}, {"i": "🏛️", "l": "Needs sovereignty", "s": "enterprise & public sector"}, {"i": "🕳️", "l": "No mature DBaaS", "s": "the gap CCX fills", "c": "#ffb020"}]},
+    {"t": "flow", "steps": [{"k": "elastx", "l": "Elastx", "s": "Sweden"}, {"k": "ccx", "l": "CCX for CSPs", "s": "GA May 2024"}, {"i": "🔒", "l": "Fully sovereign", "s": "control plane in Elastx"}]},
+    {"t": "flow", "v": 1, "steps": [{"i": "🗂️", "l": "Service model, customers, DB catalogue"}, {"i": "🔀", "l": "White-label DBaaS or hybrid automation?"}, {"i": "🏗️", "l": "Infra & control-plane requirements"}, {"i": "🧪", "l": "Scope POC + commercial next steps"}]},
+    {"t": "flow", "steps": [{"i": "🏢", "l": "End customer", "s": "pays provider"}, {"i": "☁️", "l": "Provider", "s": "margin over infra"}, {"k": "s9", "l": "Severalnines", "s": "platform fee ~ usage"}]},
+    {"t": "grid", "cols": 1, "items": [{"i": "🛠️", "l": "\"We'll build it with Ansible\"", "s": "→ cost of maintaining every engine, forever"}, {"k": "aws", "l": "\"Customers want RDS\"", "s": "→ sovereignty, portability, local service"}, {"i": "🫥", "l": "\"What if you disappear?\"", "s": "→ standard open-source DBs keep running"}]},
+)
+add("customers-2",
+    {"t": "map", "items": [{"f": "🇳🇬", "l": "CoralPay", "s": "99.99% on Galera"}, {"f": "🇫🇮", "l": "Paytrail"}, {"f": "🇹🇷", "l": "iyzico"}, {"f": "🇸🇪", "l": "Westpay"}, {"f": "🇮🇩", "l": "Veritrans"}, {"f": "💳", "l": "APAC gateway", "s": "PCI DSS"}]},
+    {"t": "map", "items": [{"f": "🇮🇩", "l": "BSrE"}, {"f": "🇮🇹", "l": "EtnaID, SielteID", "s": "SPID identity"}, {"f": "🇸🇪", "l": "Freja eID"}, {"f": "🇫🇷", "l": "CNRS"}, {"f": "🔭", "l": "Gravitational Observatory"}]},
+    {"t": "map", "items": [{"f": "🇲🇾", "l": "Telekom Malaysia"}, {"f": "🇳🇨", "l": "CAN'L"}, {"f": "🛰️", "l": "Speedcast"}, {"f": "🇹🇷", "l": "Bulutistan", "s": "50% of Turkish cloud"}, {"f": "🇦🇺", "l": "VentraIP"}]},
+    {"t": "stats", "items": [{"n": "200M", "l": "Eurovision viewers (EBU)"}, {"n": "⚽", "l": "Wyscout football data", "c": "#19c3a6"}, {"n": "🎰", "l": "SportPesa, Latvijas Loto", "c": "#ffb020"}]},
+    {"t": "stats", "items": [{"n": "1,500", "l": "databases · Black Hills utility"}, {"n": "14,000", "l": "students on Moodle · Antwerp", "c": "#19c3a6"}]},
+)
+add("market-2",
+    {"t": "vs", "a": {"t": "Hyperscaler DBaaS", "k": "aws", "items": ["Their infrastructure", "Proprietary engines", "One cloud"]}, "b": {"t": "Severalnines", "k": "s9", "items": ["Your choice of infrastructure", "Standard open source", "Same model everywhere"]}},
+    {"t": "vs", "a": {"t": "Aiven", "k": "aiven", "items": ["They run it", "You depend on them", "Competitor to providers"]}, "b": {"t": "CCX", "k": "ccx", "items": ["You or your local provider run it", "Providers become peers"]}},
+    {"t": "bars", "title": "Engines covered", "items": [{"l": "Oracle EM for MySQL", "k": "oracle", "v": 1, "t": "1 · ~€5,350/server", "c": "#F80000"}, {"l": "MongoDB Ops Manager", "k": "mongodb", "v": 1, "t": "1", "c": "#47A248"}, {"l": "ClusterControl", "k": "cc", "v": 11, "t": "11 technologies"}]},
+    {"t": "stack", "layers": [{"l": "ClusterControl ops layer", "s": "visibility, backups, governance, audit", "k": "cc"}, {"l": "Kubernetes operators", "s": "deployment primitives", "k": "kubernetes"}]},
+    {"t": "flow", "steps": [{"i": "🧾", "l": "DIY true cost", "s": "time, knowledge, incidents"}, {"i": "🆓", "l": "Free tier + 30-day trial"}, {"i": "📥", "l": "Import clusters", "s": "start in an afternoon"}]},
+)
+add("partners-2",
+    {"t": "stats", "items": [{"n": "🇸🇪 Elastx", "l": "regulated customers · ISO-certified"}, {"n": "May 2024", "l": "CCX launch partner", "c": "#19c3a6"}]},
+    {"t": "stack", "layers": [{"l": "GooshCloud", "s": "the service (NL + PT)", "k": "gooshcloud"}, {"l": "ClusterControl", "s": "databases (replaced Ansible)", "k": "cc"}, {"l": "FishOS by Sardina", "s": "the cloud", "k": "openstack"}]},
+    {"t": "hub", "center": "s9", "label": "Indonesia", "items": [{"l": "DJM", "i": "🤝"}, {"l": "Telematic"}, {"l": "Lintas Media"}, {"l": "Nagitec"}, {"l": "BSrE"}, {"l": "Veritrans"}, {"l": "DTS summit"}, {"l": "Local engineers"}]},
+    {"t": "logos", "items": [{"k": "mirantis", "s": "K8s + OpenStack"}, {"k": "nutanix", "s": "VMware alternative"}, {"k": "zadara", "s": "edge, pay-as-you-go"}]},
+    {"t": "flow", "steps": [{"k": "vmware", "l": "VMware", "s": "Broadcom licensing"}, {"i": "🔀", "l": "OpenStack, Nutanix, Proxmox, K8s"}, {"k": "cc", "l": "DB conversation", "s": "every migration"}]},
+)
+add("program-3",
+    {"t": "grid", "cols": 3, "items": [{"k": "ccx", "l": "Provider track", "s": "CCX & CC for providers"}, {"i": "🧑‍🔧", "l": "Solutions track", "s": "integrators, MSPs, resellers", "c": "#ffb020"}, {"i": "🔗", "l": "Alliance track", "s": "infra & DB vendors", "c": "#a87bff"}]},
+    {"t": "flow", "steps": [{"i": "📐", "l": "Platform fee"}, {"i": "📊", "l": "+ usage share", "s": "metering in CC 2.5"}, {"i": "🚀", "l": "Joint launch", "s": "PR, webinar, case study"}]},
+    {"t": "stack", "layers": [{"l": "Services", "s": "stay 100% with the partner", "i": "🧰"}, {"l": "Deal-reg bonus", "i": "🛡️"}, {"l": "Resale discount by tier", "s": "certification required", "i": "🏷️"}]},
+    {"t": "vs", "a": {"t": "Partner-sourced", "i": "🎣", "items": ["Partner found the deal"]}, "b": {"t": "Partner-influenced", "i": "🤝", "items": ["Partner helped close it"]}, "mid": "≠", "cap": "Reps are never penalised for partner deals"},
+    {"t": "flow", "steps": [{"k": "hubspot", "l": "HubSpot", "s": "records, deal-reg, pipeline"}, {"i": "🚪", "l": "Simple portal", "s": "assets, training, form"}, {"i": "📦", "l": "PRM later", "s": "if volume grows"}]},
+)
+add("program-4",
+    {"t": "grid", "cols": 3, "items": [{"i": "☁️", "l": "Providers", "s": "regional clouds & telcos"}, {"i": "🧑‍🔧", "l": "Integrators", "s": "VMware & Oracle exit specialists", "c": "#ffb020"}, {"k": "openstack", "l": "Alliances", "s": "OpenStack, K8s, HCI"}]},
+    {"t": "funnel", "steps": [{"l": "Customer overlap"}, {"l": "Technical capacity", "s": "how many DB engineers?"}, {"l": "Commitment", "s": "sponsor, plan, first deal"}]},
+    {"t": "grid", "cols": 1, "items": [{"k": "ccx", "l": "Providers: \"your own sovereign DBaaS in weeks\""}, {"i": "🔁", "l": "Integrators: \"projects into recurring revenue\"", "c": "#ffb020"}, {"i": "🧩", "l": "Alliances: \"complete your platform with day-2 ops\"", "c": "#a87bff"}]},
+    {"t": "logos", "groups": [{"t": "Industry", "items": [{"i": "💳", "l": "Money20/20"}, {"i": "📡", "l": "MWC Doha"}, {"i": "🇮🇩", "l": "DTS Indonesia"}]}, {"t": "Open source", "items": [{"i": "🐧", "l": "FOSDEM"}, {"k": "percona", "l": "Percona Live"}, {"k": "postgres", "l": "PGConf"}, {"k": "kubernetes", "l": "KubeCon"}]}]},
+    {"t": "map", "items": [{"f": "🇪🇸", "l": "Spain", "s": "Viafirma"}, {"f": "🇲🇽", "l": "Mexico"}, {"f": "🇨🇴", "l": "Colombia"}, {"f": "🇨🇱", "l": "Chile"}, {"f": "🇦🇷", "l": "Argentina"}, {"f": "🇧🇷", "l": "Brazil", "s": "Targetware"}]},
+)
+add("role-2",
+    {"t": "flow", "steps": [{"i": "👂", "l": "Days 1–30", "s": "listen & diagnose"}, {"i": "📐", "l": "31–60", "s": "design & align"}, {"i": "🚀", "l": "61–90", "s": "launch & first wins", "c": "#3ddc97"}]},
+    {"t": "stack", "layers": [{"l": "Joint plans, top 3–5 partners", "i": "🤝"}, {"l": "Program v1: tracks, tiers, economics", "i": "📐"}, {"l": "Rules of engagement + deal-reg", "i": "⚖️"}]},
+    {"t": "stats", "items": [{"n": "v1", "l": "program launched"}, {"n": "Top 20", "l": "targets recruited from", "c": "#19c3a6"}, {"n": "3 KPIs", "l": "reported", "c": "#ffb020"}]},
+    {"t": "grid", "cols": 1, "items": [{"i": "📒", "l": "Who transacted last year, and why?"}, {"i": "🥊", "l": "Where did we lose, and could a partner have helped?"}, {"i": "🧾", "l": "Price list, discount authority, contract?"}]},
+    {"t": "grid", "cols": 3, "items": [{"i": "🔌", "l": "Wake a dormant partner"}, {"i": "🇪🇸", "l": "Spanish webinar"}, {"i": "📰", "l": "Joint press release"}]},
+)
+add("role-4",
+    {"t": "people", "items": [{"img": T("simona-lazea"), "l": "Simona Lazea", "s": "pipeline, not logos"}]},
+    {"t": "grid", "cols": 2, "items": [{"k": "aws", "l": "Partners from the inside", "s": "AWS GSI/ISV + your consultancy"}, {"k": "ccx", "l": "Recurring revenue engine", "s": "sourced · influenced · 90 days"}, {"i": "🇪🇸", "l": "Iberia + LatAm", "s": "no published partner yet", "c": "#ffb020"}, {"k": "opensearch", "l": "Observability", "s": "→ DBscout"}]},
+    {"t": "grid", "cols": 2, "fast": 1, "items": [{"i": "📊", "l": "Partner share of pipeline?"}, {"i": "🌍", "l": "Priority regions?"}, {"i": "🧩", "l": "Who owns what?"}, {"i": "💸", "l": "Rep comp & conflict?"}, {"i": "🏆", "l": "Provider or consultancy?"}, {"k": "dbscout", "l": "DBscout via partners?"}, {"i": "🎯", "l": "A great first 90 days?"}]},
 )
 
 out = pathlib.Path(__file__).resolve().parent.parent / "visuals.json"

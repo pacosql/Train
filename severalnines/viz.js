@@ -2,7 +2,7 @@
 // visuals.json maps "<lessonId>:<slideIndex>" to a spec {t: type, ...}; this file turns a spec into HTML/SVG.
 // The page re-fetches visuals.json (and this file, when its "code" number changes) while you listen,
 // so new visuals appear without reloading. Brand icons come from logos.js (window.S9_LOGOS).
-window.S9_VIZ_CODE = 2;
+window.S9_VIZ_CODE = 3;
 (function () {
   const LG = () => window.S9_LOGOS || {};
   const e = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -179,7 +179,7 @@ window.S9_VIZ_CODE = 2;
   window.S9_VIZ = function (spec) {
     if (!spec) return "";
     const list = Array.isArray(spec) ? spec : [spec];
-    try { return list.map((s) => (R[s.t] ? `<div class="vz vz-${s.t}">${s.title && !["bars"].includes(s.t) ? `<div class="vz-h">${e(s.title)}</div>` : ""}${R[s.t](s)}${s.cap ? `<div class="vz-cap">${e(s.cap)}</div>` : ""}</div>` : "")).join(""); }
+    try { return list.map((s) => (R[s.t] ? `<div class="vz vzt-${s.t}">${s.title && !["bars"].includes(s.t) ? `<div class="vz-h">${e(s.title)}</div>` : ""}${R[s.t](s)}${s.cap ? `<div class="vz-cap">${e(s.cap)}</div>` : ""}</div>` : "")).join(""); }
     catch (err) { console.warn("viz", err); return ""; }
   };
   window.S9_VIZ_CSS = `
