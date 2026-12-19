@@ -328,6 +328,7 @@ function route() {
   else if (view.name === "team") app.innerHTML = teamView();
   else if (view.name === "watch") app.innerHTML = watchView();
   else if (view.name === "links") app.innerHTML = linksView();
+  else if (view.name === "conf") { if (!CONF) { app.innerHTML = `<p class="muted">Loading…</p>`; loadConf(); return; } app.innerHTML = confView(); }
   bind();
 }
 function bind() {
@@ -358,6 +359,9 @@ function home() {
     <button class="btn" data-go='${G({ name: "team" })}'>👥 Team</button>
     <button class="btn" data-go='${G({ name: "watch" })}'>📺 Videos</button>
     <button class="btn" data-go='${G({ name: "links" })}'>🔗 Links</button>
+  </div>
+  <div class="row" style="margin-bottom:10px">
+    <button class="btn" data-go='${G({ name: "conf" })}'>🎤 Conferences & speaker deadlines</button>
   </div>
   <div class="row" style="margin-bottom:10px">
     ${GYM.length ? `<button class="btn o" data-go='${G({ name: "gym" })}' style="background:#2fbf71">🏋️ Gym: audio only (${(GYM.reduce((t, x) => t + x.dur, 0) / 3600).toFixed(1)} h)</button>
@@ -464,6 +468,80 @@ function linksView() {
   <header><h1>🔗 Read on the web</h1></header>
   ${MEDIA.links.map((g) => `<h3>${esc(g.group)}</h3><div class="card">${g.items.map((x) => `<div style="padding:7px 0;border-bottom:1px solid var(--line)"><a href="${esc(x.u)}" target="_blank" rel="noopener" style="color:var(--ink)">${esc(x.t)} <span style="color:var(--o)">↗</span></a></div>`).join("")}</div>`).join("")}`;
 }
+
+// ---------- Conferences: where to speak, sorted by call-for-speakers deadline ----------
+let CONF = null, confTag = "All";
+async function loadConf() {
+  try { CONF = await (await fetch("conferences.json", { cache: "no-cache" })).json(); } catch { CONF = []; }
+  if (view.name === "conf") route();
+}
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function confDates(c) {
+  if (c.tba) return `${MON[+c.start.slice(5, 7) - 1]} ${c.start.slice(0, 4)}, dates TBA`;
+  const [y1, m1, d1] = c.start.split("-").map(Number), [y2, m2, d2] = c.end.split("-").map(Number);
+  if (c.start === c.end) return `${d1} ${MON[m1 - 1]} ${y1}`;
+  if (m1 === m2 && y1 === y2) return `${d1}–${d2} ${MON[m1 - 1]} ${y1}`;
+  return `${d1} ${MON[m1 - 1]} – ${d2} ${MON[m2 - 1]} ${y2}`;
+}
+function confIcs(c) {
+  const d = new Date(c.close), z = (x) => x.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Severalnines Prep//EN", "BEGIN:VEVENT", `UID:${c.n.replace(/\W/g, "")}-cfp@s9prep`,
+    `DTSTAMP:${z(new Date())}`, `DTSTART:${z(new Date(d - 3600000))}`, `DTEND:${z(d)}`, `SUMMARY:CFP closes: ${c.n}`,
+    `DESCRIPTION:${c.cfpUrl}`, "BEGIN:VALARM", "TRIGGER:-P3D", "ACTION:DISPLAY", "DESCRIPTION:CFP closes in 3 days", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  return "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
+}
+function confCard(c, now) {
+  const stars = "★".repeat(4 - c.prio) + `<span style="opacity:.25">${"★".repeat(c.prio - 1)}</span>`;
+  let dl = "";
+  if (c.st === "open") {
+    const days = Math.ceil((new Date(c.close) - now) / 86400000);
+    const col = days <= 7 ? "var(--bad)" : days <= 21 ? "#f5a524" : "var(--ok)";
+    const when = new Date(c.close).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    dl = `<div style="margin:8px 0 4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span style="background:${col};color:#0e1a2b;font-weight:800;border-radius:999px;padding:3px 10px;font-size:13px">${days <= 0 ? "closes today" : days === 1 ? "1 day left" : days + " days left"}</span>
+      <b>CFP closes ${esc(when)}</b> <span class="muted small">(your time)</span></div>`;
+  } else {
+    const lbl = { soon: "⏳ Call not open yet", invite: "✉️ Invite-only", closed: "🔒 Call closed: attend and network" }[c.st];
+    dl = `<div style="margin:8px 0 4px"><b>${lbl}</b></div>`;
+  }
+  return `<div class="card">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+      <div style="font-weight:800;font-size:17px">${esc(c.n)}</div><div style="color:var(--o);white-space:nowrap" title="Priority for Severalnines">${stars}</div></div>
+    <div class="muted small">${esc(confDates(c))} · ${esc(c.where)}</div>
+    <div style="margin-top:6px">${c.tags.map((t) => `<span class="tag" style="background:var(--card2);border-radius:6px;padding:2px 6px;margin:0 4px 4px 0;letter-spacing:0">${esc(t)}</span>`).join("")}</div>
+    ${dl}
+    <div class="small muted">${esc(c.cfpNote)}</div>
+    <div class="small" style="margin-top:8px">${gl(c.why)}</div>
+    <div style="margin-top:10px;display:flex;gap:14px;flex-wrap:wrap" class="small">
+      ${c.st === "open" ? `<a href="${esc(c.cfpUrl)}" target="_blank" rel="noopener" style="color:var(--o);font-weight:800">Submit a talk ↗</a>
+      <a href="${confIcs(c)}" download="cfp-${esc(c.n.replace(/\W+/g, "-").toLowerCase())}.ics" style="color:var(--o)">📅 Add deadline to calendar</a>` : c.cfpUrl !== c.url ? `<a href="${esc(c.cfpUrl)}" target="_blank" rel="noopener" style="color:var(--o)">Speaker page ↗</a>` : ""}
+      <a href="${esc(c.url)}" target="_blank" rel="noopener" style="color:var(--o)">Event site ↗</a></div>
+  </div>`;
+}
+function confView() {
+  const now = new Date();
+  const all = CONF.map((c) => ({ ...c, st: c.status === "open" && new Date(c.close) < now ? "closed" : c.status }))
+    .filter((c) => c.st !== "closed" || new Date(c.end + "T23:59:59") >= now);
+  const tags = ["All", "MySQL", "PostgreSQL", "SQL Server", "Microsoft", "OpenSearch", "Valkey", "Cloud", "Must-go"];
+  const pick = all.filter((c) => confTag === "All" || (confTag === "Must-go" ? c.prio === 1 : c.tags.includes(confTag)));
+  const open = pick.filter((c) => c.st === "open").sort((a, b) => new Date(a.close) - new Date(b.close));
+  const later = pick.filter((c) => c.st === "soon" || c.st === "invite").sort((a, b) => a.start.localeCompare(b.start));
+  const closed = pick.filter((c) => c.st === "closed").sort((a, b) => a.start.localeCompare(b.start));
+  const urgent = open.filter((c) => new Date(c.close) - now < 21 * 86400000).length;
+  return `<button class="back" data-go='${G({ name: "home" })}'>‹ Home</button>
+  <header><h1>🎤 Conferences</h1></header>
+  <p class="muted small">Where Severalnines (and you, as a Microsoft MVP) should speak in 2027. Sorted by call-for-speakers deadline. ★★★ = must-go for partner development. Deadlines checked on 19 Dec 2026; confirm on the event page before submitting.</p>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">${tags.map((t) => `<button class="pill ${t === confTag ? "o" : ""}" data-ctag="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+  ${urgent ? `<div class="card" style="border:2px solid var(--bad)"><b>${urgent} call${urgent > 1 ? "s" : ""} close in the next 3 weeks.</b> <span class="muted small">Start with the red and orange ones below.</span></div>` : ""}
+  <h3>✅ Call for speakers open (${open.length})</h3>${open.map((c) => confCard(c, now)).join("") || `<p class="muted small">None for this filter.</p>`}
+  <h3>⏳ Opens later or invite-only (${later.length})</h3>${later.map((c) => confCard(c, now)).join("") || `<p class="muted small">None for this filter.</p>`}
+  <h3>🔒 Call closed, still worth attending (${closed.length})</h3>${closed.map((c) => confCard(c, now)).join("") || `<p class="muted small">None for this filter.</p>`}`;
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest && e.target.closest("[data-ctag]");
+  if (!t) return;
+  confTag = t.dataset.ctag; route();
+});
 
 function areaView(id) {
   const a = AREAS.find((x) => x.id === id), s = areaStats(a);
