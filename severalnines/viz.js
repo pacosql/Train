@@ -2,7 +2,7 @@
 // visuals.json maps "<lessonId>:<slideIndex>" to a spec {t: type, ...}; this file turns a spec into HTML/SVG.
 // The page re-fetches visuals.json (and this file, when its "code" number changes) while you listen,
 // so new visuals appear without reloading. Brand icons come from logos.js (window.S9_LOGOS).
-window.S9_VIZ_CODE = 3;
+window.S9_VIZ_CODE = 4;
 (function () {
   const LG = () => window.S9_LOGOS || {};
   const e = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -243,9 +243,9 @@ window.S9_VIZ_CODE = 3;
   .vz-bars { display:flex; flex-direction:column; gap:2.4cqmin; justify-content:center; height:100%; }
   .vz-bar { display:grid; grid-template-columns:34cqmin 1fr; align-items:center; gap:2cqmin; }
   .vz-bl { display:flex; align-items:center; gap:1.4cqmin; font-size:4.3cqmin; color:#e6eef7; font-weight:700; } .vz-bl .vz-ic, .vz-bl .vz-badge { font-size:6cqmin; }
-  .vz-bt { position:relative; height:7cqmin; background:#141e2b; border-radius:1.4cqmin; overflow:hidden; }
+  .vz-bt { position:relative; height:9cqmin; background:#141e2b; border-radius:1.4cqmin; overflow:hidden; }
   .vz-bf { --c:var(--o); position:absolute; inset:0 auto 0 0; background:linear-gradient(90deg, color-mix(in srgb, var(--c) 60%, transparent), var(--c)); border-radius:1.4cqmin; transform-origin:left; animation:vzGrow 1s cubic-bezier(.2,.8,.2,1) both; }
-  .vz-bt em { position:absolute; right:1.6cqmin; top:50%; transform:translateY(-50%); font-style:normal; font-weight:800; font-size:4.2cqmin; color:#fff; opacity:0; animation:vzPop .4s both; }
+  .vz-bt em { position:absolute; right:1.6cqmin; top:0; bottom:0; display:flex; align-items:center; text-shadow:0 1px 3px #000; font-style:normal; font-weight:800; font-size:4.2cqmin; color:#fff; opacity:0; animation:vzPop .4s both; }
   @keyframes vzGrow { from { transform:scaleX(0); } }
   .vz-vs { display:grid; grid-template-columns:1fr auto 1fr; gap:2cqmin; align-items:stretch; height:100%; align-content:center; }
   .vz-col { --c:#00a3e0; display:flex; flex-direction:column; gap:1.6cqmin; padding:2.6cqmin; border-radius:2.6cqmin; background:color-mix(in srgb, var(--c) 10%, #111a26); border-top:1cqmin solid var(--c); }

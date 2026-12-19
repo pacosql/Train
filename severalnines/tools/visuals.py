@@ -3,7 +3,7 @@ Keys are "<lessonId>:<slideIndex>". Types are rendered by viz.js: ha, hub, plane
 stats, bars, vs, map, timeline, quote, people, funnel. A slide may also take a list of specs (stacked)."""
 import json, pathlib
 
-CODE = 3    # bump when viz.js changes (and set window.S9_VIZ_CODE in viz.js to the same number)
+CODE = 4    # bump when viz.js changes (and set window.S9_VIZ_CODE in viz.js to the same number)
 LOGOS = 1   # bump when logos.js changes (tools/logos.py writes window.S9_LOGOS_CODE)
 V = {}
 def add(lid, *specs):
@@ -85,6 +85,94 @@ add("role-1",
     {"t": "stats", "items": [{"n": "ARR", "l": "new, from partners you recruit"}, {"n": "#", "l": "partners signed and activated", "c": "#19c3a6"}, {"n": "⏱", "l": "time to first deal", "c": "#ffb020"}]},
     {"t": "grid", "cols": 2, "items": [{"i": "🏗️", "l": "Built a partner program"}, {"i": "💰", "l": "Partner-sourced revenue"}, {"i": "🗄️", "l": "Talks open-source databases"}, {"k": "hubspot", "l": "HubSpot, remote"}]},
     {"t": "flow", "steps": [{"i": "🙋", "l": "No partner owner", "s": "until now"}, {"i": "📋", "l": "~33 partners", "s": "quality unknown"}, {"k": "ccx", "l": "Provider products", "s": "CCX, metering, MCP"}]},
+)
+
+# ---------------- Ring 1, first half ----------------
+add("company-1",
+    {"t": "timeline", "items": [{"y": "Today", "l": "Ring 1 · essentials of everything"}, {"y": "Next", "l": "Ring 2 · working knowledge"}, {"y": "Then", "l": "Ring 3 · expert"}, {"y": "18 Jan", "l": "Day one at Severalnines", "i": "🚀"}]},
+    {"t": "hub", "center": "s9", "label": "Severalnines", "items": ["mysql", "postgres", "mariadb", "mongodb", {"k": "linux", "l": "On-prem"}, {"k": "aws", "l": "Any cloud"}, {"k": "kubernetes", "l": "Kubernetes"}, {"i": "🔒", "l": "Your control", "k": "s9"}]},
+    {"t": "stack", "layers": [{"l": "DBscout", "s": "AI agents for DB health · preview", "k": "dbscout", "c": "#a87bff"}, {"l": "CCX", "s": "ready-made, white-label DBaaS", "k": "ccx", "c": "#19c3a6"}, {"l": "ClusterControl", "s": "automation you run yourself", "k": "cc"}]},
+    {"t": "people", "items": [{"img": T("vinay-joosery"), "l": "Vinay Joosery", "s": "CEO · ex-MySQL AB"}, {"img": T("johan-andersson"), "l": "Johan Andersson", "s": "CTO · ex-MySQL AB"}], "cap": "Founded 2011"},
+    {"t": "bars", "title": "Downtime per year", "items": [{"l": "99.9%", "v": 526, "t": "8.8 hours", "c": "#ff5a5a"}, {"l": "99.99%", "v": 53, "t": "53 min", "c": "#ffb020"}, {"l": "99.999%", "v": 5.3, "t": "5 min", "c": "#3ddc97"}]},
+    {"t": "stats", "items": [{"n": "🇸🇪", "l": "Kalmar, Sweden"}, {"n": "50+", "l": "people, remote worldwide", "c": "#19c3a6"}, {"n": "ISO", "l": "27001 + SOC 2 Type II", "c": "#a87bff"}]},
+)
+add("company-2",
+    {"t": "people", "items": [{"img": T("vinay-joosery"), "l": "Vinay Joosery", "s": "CEO · MySQL, Sun, Oracle, Pentaho"}]},
+    {"t": "people", "items": [{"img": T("johan-andersson"), "l": "Johan Andersson", "s": "CTO · father of ClusterControl"}]},
+    {"t": "people", "items": [{"img": T("alexander-yu"), "l": "Alexander Yu", "s": "VP Product · your roadmap ally"}]},
+    {"t": "people", "items": [{"img": T("simona-lazea"), "l": "Simona Lazea", "s": "VP Sales · your manager"}]},
+    {"t": "people", "items": [{"img": T("kyle-buzzell"), "l": "Kyle Buzzell", "s": "Director of Marketing"}]},
+    {"t": "map", "items": [{"f": "🛠️", "l": "Ashraf Sharif"}, {"f": "🐘", "l": "Sebastian Insausti"}, {"f": "🇮🇩", "l": "Agus Syafaat"}, {"f": "🇮🇩", "l": "Sucahyo Ardy Prasetiyo"}], "cap": "Webinars, demos, POC support: your enablement team"},
+)
+add("dbbasics-1",
+    {"t": "grid", "cols": 3, "items": [{"i": "🔐", "l": "Store safely"}, {"i": "🔎", "l": "Find fast", "c": "#19c3a6"}, {"i": "👥", "l": "Many writers, no chaos", "c": "#ffb020"}]},
+    {"t": "flow", "steps": [{"i": "👤", "l": "customers", "s": "id, name"}, {"i": "🔑", "l": "key", "s": "customer_id"}, {"i": "🧾", "l": "orders", "s": "id, customer_id, total"}], "cap": "SELECT … FROM orders JOIN customers"},
+    {"t": "grid", "cols": 2, "items": [{"i": "⚛️", "l": "Atomic", "s": "all or nothing"}, {"i": "✅", "l": "Consistent", "s": "rules always hold"}, {"i": "🧍", "l": "Isolated", "s": "no interference"}, {"i": "🪨", "l": "Durable", "s": "committed = kept"}]},
+    {"t": "vs", "a": {"t": "Proprietary", "i": "💰", "items": ["Oracle, SQL Server, Db2", "License fees"]}, "b": {"t": "Open source", "i": "🆓", "items": ["MySQL, MariaDB, PostgreSQL", "Free to use; pay for operations"]}},
+    {"t": "vs", "a": {"t": "Day 1", "i": "🚀", "c": "#00a3e0", "items": ["Deploy"]}, "b": {"t": "Day 2", "i": "🔁", "c": "#ffb020", "items": ["Monitor, back up, patch", "Upgrade, scale, recover", "Where the money & pain are"]}},
+)
+add("dbbasics-2",
+    {"t": "logos", "items": ["mysql", "mariadb", "postgres", "sqlserver"]},
+    {"t": "logos", "items": [{"k": "mongodb", "s": "documents"}, {"k": "redis", "s": "key-value"}, {"k": "valkey", "s": "key-value"}]},
+    {"t": "logos", "items": [{"k": "elasticsearch", "s": "search & logs"}, {"k": "clickhouse", "s": "analytics"}, {"k": "timescale", "s": "time series"}]},
+    {"t": "vs", "a": {"t": "OLTP", "i": "🛒", "items": ["Many small transactions", "Orders, payments"]}, "b": {"t": "OLAP", "i": "📊", "items": ["Few huge queries", "Reports, dashboards"]}},
+    {"t": "hub", "center": "s9", "label": "One platform", "items": ["mysql", "postgres", "mongodb", "redis", "elasticsearch", "clickhouse"], "cap": "3 to 6 engines per company, each with its own tools"},
+)
+add("mysql-1",
+    {"t": "timeline", "items": [{"y": "1995", "l": "MySQL AB, Sweden 🇸🇪"}, {"y": "2008", "l": "Sun buys MySQL · $1B"}, {"y": "2010", "l": "Oracle buys Sun"}]},
+    {"t": "flow", "steps": [{"k": "mysql", "l": "MySQL"}, {"i": "🍴", "l": "Fork, 2009", "s": "Monty Widenius"}, {"k": "mariadb", "l": "MariaDB", "s": "private (K1) 2024"}]},
+    {"t": "timeline", "items": [{"y": "5.7", "l": "End of life Oct 2023", "i": "⛔"}, {"y": "8.0", "l": "End of life Apr 2026", "i": "⛔"}, {"y": "8.4 LTS", "l": "Current long-term line", "i": "✅"}, {"y": "9.x", "l": "Innovation releases", "i": "🧪"}]},
+    {"t": "logos", "items": [{"k": "percona", "l": "Percona Server"}, {"k": "galera", "l": "XtraDB Cluster"}, {"i": "🤝", "l": "Support + partner"}]},
+    {"t": "vs", "a": {"t": "InnoDB", "i": "✅", "c": "#3ddc97", "items": ["Default", "Transactional", "Crash-safe"]}, "b": {"t": "MyISAM", "i": "🦖", "c": "#ff7a59", "items": ["Old", "No transactions"]}},
+)
+add("mysql-2",
+    {"t": "ha", "mode": "replication", "db": "mysql"},
+    {"t": "flow", "steps": [{"i": "🆔", "l": "Every transaction gets an ID"}, {"i": "📍", "l": "Replicas know where they are"}, {"k": "cc", "l": "Easy automatic failover"}]},
+    {"t": "flow", "steps": [{"i": "✍️", "l": "Write"}, {"i": "📨", "l": "1 replica received", "s": "primary waits"}, {"i": "✅", "l": "Commit", "s": "less data loss"}]},
+    {"t": "ha", "mode": "galera", "db": "galera", "app": "Every node writes"},
+    {"t": "vs", "a": {"t": "Group Replication", "k": "mysql", "items": ["Oracle's answer", "Single or multi-primary"]}, "b": {"t": "Galera", "k": "galera", "items": ["Codership", "Multi-primary, synchronous"]}},
+)
+add("postgres-1",
+    {"t": "timeline", "items": [{"y": "1986", "l": "UC Berkeley, Michael Stonebraker"}, {"y": "today", "l": "Community-run, permissive license"}]},
+    {"t": "logos", "groups": [{"t": "Extensions", "items": [{"l": "pgvector", "i": "🧠"}, {"l": "PostGIS", "i": "🗺️"}, "timescale"]}], "cap": "Most-used database in developer surveys"},
+    {"t": "flow", "steps": [{"l": "Snowflake", "i": "❄️", "s": "bought Crunchy Data"}, {"l": "Databricks", "i": "🧱", "s": "bought Neon"}, {"l": "Supabase", "i": "⚡", "s": "Postgres for developers"}], "cap": "2025: everyone wants a Postgres business"},
+    {"t": "vs", "a": {"t": "Built in", "k": "postgres", "items": ["Streaming replication"]}, "b": {"t": "Not built in", "i": "🧩", "items": ["Automatic failover", "→ Patroni, repmgr, ClusterControl"]}},
+    {"t": "timeline", "items": [{"y": "yearly", "l": "New major every autumn, 5 years support"}, {"y": "17", "l": "Incremental backups"}, {"y": "18", "l": "Asynchronous I/O"}]},
+)
+add("engines-1",
+    {"t": "flow", "steps": [{"k": "sqlserver", "l": "SQL Server"}, {"k": "linux", "l": "On Linux", "s": "since 2017"}, {"k": "cc", "l": "ClusterControl & CCX"}]},
+    {"t": "vs", "a": {"t": "Replica set", "k": "mongodb", "items": ["High availability"]}, "b": {"t": "Sharding", "i": "🧩", "items": ["Scale out"]}, "mid": "+", "cap": "License: SSPL since 2018, not OSI open source"},
+    {"t": "flow", "steps": [{"k": "redis", "l": "Redis", "s": "license change 2024"}, {"i": "🍴", "l": "Fork"}, {"k": "valkey", "l": "Valkey", "s": "Linux Foundation · AWS, Google, Oracle"}]},
+    {"t": "logos", "items": [{"k": "elasticsearch", "s": "AGPL option 2024 · CC supports 8.19"}, {"k": "opensearch", "s": "the AWS fork"}]},
+    {"t": "stats", "items": [{"n": "OLAP", "l": "columnar, very fast", "c": "#FFCC01"}, {"n": "Aug 2026", "l": "added in ClusterControl 2.5"}]},
+)
+add("ha-1",
+    {"t": "bars", "title": "Downtime per year", "items": [{"l": "99.9%", "v": 526, "t": "8.8 hours", "c": "#ff5a5a"}, {"l": "99.99%", "v": 53, "t": "53 minutes", "c": "#ffb020"}, {"l": "99.999%", "v": 5.3, "t": "5 minutes", "c": "#3ddc97"}]},
+    {"t": "timeline", "items": [{"y": "last backup", "l": "data is safe up to here", "i": "💾"}, {"y": "RPO", "l": "data you would lose", "i": "⚠️"}, {"y": "crash", "l": "disaster", "i": "💥"}, {"y": "0 RPO", "l": "needs synchronous replication", "i": "🔁"}]},
+    {"t": "bars", "title": "Time to recover (RTO)", "items": [{"l": "Manual failover", "v": 60, "t": "30 min – hours", "c": "#ff5a5a"}, {"l": "Automatic failover", "v": 2, "t": "seconds – 2 min", "c": "#3ddc97"}]},
+    {"t": "vs", "a": {"t": "High availability", "i": "🔁", "items": ["Survive a server failure", "Replicas copy mistakes instantly"]}, "b": {"t": "Backup", "i": "💾", "items": ["Undo mistakes", "Corruption, ransomware"]}, "mid": "≠"},
+    {"t": "ha", "mode": "dr", "db": "postgres"},
+)
+add("dbaas-1",
+    {"t": "flow", "steps": [{"i": "🙋", "l": "Ask for a database"}, {"i": "🔗", "l": "Get an endpoint"}, {"i": "🛠️", "l": "Provider runs it", "s": "patches, backups, failover"}]},
+    {"t": "logos", "groups": [{"t": "AWS", "items": [{"k": "rds", "l": "RDS"}, {"k": "aws", "l": "Aurora"}, {"k": "aws", "l": "DynamoDB"}]}, {"t": "Google", "items": [{"k": "gcp", "l": "Cloud SQL"}, {"k": "gcp", "l": "AlloyDB"}, {"k": "gcp", "l": "Spanner"}]}, {"t": "Azure", "items": [{"k": "azure", "l": "Azure SQL"}, {"k": "azure", "l": "Cosmos DB"}]}]},
+    {"t": "grid", "cols": 3, "items": [{"i": "⚡", "l": "Minutes, not weeks"}, {"i": "🙅", "l": "No DBA for basics"}, {"i": "🧑‍💻", "l": "Developers self-serve"}]},
+    {"t": "grid", "cols": 2, "items": [{"i": "🔒", "l": "Lock-in", "s": "Aurora, egress fees", "c": "#ff7a59"}, {"i": "💸", "l": "Cost at scale", "c": "#ff7a59"}, {"i": "🎛️", "l": "Limited control", "s": "versions, extensions, location", "c": "#ff7a59"}, {"i": "🇺🇸", "l": "CLOUD Act", "s": "US jurisdiction", "c": "#ff5a5a"}]},
+    {"t": "stack", "layers": [{"l": "CCX Cloud", "s": "DBaaS from Severalnines", "k": "s9"}, {"l": "CCX", "s": "full DBaaS you or a local provider run", "k": "ccx"}, {"l": "ClusterControl", "s": "DBaaS-like automation, your infra", "k": "cc"}]},
+)
+add("dbaas-2",
+    {"t": "logos", "items": [{"k": "docker", "s": "containers"}, {"k": "kubernetes", "s": "runs & heals them"}]},
+    {"t": "vs", "a": {"t": "Stateless apps", "i": "🎈", "c": "#3ddc97", "items": ["Kill & restart anytime"]}, "b": {"t": "Databases", "i": "🗄️", "c": "#ff7a59", "items": ["Stable storage", "Careful failover", "→ Operators"]}},
+    {"t": "flow", "steps": [{"k": "github", "l": "Git", "s": "desired state"}, {"i": "🔄", "l": "Argo CD", "s": "syncs"}, {"k": "kubernetes", "l": "Cluster"}], "cap": "Every change is a reviewed pull request"},
+    {"t": "planes", "top": {"l": "Control plane: the brain", "s": "who runs it? that's the sovereignty question"}, "bottom": "Data plane: where the databases actually run"},
+    {"t": "grid", "cols": 2, "items": [{"i": "🧑‍💻", "l": "Self-service"}, {"i": "🤖", "l": "Automation"}, {"i": "📈", "l": "Elasticity"}, {"i": "📏", "l": "Metering"}], "cap": "On OpenStack, CloudStack, VMware or Kubernetes, anywhere"},
+)
+add("sovereignty-1",
+    {"t": "grid", "cols": 3, "items": [{"i": "⚖️", "l": "Data", "s": "whose laws apply"}, {"i": "🧑‍🔧", "l": "Operational", "s": "who runs it, who can access", "c": "#19c3a6"}, {"i": "🔧", "l": "Technical", "s": "can you move or replace it", "c": "#a87bff"}]},
+    {"t": "flow", "steps": [{"i": "🇪🇺", "l": "Data in Europe"}, {"i": "🏢", "l": "US provider"}, {"i": "🇺🇸", "l": "CLOUD Act / FISA 702", "s": "US law reaches it", "c": "#ff5a5a"}]},
+    {"t": "timeline", "items": [{"y": "2018", "l": "GDPR"}, {"y": "2020", "l": "Schrems II kills Privacy Shield", "i": "⚖️"}, {"y": "2023", "l": "Data Privacy Framework"}, {"y": "?", "l": "Could fall again", "i": "⚠️"}]},
+    {"t": "hub", "center": "s9", "label": "Sovereign DBaaS", "items": [{"i": "📍", "l": "Any location", "k": "linux"}, "aws", "gcp", "openstack", "postgres", "mysql"]},
+    {"t": "quote", "q": "European hosting settles where data sits, not who operates it or whether it can move.", "by": "GooshCloud announcement"},
 )
 
 # ---------------- Ring 2 ----------------
