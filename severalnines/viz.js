@@ -2,7 +2,7 @@
 // visuals.json maps "<lessonId>:<slideIndex>" to a spec {t: type, ...}; this file turns a spec into HTML/SVG.
 // The page re-fetches visuals.json (and this file, when its "code" number changes) while you listen,
 // so new visuals appear without reloading. Brand icons come from logos.js (window.S9_LOGOS).
-window.S9_VIZ_CODE = 4;
+window.S9_VIZ_CODE = 5;
 (function () {
   const LG = () => window.S9_LOGOS || {};
   const e = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -123,8 +123,8 @@ window.S9_VIZ_CODE = 4;
   const R = {
     ha, hub, planes,
     logos(s) {
-      const groups = s.groups || [{ items: s.items }];
-      return `<div class="vz-logos">${groups.map((gr, gi) => `${gr.t ? `<div class="vz-gt">${e(gr.t)}</div>` : ""}<div class="vz-lg">${items(gr.items).map((x, i) => `<div class="vz-lc vz-pop" style="${D(i + gi * 3, 0.3, 0.12)}">${x.k ? logo(x.k) : `<span class="vz-emo">${e(x.i || "•")}</span>`}<b>${e(x.l || lname(x.k))}</b>${x.s ? `<i>${e(x.s)}</i>` : ""}</div>`).join("")}</div>`).join("")}</div>`;
+      const groups = s.groups || [{ items: s.items }], n = groups.reduce((a, g) => a + g.items.length, 0);
+      return `<div class="vz-logos ${n > 5 ? "vz-sm" : ""}">${groups.map((gr, gi) => `${gr.t ? `<div class="vz-gt">${e(gr.t)}</div>` : ""}<div class="vz-lg">${items(gr.items).map((x, i) => `<div class="vz-lc vz-pop" style="${D(i + gi * 3, 0.3, 0.12)}">${x.k ? logo(x.k) : `<span class="vz-emo">${e(x.i || "•")}</span>`}<b>${e(x.l || lname(x.k))}</b>${x.s ? `<i>${e(x.s)}</i>` : ""}</div>`).join("")}</div>`).join("")}</div>`;
     },
     grid(s) {
       return `<div class="vz-grid ${s.cols ? "c" + s.cols : ""}">${items(s.items).map((x, i) => `<div class="vz-tile vz-pop" style="${D(i, 0.3, s.fast ? 0.08 : 0.15)};${x.c ? `--c:${x.c}` : ""}">${x.k ? logo(x.k) : `<span class="vz-emo">${e(x.i || "")}</span>`}<b>${e(x.l || lname(x.k))}</b>${x.s ? `<i>${e(x.s)}</i>` : ""}</div>`).join("")}</div>`;
@@ -158,8 +158,8 @@ window.S9_VIZ_CODE = 4;
       return `<div class="vz-vs">${col(s.a, 0)}<div class="vz-vsx">${e(s.mid || "vs")}</div>${col(s.b, 1)}</div>`;
     },
     map(s) {
-      const groups = s.groups || [{ items: s.items }];
-      return `<div class="vz-logos">${groups.map((gr, gi) => `${gr.t ? `<div class="vz-gt">${e(gr.t)}</div>` : ""}<div class="vz-lg">${gr.items.map((x, i) => `<div class="vz-lc vz-pop ${x.gap ? "vz-gap" : ""}" style="${D(i + gi * 2, 0.3, 0.1)}"><span class="vz-flag">${e(x.f)}</span><b>${e(x.l)}</b>${x.s ? `<i>${e(x.s)}</i>` : ""}</div>`).join("")}</div>`).join("")}</div>`;
+      const groups = s.groups || [{ items: s.items }], n = groups.reduce((a, g) => a + g.items.length, 0);
+      return `<div class="vz-logos ${n > 5 ? "vz-sm" : ""}">${groups.map((gr, gi) => `${gr.t ? `<div class="vz-gt">${e(gr.t)}</div>` : ""}<div class="vz-lg">${gr.items.map((x, i) => `<div class="vz-lc vz-pop ${x.gap ? "vz-gap" : ""}" style="${D(i + gi * 2, 0.3, 0.1)}"><span class="vz-flag">${e(x.f)}</span><b>${e(x.l)}</b>${x.s ? `<i>${e(x.s)}</i>` : ""}</div>`).join("")}</div>`).join("")}</div>`;
     },
     timeline(s) {
       return `<div class="vz-tl">${(s.items || []).map((x, i) => `<div class="vz-tli vz-pop" style="${D(i, 0.3, 0.3)}"><span class="vz-ty">${e(x.y)}</span><span class="vz-td"></span><span class="vz-tt">${x.i ? e(x.i) + " " : ""}${e(x.l)}</span></div>`).join("")}</div>`;
@@ -215,6 +215,8 @@ window.S9_VIZ_CODE = 4;
   .vz-lc { display:flex; flex-direction:column; align-items:center; gap:1cqmin; min-width:17cqmin; padding:2.2cqmin 2cqmin; border-radius:2.6cqmin; background:#121b28; border:1px solid #23344a; }
   .vz-lc .vz-ic, .vz-lc .vz-badge, .vz-lc .vz-emo, .vz-flag { font-size:10cqmin; }
   .vz-lc b { font-size:4.2cqmin; color:#e6eef7; text-align:center; } .vz-lc i, .vz-tile i, .vz-step i, .vz-layer i { font-style:normal; color:#94a9bf; font-size:3.5cqmin; text-align:center; }
+  .vz-sm { gap:1.6cqmin; } .vz-sm .vz-lg { gap:1.6cqmin; } .vz-sm .vz-lc { min-width:14cqmin; padding:1.4cqmin 1.4cqmin; }
+  .vz-sm .vz-lc .vz-ic, .vz-sm .vz-lc .vz-badge, .vz-sm .vz-lc .vz-emo, .vz-sm .vz-flag { font-size:7cqmin; } .vz-sm .vz-lc b { font-size:3.6cqmin; } .vz-sm .vz-lc i { font-size:3.1cqmin; }
   .vz-gap { border-style:dashed; border-color:#ffb020; } .vz-gap b { color:#ffcf70; }
   .vz-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:2.4cqmin; align-content:center; height:100%; }
   .vz-grid.c2 { grid-template-columns:repeat(2, 1fr); } .vz-grid.c4 { grid-template-columns:repeat(4, 1fr); } .vz-grid.c1 { grid-template-columns:1fr; }

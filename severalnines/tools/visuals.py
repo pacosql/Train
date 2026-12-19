@@ -3,7 +3,7 @@ Keys are "<lessonId>:<slideIndex>". Types are rendered by viz.js: ha, hub, plane
 stats, bars, vs, map, timeline, quote, people, funnel. A slide may also take a list of specs (stacked)."""
 import json, pathlib
 
-CODE = 4    # bump when viz.js changes (and set window.S9_VIZ_CODE in viz.js to the same number)
+CODE = 5    # bump when viz.js changes (and set window.S9_VIZ_CODE in viz.js to the same number)
 LOGOS = 1   # bump when logos.js changes (tools/logos.py writes window.S9_LOGOS_CODE)
 V = {}
 def add(lid, *specs):
@@ -297,6 +297,102 @@ add("role-4",
     {"t": "people", "items": [{"img": T("simona-lazea"), "l": "Simona Lazea", "s": "pipeline, not logos"}]},
     {"t": "grid", "cols": 2, "items": [{"k": "aws", "l": "Partners from the inside", "s": "AWS GSI/ISV + your consultancy"}, {"k": "ccx", "l": "Recurring revenue engine", "s": "sourced · influenced · 90 days"}, {"i": "🇪🇸", "l": "Iberia + LatAm", "s": "no published partner yet", "c": "#ffb020"}, {"k": "opensearch", "l": "Observability", "s": "→ DBscout"}]},
     {"t": "grid", "cols": 2, "fast": 1, "items": [{"i": "📊", "l": "Partner share of pipeline?"}, {"i": "🌍", "l": "Priority regions?"}, {"i": "🧩", "l": "Who owns what?"}, {"i": "💸", "l": "Rep comp & conflict?"}, {"i": "🏆", "l": "Provider or consultancy?"}, {"k": "dbscout", "l": "DBscout via partners?"}, {"i": "🎯", "l": "A great first 90 days?"}]},
+)
+
+# ---------------- Ring 3 ----------------
+add("company-4",
+    {"t": "stats", "items": [{"n": "50+", "l": "employees"}, {"n": "100s", "l": "customers", "c": "#19c3a6"}, {"n": "~33", "l": "partners listed", "c": "#ffb020"}], "cap": "Every partner deal is visible to the CEO"},
+    {"t": "vs", "a": {"t": "Per node subscription", "k": "cc", "items": ["ClusterControl", "Software you run"]}, "b": {"t": "Consumption & SaaS", "k": "ccx", "items": ["Providers resell CCX", "CCX Cloud, DBscout"]}},
+    {"t": "timeline", "items": [{"y": "Aug 26", "l": "CC 2.5: ClickHouse, MCP, metering"}, {"y": "Dec 26", "l": "CC 2.5.1: SSO, controller HA, operators"}, {"y": "2026", "l": "GooshCloud on FishOS, Indonesia"}]},
+    {"t": "grid", "cols": 3, "items": [{"k": "ccx", "l": "Show the provider play"}, {"i": "📏", "l": "Ask: metering, billing, white-label"}, {"i": "⚖️", "l": "Bring the regulation timeline"}]},
+)
+add("dbbasics-4",
+    {"t": "vs", "a": {"t": "Scale up", "i": "⬆️", "items": ["A bigger server", "Simple, has a ceiling"]}, "b": {"t": "Scale out", "i": "↔️", "items": ["More servers", "Reads easy, writes hard"]}},
+    {"t": "flow", "steps": [{"i": "🔑", "l": "Shard key", "s": "e.g. customer id"}, {"i": "🗄️", "l": "Shard A", "s": "A–M"}, {"i": "🗄️", "l": "Shard B", "s": "N–Z"}], "cap": "Powerful, complex to operate"},
+    {"t": "grid", "cols": 3, "items": [{"i": "🎯", "l": "Consistency"}, {"i": "🟢", "l": "Availability", "c": "#3ddc97"}, {"i": "✂️", "l": "Partition tolerance", "c": "#ffb020"}], "cap": "In a network split, pick C or A → quorum"},
+    {"t": "vs", "a": {"t": "TOI", "k": "galera", "items": ["Total order isolation", "All nodes at once, blocks"]}, "b": {"t": "Rolling upgrade", "i": "🔄", "items": ["Node by node", "No global lock"]}},
+    {"t": "flow", "steps": [{"i": "📄", "l": "Text"}, {"i": "🔢", "l": "Embedding", "s": "[0.12, -0.8, …]"}, {"i": "🧲", "l": "Similarity search"}, {"k": "postgres", "l": "pgvector", "s": "+ MariaDB 11.8"}]},
+)
+add("mysql-4",
+    {"t": "grid", "cols": 2, "items": [{"i": "🧠", "l": "Primary A", "s": "\"I'm primary\"", "c": "#ff5a5a"}, {"i": "🧠", "l": "Primary B", "s": "\"No, I am\"", "c": "#ff5a5a"}, {"i": "🔀", "l": "Data diverges", "c": "#ffb020"}, {"i": "🛡️", "l": "Fencing + quorum", "s": "the cure", "c": "#3ddc97"}]},
+    {"t": "flow", "steps": [{"i": "✍️", "l": "Write on a replica", "c": "#ff5a5a"}, {"i": "🆔", "l": "GTID sets differ"}, {"i": "⛔", "l": "Failover blocked or data lost", "c": "#ff5a5a"}]},
+    {"t": "vs", "a": {"t": "Logical", "i": "📝", "items": ["mysqldump, mydumper", "Portable, slow when big"]}, "b": {"t": "Physical", "k": "percona", "items": ["XtraBackup, MariaDB Backup", "Fast, hot"]}, "mid": "+ binlogs = PITR"},
+    {"t": "timeline", "items": [{"y": "minor", "l": "Rolling, node by node", "i": "✅"}, {"y": "5.7→8.0", "l": "Defaults change, features removed", "i": "⚠️"}, {"y": "8.0→8.4", "l": "Query plans change: test, test, test", "i": "🧪"}]},
+    {"t": "grid", "cols": 1, "items": [{"i": "🧬", "l": "Which flavour, version, topology?"}, {"i": "⏱️", "l": "How do you fail over today, and how long?"}, {"i": "💾", "l": "When did you last test a restore?"}]},
+)
+add("postgres-3",
+    {"t": "logos", "items": [{"k": "timescale"}, {"l": "PostGIS", "i": "🗺️"}, {"l": "pgvector", "i": "🧠"}, {"l": "Citus", "i": "🧩"}], "cap": "Extensions decide which managed service you can use"},
+    {"t": "flow", "steps": [{"i": "❓", "l": "Question"}, {"k": "postgres", "l": "Find similar rows", "s": "HNSW / IVFFlat"}, {"i": "🤖", "l": "LLM answers", "s": "with your data"}]},
+    {"t": "flow", "steps": [{"k": "postgres", "l": "Transactions"}, {"i": "🔁", "l": "Replicate changes"}, {"k": "clickhouse", "l": "Analytics"}]},
+    {"t": "logos", "groups": [{"t": "Enterprise", "items": ["edb"]}, {"t": "Managed", "items": ["rds", "gcp", "azure", "aiven"]}, {"t": "Developer platforms", "items": [{"l": "Supabase", "i": "⚡"}, {"l": "Neon", "i": "🟢"}]}]},
+    {"t": "flow", "steps": [{"k": "oracle", "l": "Oracle RAC", "s": "license costs"}, {"i": "🧑‍🔧", "l": "Partner migrates"}, {"k": "postgres", "l": "Postgres", "s": "run by ClusterControl"}], "cap": "Quod Financial did exactly this"},
+)
+add("engines-3",
+    {"t": "logos", "groups": [{"t": "Relicensed", "items": [{"k": "mongodb", "s": "2018"}, {"k": "elasticsearch", "s": "2021"}, {"k": "terraform", "s": "2023"}, {"k": "redis", "s": "2024"}]}, {"t": "Forked", "items": ["opensearch", {"l": "OpenTofu", "i": "🍴"}, "valkey"]}]},
+    {"t": "logos", "items": [{"k": "mysql", "l": "MOCO"}, {"k": "postgres", "l": "CloudNativePG"}, {"k": "mongodb", "l": "Percona / Community"}, {"k": "elasticsearch", "l": "ECK"}]},
+    {"t": "grid", "cols": 3, "fast": 1, "items": [{"k": "postgres", "l": "Transactions"}, {"k": "mongodb", "l": "Documents"}, {"k": "valkey", "l": "Cache"}, {"k": "elasticsearch", "l": "Search"}, {"k": "clickhouse", "l": "Analytics"}, {"k": "timescale", "l": "Time series"}]},
+    {"t": "hub", "center": "cc", "label": "11 in 1", "items": ENGINES},
+)
+add("ha-3",
+    {"t": "stats", "items": [{"n": "3", "l": "copies"}, {"n": "2", "l": "media", "c": "#19c3a6"}, {"n": "1", "l": "off-site", "c": "#ffb020"}, {"n": "+1 / 0", "l": "immutable · zero errors", "c": "#a87bff"}]},
+    {"t": "ha", "mode": "backup", "db": "mysql", "note": "ClusterControl restores on a separate host, automatically"},
+    {"t": "timeline", "items": [{"y": "00:00", "l": "Full backup", "i": "💾"}, {"y": "→", "l": "Transaction logs keep flowing", "i": "📜"}, {"y": "14:31:59", "l": "Restore to here", "i": "⏪"}, {"y": "14:32", "l": "DROP TABLE oops", "i": "💥"}]},
+    {"t": "hub", "center": "cc", "label": "Controller pool", "items": [{"i": "🏢", "l": "Site 1", "k": "linux"}, {"l": "Site 2", "k": "linux"}, {"l": "Site 3", "k": "linux"}, {"l": "OpenBao secrets", "i": "🔐"}]},
+    {"t": "quote", "q": "Concentration creates fragility.", "by": "Vinay Joosery, \"The Monolithic Trap\""},
+)
+add("dbaas-4",
+    {"t": "logos", "items": [{"i": "🏢", "l": "Tenant A", "s": "own VMs"}, {"i": "🏬", "l": "Tenant B", "s": "own VMs"}, {"i": "🏭", "l": "Tenant C", "s": "own VMs"}], "cap": "Isolated · no noisy neighbours · quotas"},
+    {"t": "grid", "cols": 2, "items": [{"k": "postgres", "l": "Engines"}, {"i": "🔢", "l": "Versions"}, {"i": "📦", "l": "Sizes"}, {"i": "🌍", "l": "Regions"}]},
+    {"t": "flow", "steps": [{"i": "📏", "l": "Meter per tenant per hour"}, {"i": "🧾", "l": "Provider billing", "s": "e.g. WHMCS"}, {"i": "🏷️", "l": "Your brand on the portal"}]},
+    {"t": "vs", "a": {"t": "Build", "k": "ansible", "items": ["Ansible, scripts, operators", "Booking.com scale only"]}, "b": {"t": "Buy", "k": "ccx", "items": ["CCX ready-made", "Or CC under your portal"]}},
+    {"t": "grid", "cols": 3, "items": [{"i": "💶", "l": "Premium over compute"}, {"i": "🧲", "l": "Stickiest workload", "c": "#19c3a6"}, {"i": "🥊", "l": "Beat hyperscalers on more than price", "c": "#ffb020"}]},
+)
+add("sovereignty-3",
+    {"t": "stack", "layers": [{"l": "Access and auditability", "i": "🔍"}, {"l": "Unified operational standards", "i": "📐"}, {"l": "Loosely coupled DB & orchestration", "i": "🧩"}]},
+    {"t": "vs", "a": {"t": "Hyperscaler sovereign regions", "k": "aws", "items": ["AWS European Sovereign Cloud", "Microsoft EU Data Boundary", "Still US-owned"]}, "b": {"t": "Sovereign DBaaS", "k": "s9", "items": ["Control", "Portability", "Local operators"]}},
+    {"t": "flow", "steps": [{"i": "🗃️", "l": "Your data"}, {"i": "🧠", "l": "Your models"}, {"i": "🏠", "l": "Your infrastructure"}]},
+    {"t": "grid", "cols": 3, "items": [{"i": "🪖", "l": "Defence"}, {"i": "🏛️", "l": "Government"}, {"i": "⚡", "l": "Critical infrastructure"}], "cap": "Air-gapped: ClusterControl installs offline"},
+    {"t": "grid", "cols": 1, "items": [{"i": "🛡️", "l": "\"Protectionism?\"", "s": "→ resilience and choice"}, {"i": "🔐", "l": "\"Hyperscalers are safer\"", "s": "→ control, audits, certifications"}, {"i": "💸", "l": "\"More expensive\"", "s": "→ TCO and switching costs"}]},
+)
+add("cc-4",
+    {"t": "grid", "cols": 2, "items": [{"k": "clickhouse", "l": "ClickHouse support"}, {"k": "postgres", "l": "PG backups to S3, PG17 incremental"}, {"i": "📏", "l": "Usage metering"}, {"i": "⚡", "l": "Parallel deployments"}]},
+    {"t": "grid", "cols": 2, "items": [{"i": "🔑", "l": "SSO: OIDC, SAML 2.0"}, {"i": "🤖", "l": "MCP Server 1.0"}, {"k": "kubernetes", "l": "Mongo & Elastic operators"}, {"k": "linux", "l": "RHEL, Rocky, Alma 10"}]},
+    {"t": "flow", "steps": [{"i": "💬", "l": "Ask the AI", "s": "\"why is it slow?\""}, {"i": "🔌", "l": "MCP → ClusterControl"}, {"i": "🧪", "l": "Dry run"}, {"i": "✅", "l": "Admin approves", "s": "audited"}]},
+    {"t": "flow", "steps": [{"i": "📈", "l": "Metrics & logs"}, {"i": "🤖", "l": "Support Assistant GPT"}, {"i": "🎯", "l": "Root cause, faster"}]},
+    {"t": "flow", "steps": [{"i": "🐤", "l": "Canary"}, {"i": "🌊", "l": "Maintenance waves"}, {"i": "🚧", "l": "Recovery gates"}], "cap": "Standardize database operations. Keep control of your infrastructure."},
+)
+add("customers-3",
+    {"t": "grid", "cols": 3, "items": [{"k": "ccx", "l": "Providers", "s": "Bulutistan, VentraIP, Elastx, GooshCloud"}, {"i": "🧑‍🔧", "l": "Integrators", "s": "ABSA, Quod, Eurofunk", "c": "#ffb020"}, {"i": "🌏", "l": "Regional resellers", "s": "BSrE, CoralPay, EtnaID", "c": "#a87bff"}]},
+    {"t": "flow", "steps": [{"i": "🧗", "l": "Challenge"}, {"i": "🛠️", "l": "Solution"}, {"i": "📊", "l": "Result", "s": "measurable"}, {"i": "💬", "l": "Quote", "s": "named person"}]},
+    {"t": "grid", "cols": 3, "fast": 1, "items": [{"i": "💳", "l": "Payments", "s": "uptime, PCI DSS"}, {"i": "🏥", "l": "Healthcare", "s": "uptime, residency"}, {"i": "🏛️", "l": "Government", "s": "sovereignty, on-prem"}, {"i": "🧑‍💻", "l": "SaaS", "s": "cost, failover"}, {"i": "☁️", "l": "Providers", "s": "revenue, retention"}]},
+    {"t": "stats", "items": [{"n": "few", "l": "partner-led case studies", "c": "#ff7a59"}, {"n": "2", "l": "CCX provider stories (Elastx, DRT)", "c": "#ffb020"}, {"n": "you", "l": "build the proof", "c": "#3ddc97"}]},
+)
+add("market-3",
+    {"t": "flow", "steps": [{"l": "Neon", "i": "🟢"}, {"l": "Databricks", "i": "🧱"}, {"l": "Crunchy", "i": "🐘"}, {"l": "Snowflake", "i": "❄️"}], "cap": "Independence becomes a differentiator"},
+    {"t": "logos", "items": ["evroc", "cleura", "safespring", "elastx", "ovh", "scaleway", {"l": "STACKIT", "i": "🇩🇪"}]},
+    {"t": "flow", "steps": [{"i": "🤖", "l": "AI assistant"}, {"i": "🔌", "l": "MCP"}, {"i": "🛂", "l": "Approvals, audit, dry run"}, {"k": "postgres", "l": "Databases"}]},
+    {"t": "flow", "steps": [{"k": "github", "l": "Pull request"}, {"k": "kubernetes", "l": "Platform"}, {"i": "🗄️", "l": "Self-service database"}]},
+    {"t": "stack", "layers": [{"l": "3 · Technology alliances", "s": "Mirantis, Nutanix, Zadara, FishOS", "i": "🔗"}, {"l": "2 · Consultancies & integrators", "s": "ClusterControl, migrations", "i": "🧑‍🔧"}, {"l": "1 · Regional cloud providers", "s": "CCX", "k": "ccx"}]},
+)
+add("partners-3",
+    {"t": "funnel", "steps": [{"l": "~33 listed"}, {"l": "Latent", "s": "relationship, no deals"}, {"l": "Active", "s": "deal in last 12 months"}]},
+    {"t": "grid", "cols": 3, "fast": 1, "items": [{"i": "🧩", "l": "Wrong fit"}, {"i": "🎓", "l": "No enablement"}, {"i": "💸", "l": "No incentive"}, {"i": "🕳️", "l": "No pipeline"}, {"i": "⚔️", "l": "Channel conflict"}, {"i": "🔧", "l": "Fix or let go", "c": "#3ddc97"}]},
+    {"t": "stats", "items": [{"n": "ARR", "l": "new, from recruited partners"}, {"n": "#", "l": "signed & activated", "c": "#19c3a6"}, {"n": "⏱", "l": "time to first deal", "c": "#ffb020"}]},
+    {"t": "grid", "cols": 3, "items": [{"i": "🧪", "l": "Technical", "s": "sandbox, training, POC"}, {"i": "💶", "l": "Commercial", "s": "margins, deal-reg, terms", "c": "#3ddc97"}, {"i": "📣", "l": "Marketing", "s": "content, events, leads", "c": "#ffb020"}]},
+)
+add("program-5",
+    {"t": "cycle", "center": "Joint plan", "steps": [{"i": "🎯", "l": "Goals"}, {"i": "🧑‍💼", "l": "Sponsors"}, {"i": "📈", "l": "Pipeline"}, {"i": "🗓️", "l": "QBR"}]},
+    {"t": "bars", "title": "Partner health score", "items": [{"l": "Engagement", "v": 35, "t": "training, portal, registrations"}, {"l": "Pipeline & revenue", "v": 45, "t": "the core", "c": "#3ddc97"}, {"l": "Satisfaction", "v": 20, "t": "partner NPS", "c": "#ffb020"}]},
+    {"t": "cycle", "center": "Feedback loop", "steps": [{"i": "📥", "l": "Collect"}, {"i": "💰", "l": "Rank by revenue"}, {"i": "🛠️", "l": "Product"}, {"i": "📣", "l": "Tell partners"}]},
+    {"t": "grid", "cols": 3, "items": [{"i": "🐝", "l": "Too many partners", "c": "#ff5a5a"}, {"i": "📑", "l": "Complex tiers & paperwork", "c": "#ff5a5a"}, {"i": "⌛", "l": "Conflict & slow payouts", "c": "#ff5a5a"}]},
+    {"t": "timeline", "items": [{"y": "Q1", "l": "Diagnose, rules, top-partner plans, Spanish pilot"}, {"y": "Q2", "l": "Program v1, recruit, first activations"}, {"y": "Q3–Q4", "l": "Scale what works, case studies, revenue share target"}]},
+)
+add("role-3",
+    {"t": "people", "items": [{"img": T("vinay-joosery"), "l": "Vinay", "s": "market, vision, where to bet"}]},
+    {"t": "people", "items": [{"img": T("johan-andersson"), "l": "Johan", "s": "architecture, certification, POC standards"}]},
+    {"t": "people", "items": [{"img": T("alexander-yu"), "l": "Alexander", "s": "roadmap, metering, monthly partner feedback"}]},
+    {"t": "people", "items": [{"img": T("simona-lazea"), "l": "Simona", "s": "deal-reg, comp neutrality, shared HubSpot forecast"}]},
+    {"t": "people", "items": [{"img": T("kyle-buzzell"), "l": "Kyle", "s": "partner page, launches, lead routing"}]},
 )
 
 out = pathlib.Path(__file__).resolve().parent.parent / "visuals.json"
