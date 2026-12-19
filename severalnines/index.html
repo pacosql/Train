@@ -139,7 +139,18 @@
       .stage.explain li { font-size:clamp(17px, 2vw, 30px) !important; }
     }
     .build { text-align:center; color:#555; font-size:11px; margin-top:24px; }
+    /* Slides with a visual: text on the left, picture on the right (stacked in portrait). */
+    .stage .sv { flex:1 1 0; min-height:0; display:flex; gap:clamp(12px, 3vmin, 44px); }
+    .stage .sv-t { flex:0 1 44%; min-width:0; }
+    body.pm .stage.hv h2 { font-size:calc(clamp(22px, min(4.2vw, 7.2vh), 84px) * var(--k, 1) * var(--u, 1)); }
+    body.pm .stage.hv li { font-size:calc(clamp(15px, min(2.7vw, 4.6vh), 54px) * var(--k, 1) * var(--u, 1)); }
+    @media (orientation: portrait) {
+      .stage .sv { flex-direction:column; } .stage .sv-t { flex:0 0 auto; } .stage .viz { min-height:36vh; }
+      body.pm .stage.hv h2 { font-size:calc(clamp(22px, 6.4vw, 50px) * var(--k, 1) * var(--u, 1)); }
+      body.pm .stage.hv li { font-size:calc(clamp(15px, 4.3vw, 34px) * var(--k, 1) * var(--u, 1)); }
+    }
   </style>
+  <style id="vizcss"></style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -151,6 +162,8 @@
 </div></div>
 <audio id="player" preload="auto" playsinline></audio>
 <script src="config.js"></script>
+<script src="logos.js"></script>
+<script src="viz.js"></script>
 <script>
 "use strict";
 const CFG = window.S9_CONFIG;
@@ -581,14 +594,34 @@ document.addEventListener("click", (e) => {
 // Shrink the slide text just enough so it never overflows the stage (long slides on small screens).
 function fitStage() {
   const st = $("#stage"); if (!st || !document.body.classList.contains("pm")) return;
+  st.classList.toggle("hv", !!st.querySelector(".viz"));
   let k = 1; st.style.setProperty("--k", k);
   while (st.scrollHeight > st.clientHeight + 2 && k > 0.62) { k -= 0.04; st.style.setProperty("--k", k); }
 }
 addEventListener("resize", () => requestAnimationFrame(fitStage));
+// ---------- Visuals: diagrams, logos and charts per slide (visuals.json + viz.js), hot-reloaded while you listen ----------
+let VIZ = { slides: {} }, repaintLesson = null;
+function loadScript(src) { return new Promise((res) => { const sc = document.createElement("script"); sc.src = src; sc.onload = sc.onerror = res; document.head.appendChild(sc); }); }
+async function loadViz() {
+  try {
+    const v = await (await fetch("visuals.json?t=" + Date.now(), { cache: "no-store" })).json();
+    if (v.code && window.S9_VIZ_CODE !== v.code) await loadScript("viz.js?c=" + v.code + "&t=" + Date.now());
+    if (v.logos && window.S9_LOGOS_CODE !== v.logos) await loadScript("logos.js?c=" + v.logos + "&t=" + Date.now());
+    const css = window.S9_VIZ_CSS || "", el = $("#vizcss"), cssChanged = el.textContent !== css;
+    if (cssChanged) el.textContent = css;
+    const changed = cssChanged || JSON.stringify(v) !== JSON.stringify(VIZ);
+    VIZ = v; VIZ.slides = VIZ.slides || {};
+    if (changed && booted) { paintedKey = ""; if (repaintLesson && view.name === "lesson") repaintLesson(); if (view.name === "listen") paintListenSlide(); }
+  } catch {}
+}
+setInterval(() => { if (document.visibilityState === "visible") loadViz(); }, 30000);
 function slideHTML(l, i, kicker) {
-  const s = l.slides[i];
-  return `<div class="kicker">${esc(kicker)}</div><h2>${gl(s.title)}</h2>
+  const s = l.slides[i], vz = VIZ.slides[l.id + ":" + i];
+  const text = `<h2>${gl(s.title)}</h2>
     <ul>${s.bullets.map((b, k) => `<li style="animation-delay:${0.3 + k * 0.6}s">${gl(b)}</li>`).join("")}</ul>`;
+  const pic = vz && window.S9_VIZ ? window.S9_VIZ(vz) : "";
+  if (!pic) return `<div class="kicker">${esc(kicker)}</div>${text}`;
+  return `<div class="kicker">${esc(kicker)}</div><div class="sv"><div class="sv-t">${text}</div><div class="viz">${pic}</div></div>`;
 }
 function lessonView(id) {
   const l = LESSONS.find((x) => x.id === id), a = AREAS.find((x) => x.id === l.area), ret = view.ret, startSlide = view.slide || 0;
@@ -610,6 +643,7 @@ function lessonView(id) {
     $("#stage").insertAdjacentHTML("afterbegin", `<div class="dots">${l.slides.map((_, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</div>`);
     fitStage();
   };
+  repaintLesson = () => { const c = cur; cur = -1; show(c); };
   const idx = (t) => { let i = 0; l.cues.forEach((c, k) => { if (t >= c - 0.05) i = k; }); return i; };
   stopListen();
   playSrc(`audio/${l.id}.mp3`, { title: l.title, artist: `${a.title} · lesson` }, startSlide ? l.cues[startSlide] : 0);
@@ -984,6 +1018,7 @@ document.addEventListener("click", async (e) => {
   // Concentric order: every area at level 1, then level 2, then level 3.
   LESSONS.sort((x, y) => x._o[0] - y._o[0] || x._o[1] - y._o[1] || x._o[2] - y._o[2]);
   applyFs();
+  await loadViz();
   booted = true;
   route();
   pullState();
