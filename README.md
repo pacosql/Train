@@ -64,6 +64,7 @@ reglas para no interferir con las demás:
 | 🏆 SHS Ranking | [`shs/`](./shs) | `/Train/shs/` | `shs_` |
 | 💬 Interview Coach | [`interview/`](./interview) | `/Train/interview/` | `interview_` |
 | 🟠 Canonical Prep | [`canonical/`](./canonical) (contenido en `canonical/tools/content/`, build: `python3 canonical/tools/build.py`) | `/Train/canonical/` | `canonical_` |
+| 🔷 Severalnines Prep | [`severalnines/`](./severalnines) (contenido en `severalnines/tools/content/`, build: `python3 severalnines/tools/build.py` y `python3 severalnines/tools/gym.py`) | `/Train/severalnines/` | `severalnines_` |
 | 📡 Radar de negocios | [`radar/`](./radar) (rutina diaria: [`radar/RUTINA.md`](./radar/RUTINA.md)) | `/Train/radar/` | `radar_` |
 
 ## Añadir una app nueva

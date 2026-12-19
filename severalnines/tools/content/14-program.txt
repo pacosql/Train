@@ -1,0 +1,368 @@
+@area program | Designing the partner program | 🏗️
+
+@lesson [1] Partner program fundamentals
+= Why software companies use partners
+* Reach: customers and regions you can't cover directly
+* Capability: services, local language, integration
+* Trust: customers buy from people they already know
+Why do software companies build partner programs? Three reasons. Reach: partners have customers and cover regions that a fifty-person company can never reach directly. Capability: partners deliver services, local language support, integration and migration work that the vendor does not want to do. Trust: customers, especially governments and banks, prefer to buy from a local company they already know. For Severalnines, a remote team selling to the whole world, partners are the only way to scale without hiring hundreds of people.
+
+= The main partner types
+* Resellers and VARs: resell licenses, often with services
+* Systems integrators and consultancies: projects and services
+* Managed service providers: run it for the customer
+* Cloud and hosting providers: offer it as a service
+* Technology alliances: integrations and co-selling
+Know the vocabulary. Resellers and VARs, value-added resellers, buy and resell licenses, often adding services. Systems integrators and consultancies, from global ones like Accenture to local database specialists, deliver projects. Managed service providers, MSPs, run the software for the customer, often on the customer's infrastructure. Cloud and hosting providers offer it as a service from their own cloud. And technology alliances integrate products and co-sell. Distributors sit between vendor and resellers in some markets. Severalnines needs mostly providers, integrators and MSPs.
+
+= Sell-to, sell-through, sell-with
+* Sell-to: the partner is the customer (a provider buys CCX)
+* Sell-through: the partner resells to the end customer
+* Sell-with: co-selling, each sells its own part
+Three motions. Sell-to: the partner is itself the customer, like a provider that licenses CCX to build its own DBaaS. Sell-through: the partner resells Severalnines to an end customer and owns the relationship. Sell-with: Severalnines and the partner each sell their part to the same customer, for example ClusterControl from Severalnines and migration services from the integrator. A good program supports all three, with clear rules for each.
+
+= Partner lifecycle
+* Recruit, onboard, enable, activate, grow, review
+* Most programs fail at activation
+* Time to first deal is the critical metric
+Every partner goes through a lifecycle: recruit, onboard, enable, activate, grow, review. Most programs fail between enablement and activation: the partner is trained, signs the agreement, and then nothing happens. That is why your KPI is time to first deal. The fastest way to activate a partner is to co-sell the first deal with them: bring an existing opportunity, or work their customer list together, so they experience success quickly.
+
+= Ideal partner profile
+* Serves the customers who need Severalnines
+* Has database and infrastructure skills
+* Has its own pipeline and a business reason to care
+Before recruiting, define your ideal partner profile, like an ideal customer profile. For Severalnines, an ideal partner serves customers who need highly available open-source databases, especially regulated industries, governments and providers. It has database or infrastructure engineers. It has its own pipeline, so it brings opportunities. And it has a business reason to care: margin, services revenue, a gap in its catalogue, or a sovereignty strategy. If any of these is missing, the partner will probably stall.
+
+@q What are the three main reasons software companies build partner programs?
++ Reach, capability and trust
+- Taxes, branding and office space
+- Lower prices, free hardware and patents
+- Speed, color and size
+! Partners cover customers and regions, deliver services, and are trusted locally.
+
+@q What is a managed service provider (MSP)?
++ A partner that runs the software for the customer, often on the customer's infrastructure
+- A reseller that only sells licenses
+- A hyperscaler
+- A software developer that builds features
+! MSPs operate; cloud providers offer services from their own cloud.
+
+@q In which motion is the partner itself the customer?
++ Sell-to, like a provider licensing CCX to build its own DBaaS
+- Sell-through
+- Sell-with
+- Direct sales
+! Sell-through: partner resells; sell-with: co-selling.
+
+@q Where do most partner programs fail?
++ Between enablement and activation: trained partners never close a first deal
+- At the contract signature
+- At the website listing
+- At the renewal after ten years
+! Co-selling the first deal is the fastest way to activate.
+
+@q What is the fastest way to activate a new partner?
++ Co-sell the first deal with them
+- Send them a PDF price list
+- Wait for them to call
+- Give them a logo for their website
+! Early success builds momentum and confidence.
+
+@q Which is NOT part of Severalnines' ideal partner profile?
++ It sells competing proprietary databases exclusively
+- It serves customers who need highly available open-source databases
+- It has database or infrastructure engineers
+- It has its own pipeline
+! Fit, skills, pipeline and a business reason to care.
+
+@lesson [1] Program building blocks
+= Tiers
+* Example: Registered, Silver, Gold (or Authorized, Advanced, Premier)
+* Requirements: certified engineers, revenue, customer references
+* Benefits: higher margins, leads, MDF, support priority
+Most programs have tiers, for example Registered, Silver and Gold. Each tier has requirements, like a number of certified engineers, a revenue threshold and customer references, and benefits, like higher discounts, leads from the vendor, marketing funds and priority support. Tiers motivate partners to invest. But in a young program, keep it simple: two or three tiers, with requirements that a good small partner can actually reach in a year.
+
+= Margins and incentives
+* Reseller discount, typically 15 to 30% on software
+* Referral fee for introductions, typically 10 to 15%
+* Extra for deal registration, renewals and services attach
+How do partners make money? Resellers get a discount off the list price and keep the difference as margin, typically fifteen to thirty percent on subscription software, higher in higher tiers. Referral partners, who just introduce a customer, get a referral fee, typically ten to fifteen percent of first-year value. Extra points can reward registered deals, new logos versus renewals, and multi-year contracts. And partners earn on their own services around the software, often two to five times the license value in migration projects. Treat these as industry rules of thumb, and set Severalnines' actual numbers with finance and sales.
+
+= Deal registration
+* Partner registers an opportunity first
+* Protected for a period, for example 90 days
+* Higher margin for registered deals; clear rules for conflicts with direct sales
+Deal registration is the heart of channel trust. A partner who finds an opportunity registers it in the system. If approved, it is protected for a period, often ninety days, and the partner gets a better margin. Direct sales cannot take it. This avoids channel conflict, which is the number one reason partners abandon a vendor. Since partners were managed from sales until now, agree these rules with Simona early, and put them in HubSpot.
+
+= Enablement
+* Technical: sandbox, training, certification, POC support
+* Sales: pitch deck, battle cards, pricing guide, case studies
+* A 90-day onboarding plan per partner
+Enablement means giving partners what they need to sell and deliver. Technically: access to a sandbox, the ClusterControl certification, product training, and engineering support for the first proofs of concept. Commercially: a pitch deck, battle cards against competitors, a pricing guide, case studies, and objection handling. The job posting mentions a ninety-day plan for each new partner: build it as a template with milestones, like certified engineer by day thirty, first joint pipeline review by day forty-five, and first deal by day ninety.
+
+= Marketing development funds and joint marketing
+* MDF: money for partner marketing activities
+* Co-branded webinars, events, case studies, press releases
+* Leads passed to partners
+Marketing development funds, MDF, are budgets the vendor gives partners for joint marketing: events, campaigns, webinars. With a small company, MDF will be limited, so prioritise cheap, high-impact joint marketing: co-branded webinars run by Severalnines engineers, joint press releases like the Elastx and GooshCloud ones, case studies, joint booths at regional events like DTS Indonesia, and leads passed from Severalnines' website to the right local partner.
+
+@q What is a typical reseller discount range on subscription software?
++ About 15 to 30%
+- About 1 to 2%
+- About 80 to 90%
+- Always 50%
+! Higher tiers usually get higher discounts; set the real numbers with finance and sales.
+
+@q What does deal registration protect?
++ A partner's registered opportunity, for a period such as 90 days, from other partners and direct sales
+- The partner's logo trademark
+- The vendor's source code
+- The customer's database passwords
+! It is the heart of channel trust and prevents conflict.
+
+@q What are MDF?
++ Marketing development funds given to partners for joint marketing
+- Mandatory database fees
+- Multi-data-center failover
+- Monthly deal forecasts
+! With a small company, prioritise cheap, high-impact joint marketing.
+
+@q What is a good milestone for a 90-day partner onboarding plan?
++ A certified engineer by day 30 and a first deal by day 90
+- A logo on the website by day 90
+- A signed NDA by day 90
+- Nothing until the first year ends
+! Milestones keep onboarding focused on activation.
+
+@q Why should a young program keep tiers simple?
++ So good small partners can actually reach the requirements and the program is easy to run
+- Because tiers are illegal
+- Because partners dislike benefits
+- Because tiers increase taxes
+! Two or three tiers with reachable requirements.
+
+@q Which enablement item helps partners against competitors?
++ Battle cards
+- A logo pack
+- An NDA
+- A tax certificate
+! Battle cards summarise positioning and objection handling per competitor.
+
+@lesson [2] Designing Severalnines' program: the structure
+= Three tracks, not one program
+* Provider track (CCX and ClusterControl for service providers)
+* Solutions track (integrators, consultancies, MSPs, resellers for ClusterControl)
+* Technology alliance track (infrastructure and database vendors)
+A practical design for Severalnines: three tracks instead of one generic program. A provider track for cloud and hosting providers and telcos building database services, mostly with CCX or ClusterControl under their own portal. A solutions track for integrators, consultancies, MSPs and resellers who sell ClusterControl and deliver projects. And a technology alliance track for infrastructure and database vendors like Mirantis, Nutanix, Zadara, Sardina, Codership or MariaDB, focused on integration and co-selling. Each track has its own value proposition, economics and KPIs.
+
+= Provider track economics
+* Platform fee plus usage-based share
+* Usage metering in ClusterControl 2.5 supports pay-as-you-go
+* Joint launch package: announcement, webinar, case study
+For providers, the economics should align with how providers earn: by consumption. A model could combine a base platform fee with a usage-based component, linked to the number of database nodes the provider runs for its customers. ClusterControl two point five's usage metering, with sealed billing reports, is the technical foundation for this. Add a joint launch package: press release, launch webinar for the provider's customers, and a case study after six months. The provider's success metric is time to first paying end customer.
+
+= Solutions track economics
+* Resale discount by tier, plus deal registration bonus
+* Services stay with the partner
+* Certification as tier requirement
+For integrators and resellers: a resale discount by tier, a bonus for registered deals, and the clear message that the services revenue is theirs. Severalnines doesn't want to do migrations or long consulting projects; partners do. Certification, the ClusterControl Certified Administrator, becomes a tier requirement, which guarantees quality. For MSPs, consider a subscription model where the MSP pays per node it manages, so it can resell its own managed service.
+
+= Rules of engagement with direct sales
+* Who owns which accounts and regions
+* Partner-sourced versus partner-influenced deals
+* Compensation neutrality: sales reps not penalised for partner deals
+The hardest part is not partners, it is internal alignment. Write rules of engagement with direct sales. Which accounts and regions are direct, which are partner-led. How to classify deals as partner-sourced, where the partner found it, or partner-influenced, where the partner helped. And compensation: if sales reps lose commission when a partner is involved, they will avoid partners. Many companies make reps compensation-neutral, paying them the same on partner deals. Propose this with data, in your first sixty days.
+
+= The tooling
+* HubSpot: partner records, deal registration, pipeline, reporting
+* A simple partner portal: assets, training, registration form
+* Later: a PRM tool if volume grows
+Keep the tooling simple. HubSpot, which Severalnines already uses, can hold partner company records, track partner-sourced deals with a field, run a deal registration form and approval workflow, and report on your three KPIs. A simple partner portal, even a protected web page, holds the pitch deck, battle cards, price guide, training links and the registration form. Only when you have dozens of active partners, consider a dedicated partner relationship management tool, a PRM, like PartnerStack, Impartner or HubSpot's own partner features.
+
+@q What are the three tracks proposed for Severalnines' program?
++ Provider, solutions and technology alliance tracks
+- Gold, silver and bronze customers
+- North, south and east regions
+- Free, trial and paid users
+! Each track has its own value proposition, economics and KPIs.
+
+@q Which ClusterControl capability supports usage-based provider economics?
++ Usage metering with sealed billing reports (2.5.0)
+- Dark mode
+- The Galera Arbitrator
+- The query monitor
+! It is the foundation for pay-as-you-go models on infrastructure you control.
+
+@q In the solutions track, who keeps the services revenue?
++ The partner
+- Severalnines
+- The hyperscaler
+- The customer's auditor
+! Severalnines focuses on software; partners deliver migrations and projects.
+
+@q What is a partner-sourced deal?
++ A deal the partner found and brought
+- A deal where the partner only attended a meeting
+- A deal closed by direct sales without partners
+- A renewal by the customer
+! Partner-influenced means the partner helped but didn't originate it.
+
+@q Why make sales reps compensation-neutral on partner deals?
++ So they don't avoid partners for fear of losing commission
+- To reduce partner margins
+- Because partners pay sales reps directly
+- It is required by GDPR
+! Internal alignment is often the hardest part of a partner program.
+
+@q Which CRM does Severalnines use, according to the job posting?
++ HubSpot
+- Salesforce
+- Zoho
+- Pipedrive
+! HubSpot can hold partner records, deal registration and KPI reporting.
+
+@lesson [2] Recruiting the right partners
+= Build the target list
+* Providers: European and regional clouds and telcos without a strong DBaaS
+* Integrators: database consultancies, VMware-exit and Oracle-exit specialists
+* Alliances: OpenStack, Kubernetes and HCI platform vendors
+The job posting says: build target lists. Start with three lists. Providers: European and regional clouds and telcos with no strong managed database portfolio, for example members of national cloud associations and the CISPE association of European cloud providers. Integrators: database consultancies, and firms doing VMware exits and Oracle exits. Alliances: platform vendors in OpenStack, Kubernetes and hyperconverged infrastructure. Score each target on fit, reach and readiness, and work the top twenty first.
+
+= Qualify partners
+* Customer overlap and segments
+* Technical capacity: how many database engineers?
+* Commitment: executive sponsor, business plan, first opportunity
+Qualifying a partner is like qualifying a deal. Does it serve the right customers, regulated sectors, governments, providers? Does it have technical capacity, how many database or infrastructure engineers? Is there commitment: an executive sponsor, willingness to write a joint business plan, and ideally a first opportunity already in mind? A partner that brings a real opportunity in the first meeting is worth ten that only want a logo.
+
+= The recruitment pitch
+* For providers: "launch your own sovereign DBaaS in weeks, not years"
+* For integrators: "turn database projects into recurring revenue"
+* For alliances: "complete your platform with day-2 database operations"
+Prepare one pitch per type. For providers: launch your own sovereign DBaaS in weeks, not years, under your brand, with your control plane, competing with hyperscalers on more than price. For integrators: turn one-off database projects into recurring revenue, migrations, high availability, Oracle and VMware exits, with a platform that runs the result. For alliances: complete your platform with day-two database operations across eleven engines, so your customers don't need a hyperscaler for databases.
+
+= Events and regions
+* 2026 events: Money20/20, MWC Doha, DTS Indonesia, WeAreDevelopers
+* Open-source events: FOSDEM, Percona Live, PGConf, KubeCon
+* Sovereignty events and cloud associations in Europe
+Severalnines already uses events: in twenty twenty-six there were landing pages for Money twenty-twenty, MWC Doha, DTS Indonesia and WeAreDevelopers. As a partner recruiter, add events where providers and integrators gather: KubeCon and OpenInfra events for providers, PGConf and other Postgres events, FOSDEM in Brussels, and European sovereignty and cloud events like those of CISPE or Gaia-X. Every event needs a target list of partners to meet, not only a booth.
+
+= Spain and Latin America: your home advantage
+* Spanish-speaking market: Spain, Mexico, Colombia, Chile, Argentina
+* Customer proof: Viafirma; partner: Targetware covers Brazil and LatAm
+* Local clouds and telcos looking for sovereign services
+You have a home advantage: Spanish. Spain and Latin America are under-covered in the partner map. There is a Spanish customer story, Viafirma, and one LatAm partner, Targetware, focused on Brazil. Spanish regional clouds, telcos and database consultancies, plus providers in Mexico, Colombia, Chile and Argentina, are natural targets. Proposing a Spanish-speaking region pilot in your first ninety days is a credible way to show quick, measurable impact.
+
+@q How should you prioritise a long list of target partners?
++ Score on fit, reach and readiness, and work the top twenty first
+- Contact all of them at once with the same email
+- Choose the biggest companies only
+- Choose alphabetically
+! Focus beats volume; quality partners activate faster.
+
+@q What is the strongest sign of a committed new partner?
++ It brings a real opportunity in the first meeting
+- It asks for a logo for its website
+- It has a big office
+- It wants a long contract negotiation
+! Commitment shows in executive sponsorship, a business plan and real opportunities.
+
+@q What is the recruitment pitch for providers?
++ Launch your own sovereign DBaaS in weeks, not years, under your brand
+- Resell AWS RDS with a discount
+- Become a Severalnines employee
+- Buy cheaper hardware
+! For integrators: turn projects into recurring revenue.
+
+@q Which association of European cloud providers is a good recruiting source?
++ CISPE
+- IEEE
+- FIFA
+- OPEC
+! CISPE represents cloud infrastructure providers in Europe.
+
+@q Which events had Severalnines landing pages in 2026?
++ Money20/20, MWC Doha, DTS Indonesia and WeAreDevelopers
+- The Olympics and the World Cup
+- Only AWS re:Invent
+- None
+! Each had a tailored offer, often 40% off the first year.
+
+@q Why is the Spanish-speaking market a good pilot for you?
++ It is under-covered, you speak the language, and there is proof like Viafirma and a LatAm partner, Targetware
+- Because Severalnines is headquartered in Madrid
+- Because Spanish customers don't need high availability
+- Because Spain bans hyperscalers
+! A focused regional pilot can show quick, measurable impact.
+
+@lesson [3] Running and scaling the program
+= Joint business plans
+* Shared goals: pipeline, deals, certifications, marketing
+* Quarterly business reviews
+* Executive sponsors on both sides
+For your top partners, write a joint business plan: targets for pipeline and closed deals, number of certified engineers, joint marketing actions, and named executive sponsors on both sides. Review it in quarterly business reviews. This turns a partnership from a logo into a managed business. With a small team, do this only for the top five to ten partners; the rest get the standard program.
+
+= Partner health scoring
+* Engagement: training, portal use, registrations
+* Pipeline and revenue
+* Satisfaction: partner NPS
+Build a simple health score per partner from three signals. Engagement: certifications, portal use, deal registrations. Pipeline and revenue: open opportunities, closed deals, renewals. Satisfaction: a partner net promoter score, asked twice a year. A falling score triggers a conversation before the partner goes dormant. It also lets you report the health of the whole channel to Simona and Vinay in one slide.
+
+= Partner feedback into product
+* Collect requests systematically
+* Prioritise by revenue impact
+* Close the loop: tell partners what happened
+The posting asks you to pass partner feedback to sales and product. Do it systematically: a single list in HubSpot or a shared board, each request tagged with partner, customer and revenue impact. Review it monthly with Alexander's product team. Then close the loop: tell partners what was accepted, what was not, and why. Partners forgive a "no" with a reason; they don't forgive silence. Typical provider requests: billing integrations, white-label options, new engines in CCX, regional compliance features.
+
+= Avoid the classic mistakes
+* Too many partners, too little support
+* Complex tiers and paperwork
+* Channel conflict and slow payouts
+Classic mistakes to avoid. Recruiting too many partners and supporting none: fifty partners with no activation is worse than ten active ones. Complex tiers and paperwork that small partners can't navigate. Channel conflict, when direct sales takes a registered deal: one incident can kill trust for years. Slow commission or margin payments. And treating partners as a sales channel only, forgetting that they also need technical and marketing support.
+
+= Your first-year scorecard
+* Q1: diagnose, rules of engagement, top-partner plans, Spanish pilot
+* Q2: launch program v1, recruit, first activations
+* Q3-Q4: scale what works; joint case studies; partner revenue share target
+A possible first-year scorecard. First quarter: diagnose the current partners, agree rules of engagement and deal registration with sales, write joint plans with the top partners, launch a regional pilot. Second quarter: publish program version one with tracks, tiers and enablement, start recruiting from the target list, and get the first activations. Third and fourth quarters: scale what works, produce joint case studies, and agree a target for the share of new ARR that comes from partners. Present it as a hypothesis, and adjust once you see the data in January.
+
+@q What is a joint business plan with a partner?
++ Shared goals for pipeline, deals, certifications and marketing, reviewed quarterly with executive sponsors
+- The partner's annual report
+- A price list
+- An NDA
+! Do it for the top five to ten partners.
+
+@q Which signals can make up a partner health score?
++ Engagement, pipeline and revenue, and satisfaction (partner NPS)
+- The partner's stock price only
+- Number of employees only
+- Website design quality
+! A falling score triggers a conversation before the partner goes dormant.
+
+@q What do partners forgive more easily?
++ A "no" with a reason
+- Silence
+- Taking their registered deal
+- Late payments
+! Close the loop on feedback.
+
+@q Which is a classic partner program mistake?
++ Recruiting many partners and supporting none
+- Measuring time to first deal
+- Writing rules of engagement
+- Giving partners training
+! Ten active partners beat fifty inactive ones.
+
+@q What should your first quarter focus on?
++ Diagnosing current partners, rules of engagement, top-partner plans and a regional pilot
+- Launching a global partner conference
+- Hiring twenty partner managers
+- Changing the company name
+! Learn and align first, then launch the program.
+
+@q Which typical requests do provider partners bring to product?
++ Billing integrations, white-label options, new engines in CCX and regional compliance features
+- Video games
+- New office furniture
+- Desktop wallpapers
+! Tag each request with revenue impact and review monthly.

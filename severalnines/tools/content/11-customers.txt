@@ -1,0 +1,220 @@
+@area customers | Customers & use cases | 🏆
+
+@lesson [1] Six stories to tell in any meeting
+= ABSA: the bank-scale internal DBaaS
+* African bank, spun off from Barclays; 12 countries, 42,000 employees
+* Migrating from Oracle, SQL Server and Db2 to MySQL, MariaDB, PostgreSQL, MongoDB and Redis
+* 3,000+ database nodes; self-service provisioning without DBA involvement
+Story one: ABSA, one of Africa's largest financial groups, formerly part of Barclays, serving twelve countries with forty-two thousand employees. In twenty seventeen they began a digital transformation to cut costs and gain ownership of their infrastructure, migrating from Oracle, SQL Server and Db2 to an open-source stack of MySQL, MariaDB, PostgreSQL, MongoDB and Redis, hosted on-premises, on AWS and on Azure. ClusterControl became the single control plane for more than three thousand database nodes. Kevin Naik, head of DBaaS, said it let them build self-service provisioning, with consistent deployment patterns and without DBA involvement. Use it for: banks, internal DBaaS, Oracle exit, hybrid cloud.
+
+= NHS: five nines in a hospital
+* Royal National Orthopaedic Hospital NHS Trust, UK
+* Locally hosted, mission-critical clinical systems
+* 99.999% uptime; 6-month project
+Story two: the Royal National Orthopaedic Hospital, part of the UK's National Health Service. Its applications for patient care rely on locally hosted databases, mission-critical, where uptime and reliable backup and restore are essential. With ClusterControl they reached five nines of uptime, in a six-month project. Jamie Balaam, their IT infrastructure and security specialist, said Severalnines gave them full confidence in managing highly available clusters. Use it for: healthcare, public sector, on-premises.
+
+= Kimoby: leaving AWS and saving 63%
+* Canadian SaaS for car dealerships
+* Moved from AWS to ClusterControl on bare metal
+* 63% cost savings, 50% faster failover
+Story three: Kimoby, a Canadian software company serving car dealerships, moved its databases from Amazon Aurora on AWS to bare metal managed by ClusterControl. Result: sixty-three percent cost savings and fifty percent faster failover. Philippe Vezina, their tech lead, said ClusterControl made database management more straightforward and intuitive, and delivered on all their requirements. Use it for: cloud repatriation, cost, SaaS companies.
+
+= DRT Solutions: compliance with CCX
+* Swedish software for demand-responsive transport (platform: Drip)
+* Needed managed MariaDB with data kept in Sweden
+* 100% compliant; first cluster deployed in 1 hour
+Story four: DRT Solutions, a Swedish company whose platform Drip handles demand-responsive transport, like paratransit, medical and school transport. They needed highly available MariaDB clusters while respecting Swedish and EU data residency rules. With CCX they got a managed service with data in Sweden, one hundred percent compliant, deploying their first cluster in one hour. CTO Stefan Olofsson said they got the best of both worlds: a reliable, secure database solution and direct access to knowledgeable support. Use it for: CCX, sovereignty, Swedish and Nordic market.
+
+= BSrE: Indonesia's government certificate authority
+* Balai Besar Sertifikasi Elektronik, under Indonesia's National Cyber and Crypto Agency
+* Issues digital signatures and certificates to 745+ agencies
+* PostgreSQL on-premises: +30% uptime, 8 hours a day of operational savings
+Story five: BSrE, Indonesia's government-run electronic certificate authority, operating under the National Cyber and Crypto Agency. It issues digital signatures and certificates to more than seven hundred and forty-five agencies. They needed to move from inconsistent manual work to reliable automation for on-premises PostgreSQL. ClusterControl was the only platform that ticked all the boxes, increasing uptime by thirty percent and saving eight hours a day of operational work. Use it for: government, Indonesia, PostgreSQL.
+
+= Viafirma: Postgres high availability
+* Spanish digital signature company
+* 100% availability on PostgreSQL clusters in on-prem data centres
+* "Setting up a cluster takes a matter of minutes"
+Story six, and a Spanish one you can use at home: Viafirma, a digital signature and identity company. With ClusterControl they reached one hundred percent availability for their PostgreSQL clusters in their on-premises data centres. Diego Gil Serrano, their IT manager, said ClusterControl is a very good tool for high availability for a database like Postgres, which doesn't natively allow more than one master node; setting up a cluster takes minutes and the tool takes care of everything. Use it for: Spain, digital identity, PostgreSQL.
+
+@q Which customer runs more than 3,000 database nodes and built self-service provisioning with ClusterControl?
++ ABSA
+- Kimoby
+- Viafirma
+- DRT Solutions
+! ABSA's head of DBaaS, Kevin Naik, described self-service provisioning without DBA involvement.
+
+@q What did Kimoby achieve by moving from AWS to bare metal with ClusterControl?
++ 63% cost savings and 50% faster failover
+- 99.999% uptime in a hospital
+- Compliance with Swedish data rules
+- A Moodle migration
+! Kimoby is the cloud repatriation story.
+
+@q Which customer uses CCX to keep MariaDB data in Sweden?
++ DRT Solutions
+- ABSA
+- NHS
+- BSrE
+! DRT Solutions: 100% compliant, first cluster in one hour.
+
+@q What does BSrE do?
++ It is Indonesia's government electronic certificate authority, issuing signatures to 745+ agencies
+- It is a Swedish cloud provider
+- It is a UK hospital
+- It is a Canadian car dealership SaaS
+! It operates under Indonesia's National Cyber and Crypto Agency (BSSN).
+
+@q Which Spanish customer reached 100% availability on PostgreSQL with ClusterControl?
++ Viafirma
+- Telefónica
+- Banco Santander
+- Iberia
+! Diego Gil Serrano, IT Manager at Viafirma, is quoted on the Severalnines homepage.
+
+@q What uptime did the Royal National Orthopaedic Hospital (NHS) reach?
++ 99.999%
+- 90%
+- 99%
+- 95.5%
+! Five nines, in a six-month project, for locally hosted mission-critical clinical systems.
+
+@lesson [2] Customers by industry
+= Financial services and payments
+* CoralPay (Nigeria): 99.99% uptime on Galera and MariaDB
+* Paytrail (Finland), iyzico (Turkey), Westpay (Sweden), Veritrans (Indonesia)
+* APAC payment gateway: DBAs save a day per month; PCI DSS
+Financial services and payments are a core vertical. CoralPay, a Central Bank of Nigeria licensed payment switch, reached ninety-nine point nine nine percent measured availability with MySQL Galera and MariaDB replication on-premises, moving reporting to replicas and automating failover. Paytrail in Finland runs multi-data-center MariaDB Galera for e-payments. iyzico in Turkey increased database uptime. Westpay, a Swedish payment provider, reduced man-hours. Veritrans, a leading Indonesian payment gateway, runs highly available Galera clusters. A leading APAC payment gateway saves its DBAs a day per month in a PCI DSS environment. Plus banks like ABSA and insurers like IIL and Cover For You.
+
+= Government, identity and the public sector
+* BSrE (Indonesia), EtnaID and SielteID (Italy's SPID digital identity)
+* Freja eID (Sweden's electronic identity)
+* CNRS (France's research agency), European Gravitational Observatory
+Digital identity is a surprising sweet spot. In Italy, two accredited providers of SPID, the national digital identity system, use ClusterControl: EtnaID, from the Etna Hitech consortium in Catania, with Galera and MongoDB, and SielteID. In Sweden, Freja eID, an electronic identity, runs on ClusterControl automation. BSrE in Indonesia issues government digital signatures. In research, CNRS, Europe's largest fundamental research organisation, and the European Gravitational Observatory, home of the Virgo experiment, use it. Pattern: critical national services that cannot go down and cannot leave the country.
+
+= Telco, ISP and hosting providers
+* Telekom Malaysia, CAN'L (New Caledonia), Speedcast (satellite)
+* Bulutistan (Turkey): 50% of the Turkish cloud market
+* VentraIP (Australia), WooServers, Mediacloud
+Telecoms and providers are Severalnines' original market. Telekom Malaysia centralised its WiFi subscribers' data with ClusterControl. CAN'L, the first internet provider in New Caledonia, runs telephony, IPTV, authentication and billing on MySQL and MariaDB. Speedcast, a satellite communications company, took high availability "into the stratosphere". Among hosting and cloud providers: Bulutistan, a Turkish cloud with about fifty percent market share and more than three hundred and fifty of Turkey's top five hundred companies as customers, runs Galera, MongoDB, MySQL, PostgreSQL, Redis and SQL Server through ClusterControl for its customers. VentraIP, Australia's largest hosting provider, and Mediacloud also use it.
+
+= E-commerce, media and gaming
+* EBU: Eurovision, 200 million viewers; StreamAMG; Wyscout (football data)
+* vidaXL, Spree (South Africa), OxyShop, Africa Internet Accelerator
+* SportPesa, Instant Gaming, Latvijas Loto
+Online businesses with traffic spikes love ClusterControl. The European Broadcasting Union, which runs the Eurovision Song Contest watched by two hundred million viewers, uses it for MySQL high availability. StreamAMG, a video platform, increased streaming speed. Wyscout, the football data and video platform used by clubs and scouts, runs highly available databases. In e-commerce: vidaXL, Spree, South Africa's online fashion leader, OxyShop with PostgreSQL, and Africa Internet Accelerator. In gaming and lotteries: SportPesa, Instant Gaming, which automated MySQL failover on Docker, and Latvijas Loto.
+
+= Industry, utilities and education
+* Black Hills Corp (US utility): 1,500 databases, MySQL made enterprise-grade
+* Knorr-Bremse, Sika, Technicolor, Eurofunk (emergency command centres)
+* AP Hogeschool Antwerpen: Moodle for 14,000 students
+And the rest of the economy. Black Hills Corporation, a US utility serving one point two million customers in eight states, used Galera and ClusterControl to set a new standard for MySQL, going from hours to minutes. Knorr-Bremse, the brakes manufacturer, "putting the brakes on database downtime". Sika, the Swiss chemicals company. Technicolor, driving productivity. Eurofunk, which builds emergency command centres for European blue-light services, replaced Oracle with ClusterControl-managed Galera. And AP Hogeschool Antwerpen, a Belgian university, keeps its Moodle learning platform running for fourteen thousand students.
+
+@q Which country's national digital identity system (SPID) has two providers using ClusterControl?
++ Italy
+- Spain
+- Germany
+- Brazil
+! EtnaID and SielteID are SPID providers accredited by AgID.
+
+@q Which Turkish cloud provider uses ClusterControl to manage databases for its customers?
++ Bulutistan
+- Profelis
+- iyzico
+- Elastx
+! Bulutistan has about 50% of the Turkish market and serves 350+ of Turkey's top 500 companies.
+
+@q Which organisation running the Eurovision Song Contest uses ClusterControl?
++ The European Broadcasting Union (EBU)
+- The BBC only
+- Spotify
+- Netflix
+! The EBU uses ClusterControl for MySQL high availability.
+
+@q What did CoralPay achieve?
++ 99.99% measured availability for its payment switch on Galera and MariaDB
+- A 63% cost reduction by leaving AWS
+- SPID accreditation
+- Moodle availability for students
+! CoralPay is a Central Bank of Nigeria licensed Tier-1 payments switch.
+
+@q Which emergency-services company replaced Oracle with ClusterControl-managed Galera?
++ Eurofunk
+- Knorr-Bremse
+- Sika
+- Technicolor
+! Eurofunk builds command centres for European blue-light services.
+
+@q What pattern links BSrE, EtnaID, SielteID and Freja eID?
++ Critical national identity or certificate services that cannot go down or leave the country
+- They are all e-commerce shops
+- They all run on AWS
+- They are all in Asia
+! Digital identity and public services are a sovereignty-driven sweet spot.
+
+@lesson [3] Using customer stories with partners
+= Map stories to partner types
+* Provider partners: Bulutistan, VentraIP, Elastx, GooshCloud, DRT on CCX
+* Integrators: ABSA, Quod Financial, Eurofunk (migrations and HA projects)
+* Regional resellers: BSrE, CoralPay, EtnaID (local, regulated customers)
+A customer story is only useful if it matches the listener. For a cloud provider partner, tell the provider stories: Bulutistan, VentraIP, Elastx, GooshCloud, and DRT on CCX. For a systems integrator, tell the project stories: ABSA's Oracle exit, Quod Financial's move from Oracle RAC to Postgres, Eurofunk's replacement of Oracle. For a regional reseller in an emerging market, tell the local regulated stories: BSrE in Indonesia, CoralPay in Nigeria, EtnaID in Italy. Build a one-page story map by partner type and region.
+
+= The anatomy of a good case study
+* Challenge, solution, measurable result, quote
+* A named person with a title
+* A partner logo when a partner was involved
+Notice the pattern of Severalnines case studies: a challenge, the solution, a measurable result, sixty-three percent savings, five nines, thirty percent more uptime, and a quote from a named person with a title. One thing is often missing: the partner. Part of your program should be joint case studies where the partner is the hero who delivered the project. Partners love that, because it is marketing for them, and it proves the model to the next partner.
+
+= Quantified value per vertical
+* Payments: uptime and PCI DSS; healthcare: uptime and data residency
+* Government: sovereignty and on-prem; SaaS: cost and failover speed
+* Providers: new revenue, retention, time to market
+Prepare the value by vertical. Payments care about uptime, failover speed and PCI DSS compliance. Healthcare cares about uptime and keeping patient data local. Government cares about sovereignty, on-premises operation and auditability. SaaS companies care about cost, especially when repatriating, and failover speed. Providers care about new revenue, retention and time to market. If you can recite one metric per vertical from a real case study, you will be convincing in any first meeting.
+
+= Where the gaps are
+* Few published partner-led case studies
+* Few CCX provider case studies beyond Elastx and DRT
+* Opportunity: build the proof that attracts the next partners
+As an insider, you will also notice gaps. Very few case studies show a partner leading the project. There are few CCX provider stories beyond Elastx, DRT Solutions and the GooshCloud announcement. Indonesia appears in events and partners, but you will want more local proof points in each target region. Those gaps are your first-year opportunity: produce the proof that attracts the next wave of partners. Each new partner win should end with a joint case study.
+
+@q Which stories should you tell a systems integrator?
++ Project stories like ABSA's Oracle exit, Quod Financial's move to Postgres and Eurofunk replacing Oracle
+- Only DBscout pricing
+- Stories about hyperscaler outages only
+- No stories; only price lists
+! Integrators earn from migration and HA projects, so project stories resonate.
+
+@q What do Severalnines case studies often lack that your program can add?
++ The partner as the hero who delivered the project
+- A measurable result
+- A customer quote
+- A challenge description
+! Joint case studies market the partner and prove the model to the next partners.
+
+@q What do payment companies care about most?
++ Uptime, failover speed and PCI DSS compliance
+- Vector search only
+- Free tiers
+- Social media integrations
+! CoralPay, Paytrail and the APAC gateway show uptime and compliance value.
+
+@q Which stories fit a cloud provider partner?
++ Bulutistan, VentraIP, Elastx, GooshCloud and DRT on CCX
+- AP Hogeschool Antwerpen only
+- Knorr-Bremse and Sika
+- Wyscout and SportPesa
+! Providers want proof that other providers built database revenue on Severalnines.
+
+@q What are the four parts of a good case study?
++ Challenge, solution, measurable result and a named quote
+- Logo, price, discount and deadline
+- Product, feature, roadmap and bug list
+- Title, image, link and hashtag
+! Plus, ideally, the partner logo when a partner was involved.
+
+@q Why should each new partner win end with a joint case study?
++ It markets the partner and creates proof that attracts the next partners
+- It is legally required
+- It replaces the contract
+- It is only for internal use
+! Building proof is one of the first-year opportunities.

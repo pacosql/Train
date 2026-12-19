@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Severalnines Prep</title>
+  <meta name="description" content="Onboarding prep for Severalnines: concentric audio lessons, videos, quizzes and spaced repetition.">
+  <meta name="theme-color" content="#0e1a2b">
+  <meta name="build-id" content="__BUILD_ID__">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <style>
+    @font-face { font-family:"Atkinson"; src:url("fonts/atkinson-400.woff2") format("woff2"); font-weight:400; font-display:swap; }
+    @font-face { font-family:"Atkinson"; src:url("fonts/atkinson-700.woff2") format("woff2"); font-weight:700 900; font-display:swap; }
+    :root { --bg:#0e1a2b; --card:#16263d; --card2:#203350; --ink:#f4f6fa; --mute:#9fb0c8; --line:#2c4366;
+      --o:#00a3e0; --ok:#2fbf71; --bad:#e5484d; --sans:"Atkinson",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Ubuntu,Arial,sans-serif; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); line-height:1.45;
+      padding:max(12px,env(safe-area-inset-top)) 14px calc(110px + env(safe-area-inset-bottom)); }
+    .wrap { max-width:600px; margin:0 auto; }
+    button { font:inherit; color:inherit; cursor:pointer; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+    header h1 { font-size:20px; margin:0; display:flex; align-items:center; gap:8px; }
+    header h1 i { width:26px; height:26px; border-radius:50%; background:var(--o); display:inline-block; }
+    .back { border:0; background:none; font-size:16px; color:var(--mute); padding:6px 0; }
+    .muted { color:var(--mute); }
+    .small { font-size:13px; }
+    .card { background:var(--card); border-radius:16px; padding:14px; margin-bottom:10px; }
+    .hero { background:linear-gradient(135deg,#0077b6,#00a3e0 60%,#36c5a0); border-radius:20px; padding:18px; margin-bottom:14px; }
+    .hero .big { font-size:46px; font-weight:800; line-height:1; }
+    .hero .sub { opacity:.9; font-size:14px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:14px;
+      padding:13px 16px; font-weight:700; font-size:16px; min-height:50px; background:var(--card2); }
+    .btn.o { background:var(--o); color:#fff; }
+    .btn.w { width:100%; }
+    .btn:disabled { opacity:.4; }
+    .row { display:flex; gap:8px; }
+    .row > .btn { flex:1 1 0; }
+    .bar { height:7px; background:#44444e; border-radius:9px; overflow:hidden; }
+    .bar i { display:block; height:100%; background:var(--o); border-radius:9px; transition:width .4s; }
+    .bar.g i { background:var(--ok); }
+    .area { display:flex; gap:12px; align-items:center; cursor:pointer; }
+    .area .em { font-size:28px; width:40px; text-align:center; }
+    .area .body { flex:1; min-width:0; }
+    .area .t { font-weight:700; }
+    .area .pct { font-weight:800; font-size:20px; min-width:52px; text-align:right; }
+    .bars { display:grid; gap:5px; margin-top:6px; }
+    .lbl { display:flex; justify-content:space-between; font-size:12px; color:var(--mute); }
+    .lesson { display:flex; align-items:center; gap:10px; }
+    .lesson .n { width:30px; height:30px; border-radius:50%; background:var(--card2); display:flex; align-items:center; justify-content:center; font-weight:700; flex:none; }
+    .lesson .n.done { background:var(--ok); }
+    .lesson .t { flex:1; font-weight:600; }
+    .lesson button { flex:none; }
+    .pill { border:0; border-radius:999px; padding:8px 12px; background:var(--card2); font-weight:700; font-size:14px; }
+    .pill.o { background:var(--o); color:#fff; }
+    /* Slide "video" */
+    .stage { background:#0f0f12; border-radius:20px; min-height:56vh; padding:22px 20px; display:flex; flex-direction:column; position:relative; overflow:hidden; }
+    .stage .kicker { color:var(--o); font-weight:800; font-size:12px; letter-spacing:.08em; text-transform:uppercase; }
+    .stage h2 { font-size:28px; line-height:1.15; margin:10px 0 18px; animation:in .5s ease both; }
+    .stage ul { margin:0; padding:0; list-style:none; display:grid; gap:12px; }
+    .stage li { font-size:19px; padding-left:22px; position:relative; animation:in .5s ease both; }
+    .stage li::before { content:""; position:absolute; left:0; top:.55em; width:10px; height:10px; border-radius:50%; background:var(--o); }
+    .stage .say { margin-top:auto; padding-top:18px; color:var(--mute); font-size:14px; }
+    .stage.explain { background:#2a1517; }
+    .stage.explain .kicker { color:var(--bad); }
+    .dots { display:flex; gap:5px; margin:10px 0; }
+    .dots i { flex:1; height:4px; border-radius:4px; background:#44444e; }
+    .dots i.on { background:var(--o); }
+    @keyframes in { from { opacity:0; transform:translateY(10px);} to { opacity:1; transform:none; } }
+    .ctrl { display:flex; gap:8px; align-items:center; margin-top:12px; }
+    .ctrl .btn { flex:1; }
+    .ctrl .play { flex:2; }
+    /* Quiz */
+    .qtxt { font-size:21px; font-weight:700; line-height:1.3; margin:6px 0 16px; }
+    .opt { display:block; width:100%; text-align:left; border:2px solid var(--line); background:var(--card); border-radius:14px; padding:14px; margin-bottom:9px; font-size:16px; }
+    .opt.ok { border-color:var(--ok); background:#173d2a; }
+    .opt.bad { border-color:var(--bad); background:#3d1719; }
+    abbr.gl { text-decoration:underline dotted; text-decoration-color:var(--o); text-underline-offset:.18em; text-decoration-thickness:2px; cursor:help; }
+    #glpop { position:fixed; inset:auto 0 0 0; z-index:50; display:none; padding:12px 12px calc(12px + env(safe-area-inset-bottom)); }
+    #glpop.on { display:block; }
+    #glpop .in { max-width:640px; margin:0 auto; background:#2d2d35; border:1px solid var(--o); border-radius:16px; padding:14px 16px; box-shadow:0 10px 40px #000a; }
+    #glpop b { color:var(--o); font-size:18px; }
+    #glpop p { margin:6px 0 8px; font-size:17px; line-height:1.45; }
+    .terms { margin-top:16px; padding-top:12px; border-top:1px solid #4a2a2d; }
+    .terms p { margin:6px 0; font-size:16px; line-height:1.5; color:#e4e4e8; }
+    @media (min-width: 820px) { .terms p { font-size:clamp(16px, 1.7vw, 26px); } }
+    .tag { display:inline-block; font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--mute); }
+    /* Mini player */
+    #mini { position:fixed; left:0; right:0; bottom:0; background:#121216ee; backdrop-filter:blur(10px); border-top:1px solid var(--line);
+      padding:10px 14px calc(10px + env(safe-area-inset-bottom)); display:none; }
+    #mini .in { max-width:600px; margin:0 auto; display:flex; align-items:center; gap:10px; }
+    #mini .tt { flex:1; min-width:0; font-size:14px; }
+    #mini .tt b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    #mini button { border:0; background:var(--card2); border-radius:50%; width:44px; height:44px; font-size:18px; }
+    #mini button.o { background:var(--o); color:#fff; }
+    .seek { width:100%; accent-color:var(--o); }
+    h3 { margin:18px 0 8px; font-size:16px; }
+    .center { text-align:center; }
+    /* Player mode (lesson "video" and Listen): one thin line on top, one thin row of controls, the slide fills the rest.
+       Text scales with the screen, so it stays readable on a phone, a tablet in landscape or a TV. */
+    body.pm { padding:calc(4px + env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+    body.pm .wrap { max-width:none; }
+    .topline { display:flex; align-items:center; gap:10px; height:30px; font-size:14px; white-space:nowrap; }
+    .topline .back { padding:0; font-size:15px; }
+    .fsz { border:0; background:var(--card2); border-radius:8px; height:26px; min-width:34px; font-size:13px; font-weight:700; padding:0 6px; }
+    .topline .ctx { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; color:var(--mute); }
+    body.pm .stage { height:calc(100dvh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height:0; margin:4px 0 6px;
+      padding:clamp(14px, 3.5vmin, 56px) clamp(16px, 5vmin, 80px); overflow:hidden; }
+    body.pm .stage .kicker { font-size:clamp(11px, 1.9vmin, 22px); }
+    body.pm .stage h2 { font-size:calc(clamp(28px, min(7.6vw, 9.5vh), 120px) * var(--k, 1) * var(--u, 1)); margin:clamp(8px, 2vmin, 28px) 0 clamp(12px, 3vmin, 40px); }
+    body.pm .stage h2.qq { font-size:calc(clamp(22px, min(5.4vw, 7.4vh), 84px) * var(--k, 1) * var(--u, 1)); }
+    body.pm .stage h2.qq.small { font-size:calc(clamp(18px, min(3.6vw, 5vh), 52px) * var(--k, 1) * var(--u, 1)); color:var(--mute); }
+    body.pm .stage ul { gap:clamp(10px, 2.4vmin, 34px); }
+    body.pm .stage li { font-size:calc(clamp(19px, min(5vw, 6.4vh), 80px) * var(--k, 1) * var(--u, 1)); padding-left:1.15em; }
+    body.pm .stage li::before { width:.5em; height:.5em; top:.5em; }
+    @media (orientation: portrait) {
+      body.pm .stage h2 { font-size:calc(clamp(28px, 8.6vw, 68px) * var(--k, 1) * var(--u, 1)); }
+      body.pm .stage h2.qq { font-size:calc(clamp(22px, 6.6vw, 52px) * var(--k, 1) * var(--u, 1)); }
+      body.pm .stage li { font-size:calc(clamp(20px, 6vw, 46px) * var(--k, 1) * var(--u, 1)); }
+      body.pm .stage h2.qq.small { font-size:calc(clamp(18px, 5vw, 38px) * var(--k, 1) * var(--u, 1)); }
+    }
+    body.pm .stage .dots { margin:0 0 clamp(8px, 2vmin, 24px); }
+    body.pm .ctrl { margin:0; gap:6px; height:44px; }
+    .cb { border:0; border-radius:12px; background:var(--card2); height:44px; min-width:44px; padding:0 10px; font-size:17px; font-weight:700; flex:none; }
+    .cb.o { background:var(--o); color:#fff; min-width:60px; }
+    .cb.wide { padding:0 14px; font-size:15px; }
+    body.pm .seek { flex:1; min-width:60px; margin:0; }
+    @media (max-width: 440px) { .cb { min-width:38px; padding:0 6px; font-size:15px; } .cb.o { min-width:48px; } .cb.wide { padding:0 8px; font-size:13px; } body.pm .ctrl { gap:5px; } }
+    body.pm #listen-more { margin-top:18px; }
+    /* Bigger quiz text on tablets/TV */
+    @media (min-width: 820px) {
+      .wrap { max-width:980px; }
+      .qtxt { font-size:clamp(22px, 2.6vw, 40px); }
+      .opt { font-size:clamp(17px, 1.9vw, 30px); padding:clamp(14px, 1.6vw, 24px); }
+      .stage.explain h2 { font-size:clamp(22px, 2.6vw, 40px) !important; }
+      .stage.explain li { font-size:clamp(17px, 2vw, 30px) !important; }
+    }
+    .build { text-align:center; color:#555; font-size:11px; margin-top:24px; }
+  </style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="mini"><div class="in">
+  <button id="m-prev" aria-label="Previous">⏮</button>
+  <button id="m-play" class="o" aria-label="Play">▶</button>
+  <div class="tt" id="m-tt"><b>–</b><span class="muted small"></span></div>
+  <button id="m-next" aria-label="Next">⏭</button>
+</div></div>
+<audio id="player" preload="auto" playsinline></audio>
+<script src="config.js"></script>
+<script>
+"use strict";
+const CFG = window.S9_CONFIG;
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const player = $("#player");
+// Glossary: every acronym/term in the content becomes tappable (and hoverable) to show what it means.
+let GL = {}, GLRE = null;
+function gl(text) {
+  const h = esc(text);
+  if (!GLRE) return h;
+  return h.replace(GLRE, (m, t) => `<abbr class="gl" data-t="${esc(t)}" title="${esc(GL[t])}">${m}</abbr>`);
+}
+function showTerm(t) {
+  let pop = $("#glpop");
+  if (!pop) { pop = document.createElement("div"); pop.id = "glpop"; document.body.appendChild(pop); pop.onclick = () => pop.classList.remove("on"); }
+  pop.innerHTML = `<div class="in"><b>${esc(t)}</b><p>${esc(GL[t])}</p><span class="muted small">Tap to close</span></div>`;
+  pop.classList.add("on");
+}
+document.addEventListener("click", (e) => {
+  const g = e.target.closest && e.target.closest(".gl");
+  if (!g) return;
+  e.preventDefault(); e.stopPropagation(); showTerm(g.dataset.t);
+}, true);
+let DATA, AREAS = [], LESSONS = [], QS = {}, QAREA = {};
+
+// ---------- State ----------
+// The cloud is the source of truth and is append-only: every answer goes to severalnines_answers and every
+// lesson finished / % heard / listening position to severalnines_events. On open (and whenever the app comes
+// back to the foreground) the whole state is rebuilt from those logs, so no device can overwrite another.
+const KEY = "severalnines-state-v1";
+const QKEY = "severalnines-queue-v1"; // rows not yet confirmed by the server (offline, closed tab…)
+const INTERVALS = [0, 10, 60, 360, 1440, 4320]; // minutes per Leitner box
+const MASTERY = [0, 0.2, 0.45, 0.7, 0.9, 1];
+const blank = () => ({ q: {}, lessons: {}, heard: {}, pos: { i: 0, t: 0 }, rate: 1, quiz: true });
+let S = load();
+function load() { try { return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch { return blank(); } }
+let saveT, booted = false, lastSync = 0, synced = false;
+let sent = { lessons: {}, heard: {}, posAt: 0 }; // what the cloud already knows
+function save(remote = true) {
+  localStorage.setItem(KEY, JSON.stringify(S));
+  if (remote) { clearTimeout(saveT); saveT = setTimeout(pushState, 1500); }
+}
+const T = (n) => `${CFG.url}/rest/v1/${CFG.tablePrefix}${n}`;
+const H = { apikey: CFG.anonKey, Authorization: `Bearer ${CFG.anonKey}`, "Content-Type": "application/json" };
+let queue = (() => { try { return JSON.parse(localStorage.getItem(QKEY) || "[]"); } catch { return []; } })();
+function enqueue(table, row) {
+  row.profile = CFG.profile; row.created_at = new Date().toISOString(); row._k = Math.random().toString(36).slice(2);
+  queue.push({ table, row }); localStorage.setItem(QKEY, JSON.stringify(queue)); flush();
+}
+let flushing = false;
+async function flush() {
+  if (flushing || !queue.length) return; flushing = true;
+  try {
+    while (queue.length) {
+      const { table, row } = queue[0]; const { _k, ...body } = row;
+      const r = await fetch(T(table), { method: "POST", headers: H, body: JSON.stringify(body), keepalive: true });
+      if (!r.ok) break;
+      queue.shift(); localStorage.setItem(QKEY, JSON.stringify(queue));
+    }
+    if (!queue.length) { lastSync = Date.now(); paintSync(); }
+  } catch {} finally { flushing = false; }
+}
+function paintSync() { const el = $("#sync"); if (el) el.textContent = queue.length ? `${queue.length} change(s) waiting to upload…` : synced ? "Saved to the cloud ✓" : "Syncing…"; }
+// Turn local changes into events (only what the cloud doesn't know yet).
+function pushState() {
+  if (!booted) return;
+  for (const [id, v] of Object.entries(S.lessons)) if (v && !sent.lessons[id]) { sent.lessons[id] = v; enqueue("events", { kind: "lesson", ref: id, value: 1 }); }
+  for (const [id, v] of Object.entries(S.heard || {})) if (v >= (sent.heard[id] || 0) + 10 || (v >= 90 && (sent.heard[id] || 0) < 90)) { sent.heard[id] = v; enqueue("events", { kind: "heard", ref: id, value: v }); }
+  if (S.gym && S.gym.id && (S.gym.at || 0) > (sent.gymAt || 0) + 1000) { sent.gymAt = S.gym.at; enqueue("events", { kind: "gym", ref: S.gym.id, value: Math.round(S.gym.t) }); }
+  for (const id of Object.keys(S.gymDone || {})) if (!(sent.gymDone || (sent.gymDone = {}))[id]) { sent.gymDone[id] = 1; enqueue("events", { kind: "gymdone", ref: id, value: 1 }); }
+  if (S.pos.lid && (S.pos.at || 0) > sent.posAt + 1000) { sent.posAt = S.pos.at; enqueue("events", { kind: "pos", ref: S.pos.lid, value: Math.round(S.pos.t), data: { kind: S.pos.kind } }); }
+}
+function logAnswer(qid, correct, chosen, mode) { enqueue("answers", { qid, area: QAREA[qid], correct, chosen, mode }); }
+async function fetchAll(table, cols) {
+  const out = [];
+  for (let from = 0; ; from += 1000) {
+    const r = await fetch(`${T(table)}?profile=eq.${encodeURIComponent(CFG.profile)}&select=${cols}&order=created_at.asc,id.asc`, { headers: { ...H, Range: `${from}-${from + 999}` } });
+    if (!r.ok) throw new Error(table);
+    const rows = await r.json(); out.push(...rows); if (rows.length < 1000) return out;
+  }
+}
+function replayAnswer(q, a) {
+  const t = Date.parse(a.created_at), s = q[a.qid] || { box: 0, right: 0, wrong: 0 };
+  if (a.correct) { s.box = Math.min(5, s.box + 1); s.right++; } else { s.box = 1; s.wrong++; }
+  s.due = t + INTERVALS[s.box] * 60000; s.last = t; s.ok = !!a.correct; q[a.qid] = s;
+}
+async function pullState() {
+  try {
+    await flush();
+    const [answers, events] = await Promise.all([fetchAll("answers", "qid,correct,created_at"), fetchAll("events", "kind,ref,value,data,created_at")]);
+    const pending = queue.map((x) => ({ ...x.row, _t: x.table }));
+    const A = [...answers, ...pending.filter((x) => x._t === "answers")].sort((x, y) => Date.parse(x.created_at) - Date.parse(y.created_at));
+    const E = [...events, ...pending.filter((x) => x._t === "events")].sort((x, y) => Date.parse(x.created_at) - Date.parse(y.created_at));
+    const q = {}; A.forEach((a) => QS[a.qid] && replayAnswer(q, a));
+    const lessons = {}, heard = {}, gymDone = {}; let pos = null, gymPos = null;
+    for (const e of E) {
+      if (e.kind === "lesson") lessons[e.ref] = lessons[e.ref] || Date.parse(e.created_at);
+      else if (e.kind === "heard") heard[e.ref] = Math.max(heard[e.ref] || 0, e.value);
+      else if (e.kind === "pos") pos = e;
+      else if (e.kind === "gym") gymPos = e;
+      else if (e.kind === "gymdone") gymDone[e.ref] = 1;
+    }
+    S.q = q; S.lessons = lessons; S.heard = heard; S.gymDone = gymDone;
+    if (gymPos && !(gymOn && !player.paused)) { S.gym = { id: gymPos.ref, t: gymPos.value, at: Date.parse(gymPos.created_at) }; sent.gymAt = S.gym.at; }
+    sent = { lessons: { ...lessons }, heard: { ...heard }, posAt: pos ? Date.parse(pos.created_at) : 0, gymAt: gymPos ? Date.parse(gymPos.created_at) : 0, gymDone: { ...gymDone } };
+    let changed = false;
+    if (pos && !(listening && !player.paused)) {
+      S.pos = { lid: pos.ref, kind: (pos.data || {}).kind || "lesson", t: pos.value, at: Date.parse(pos.created_at), i: 0 };
+      if (LIST.length) S.pos.i = Math.max(0, LIST.findIndex((it) => it.l.id === S.pos.lid && it.kind === S.pos.kind));
+      changed = true;
+    }
+    synced = true; save(false); paintSync();
+    if (!busy() && (view.name !== "listen" || changed)) route();
+  } catch { paintSync(); }
+}
+
+// ---------- Spaced repetition ----------
+function grade(qid, correct, chosen, mode) {
+  replayAnswer(S.q, { qid, correct, created_at: new Date().toISOString() });
+  save(false);
+  logAnswer(qid, correct, chosen, mode);
+}
+const dueList = () => Object.keys(QS).filter((id) => S.q[id] && !S.q[id].ok && S.q[id].due <= Date.now())
+  .sort((a, b) => (S.q[a].box - S.q[b].box) || (S.q[a].due - S.q[b].due));
+const heardLessons = () => LESSONS.filter((l) => S.lessons[l.id] || ((S.heard || {})[l.id] || 0) >= 50);
+// A round on what you've heard: never repeats a question whose last answer was right.
+// Missed ones come back (spread through the round), the rest are new questions balanced across areas.
+function scopeIds(scope = "heard") {
+  const ls = scope === "heard" ? heardLessons() : scope === "all" ? LESSONS : LESSONS.filter((l) => l.area === scope);
+  return ls.flatMap((l) => l.questions.map((q) => q.id));
+}
+function heardPool(scope = "heard") {
+  const ids = scopeIds(scope);
+  const wrong = ids.filter((id) => S.q[id] && !S.q[id].ok).sort((a, b) => S.q[a].due - S.q[b].due);
+  const fresh = ids.filter((id) => !S.q[id]);
+  return { wrong, fresh };
+}
+function balanced(ids) {
+  const by = {}; shuffle(ids).forEach((id) => (by[QAREA[id]] = by[QAREA[id]] || []).push(id));
+  const lists = shuffle(Object.values(by)), out = [];
+  while (lists.some((l) => l.length)) lists.forEach((l) => l.length && out.push(l.shift()));
+  return out;
+}
+function heardQueue(n = 25, scope = "heard", onlyWrong = false) {
+  const { wrong, fresh: fr } = heardPool(scope), fresh = onlyWrong ? [] : fr;
+  const w = wrong.slice(0, Math.max(Math.ceil(n / 3), n - fresh.length));
+  const f = balanced(fresh).slice(0, n - w.length);
+  const out = f.slice(), step = Math.max(1, Math.floor((f.length + w.length) / Math.max(1, w.length)));
+  w.forEach((id, k) => out.splice(Math.min(out.length, k * step + 1), 0, id));
+  return out;
+}
+function areaStats(a) {
+  const qs = a.lessons.flatMap((l) => l.questions.map((q) => q.id));
+  const ready = qs.filter((id) => S.q[id] && S.q[id].ok).length / qs.length; // share of the area answered right (last answer)
+  const done = a.lessons.filter((l) => S.lessons[l.id]).length;
+  const seen = qs.filter((id) => S.q[id]).length;
+  return { ready: Math.round(ready * 100), done, total: a.lessons.length, seen, nq: qs.length };
+}
+
+// ---------- Router ----------
+let view = { name: "home" };
+let cleanup = null;
+function go(v) { if (cleanup) { cleanup(); cleanup = null; } if (v.name === "lesson" || v.name === "quiz") { stopListen(); stopGym(); } view = v; route(); updateMini(); scrollTo(0, 0); }
+const busy = () => ["lesson", "quiz"].includes(view.name);
+function route() {
+  const app = $("#app");
+  document.body.classList.toggle("pm", view.name === "lesson" || view.name === "listen");
+  if (view.name === "home") app.innerHTML = home();
+  else if (view.name === "area") app.innerHTML = areaView(view.id);
+  else if (view.name === "lesson") lessonView(view.id);
+  else if (view.name === "quiz") quizView(view);
+  else if (view.name === "listen") app.innerHTML = listenView();
+  else if (view.name === "gym") app.innerHTML = gymView();
+  else if (view.name === "team") app.innerHTML = teamView();
+  else if (view.name === "watch") app.innerHTML = watchView();
+  else if (view.name === "links") app.innerHTML = linksView();
+  bind();
+}
+function bind() {
+  document.querySelectorAll("[data-go]").forEach((el) => el.onclick = () => go(JSON.parse(el.dataset.go)));
+  const rs = $("#resume"); if (rs) rs.onclick = () => listening ? go({ name: "listen" }) : startListen(0, true);
+  document.querySelectorAll("[data-listen]").forEach((el) => el.onclick = (e) => { e.stopPropagation(); startListen(+el.dataset.listen); });
+}
+const G = (o) => esc(JSON.stringify(o));
+const bar = (p, cls = "") => `<div class="bar ${cls}"><i style="width:${p}%"></i></div>`;
+
+function home() {
+  const stats = AREAS.map(areaStats);
+  const overall = Math.round(stats.reduce((t, s) => t + s.ready, 0) / stats.length);
+  const lessonsDone = stats.reduce((t, s) => t + s.done, 0);
+  const due = dueList().length;
+  const hours = (LESSONS.reduce((t, l) => t + l.dur + l.quizDur, 0) / 3600).toFixed(1);
+  const days = Math.max(0, Math.ceil((new Date("2027-01-18T09:00:00+01:00") - Date.now()) / 86400000));
+  return `
+  <header><h1><i></i>Severalnines Prep <span class="muted small" style="font-weight:400">v__BUILD_ID__</span> <button class="fsz" id="hard-refresh" title="Load the latest version">⟳</button></h1><span class="muted small">${days ? `Day one in ${days} day${days > 1 ? "s" : ""}` : "Welcome aboard"}</span></header>
+  <div class="hero">
+    <div class="sub">Overall readiness</div>
+    <div class="big">${overall}%</div>
+    <div style="margin:10px 0 6px">${bar(overall)}</div>
+    <div class="sub">${lessonsDone}/${LESSONS.length} lessons watched · ${Object.keys(S.q).length}/${Object.keys(QS).length} questions tried · ${hours} h of audio</div>
+  </div>
+  ${ringsCard()}
+  <div class="row" style="margin-bottom:10px">
+    <button class="btn" data-go='${G({ name: "team" })}'>👥 Team</button>
+    <button class="btn" data-go='${G({ name: "watch" })}'>📺 Videos</button>
+    <button class="btn" data-go='${G({ name: "links" })}'>🔗 Links</button>
+  </div>
+  <div class="row" style="margin-bottom:10px">
+    ${GYM.length ? `<button class="btn o" data-go='${G({ name: "gym" })}' style="background:#2fbf71">🏋️ Gym: audio only (${(GYM.reduce((t, x) => t + x.dur, 0) / 3600).toFixed(1)} h)</button>
+  </div>
+  <div class="row" style="margin-bottom:10px">` : ""}
+    <button class="btn o" id="resume">🎧 ${S.pos.lid || S.pos.t > 3 ? "Continue listening" : "Listen to everything"}</button>
+  </div>
+  ${S.pos.lid ? `<p class="muted small" style="margin:-4px 0 10px">You were at: ${esc((LESSONS.find((l) => l.id === S.pos.lid) || {}).title || "")}${S.pos.kind === "quiz" ? " (quick check)" : ""}, ${Math.floor(S.pos.t / 60)}:${String(Math.floor(S.pos.t % 60)).padStart(2, "0")}</p>` : ""}
+  ${(() => { const hl = heardLessons(), H = heardPool("heard"), A = heardPool("all");
+    const btn = (scope, n, P, o) => { const left = P.wrong.length + P.fresh.length;
+      return `<button class="btn ${o ? "o" : ""}" data-go='${G({ name: "quiz", mode: "heard", scope, n })}' ${left ? "" : "disabled"}>${Math.min(n, left) < n ? Math.min(n, left) : n}</button>`; };
+    return `<div class="card" style="margin-bottom:10px"><b>🧠 Adaptive test</b>
+      <div class="muted small" style="margin:2px 0 10px">Asks again what you missed, then new questions you have never seen, mixed across areas. Questions you got right are not repeated.</div>
+      <div class="small" style="margin-bottom:4px">What I've heard <span class="muted">(${hl.length} lessons · ${H.fresh.length} new · ${H.wrong.length} missed)</span></div>
+      <div class="row" style="margin-bottom:10px">${btn("heard", 25, H, true)}${btn("heard", 50, H)}${btn("heard", 100, H)}</div>
+      <div class="small" style="margin-bottom:4px">Everything <span class="muted">(${A.fresh.length} new · ${A.wrong.length} missed)</span></div>
+      <div class="row">${btn("all", 25, A)}${btn("all", 50, A)}${btn("all", 100, A)}</div></div>`; })()}
+  <div class="row" style="margin-bottom:6px">
+    <button class="btn" data-go='${G({ name: "quiz", mode: "review" })}' ${due ? "" : "disabled"}>🔁 Review mistakes (${due})</button>
+
+  </div>
+  <p class="muted small">Questions you get right are not asked again. Missed ones come back in your next round, and in Review after 10 minutes.</p>
+  ${weakCard(stats)}
+  ${sessionsCard()}
+  <h3>Areas</h3>
+  ${AREAS.map((a, i) => { const s = stats[i]; return `
+    <div class="card area" data-go='${G({ name: "area", id: a.id })}'>
+      <div class="em">${a.emoji}</div>
+      <div class="body"><div class="t">${esc(a.title)}</div>
+        <div class="bars">
+          <div class="lbl"><span>Lessons ${s.done}/${s.total}</span><span>Tried ${s.seen}/${s.nq}</span></div>${bar(s.total ? s.done / s.total * 100 : 0, "g")}
+          ${bar(s.ready)}
+        </div></div>
+      <div class="pct">${s.ready}%</div>
+    </div>`; }).join("")}
+  <p class="muted small">Green bar: lessons watched. Orange bar and %: share of the area you have answered right.</p>
+  <div class="build"><span id="sync">${queue.length ? "Uploading…" : synced ? "Saved to the cloud ✓" : "Syncing…"}</span> · build __BUILD_ID__</div>`;
+}
+
+// ---------- Rings (concentric levels), sessions, weak spots ----------
+const RING = { 1: "Ring 1 · Essentials", 2: "Ring 2 · Working knowledge", 3: "Ring 3 · Expert" };
+function ringsCard() {
+  return `<div class="card" style="margin-bottom:10px"><b>🎯 Concentric rings</b>
+    <div class="muted small" style="margin:2px 0 8px">“Listen to everything” goes through every area at level 1, then again at level 2, then level 3. One hour already gives you the whole picture; each hour adds depth.</div>
+    ${[1, 2, 3].map((r) => { const ls = LESSONS.filter((l) => l.level === r), d = ls.filter((l) => S.lessons[l.id]).length,
+      mins = Math.round(ls.reduce((t, l) => t + l.dur + (S.quiz ? l.quizDur : 0), 0) / 60);
+      return `<div style="margin:8px 0"><div class="lbl"><span>${RING[r]} · ${ls.length} lessons · ${mins} min</span><span>${d}/${ls.length}</span></div>${bar(ls.length ? d / ls.length * 100 : 0, "g")}</div>`; }).join("")}
+  </div>`;
+}
+function sessions() {
+  if (!LIST.length) buildList();
+  const out = []; let cur = null;
+  LIST.forEach((it, k) => {
+    const d = it.kind === "lesson" ? it.l.dur : it.l.quizDur;
+    if (!cur || (cur.dur > 50 * 60 && it.kind === "lesson")) { cur = { start: k, li: it.li, dur: 0, lessons: [], ring: it.l.level }; out.push(cur); }
+    cur.dur += d; if (it.kind === "lesson") cur.lessons.push(it.l);
+  });
+  return out;
+}
+function sessionsCard() {
+  const ss = sessions();
+  return `<h3>🏋️ One-hour sessions (in concentric order)</h3>
+    <p class="muted small" style="margin-top:-4px">Each session is about an hour of lessons plus their spoken quick checks. Press ▶ and lock the phone: it keeps playing.</p>
+    ${ss.map((x, k) => { const done = x.lessons.filter((l) => S.lessons[l.id]).length;
+      return `<div class="card lesson"><div class="n ${done === x.lessons.length ? "done" : ""}">${done === x.lessons.length ? "✓" : k + 1}</div>
+        <div class="t">Session ${k + 1} <span class="muted small">· ${Math.round(x.dur / 60)} min · ${RING[x.ring].split(" · ")[1]}</span>
+        <div class="muted small">${x.lessons.map((l) => esc(AREAS.find((a) => a.id === l.area).emoji + " " + l.title)).slice(0, 3).join(" · ")}${x.lessons.length > 3 ? ` · +${x.lessons.length - 3} more` : ""} · ${done}/${x.lessons.length} heard</div></div>
+        <button class="pill o" data-listen="${x.li}">▶</button></div>`; }).join("")}`;
+}
+function weakCard(stats) {
+  const rows = AREAS.map((a, i) => { const qs = a.lessons.flatMap((l) => l.questions.map((q) => q.id)).filter((id) => S.q[id]);
+    const right = qs.filter((id) => S.q[id].ok).length; return { a, n: qs.length, pc: qs.length ? Math.round(right / qs.length * 100) : 0 }; })
+    .filter((x) => x.n >= 4).sort((x, y) => x.pc - y.pc).slice(0, 3);
+  if (!rows.length) return "";
+  return `<div class="card"><b>🔎 Where you are weakest right now</b>
+    ${rows.map((x) => `<div class="area" style="margin-top:8px" data-go='${G({ name: "area", id: x.a.id })}'><div class="em" style="font-size:22px">${x.a.emoji}</div><div class="body"><div class="lbl"><span>${esc(x.a.title)}</span><b style="color:var(--ink)">${x.pc}% right</b></div>${bar(x.pc)}</div></div>`).join("")}
+  </div>`;
+}
+// ---------- Team, videos, links ----------
+let MEDIA = { team: [], engineers: [], videos: [], links: [] };
+function teamView() {
+  return `<button class="back" data-go='${G({ name: "home" })}'>‹ Home</button>
+  <header><h1>👥 The people</h1></header>
+  ${MEDIA.team.map((p) => `<div class="card" style="display:flex;gap:14px;align-items:flex-start">
+    <img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" style="width:84px;height:84px;border-radius:50%;object-fit:cover;background:var(--card2);flex:none">
+    <div><div style="font-weight:800;font-size:18px">${esc(p.name)}</div><div style="color:var(--o);font-weight:700">${esc(p.role)}</div>
+    <div class="small" style="margin-top:6px">${esc(p.note)}</div>
+    <a class="small" style="color:var(--o)" href="https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(p.q)}" target="_blank" rel="noopener">LinkedIn ↗</a></div></div>`).join("")}
+  <h3>Engineers you'll see on blogs and webinars</h3>
+  ${MEDIA.engineers.map((p) => `<div class="card"><b>${esc(p.name)}</b><div class="muted small">${esc(p.note)}</div></div>`).join("")}
+  <p class="muted small">Photos and roles from severalnines.com/about-us (management team). Check LinkedIn for the latest titles.</p>`;
+}
+function watchView() {
+  return `<button class="back" data-go='${G({ name: "home" })}'>‹ Home</button>
+  <header><h1>📺 Videos & podcasts</h1></header>
+  <p class="muted small">Tap to open in YouTube. Good for the sofa: the podcast episodes are Vinay's thinking on sovereignty, cloud and AI; the webinars are the engineers explaining the technology.</p>
+  ${MEDIA.videos.map((g) => `<h3>${esc(g.group)}</h3>${g.items.map((v) => `<a class="card" href="https://www.youtube.com/watch?v=${esc(v.yt)}" target="_blank" rel="noopener" style="display:flex;gap:12px;align-items:center;color:inherit;text-decoration:none">
+    <img src="https://i.ytimg.com/vi/${esc(v.yt)}/mqdefault.jpg" alt="" loading="lazy" style="width:128px;height:72px;border-radius:10px;object-fit:cover;flex:none;background:var(--card2)">
+    <div><div style="font-weight:700">${esc(v.t)}</div>${v.sub ? `<div class="muted small">${esc(v.sub)}</div>` : ""}</div></a>`).join("")}`).join("")}`;
+}
+function linksView() {
+  return `<button class="back" data-go='${G({ name: "home" })}'>‹ Home</button>
+  <header><h1>🔗 Read on the web</h1></header>
+  ${MEDIA.links.map((g) => `<h3>${esc(g.group)}</h3><div class="card">${g.items.map((x) => `<div style="padding:7px 0;border-bottom:1px solid var(--line)"><a href="${esc(x.u)}" target="_blank" rel="noopener" style="color:var(--ink)">${esc(x.t)} <span style="color:var(--o)">↗</span></a></div>`).join("")}</div>`).join("")}`;
+}
+
+function areaView(id) {
+  const a = AREAS.find((x) => x.id === id), s = areaStats(a);
+  return `
+  <button class="back" data-go='${G({ name: "home" })}'>‹ Home</button>
+  <header><h1>${a.emoji} ${esc(a.title)}</h1></header>
+  <div class="card"><div class="lbl"><span>Readiness</span><b style="color:var(--ink)">${s.ready}%</b></div>${bar(s.ready)}
+    <div class="lbl" style="margin-top:8px"><span>Lessons watched</span><span>${s.done}/${s.total}</span></div>${bar(s.done / s.total * 100, "g")}</div>
+  <div class="row" style="margin:12px 0">
+    <button class="btn" data-listen="${LESSONS.findIndex((l) => l.area === a.id)}">🎧 Listen</button>
+    <button class="btn o" data-go='${G({ name: "quiz", mode: "heard", scope: a.id, n: 100 })}' ${heardPool(a.id).fresh.length + heardPool(a.id).wrong.length ? "" : "disabled"}>🧠 Adaptive test (${heardPool(a.id).fresh.length} new · ${heardPool(a.id).wrong.length} missed)</button>
+  </div>
+  <div class="row" style="margin:-4px 0 12px">
+    <button class="btn" data-go='${G({ name: "quiz", mode: "heard", scope: a.id, n: 100, onlyWrong: true })}' ${heardPool(a.id).wrong.length ? "" : "disabled"}>🔁 Missed only (${heardPool(a.id).wrong.length})</button>
+    <button class="btn" data-go='${G({ name: "quiz", mode: "area", area: a.id })}'>All questions, mixed</button>
+  </div>
+  ${a.lessons.map((l, i) => {
+    const head = i === 0 || a.lessons[i - 1].level !== l.level ? `<h3>${RING[l.level]}</h3>` : "";
+    const qs = l.questions, right = qs.filter((q) => (S.q[q.id] || {}).box >= 1 && (S.q[q.id] || {}).wrong === 0 || (S.q[q.id] || {}).box >= 2).length;
+    return `${head}<div class="card lesson">
+      <div class="n ${S.lessons[l.id] ? "done" : ""}">${S.lessons[l.id] ? "✓" : i + 1}</div>
+      <div class="t">${esc(l.title)}<div class="muted small">${Math.round(l.dur / 60)} min${!S.lessons[l.id] && (S.heard || {})[l.id] ? ` · heard ${Math.min(99, S.heard[l.id])}%` : ""} · ${qs.length} questions · ${right} solid</div></div>
+      <button class="pill o" data-go='${G({ name: "lesson", id: l.id })}'>▶</button>
+      <button class="pill" data-go='${G({ name: "quiz", mode: "lesson", id: l.id })}'>Test</button>
+    </div>`; }).join("")}`;
+}
+
+// ---------- Lesson player ("video") ----------
+// Text size chosen by the user (A− / A+), kept on this device.
+const fsButtons = () => `<button class="fsz" id="fs-down" aria-label="Smaller text">A−</button><button class="fsz" id="fs-up" aria-label="Bigger text">A+</button>`;
+function applyFs() { document.documentElement.style.setProperty("--u", S.fs || 0.85); }
+document.addEventListener("click", (e) => {
+  if (e.target.id !== "fs-down" && e.target.id !== "fs-up") return;
+  S.fs = Math.round(Math.min(1.5, Math.max(0.45, (S.fs || 0.85) + (e.target.id === "fs-up" ? 0.1 : -0.1))) * 100) / 100;
+  save(false); applyFs(); fitStage();
+});
+// Shrink the slide text just enough so it never overflows the stage (long slides on small screens).
+function fitStage() {
+  const st = $("#stage"); if (!st || !document.body.classList.contains("pm")) return;
+  let k = 1; st.style.setProperty("--k", k);
+  while (st.scrollHeight > st.clientHeight + 2 && k > 0.62) { k -= 0.04; st.style.setProperty("--k", k); }
+}
+addEventListener("resize", () => requestAnimationFrame(fitStage));
+function slideHTML(l, i, kicker) {
+  const s = l.slides[i];
+  return `<div class="kicker">${esc(kicker)}</div><h2>${gl(s.title)}</h2>
+    <ul>${s.bullets.map((b, k) => `<li style="animation-delay:${0.3 + k * 0.6}s">${gl(b)}</li>`).join("")}</ul>`;
+}
+function lessonView(id) {
+  const l = LESSONS.find((x) => x.id === id), a = AREAS.find((x) => x.id === l.area), ret = view.ret, startSlide = view.slide || 0;
+  $("#app").innerHTML = `
+    <div class="topline"><button class="back" id="lv-back">‹ ${ret ? "Test" : "Back"}</button><span class="ctx">${a.emoji} ${esc(a.title)} · ${esc(l.title)}</span>${fsButtons()}</div>
+    <div class="stage" id="stage"></div>
+    <div class="ctrl">
+      <button class="cb" id="lv-prev" aria-label="Previous slide">⏮</button>
+      <button class="cb o" id="lv-play" aria-label="Play or pause">⏸</button>
+      <button class="cb" id="lv-next" aria-label="Next slide">⏭</button>
+      <input type="range" class="seek" id="seek" min="0" max="${l.dur}" step="0.5" value="0">
+      <button class="cb" id="lv-rate">${S.rate}×</button>
+      <button class="cb wide ${ret ? "o" : ""}" id="lv-test">${ret ? "← Back to test" : "Test →"}</button>
+    </div>`;
+  let cur = -1;
+  const show = (i) => {
+    if (i === cur) return; cur = i;
+    $("#stage").innerHTML = slideHTML(l, i, `${a.emoji} ${a.title} · ${i + 1}/${l.slides.length}`);
+    $("#stage").insertAdjacentHTML("afterbegin", `<div class="dots">${l.slides.map((_, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</div>`);
+    fitStage();
+  };
+  const idx = (t) => { let i = 0; l.cues.forEach((c, k) => { if (t >= c - 0.05) i = k; }); return i; };
+  stopListen();
+  playSrc(`audio/${l.id}.mp3`, { title: l.title, artist: `${a.title} · lesson` }, startSlide ? l.cues[startSlide] : 0);
+  show(startSlide);
+  const onTime = () => { show(idx(player.currentTime)); $("#seek").value = player.currentTime;
+    const pct = Math.round(player.currentTime / l.dur * 100); S.heard = S.heard || {};
+    S.pos = { lid: l.id, kind: "lesson", t: player.currentTime, at: Date.now(), i: 0 };
+    if (pct > (S.heard[l.id] || 0)) S.heard[l.id] = pct;
+    if (Date.now() - lastLessonSave > 10000) { lastLessonSave = Date.now(); save(true); } };
+  let lastLessonSave = 0;
+  const onEnd = () => { S.lessons[l.id] = S.lessons[l.id] || Date.now(); S.heard[l.id] = 100;
+    const nx = LESSONS[LESSONS.indexOf(l) + 1]; if (nx && !ret) S.pos = { lid: nx.id, kind: "lesson", t: 0, at: Date.now(), i: 0 };
+    save(); if (!ret) setTimeout(() => go({ name: "quiz", mode: "lesson", id: l.id }), 800); };
+  const onPlay = () => $("#lv-play").textContent = player.paused ? "▶" : "⏸";
+  player.addEventListener("timeupdate", onTime); player.addEventListener("ended", onEnd);
+  player.addEventListener("play", onPlay); player.addEventListener("pause", onPlay);
+  cleanup = () => { player.removeEventListener("timeupdate", onTime); player.removeEventListener("ended", onEnd);
+    player.removeEventListener("play", onPlay); player.removeEventListener("pause", onPlay); player.pause(); };
+  $("#lv-back").onclick = () => go(ret || { name: "area", id: a.id });
+  $("#lv-play").onclick = () => player.paused ? player.play() : player.pause();
+  $("#lv-prev").onclick = () => { const i = idx(player.currentTime); player.currentTime = l.cues[player.currentTime - l.cues[i] > 2 ? i : Math.max(0, i - 1)]; };
+  $("#lv-next").onclick = () => { const i = idx(player.currentTime); if (i + 1 < l.cues.length) player.currentTime = l.cues[i + 1]; else if (!ret) onEnd(); };
+  $("#lv-rate").onclick = (e) => { cycleRate(); e.target.textContent = S.rate + "×"; };
+  $("#seek").oninput = (e) => player.currentTime = +e.target.value;
+  $("#lv-test").onclick = () => go(ret || { name: "quiz", mode: "lesson", id: l.id });
+}
+function cycleRate() {
+  const r = [1, 1.15, 1.3, 1.5, 0.9]; S.rate = r[(r.indexOf(S.rate) + 1) % r.length]; player.playbackRate = S.rate; save(false);
+}
+
+// ---------- Quiz ----------
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function buildQueue(v) {
+  if (v.mode === "lesson") return LESSONS.find((l) => l.id === v.id).questions.map((q) => q.id);
+  if (v.mode === "area") return shuffle(AREAS.find((a) => a.id === v.area).lessons.flatMap((l) => l.questions.map((q) => q.id)));
+  if (v.mode === "review") return dueList().slice(0, 15);
+  if (v.mode === "heard") return heardQueue(v.n || 25, v.scope || "heard", !!v.onlyWrong);
+  // weakest: lowest box first, unseen included, max 12
+  return balanced(Object.keys(QS).filter((id) => !(S.q[id] && S.q[id].ok))).sort((a, b) => ((S.q[a] ? 0 : 1) - (S.q[b] ? 0 : 1))).slice(0, 12);
+}
+function quizView(v) {
+  if (!v.queue) { v.queue = buildQueue(v); v.i = 0; v.right = 0; v.firstTry = {}; v.retry = new Set(); }
+  if (!v.queue.length) { $("#app").innerHTML = `<button class="back" data-go='${G({ name: "home" })}'>‹ Home</button><div class="card center"><h2>Nothing due 🎉</h2><p class="muted">Come back later or practise your weakest questions.</p></div>`; return; }
+  if (v.i >= v.queue.length) return quizDone(v);
+  const qid = v.queue[v.i], q = QS[qid], l = LESSONS.find((x) => x.id === q.lesson), a = AREAS.find((x) => x.id === l.area);
+  const order = shuffle([0, 1, 2, 3]);
+  const label = { lesson: "Lesson test", area: "Area test", review: "Review", weak: "Weakest questions", heard: v.onlyWrong ? "Missed questions" : v.scope === "all" ? "Adaptive · everything" : v.scope && v.scope !== "heard" ? "Adaptive · this area" : "Adaptive · what you've heard" }[v.mode];
+  $("#app").innerHTML = `
+    <button class="back" data-go='${G(v.mode === "lesson" || v.mode === "area" ? { name: "area", id: a.id } : { name: "home" })}'>‹ Exit</button>
+    <div class="lbl"><span>${label}${v.retry.has(qid) ? " · second chance" : ""}</span><span>${v.i + 1}/${v.queue.length}</span></div>
+    ${bar(v.i / v.queue.length * 100)}
+    <div style="margin-top:14px"><span class="tag">${a.emoji} ${esc(a.title)}</span></div>
+    <div class="qtxt">${gl(q.q)}</div>
+    <div id="opts">${order.map((k) => `<button class="opt" data-k="${k}">${gl(q.options[k])}</button>`).join("")}</div>
+    <div id="after"></div>`;
+  bind();
+  let answered = false;
+  document.querySelectorAll(".opt").forEach((b) => b.onclick = () => {
+    if (answered) return; answered = true;
+    const k = +b.dataset.k, ok = k === q.answer;
+    document.querySelectorAll(".opt").forEach((x) => { if (+x.dataset.k === q.answer) x.classList.add("ok"); });
+    if (!ok) b.classList.add("bad");
+    if (!(qid in v.firstTry)) v.firstTry[qid] = ok;
+    grade(qid, ok, q.options[k], v.mode);
+    if (ok) { v.right += v.retry.has(qid) ? 0 : 1; ding(true); setTimeout(() => { v.i++; route(); }, 900); }
+    else {
+      ding(false);
+      if (v.mode !== "heard" && !v.retry.has(qid)) { v.retry.add(qid); v.queue.push(qid); }
+      playSrc(`audio/${q.id}.mp3`, { title: "Why: " + q.options[q.answer], artist: a.title }); // inside the tap, so iOS allows it
+      setTimeout(() => explain(v, q, a), 700);
+    }
+  });
+}
+function explain(v, q, a) {
+  $("#after").innerHTML = `
+    <div class="stage explain" style="min-height:0;margin-top:6px">
+      <div class="kicker">Let's fix this · ${a.emoji} ${esc(a.title)}</div>
+      <h2 style="font-size:22px">✓ ${gl(q.options[q.answer])}</h2>
+      <ul><li style="font-size:17px;animation-delay:.4s">${gl(q.why)}</li></ul>
+      ${(q.terms || []).length ? `<div class="terms"><div class="kicker" style="color:var(--o)">Key terms</div>${q.terms.map(([t, d]) => `<p><b>${esc(t)}</b>: ${gl(d)}</p>`).join("")}</div>` : ""}
+      ${(() => { const sl = LESSONS.find((x) => x.id === q.lesson).slides[q.slide || 0];
+        return `<div class="terms"><div class="kicker" style="color:var(--o)">From the lesson · ${esc(sl.title)}</div><p>${gl(sl.say)}</p></div>`; })()}
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="ex-replay">🔊 Replay</button><button class="btn o" id="ex-next">Next →</button></div>
+    <button class="btn w" id="ex-lesson" style="margin-top:8px">🎧 Hear it in the lesson: “${esc(LESSONS.find((x) => x.id === q.lesson).slides[q.slide || 0].title)}”</button>`;
+  $("#after").scrollIntoView({ behavior: "smooth", block: "start" });
+  const onEnd = () => {}; // no auto-advance: there is more context to read, tap Next when ready
+  let done = false;
+  const next = () => { if (done) return; done = true; player.removeEventListener("ended", onEnd); player.pause(); v.i++; route(); };
+  player.addEventListener("ended", onEnd);
+  if (player.ended) onEnd();
+  cleanup = () => { player.removeEventListener("ended", onEnd); player.pause(); };
+  $("#ex-next").onclick = next;
+  $("#ex-lesson").onclick = () => { done = true; player.removeEventListener("ended", onEnd); player.pause(); v.i++; cleanup = null;
+    go({ name: "lesson", id: q.lesson, slide: q.slide || 0, ret: v }); };
+  $("#ex-replay").onclick = () => { player.currentTime = 0; player.play(); };
+}
+function quizDone(v) {
+  const n = Object.keys(v.firstTry).length, r = Object.values(v.firstTry).filter(Boolean).length;
+  const missed = Object.entries(v.firstTry).filter(([, ok]) => !ok).map(([id]) => QS[id]);
+  const byArea = {}; Object.entries(v.firstTry).forEach(([id, ok]) => { const b = byArea[QAREA[id]] = byArea[QAREA[id]] || [0, 0]; b[1]++; if (ok) b[0]++; });
+  const areaRows = AREAS.filter((a) => byArea[a.id]).map((a) => { const [r2, n2] = byArea[a.id], pc = Math.round(r2 / n2 * 100);
+    return `<div style="margin:8px 0"><div class="lbl"><span>${a.emoji} ${esc(a.title)}</span><b style="color:var(--ink)">${r2}/${n2}</b></div>${bar(pc, pc >= 80 ? "g" : "")}</div>`; }).join("");
+  let nextBtn = "";
+  if (v.mode === "lesson") {
+    const k = LESSONS.findIndex((l) => l.id === v.id), nx = LESSONS[k + 1];
+    if (nx) nextBtn = `<button class="btn o w" data-go='${G({ name: "lesson", id: nx.id })}'>Next lesson: ${esc(nx.title)} →</button>`;
+  }
+  $("#app").innerHTML = `
+    <div class="card center" style="margin-top:20px">
+      <div class="muted">First-try score</div>
+      <div style="font-size:54px;font-weight:800">${r}/${n}</div>
+      <p class="muted">${missed.length ? (v.mode === "heard" ? "The ones you missed will come back in your next round." : "The ones you missed will come back in Review in 10 minutes.") : "Clean sheet. Questions you got right won't be asked again."}</p>
+    </div>
+    ${Object.keys(byArea).length > 1 ? `<div class="card"><b>This round by area</b>${areaRows}</div>` : ""}
+    ${v.mode === "heard" && !v.onlyWrong && heardPool(v.scope || "heard").wrong.length + heardPool(v.scope || "heard").fresh.length ? `<button class="btn o w" style="margin-bottom:10px" data-go='${G({ name: "quiz", mode: "heard", n: v.n || 25, scope: v.scope || "heard" })}'>Next round →</button>` : ""}
+    ${missed.map((q) => `<div class="card"><div class="small muted">${esc(q.q)}</div><b>✓ ${esc(q.options[q.answer])}</b></div>`).join("")}
+    <div style="display:grid;gap:8px;margin-top:10px">${nextBtn}
+      <button class="btn w" data-go='${G({ name: "home" })}'>Home</button></div>`;
+  bind();
+}
+let actx;
+function ding(ok) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = ok ? 880 : 220; o.type = ok ? "sine" : "square";
+    g.gain.setValueAtTime(0.08, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.25);
+    o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.25);
+  } catch {}
+}
+
+// ---------- Audio + Media Session ----------
+function playSrc(src, meta, at = 0) {
+  player.src = src;
+  player.playbackRate = S.rate;
+  const start = () => { if (at) player.currentTime = at; player.playbackRate = S.rate; };
+  player.addEventListener("loadedmetadata", start, { once: true });
+  player.play().catch(() => {});
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: meta.title, artist: meta.artist, album: "Severalnines Prep",
+      artwork: [{ src: "icons/icon-512.png", sizes: "512x512", type: "image/png" }] });
+  }
+}
+
+// Listen mode: playlist of every lesson (and its spoken quick check), keeps going with the screen locked.
+let LIST = [];
+let listening = false;
+function buildList() {
+  LIST = [];
+  LESSONS.forEach((l, li) => {
+    LIST.push({ kind: "lesson", l, li });
+    if (S.quiz) LIST.push({ kind: "quiz", l, li });
+  });
+}
+function itemSrc(it) { return it.kind === "lesson" ? `audio/${it.l.id}.mp3` : `audio/${it.l.id}-quiz.mp3`; }
+function itemMeta(it) {
+  const a = AREAS.find((x) => x.id === it.l.area);
+  return { title: (it.kind === "quiz" ? "Quick check: " : "") + it.l.title, artist: `${a.emoji} ${a.title} · Level ${it.l.level || 1}` };
+}
+function startListen(lessonIndex, resume = false) {
+  stopGym();
+  if (cleanup) { cleanup(); cleanup = null; }
+  buildList();
+  let i = resume ? (S.pos.lid ? LIST.findIndex((it) => it.l.id === S.pos.lid && it.kind === S.pos.kind) : Math.min(S.pos.i, LIST.length - 1)) : LIST.findIndex((it) => it.li === lessonIndex);
+  if (i < 0) i = 0;
+  listening = true;
+  playItem(i, resume && i === LIST.findIndex((it) => it.l.id === S.pos.lid && it.kind === S.pos.kind) && S.pos.t > 3 ? S.pos.t - 2 : 0);
+  view = { name: "listen" }; route();
+}
+function playItem(i, at = 0) {
+  if (i < 0 || i >= LIST.length) { listening = false; player.pause(); updateMini(); return; }
+  S.pos = { i, t: at, at: Date.now(), lid: LIST[i].l.id, kind: LIST[i].kind }; save(true);
+  const it = LIST[i];
+  playSrc(itemSrc(it), itemMeta(it), at);
+  updateMini();
+  if (view.name === "listen") route();
+}
+// ---------- Gym: audio-only playlist, track after track, keeps going with the screen locked ----------
+let GYM = [], gymOn = false, gymLast = 0;
+const gymIndex = () => Math.max(0, GYM.findIndex((t) => t.id === (S.gym || {}).id));
+const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+function gymPlay(i, at = 0) {
+  if (i >= GYM.length) { gymOn = false; player.pause(); if (view.name === "gym") route(); return; }
+  stopListen(); gymOn = true;
+  const tr = GYM[i];
+  S.gym = { id: tr.id, t: at, at: Date.now() }; save(true);
+  playSrc(tr.src, { title: `${i + 1}. ${tr.title}`, artist: "Severalnines Prep · Gym" }, at);
+  if (view.name === "gym") route();
+}
+function stopGym() { if (gymOn) { gymOn = false; player.pause(); } }
+player.addEventListener("ended", () => {
+  if (!gymOn) return;
+  const i = gymIndex(); (S.gymDone = S.gymDone || {})[GYM[i].id] = 1; save(true);
+  gymPlay(i + 1);
+});
+player.addEventListener("timeupdate", () => {
+  if (!gymOn) return;
+  S.gym.t = player.currentTime; S.gym.at = Date.now();
+  if (Date.now() - gymLast > 15000) { gymLast = Date.now(); save(true); }
+  const el = $("#gym-time"); if (el) el.textContent = `${fmt(player.currentTime)} / ${fmt(GYM[gymIndex()].dur)}`;
+});
+player.addEventListener("pause", () => { if (gymOn) save(true); });
+["play", "pause"].forEach((e) => player.addEventListener(e, () => { const b = $("#gym-play"); if (b) b.textContent = player.paused || !gymOn ? "▶" : "⏸"; }));
+function gymView() {
+  const i = gymIndex(), tr = GYM[i], resumeAt = S.gym && S.gym.id === tr.id ? S.gym.t : 0;
+  const left = GYM.slice(i).reduce((t, x) => t + x.dur, 0) - resumeAt;
+  return `
+    <div class="topline"><button class="back" data-go='${G({ name: "home" })}'>‹ Home</button><span class="ctx">🏋️ Gym · audio only</span><span class="muted">${Math.round(left / 60)} min left</span></div>
+    <div class="card" style="margin-top:8px;text-align:center;padding:22px 16px">
+      <div class="muted small">Track ${i + 1} of ${GYM.length}</div>
+      <div style="font-size:22px;font-weight:700;margin:6px 0 2px">${esc(tr.title)}</div>
+      <div class="muted small">${esc(tr.sub || "")}</div>
+      <div class="muted" id="gym-time" style="margin:10px 0">${fmt(gymOn ? player.currentTime : resumeAt)} / ${fmt(tr.dur)}</div>
+      <div class="row" style="align-items:center">
+        <button class="btn" id="gym-prev">⏮</button><button class="btn" id="gym-b15">−15</button>
+        <button class="btn o" id="gym-play" style="flex:1.6;font-size:26px">${gymOn && !player.paused ? "⏸" : "▶"}</button>
+        <button class="btn" id="gym-f15">+15</button><button class="btn" id="gym-next">⏭</button>
+      </div>
+      <button class="btn w" id="gym-rate" style="margin-top:8px">Speed ${S.rate}×</button>
+    </div>
+    <p class="muted small">Press play and put the phone away: the tracks play one after another with the screen locked. If something stops, come back here and press play: it continues where you left off, on any device.</p>
+    ${GYM.map((t, k) => `<div class="card lesson" style="${k === i ? "outline:2px solid var(--o)" : ""}">
+      <div class="n ${(S.gymDone || {})[t.id] ? "done" : ""}">${(S.gymDone || {})[t.id] ? "✓" : k + 1}</div>
+      <div class="t">${esc(t.title)}<div class="muted small">${Math.round(t.dur / 60)} min · ${esc(t.sub || "")}</div></div>
+      <button class="pill ${k === i ? "o" : ""}" data-gym="${k}">▶</button></div>`).join("")}`;
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest && e.target.closest("button"); if (!t) return;
+  if (t.dataset.gym) return gymPlay(+t.dataset.gym);
+  const i = gymIndex();
+  if (t.id === "gym-play") { if (gymOn) player.paused ? player.play() : player.pause(); else gymPlay(i, S.gym && S.gym.id === GYM[i].id && S.gym.t > 3 ? S.gym.t - 2 : 0); }
+  else if (t.id === "gym-next") gymPlay(i + 1);
+  else if (t.id === "gym-prev") gymPlay(Math.max(0, i - 1));
+  else if (t.id === "gym-b15") player.currentTime = Math.max(0, player.currentTime - 15);
+  else if (t.id === "gym-f15") player.currentTime += 15;
+  else if (t.id === "gym-rate") { cycleRate(); t.textContent = `Speed ${S.rate}×`; }
+});
+function stopListen() { listening = false; player.pause(); $("#mini").style.display = "none"; }
+player.addEventListener("ended", () => {
+  if (!listening) return;
+  const it = LIST[S.pos.i];
+  if (it.kind === "lesson") { S.lessons[it.l.id] = S.lessons[it.l.id] || Date.now(); S.heard[it.l.id] = 100; save(); }
+  playItem(S.pos.i + 1);
+});
+let lastSave = 0;
+player.addEventListener("timeupdate", () => {
+  if (!listening) return;
+  S.pos.t = player.currentTime; S.pos.at = Date.now();
+  const it = LIST[S.pos.i];
+  if (it && it.kind === "lesson") { S.heard = S.heard || {}; S.heard[it.l.id] = Math.max(S.heard[it.l.id] || 0, Math.round(player.currentTime / it.l.dur * 100)); }
+  if (Date.now() - lastSave > 10000) { lastSave = Date.now(); save(true); }
+  if (view.name === "listen") paintListenSlide();
+});
+["play", "pause"].forEach((e) => player.addEventListener(e, () => { updateMini(); const b = $("#ls-play"); if (b) b.textContent = player.paused ? "▶" : "⏸"; }));
+function updateMini() {
+  const m = $("#mini");
+  if (!listening || view.name === "listen") { m.style.display = "none"; return; }
+  const it = LIST[S.pos.i]; if (!it) return;
+  const meta = itemMeta(it);
+  m.style.display = "block";
+  $("#m-tt").innerHTML = `<b>${esc(meta.title)}</b><span class="muted small">${esc(meta.artist)}</span>`;
+  $("#m-play").textContent = player.paused ? "▶" : "⏸";
+}
+$("#m-play").onclick = () => player.paused ? player.play() : player.pause();
+$("#m-next").onclick = () => playItem(S.pos.i + 1);
+$("#m-prev").onclick = () => playItem(Math.max(0, S.pos.i - 1));
+$("#m-tt").onclick = () => go({ name: "listen" });
+if ("mediaSession" in navigator) {
+  const ms = navigator.mediaSession;
+  ms.setActionHandler("play", () => player.play());
+  ms.setActionHandler("pause", () => player.pause());
+  ms.setActionHandler("nexttrack", () => gymOn ? gymPlay(gymIndex() + 1) : listening && playItem(S.pos.i + 1));
+  ms.setActionHandler("previoustrack", () => gymOn ? gymPlay(Math.max(0, gymIndex() - 1)) : listening && playItem(Math.max(0, S.pos.i - 1)));
+  try { ms.setActionHandler("seekforward", () => player.currentTime += 15); ms.setActionHandler("seekbackward", () => player.currentTime -= 15); } catch {}
+  try { ms.setActionHandler("seekto", (d) => player.currentTime = d.seekTime); } catch {}
+}
+
+function listenView() {
+  if (!LIST.length) buildList();
+  const it = LIST[S.pos.i] || LIST[0];
+  const a = AREAS.find((x) => x.id === it.l.area);
+  setTimeout(paintListenSlide, 0);
+  return `
+    <div class="topline"><button class="back" data-go='${G({ name: "home" })}'>‹ Home</button><span class="ctx">${a.emoji} ${esc(a.title)}</span><span class="muted">${S.pos.i + 1}/${LIST.length}</span>${fsButtons()}</div>
+    <div class="stage" id="stage"></div>
+    <div class="ctrl">
+      <button class="cb" id="ls-prev" aria-label="Previous track">⏮</button>
+      <button class="cb" id="ls-back15">−15</button>
+      <button class="cb o" id="ls-play" aria-label="Play or pause">${player.paused ? "▶" : "⏸"}</button>
+      <button class="cb" id="ls-fwd15">+15</button>
+      <button class="cb" id="ls-next" aria-label="Next track">⏭</button>
+      <button class="cb" id="ls-rate">${S.rate}×</button>
+      <button class="cb wide" id="ls-quiz">${S.quiz ? "✓ Quiz" : "Quiz off"}</button>
+    </div>
+    <div id="listen-more"></div><p class="muted small">Keeps playing with the screen locked or in other apps. Use the lock-screen controls to pause or skip. Lessons you finish here count as watched; do the tests to raise your readiness.</p>
+    <h3>Jump to</h3>
+    ${[1, 2, 3].map((r) => `<div class="card"><b>${RING[r]}</b>${LESSONS.filter((l) => l.level === r).map((l) => {
+      const k = LESSONS.indexOf(l), ar = AREAS.find((x) => x.id === l.area);
+      return `<div class="lesson" style="margin-top:8px"><div class="t small">${S.lessons[l.id] ? "✓ " : ""}${ar.emoji} ${esc(l.title)}</div><button class="pill ${it.l.id === l.id ? "o" : ""}" data-listen="${k}">▶</button></div>`; }).join("")}</div>`).join("")}`;
+}
+let paintedKey = "";
+function paintListenSlide() {
+  const st = $("#stage"); if (!st) return;
+  const it = LIST[S.pos.i]; if (!it) return;
+  const a = AREAS.find((x) => x.id === it.l.area), t = player.currentTime || S.pos.t || 0;
+  let key, html;
+  if (it.kind === "lesson") {
+    let i = 0; it.l.cues.forEach((c, k) => { if (t >= c - 0.05) i = k; });
+    key = it.l.id + i; html = slideHTML(it.l, i, `${it.l.title} · ${i + 1}/${it.l.slides.length}`);
+  } else {
+    let i = 0; it.l.quizCues.forEach((c, k) => { if (t >= c - 0.05) i = k; });
+    const q = it.l.questions[i];
+    const revealAt = (it.l.quizCues[i + 1] || it.l.quizDur) - (q.whyDur || 6) - 1;
+    const reveal = t >= Math.max(it.l.quizCues[i] + 3, revealAt - 1);
+    key = it.l.id + "q" + i + reveal;
+    html = `<div class="kicker">Quick check · ${esc(it.l.title)} · ${i + 1}/${it.l.questions.length}</div><h2 class="qq ${reveal ? "small" : ""}">${gl(q.q)}</h2>
+      ${reveal ? `<ul><li style="color:var(--ok);font-weight:700">✓ ${gl(q.options[q.answer])}</li><li style="color:#d6d6dc">${gl(q.why)}</li></ul>` : `<ul><li class="muted">Think of your answer…</li></ul>`}`;
+  }
+  if (key !== paintedKey || !st.innerHTML) { paintedKey = key; st.innerHTML = html; fitStage(); }
+}
+document.addEventListener("click", (e) => {
+  const id = e.target.id;
+  if (id === "ls-play") player.paused ? (listening ? player.play() : startListen(0)) : player.pause();
+  else if (id === "ls-next") playItem(S.pos.i + 1);
+  else if (id === "ls-prev") playItem(Math.max(0, S.pos.i - 1));
+  else if (id === "ls-back15") player.currentTime = Math.max(0, player.currentTime - 15);
+  else if (id === "ls-fwd15") player.currentTime += 15;
+  else if (id === "ls-rate") { cycleRate(); e.target.textContent = `${S.rate}×`; }
+  else if (id === "ls-quiz") {
+    const cur = LIST[S.pos.i]; S.quiz = !S.quiz; save(false); buildList();
+    const ni = LIST.findIndex((x) => x.li === cur.li && x.kind === cur.kind);
+    if (ni >= 0) S.pos.i = ni; else playItem(LIST.findIndex((x) => x.li === cur.li + 1));
+    route();
+  }
+});
+
+// When the app comes back to the screen, check whether a newer version is published and switch to it.
+async function checkVersion() {
+  try {
+    const html = await (await fetch("index.html?v=" + Date.now(), { cache: "no-store" })).text();
+    const m = html.match(/name="build-id" content="([^"]+)"/), mine = document.querySelector('meta[name="build-id"]').content;
+    if (m && m[1] !== mine && !m[1].includes("BUILD")) {
+      if (!busy() && player.paused) location.reload();
+      else if (!$("#newver")) document.body.insertAdjacentHTML("beforeend", `<button id="newver" class="btn o" style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:60" onclick="location.reload()">New version available · tap to update</button>`);
+    }
+  } catch {}
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkVersion(); });
+setTimeout(checkVersion, 3000);
+// ⟳ button: drop this app's service worker and caches, then reload the latest version from the network.
+document.addEventListener("click", async (e) => {
+  if (!e.target.closest || !e.target.closest("#hard-refresh")) return;
+  e.target.textContent = "…";
+  try {
+    const regs = await navigator.serviceWorker?.getRegistrations?.() || [];
+    await Promise.all(regs.filter((r) => r.scope.includes("/severalnines/")).map((r) => r.unregister()));
+    const keys = await caches.keys(); await Promise.all(keys.filter((k) => k.startsWith("severalnines-")).map((k) => caches.delete(k)));
+  } catch {}
+  location.replace(location.pathname + "?r=" + Date.now());
+});
+// ---------- Boot ----------
+(async function boot() {
+  DATA = await (await fetch("content.json", { cache: "no-cache" })).json();
+  try { GYM = (await (await fetch("gym.json", { cache: "no-cache" })).json()).tracks || []; } catch { GYM = []; }
+  AREAS = DATA.areas;
+  (DATA.glossary || []).forEach(([t, d]) => GL[t] = d);
+  const terms = Object.keys(GL).sort((a, b) => b.length - a.length).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  if (terms.length) GLRE = new RegExp(`(?<![A-Za-z])(${terms.join("|")})s?(?![A-Za-z])`, "g");
+  try { MEDIA = await (await fetch("media.json", { cache: "no-cache" })).json(); } catch {}
+  AREAS.forEach((a, ai) => a.lessons.forEach((l, k) => { l.area = a.id; l._o = [l.level || 1, ai, k]; LESSONS.push(l); l.questions.forEach((q) => { q.lesson = l.id; QS[q.id] = q; QAREA[q.id] = a.id; }); }));
+  // Concentric order: every area at level 1, then level 2, then level 3.
+  LESSONS.sort((x, y) => x._o[0] - y._o[0] || x._o[1] - y._o[1] || x._o[2] - y._o[2]);
+  applyFs();
+  booted = true;
+  route();
+  pullState();
+})();
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") { clearTimeout(saveT); pushState(); }
+  else { pullState(); if (view.name === "home") route(); }
+});
+player.addEventListener("pause", () => { if (listening) save(true); });
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+  navigator.serviceWorker.addEventListener("message", (e) => { if (e.data?.type === "new-version" && !busy() && player.paused) location.reload(); });
+}
+</script>
+</body>
+</html>

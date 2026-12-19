@@ -1,0 +1,220 @@
+@area ccx | CCX, CCX Cloud & DBscout | 🚀
+
+@lesson [1] CCX: a DBaaS platform in a box
+= What CCX is
+* A cloud-native DBaaS platform you run on your infrastructure
+* MySQL, MariaDB, PostgreSQL, Valkey, SQL Server on Linux
+* For service providers and in-house platform teams
+CCX is a ready-made Database as a Service platform. Instead of building their own RDS, a cloud provider or a large company installs CCX on its own infrastructure and immediately offers a self-service database service: MySQL, MariaDB, PostgreSQL, Valkey and SQL Server on Linux. End users log in to a portal, choose a database, a size and a region, and get a highly available cluster with backups, monitoring and failover. You will also hear it called CCX Sovereign, or CCX for CSPs, meaning cloud service providers.
+
+= Two audiences
+* Service providers: new revenue, retention, faster go-to-market
+* In-house teams: internal DBaaS for developers, compliance, lower TCO
+* Both deliver DBaaS on infrastructure they control
+CCX has two audiences. Service providers deliver DBaaS to external customers. CCX helps them expand their service portfolio and monetise database management, improve customer retention with a sticky value-added service, and get to market faster. In-house teams deliver DBaaS to internal development teams. CCX helps them offer developers a full DBaaS experience they control, mitigate compliance risks by configuring the platform to their own risk profile, and lower total cost of ownership with open-source databases on their own infrastructure.
+
+= The architecture
+* Control plane: stateless services on your own Kubernetes cluster
+* State held in two metadata databases
+* Data plane: database clusters on dedicated VMs on AWS, GCP, OpenStack, CloudStack or VMware
+The CCX architecture is clean. The control plane is a set of stateless services running on your own Kubernetes cluster: provisioning, job orchestration, authentication, backups, monitoring and alerting. All its state lives in two metadata databases. The databases themselves, the data plane, run on dedicated virtual machines on supported infrastructure: AWS, Google Cloud, OpenStack, CloudStack or VMware-based platforms. Because the control plane runs in the provider's own Kubernetes, the whole service can be sovereign.
+
+= What end users get
+* Provisioning in a few clicks; failover and auto-recovery
+* Backups and DR; scale up, out and in
+* Firewall, encryption, user management, dashboards, query monitoring
+End users get the features they expect from a modern DBaaS. Provisioning and deployment in a few clicks. Failover and auto-recovery. Backups and disaster recovery. Scaling up, out and in, adding and removing replicas, growing storage. Firewalls, whitelists and end-to-end encryption. Database user management. Observability dashboards and query monitoring to find the heaviest queries. The ops team gets an admin panel, a single pane of glass, with a bird's-eye view of all tenants, logs, reports and users.
+
+= CCX versus ClusterControl
+* ClusterControl: automate your database estate, or build your own service layer
+* CCX: deliver a database service with a ready-made platform
+* CCX Cloud: the separate service fully managed by Severalnines
+The question everyone asks: what is the difference between CCX and ClusterControl? Severalnines' own answer: choose ClusterControl to operate your database estate, or to build your own service layer around its automation. Choose CCX to deliver a database service using a ready-made platform on your infrastructure. And CCX Cloud is the separate service fully managed by Severalnines. Another way to say it: ClusterControl is the engine, CCX is the car, and CCX Cloud is a taxi.
+
+@q Which database engines does the CCX platform offer?
++ MySQL, MariaDB, PostgreSQL, Valkey and SQL Server on Linux
+- Only Oracle Database
+- MongoDB, Elasticsearch and ClickHouse only
+- Only PostgreSQL
+! CCX covers the five most requested DBaaS engines; ClusterControl covers eleven technologies.
+
+@q Where does the CCX control plane run?
++ As stateless services on the provider's own Kubernetes cluster, with state in two metadata databases
+- On Severalnines' servers in Sweden only
+- Inside each customer database
+- On AWS Lambda
+! Running the control plane in the provider's own Kubernetes makes the service sovereign.
+
+@q When should a customer choose CCX rather than ClusterControl?
++ When they want to deliver a database service with a ready-made platform
+- When they only want to monitor one database
+- When they want Severalnines to host everything
+- When they use Oracle Database
+! ClusterControl operates estates or powers a custom service layer; CCX is the ready-made DBaaS.
+
+@q Which benefit does CCX bring to service providers?
++ A new revenue line, better customer retention and faster go-to-market
+- Free hardware
+- Exemption from GDPR
+- Automatic Oracle licenses
+! Those three benefits are on the CCX page.
+
+@q On which infrastructures can CCX provision databases?
++ AWS, Google Cloud, OpenStack, CloudStack and VMware-based infrastructure
+- Only Azure
+- Only on laptops
+- Only on mainframes
+! CCX supports hyperscalers and the open private cloud stacks used by regional providers.
+
+@q In the analogy, if ClusterControl is the engine and CCX is the car, what is CCX Cloud?
++ A taxi: the service fully run by Severalnines
+- A garage
+- A bicycle
+- A competitor
+! CCX Cloud is fully managed and hosted by Severalnines.
+
+@lesson [1] CCX Cloud and DBscout
+= CCX Cloud
+* Fully managed DBaaS run by Severalnines
+* On AWS and Google Cloud, plus European clouds: Cleura, Safespring, evroc
+* PostgreSQL, MySQL including Galera, MariaDB, Valkey, SQL Server
+CCX Cloud is Severalnines' own DBaaS. You sign up, pick a cloud and a region, and launch a cluster. It runs on AWS and Google Cloud, and on European clouds: Cleura and Safespring from Sweden and Norway, and evroc, the new Swedish cloud often called the EU's contender. It offers PostgreSQL, MySQL including multi-primary Galera, MariaDB, Valkey with Sentinel clusters of up to three nodes, and SQL Server. The pitch: a sovereign control plane plus local clouds help you meet data sovereignty requirements and reduce lock-in.
+
+= CCX Cloud commercial terms
+* Pay per hour: instance + storage + IOPS + egress
+* SLA of at least 99.98%
+* ISO 27001 and SOC 2 Type II; dedicated VMs; VPC peering on AWS
+CCX Cloud pricing is transparent: instance size per hour, plus storage, plus IOPS, plus egress depending on the provider. The SLA guarantees at least ninety-nine point nine eight percent, with a reimbursement schedule. Security: ISO twenty-seven-thousand-and-one and SOC two Type Two, dedicated virtual machines, TLS in transit, firewalls and whitelists, and VPC peering on AWS so traffic avoids the public internet. Customers like DRT Solutions use it to keep data in Sweden.
+
+= DBscout: AI agents for database health
+* SaaS, public preview, for PostgreSQL, MySQL and MariaDB
+* Agents scan servers, run deeper analysis, propose or apply fixes
+* Read-only by default; guardrailed auto-remediation if you allow it
+DBscout is the newest product, in public preview. It is a software-as-a-service: you connect your PostgreSQL, MySQL or MariaDB servers, and AI agents continuously scan them. When a scan flags an issue, specialised agents run deeper analysis, and DBscout produces a remediation proposal with evidence, a risk rating, rollback steps, and even a "red flag detector" that tells you when not to intervene. It is read-only by default. You can authorise guardrailed auto-fixes depending on severity.
+
+= DBscout's agents and plans
+* Lead: Senior DBA Lead agent, plus Performance, Security, Capacity and more
+* Starter 29, Growth 49, Business 149 dollars per database server per month
+* 14-day free trial; vendor-neutral; no PII sent: signals masked locally
+DBscout has a team of agents. The Senior DBA Lead runs scans, triages findings and routes cases to specialists: a Performance specialist, a Security and Compliance guardian, a Capacity architect, plus Sysadmin, Query Plan, Backup and Workload Profiler agents depending on the plan. Plans are Starter at twenty-nine dollars, Growth at forty-nine and Business at one hundred and forty-nine dollars per database server per month, with token allowances and scan frequencies of every six, two or one hours. A fourteen-day trial is free. It is vendor-neutral: no ClusterControl needed. And it never sends your actual data: collectors gather metadata and performance signals, masked locally.
+
+= Why DBscout matters for partners
+* Low-cost entry point to many accounts
+* Natural upgrade path to ClusterControl or CCX
+* Managed service providers can use it to scale their DBA teams
+Why should you care about DBscout as partner manager? Three reasons. It is a low-cost, self-service entry point into thousands of companies that would never buy an enterprise platform first. It is a natural upgrade path: findings show where automation is needed, which leads to ClusterControl or CCX. And managed service providers, the partners who run databases for their customers, can use DBscout to scale their DBA teams, like a virtual junior DBA. Think about a partner referral or MSP program around it.
+
+@q On which European clouds does CCX Cloud run?
++ Cleura, Safespring and evroc
+- OVHcloud, Scaleway and Hetzner
+- Only AWS Frankfurt
+- None, it is US-only
+! CCX Cloud runs on AWS, GCP, Cleura, Safespring and evroc.
+
+@q What does DBscout send to the cloud about your databases?
++ Metadata, configuration and performance signals, masked locally, never the actual table data
+- A full copy of every table
+- Only passwords
+- Nothing; it has no cloud component
+! Privacy-first: collectors gather signals, not data, and mask them before transmission.
+
+@q What is DBscout's default permission level?
++ Read-only, with optional guardrailed auto-remediation
+- Full admin rights from day one
+- It deletes slow queries automatically
+- It requires root SSH access to every server
+! You decide which issues it may fix autonomously, by severity.
+
+@q How much does DBscout Starter cost?
++ 29 dollars per database server per month
+- 250 euros per node per month
+- Free forever
+- 1,000 dollars per company per month
+! Growth is 49 and Business 149 dollars per database server per month.
+
+@q Does DBscout require ClusterControl?
++ No, it is a standalone, vendor-neutral SaaS
+- Yes, it only works inside ClusterControl
+- Yes, it requires CCX Cloud
+- Only for PostgreSQL
+! It works with any self-managed environment and is a natural upgrade path.
+
+@q Which agent leads DBscout's analysis and builds approval-ready remediation packs?
++ The Senior DBA Lead agent
+- The Capacity Architect
+- The Chat Agent
+- The Backup Agent
+! The Lead runs scans, triages and synthesises specialist outputs into a remediation pack.
+
+@lesson [2] Selling CCX to providers: the playbook
+= The ideal CCX provider
+* Runs its own cloud: OpenStack, CloudStack, VMware or Kubernetes
+* Has enterprise or public-sector customers who need sovereignty
+* Lacks a mature managed database offering
+Who is the ideal CCX partner? A regional or national cloud provider, a telco, or a large hosting company that runs its own cloud on OpenStack, CloudStack, VMware or Kubernetes. It has enterprise or public-sector customers asking for sovereign services. And it lacks a mature managed database service, so its customers either run databases themselves on virtual machines, or leave for a hyperscaler to get RDS. Elastx in Sweden, Bulutistan in Turkey, Cleura and Safespring, and providers in Indonesia fit this profile.
+
+= Elastx: the reference
+* First Cloud Platform Partner for CCX for CSPs (GA May 2024)
+* Control plane hosted in Elastx: fully sovereign clusters
+* Quote from CEO Joakim Öhman
+Elastx, a Swedish cloud provider, is the reference. When CCX for cloud service providers became generally available on the thirtieth of May twenty twenty-four, Elastx was the launch partner. Its CEO, Joakim Öhman, said Severalnines helped them confidently step into the DBaaS space, making their catalogue more extensive and helping customers focus on their core business by choosing a compliant provider with a robust platform that offers more than just infrastructure as a service. Elastx highlights that, unlike third-party DBaaS providers who only put data planes in EU clouds, the CCX control plane is hosted in Elastx itself.
+
+= The provider blueprint session
+* Review service model, target customers and database catalogue
+* Decide private or white-label DBaaS versus hybrid automation path
+* Identify infrastructure and control-plane requirements; scope the POC and commercial next steps
+Severalnines offers providers a blueprint session, described on the MWC Doha page. Step one: review the service model, the target customer and the database catalogue. Step two: decide between a private or white-label DBaaS with CCX, or a hybrid automation path with ClusterControl. Step three: identify infrastructure and control-plane requirements. Step four: scope a proof of concept and agree on commercial next steps. You can turn this into your standard partner onboarding workflow for providers.
+
+= The commercial logic for a provider
+* Provider sells database services at a margin over its infrastructure
+* Severalnines earns a platform fee, often linked to usage
+* Joint go-to-market: launch, case study, webinars
+Think about the money from the provider's side. The provider already sells virtual machines and storage. With CCX, it sells a managed database on top, at a premium. A three-node PostgreSQL cluster consumes three virtual machines plus storage, and the managed service adds a margin on top of that. Severalnines earns a platform fee, which can be linked to usage, and that is what usage metering supports. Then you add joint go-to-market: a launch announcement, a case study, webinars for the provider's customers. Your job is to make this business case clear and to shorten the time to the first paying end customer.
+
+= Objections from providers
+* "We can build it ourselves with Ansible or operators"
+* "Our customers want RDS on AWS"
+* "What if Severalnines disappears?"
+Prepare for provider objections. "We can build it ourselves." Answer: GooshCloud tried with Ansible and hit the limits as it grew; compare years of engineering with weeks to launch. "Our customers want AWS." Answer: some do, but regulated customers increasingly need a local alternative, and the Data Act makes switching easier. "What if Severalnines disappears?" Answer: standard open-source databases keep running without Severalnines, the company has been self-funded and independent since twenty eleven, and enterprise agreements can include continuity terms. Always confirm contractual answers with the business.
+
+@q Who was the launch partner of CCX for CSPs in May 2024?
++ Elastx, a Swedish cloud provider
+- Amazon Web Services
+- Oracle
+- Snowflake
+! Elastx CEO Joakim Öhman was quoted in the GA announcement.
+
+@q What makes Elastx's CCX service fully sovereign, according to Elastx?
++ The CCX control plane is hosted in Elastx itself, not only the data plane
+- It only accepts Swedish credit cards
+- It runs on AWS
+- It has no control plane
+! Many third-party DBaaS providers only put data planes in EU clouds.
+
+@q What is the first step of Severalnines' provider blueprint session?
++ Review the service model, target customers and database catalogue
+- Sign a five-year contract
+- Install CCX in production
+- Send an invoice
+! Then choose white-label DBaaS versus hybrid automation, define infrastructure, and scope a POC.
+
+@q How does a provider make money with CCX?
++ It sells managed database services at a premium over its raw infrastructure
+- It resells Oracle licenses
+- It charges Severalnines for hosting
+- It sells advertising on the portal
+! The managed layer carries a margin on top of VMs and storage.
+
+@q What is a good answer to "we can build our own DBaaS with Ansible"?
++ GooshCloud tried and hit the limits as it grew; compare years of engineering with weeks to launch
+- Ansible is illegal for databases
+- Building is always cheaper
+- Agree and walk away
+! Build-versus-buy is about long-term maintenance of day-2 automation for every engine.
+
+@q Which provider profile is the best fit for CCX?
++ A regional cloud or telco running OpenStack, CloudStack, VMware or Kubernetes, with sovereignty-minded customers and no mature DBaaS
+- A hyperscaler with its own DBaaS
+- A software startup with no infrastructure
+- A hardware reseller with no services
+! That profile gains most from a ready-made, white-label DBaaS.

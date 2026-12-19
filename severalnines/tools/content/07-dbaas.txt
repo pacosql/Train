@@ -1,0 +1,294 @@
+@area dbaas | Cloud & Database as a Service | ☁️
+
+@lesson [1] What DBaaS is and why everyone wanted it
+= Database as a Service
+* You ask for a database; you get an endpoint
+* The provider handles servers, patches, backups, failover
+* Pay as you go
+Database as a Service, DBaaS, means you click a button or call an API and get a working database, with an address and a password. You don't install anything. The provider takes care of servers, operating system patches, database upgrades, backups, monitoring and failover. You pay per hour or per month for the size you chose. The best known example is Amazon RDS, launched in two thousand and nine. Today every cloud has several database services.
+
+= The hyperscaler catalogue
+* AWS: RDS, Aurora, DynamoDB, ElastiCache
+* Google Cloud: Cloud SQL, AlloyDB, Spanner
+* Azure: Azure SQL, Azure Database for PostgreSQL and MySQL, Cosmos DB
+Learn the big three's catalogues. Amazon Web Services has RDS for MySQL, MariaDB, PostgreSQL, SQL Server and Oracle, Aurora, its own cloud-native MySQL and Postgres compatible engine, DynamoDB, and ElastiCache for Redis and Valkey. Google Cloud has Cloud SQL, AlloyDB, a Postgres-compatible engine, and Spanner. Microsoft Azure has Azure SQL, Azure Database for PostgreSQL and for MySQL, and Cosmos DB. These are the default choices, and the competition every partner deal is measured against.
+
+= Why DBaaS won
+* Speed: a database in minutes, not weeks
+* No DBA needed for the basics
+* Developers self-serve
+DBaaS won because of speed and convenience. A developer can get a production-ready database in minutes instead of waiting weeks for the infrastructure team. Small companies don't need to hire a database administrator for the basics. And self-service fits modern DevOps. Severalnines does not argue against this convenience. Its argument is: you can have the same convenience, without the trade-offs.
+
+= The trade-offs of public DBaaS
+* Lock-in: proprietary engines like Aurora, egress fees
+* Cost at scale
+* Limited control: versions, extensions, configuration, location
+* Jurisdiction: US providers and the CLOUD Act
+What are the trade-offs? Lock-in: engines like Aurora are proprietary, and getting data out costs egress fees. Cost: at scale, managed databases get very expensive, which is why some companies repatriate. Control: you can only use the versions, extensions and settings the provider allows, and you can't always choose exactly where the data lives. And jurisdiction: the big three are American companies, so the US CLOUD Act can apply to the data even if it's stored in Europe. Every one of these trade-offs is a door for Severalnines.
+
+= Where Severalnines fits
+* ClusterControl: DBaaS-like automation on your own infrastructure
+* CCX: a full DBaaS platform you or a local provider can run
+* CCX Cloud: DBaaS from Severalnines on hyperscalers or local EU clouds
+So where does Severalnines fit? ClusterControl gives you DBaaS-like automation on infrastructure you control, bare metal, virtual machines, any cloud or Kubernetes. CCX gives a cloud provider or a big company a complete DBaaS platform, with a self-service portal, so they can offer their own RDS-like service. And CCX Cloud is Severalnines' own DBaaS on AWS, Google Cloud, and European clouds like Cleura, Safespring and evroc. The common idea: the operating model of the cloud, with the control of ownership.
+
+@q What is DBaaS?
++ A service where you get a working database endpoint and the provider handles operations
+- A free database download
+- A database certification
+- A type of SQL query
+! Database as a Service: you consume the database; the provider runs servers, backups, patches and failover.
+
+@q Which of these is Amazon's proprietary MySQL- and Postgres-compatible engine?
++ Aurora
+- Spanner
+- Cosmos DB
+- AlloyDB
+! Aurora is AWS's own engine. AlloyDB is Google's Postgres-compatible engine; Spanner and Cosmos DB are other proprietary services.
+
+@q Which is NOT a typical trade-off of hyperscaler DBaaS?
++ It requires you to hire a DBA to install the database
+- Lock-in through proprietary engines and egress fees
+- Limited control of versions and extensions
+- Exposure to US jurisdiction
+! Convenience is DBaaS's strength; the trade-offs are lock-in, cost, control and jurisdiction.
+
+@q When did Amazon launch RDS, the first big DBaaS?
++ 2009
+- 1999
+- 2015
+- 2021
+! Amazon RDS launched in 2009 with MySQL.
+
+@q How does Severalnines describe its relationship to DBaaS convenience?
++ Get the same convenience without the trade-offs
+- DBaaS should be avoided completely
+- Only hyperscalers can offer DBaaS
+- Convenience is not important for databases
+! The landing pages say: "You can have DBaaS convenience AND control."
+
+@q What are egress fees?
++ Charges for moving data out of a cloud provider
+- Fees for creating a new database user
+- Taxes on software licenses
+- Charges for storing backups on-premises
+! Egress fees make leaving a cloud expensive, a form of lock-in; the EU Data Act targets switching charges.
+
+@lesson [1] Kubernetes and the cloud operating model
+= Containers and Kubernetes in one minute
+* Containers package an application with everything it needs
+* Kubernetes runs and heals containers across many servers
+* The standard platform for modern applications
+Containers package an application with all its dependencies so it runs the same everywhere. Kubernetes, born at Google and now open source, schedules containers across a fleet of servers, restarts them when they fail and scales them up and down. It has become the standard platform for modern applications, on every cloud and on-premises. Platform engineering teams build internal developer platforms on top of it.
+
+= Stateful workloads are hard
+* Kubernetes was designed for stateless apps
+* Databases need stable storage and careful failover
+* Operators encode the operational knowledge
+Kubernetes was originally designed for stateless applications, which can be killed and restarted anywhere. Databases are stateful: they have data on disk and need careful failover. Over the years, persistent volumes, StatefulSets and operators made databases on Kubernetes possible. An operator is software that encodes a DBA's knowledge: how to deploy, fail over and back up a specific database. The Severalnines podcast episode "Mad World" with Eddie Wassef discusses this new stateful world.
+
+= GitOps
+* Git is the source of truth for desired state
+* Tools like Argo CD sync the cluster to Git
+* Changes go through pull requests and review
+GitOps means you describe the desired state of your systems in files in a Git repository, and a tool, usually Argo CD or Flux, continuously makes the cluster match Git. Every change is a pull request that someone reviews. ClusterControl's Kubernetes panel embraces this: it generates the manifests, commits them to GitHub, and Argo CD applies them. Its page says: Git is your source of truth, Argo your reconciliation engine, and ClusterControl your workflow interface and operations layer.
+
+= The control plane and the data plane
+* Control plane: the brain that provisions and manages
+* Data plane: where the databases actually run
+* Sovereignty question: who runs the control plane?
+Two terms you will hear in every architecture discussion. The control plane is the brain: the APIs, the portal, the automation that creates, monitors and changes databases. The data plane is where the databases actually run and the data lives. Here is the subtle sovereignty point. Some providers say "your data stays in Europe" because the data plane is in Europe, but the control plane is run from the US by a US company. Severalnines' partner Elastx points out that with CCX, the control plane itself is hosted in their cloud, so the whole service is sovereign.
+
+= Cloud is an operating model
+* Self-service, automation, elasticity, metering
+* Can be delivered on-premises or by local providers
+* OpenStack, CloudStack, VMware, Kubernetes as foundations
+The cloud is an operating model, not a place. Self-service, automation, elasticity and pay-per-use can be delivered in your own data centre or by a local provider. The foundations are open platforms like OpenStack and Apache CloudStack, VMware for many enterprises, and Kubernetes. CCX supports AWS, Google Cloud, OpenStack, CloudStack and VMware-based infrastructure. For partners this is the key insight: a regional provider with OpenStack can become a mini-hyperscaler for databases.
+
+@q What is a Kubernetes operator?
++ Software that encodes operational knowledge to deploy, fail over and back up a specific application, like a database
+- A person who manages Kubernetes clusters
+- A Kubernetes license
+- A type of container image
+! Operators automate stateful applications such as databases inside Kubernetes.
+
+@q In GitOps, what is the source of truth?
++ The Git repository describing the desired state
+- The running cluster
+- The DBA's notebook
+- The monitoring dashboard
+! Tools like Argo CD reconcile the cluster to match what is in Git.
+
+@q What is the control plane of a DBaaS?
++ The brain: APIs, portal and automation that create and manage databases
+- The disks where data is stored
+- The network cables
+- The customer's application
+! The data plane is where the databases run; the control plane manages them.
+
+@q Why does the location of the control plane matter for sovereignty?
++ If a foreign company runs the control plane, it can still access or affect the service even if data sits locally
+- It doesn't matter at all
+- Control planes store all customer data
+- Only the backup location matters
+! Elastx highlights that CCX's control plane is hosted in its own cloud, making the whole service sovereign.
+
+@q Which infrastructures does the CCX platform support?
++ AWS, Google Cloud, OpenStack, CloudStack and VMware-based infrastructure
+- Only Microsoft Azure
+- Only bare metal
+- Only Oracle Cloud
+! The CCX FAQ lists AWS, GCP, OpenStack, CloudStack and VMware.
+
+@q Which tool does ClusterControl connect to for GitOps on Kubernetes?
++ Argo CD
+- Jenkins only
+- Ansible Tower
+- Terraform Cloud
+! ClusterControl can install Argo CD or connect to an existing one, with GitHub as the repository.
+
+@lesson [2] Cloud repatriation and the economics of DBaaS
+= What repatriation means
+* Moving workloads out of the public cloud
+* Back on-premises, to colocation, or to a local cloud
+* Famous example: 37signals leaving AWS
+Cloud repatriation means moving workloads out of a public hyperscaler. Traditionally it meant back to your own data centre. Severalnines points out that today it also means moving to local cloud providers, for example from a US hyperscaler to a European cloud. A famous example is 37signals, the company behind Basecamp, which left AWS and published that it saves millions of dollars. Severalnines' podcast has several episodes on this, for example with David Linthicum, "The cloud merry-go-round", and John White, "The pendulum swings".
+
+= Why companies repatriate
+* Cost at steady state
+* Control and performance
+* Regulation and sovereignty
+Why do companies repatriate? First, cost: the cloud is great for spiky or unknown workloads, but for steady, predictable workloads like core databases, owned or rented servers are often much cheaper. Second, control and performance: dedicated hardware, specific configurations. Third, regulation and sovereignty: keeping data under local jurisdiction. Kimoby, a Canadian customer, moved from AWS to bare metal with ClusterControl and cut costs by sixty-three percent while improving failover speed by fifty percent.
+
+= The missing piece: operations
+* Leaving the cloud means losing RDS's automation
+* Without automation, you need many more DBAs
+* ClusterControl: "keeping cloud-style operations on-prem"
+Here is the hitch, as Severalnines' landing page puts it: there is a lack of like-for-like services and drop-in tooling. When you leave RDS, you lose its automation: backups, failover, patching. Without automation, you need more database administrators, and the savings disappear. ClusterControl fills exactly that gap. Ashraf Sharif's December twenty twenty-six blog is called "Database repatriation: keeping cloud-style operations on-prem". This is one of the clearest value propositions you have.
+
+= DBaaS pricing logic
+* Instance price per hour, by vCPU and memory
+* Plus storage per GB, plus IOPS, plus data egress
+* CCX Cloud on AWS: Small, 2 vCPU and 8 GB, about 0.30 dollars an hour
+DBaaS prices follow a common formula: an hourly price for the instance size, plus storage per gigabyte per month, plus provisioned IOPS, plus data egress. CCX Cloud publishes its prices. On AWS, a Small node, two virtual CPUs and eight gigabytes of memory, costs about thirty cents an hour, around two hundred and nineteen dollars a month. A Medium node, four CPUs and sixteen gigabytes, about three hundred and eighty dollars a month. Remember that a highly available cluster has three nodes, so multiply by three.
+
+= Total cost of ownership
+* Licenses plus infrastructure plus people plus risk
+* Automation reduces the people cost
+* Downtime has a price too
+When customers compare options, they should compare total cost of ownership, TCO: licenses, infrastructure, people, and the cost of risk, meaning outages and data loss. Open-source databases remove license costs. Owned or local infrastructure can reduce infrastructure costs. Automation reduces the people cost: a DBA team can manage many more clusters. Severalnines has an "Executive's guide to database management ROI" whitepaper. In the APAC payment gateway case study, ClusterControl saved the DBAs a full day per month, and BSrE saved eight hours a day of operational work.
+
+@q What does cloud repatriation mean today, according to Severalnines?
++ Moving workloads out of a hyperscaler, back on-premises or to a local cloud provider
+- Moving everything into AWS
+- Repatriating employees to headquarters
+- Moving data from Europe to the US
+! Repatriation now includes moving to local providers, not only on-premises.
+
+@q How much did Kimoby save by moving from AWS to bare metal with ClusterControl?
++ 63% in costs, with 50% faster failover
+- 5% in costs
+- Nothing, but they got better dashboards
+- 100% of costs
+! Kimoby's case study headline: slashes costs 63%, boosts reliability.
+
+@q What is the main obstacle when leaving a cloud DBaaS?
++ Losing its operational automation, which then requires many more DBAs
+- The SQL language changes
+- Databases cannot run outside the cloud
+- On-premises servers have no disks
+! ClusterControl provides cloud-style automation on-premises.
+
+@q Roughly how much does a CCX Cloud Small node on AWS cost per month?
++ About 219 dollars
+- About 2 dollars
+- About 2,665 dollars
+- It is free
+! Small, 2 vCPU and 8 GB, is about 0.30 dollars per hour, 219 dollars per month; XX-Large is 2,665.
+
+@q Which items make up a typical DBaaS price?
++ Instance per hour, storage per GB, IOPS and data egress
+- Number of SQL queries only
+- Number of developers
+- A one-time perpetual license
+! CCX Cloud pricing: instance specification plus data storage plus IOPS plus egress.
+
+@q What does TCO include?
++ Licenses, infrastructure, people and the cost of risk such as downtime
+- Only the server hardware price
+- Only software licenses
+- Only cloud egress fees
+! Total cost of ownership is the full lifetime cost; automation mostly cuts the people part.
+
+@lesson [3] Building a DBaaS: what providers really need
+= Multi-tenancy
+* Many customers on one platform, isolated from each other
+* Dedicated VMs per database cluster (no noisy neighbours)
+* Tenant management and quotas
+A provider that wants to sell DBaaS must serve many customers on one platform, each isolated from the others. This is multi-tenancy. CCX gives each database cluster dedicated virtual machines, which avoids the noisy neighbour effect and reduces the attack surface, while one control plane serves any number of tenants. The CCX page says: one Kubernetes cluster, any number of tenants. Onboarding users adds data stores, not control plane complexity.
+
+= The service catalogue
+* Which engines, versions, sizes and regions you offer
+* The provider decides what is available
+* Approved, standardised configurations
+A DBaaS is a product with a catalogue: which database engines, which versions, which instance sizes, which storage types and which regions. In CCX, the provider controls exactly what databases, machines and storage are available to end users. For a large enterprise doing an internal DBaaS, the catalogue enforces standards, like only approved PostgreSQL versions with mandatory backups. For a provider, the catalogue is the price list.
+
+= Billing, metering and white-labelling
+* Measure usage per tenant per hour
+* Integrate with the provider's billing system (for example WHMCS)
+* Brand the portal as your own
+To make money, the provider must meter usage per tenant and bill it. GooshCloud, for example, uses WHMCS, a popular billing platform among hosting companies, together with ClusterControl. ClusterControl two point five added usage metering with cryptographically sealed billing reports, designed for pay-as-you-go models. And with CCX, the portal can be white-labelled, so the end customer sees the provider's brand, not Severalnines. These three things, metering, billing integration and white-label, are what make a DBaaS a business.
+
+= Build versus buy
+* Build: your own automation with Ansible, scripts, operators
+* Buy: CCX ready-made, or ClusterControl as the automation engine under your own portal
+* Booking.com built its own: possible at huge scale, rare otherwise
+Providers face a build versus buy decision. Building your own DBaaS means writing automation for every engine and every day-two operation, then maintaining it forever. Booking.com did build its own sovereign DBaaS at scale, discussed on the Severalnines podcast with Kristian Köhntopp, but few companies have that engineering capacity. GooshCloud started with in-house Ansible and hit its limits as it grew. The two buy options: CCX, ready-made, or ClusterControl as the automation engine under the provider's own portal, through its API and CLI. Severalnines even published a whitepaper called "DIY DBaaS: a guide to building your own full-featured DBaaS".
+
+= What a provider's DBaaS business case looks like
+* Revenue: database services sell at a premium over raw compute
+* Stickiness: databases are the stickiest workload
+* Differentiation: compete with hyperscalers on more than price
+Why should a cloud provider care? Three reasons, which are on the CCX page. Expand the service portfolio: a managed database sells at a premium over the raw virtual machines underneath. Improve customer retention: databases are the stickiest workload, once a customer's data is with you, they stay. Accelerate go-to-market: launch in weeks instead of building for years. And the MWC Doha page adds: telcos and providers can differentiate from hyperscalers and move up the value chain, from connectivity and infrastructure to sovereign DBaaS.
+
+@q How does CCX avoid the noisy neighbour effect between tenants?
++ Each database cluster runs on dedicated virtual machines
+- All tenants share one database
+- It limits each tenant to one query per second
+- It runs all databases on the control plane
+! Dedicated VMs isolate performance and reduce the attack surface.
+
+@q Which billing platform does GooshCloud use alongside ClusterControl?
++ WHMCS
+- SAP
+- Stripe Atlas
+- Salesforce CPQ
+! GooshCloud kept Ansible for provisioning and WHMCS for service management, with ClusterControl for database operations.
+
+@q Which three capabilities turn a DBaaS into a provider business?
++ Usage metering, billing integration and white-label branding
+- Free trials, discounts and coupons
+- Indexes, views and triggers
+- SSH, FTP and Telnet
+! Metering measures, billing charges, white-label lets the provider sell under its own brand.
+
+@q Which large company built its own sovereign DBaaS at scale, as discussed on the podcast?
++ Booking.com
+- Netflix
+- Spotify
+- IKEA
+! Kristian Köhntopp from Booking.com discussed it on Sovereign DBaaS Decoded.
+
+@q Why are databases described as the stickiest workload?
++ Once a customer's data is with a provider, moving it is hard, so they stay
+- Because databases use sticky notes
+- Because they are always the cheapest service
+- Because they never need upgrades
+! Retention is a key reason providers add DBaaS.
+
+@q What are the two "buy" options for a provider using Severalnines?
++ CCX ready-made, or ClusterControl as the automation engine under the provider's own portal
+- AWS RDS or Azure SQL
+- Oracle RAC or Db2
+- Only CCX Cloud
+! ClusterControl exposes API, CLI and Terraform for providers building their own service layer.

@@ -1,0 +1,287 @@
+@area mysql | MySQL, MariaDB & Galera | 🐬
+
+@lesson [1] MySQL and MariaDB: the story and the essentials
+= A Swedish story
+* 1995: MySQL AB founded in Sweden by Monty Widenius, David Axmark and Allan Larsson
+* 2008: Sun buys MySQL for 1 billion dollars
+* 2010: Oracle buys Sun, and MySQL with it
+MySQL is a Swedish story, just like Severalnines. MySQL AB was founded in the mid-nineties by Michael "Monty" Widenius, David Axmark and Allan Larsson. MySQL became the database of the web: WordPress, Facebook, YouTube, Booking.com all grew on it. In twenty-oh-eight Sun Microsystems bought MySQL AB for about one billion dollars, and in twenty ten Oracle bought Sun. That is the world Vinay and Johan came from. When you talk to them, you are talking to people who lived this history from the inside.
+
+= MariaDB: the fork
+* Created by Monty Widenius in 2009
+* Drop-in replacement for MySQL, now diverging
+* MariaDB plc taken private by K1 in 2024
+Worried about Oracle owning MySQL, Monty forked it and created MariaDB, named after his younger daughter, as MySQL was named after his older daughter, My. MariaDB started as a drop-in replacement, but the two have diverged over the years. The company, MariaDB plc, went public in twenty twenty-two and was taken private by the investment firm K1 in twenty twenty-four. MariaDB Corporation is listed as a Severalnines partner. MariaDB eleven point eight, a long-term support release, added vector search for AI.
+
+= MySQL versions you should know
+* 5.7: end of life October 2023
+* 8.0: end of life April 2026
+* 8.4 LTS: the current long-term support line; 9.x: innovation releases
+Know the versions, because upgrades drive business. MySQL five point seven reached end of life in October twenty twenty-three. MySQL eight point zero reached end of life in April twenty twenty-six, which means many companies are running unsupported versions right now, or are in the middle of upgrading. The current long-term support line is eight point four, and Oracle also ships nine-point-something innovation releases. Every end of life is a sales trigger: customers need help planning and executing upgrades, and ClusterControl automates upgrades.
+
+= Percona: the third flavour
+* Percona Server for MySQL: enhanced, open-source MySQL
+* Percona XtraDB Cluster: MySQL with Galera
+* Percona: also a support company and a Severalnines partner
+There is a third flavour: Percona. Percona Server for MySQL is a free, enhanced build of MySQL, and Percona XtraDB Cluster combines it with Galera replication. Percona is also a big support and services company, and its Percona Monitoring and Management tool, PMM, is free. Percona is listed as a Severalnines partner, but it also competes in some deals. Keep that nuance in mind: in this market, the same company can be partner and competitor.
+
+= The storage engine: InnoDB
+* MySQL is modular: storage engines
+* InnoDB: the default, transactional, crash-safe
+* MyISAM: old, non-transactional
+MySQL has a special design: the SQL layer on top, and pluggable storage engines underneath that actually store the data. The default and the only one you need to care about is InnoDB, which is transactional, crash-safe and supports row-level locking. The old engine MyISAM is not transactional and should not be used for important data anymore. Galera, for example, only works properly with InnoDB tables. If an engineer mentions MyISAM tables in a migration, that is a warning sign.
+
+@q Who founded MySQL AB?
++ Monty Widenius, David Axmark and Allan Larsson
+- Vinay Joosery and Johan Andersson
+- Larry Ellison and Bob Miner
+- Michael Stonebraker
+! MySQL AB was a Swedish company founded in 1995. Stonebraker created Postgres; Ellison co-founded Oracle.
+
+@q Which company owns MySQL today?
++ Oracle, through its 2010 acquisition of Sun Microsystems
+- MariaDB plc
+- Microsoft
+- Percona
+! Sun bought MySQL AB in 2008 and Oracle bought Sun in 2010.
+
+@q When did MySQL 8.0 reach end of life?
++ April 2026
+- October 2023
+- January 2020
+- It is still fully supported until 2032
+! MySQL 5.7 ended in October 2023 and 8.0 in April 2026; 8.4 is the current LTS line.
+
+@q Which storage engine should production MySQL use?
++ InnoDB
+- MyISAM
+- MEMORY
+- CSV
+! InnoDB is transactional and crash-safe, and is required for Galera.
+
+@q What is Percona XtraDB Cluster?
++ Percona's MySQL distribution combined with Galera synchronous replication
+- A PostgreSQL extension
+- Oracle's proprietary cluster product
+- A cloud DBaaS by AWS
+! Galera powers Percona XtraDB Cluster and MariaDB Galera Cluster.
+
+@q Why are database end-of-life dates important for partners?
++ They trigger upgrade projects, where automation and services are needed
+- They mean the database stops working that day
+- They force customers to buy Oracle
+- They have no business impact
+! Unsupported versions create risk; upgrades are planned projects with budgets.
+
+@lesson [1] Replication and Galera in plain words
+= Replication: a copy that follows
+* Primary takes writes; replicas copy changes
+* Based on the binary log (binlog)
+* Asynchronous by default
+Replication means keeping copies of a database on other servers. In MySQL, the primary server, the one that takes the writes, records every change in its binary log, the binlog. Replicas read the binlog and apply the same changes. By default this is asynchronous: the primary does not wait for the replicas. That is fast, but if the primary dies, the last few transactions may not have reached any replica yet. Older documentation calls these master and slave; today we say source or primary, and replica.
+
+= GTID: global transaction IDs
+* Every transaction gets a unique ID
+* Makes failover and re-pointing replicas easy
+* ClusterControl relies on GTID for automatic failover
+Modern MySQL tags each transaction with a global transaction identifier, a GTID. With GTIDs, any replica knows exactly which transactions it has applied. When the primary dies and you promote a replica, the others can simply follow the new primary from the right point. This makes automated failover much safer. ClusterControl uses GTID-based replication for its automatic failover in MySQL and MariaDB.
+
+= Semi-synchronous replication
+* Primary waits until at least one replica has received the change
+* Less risk of data loss
+* Slightly slower writes
+A middle ground is semi-synchronous replication. Before confirming a commit to the application, the primary waits until at least one replica has received the transaction. You lose a little speed, but if the primary crashes, the data is already on another server. Severalnines' MySQL replication blueprint, a whitepaper and webinar, describes how to combine these pieces into a robust setup.
+
+= Galera Cluster: multi-primary, synchronous
+* Every node can take writes
+* Certification-based synchronous replication
+* No data loss when a node dies; needs 3 nodes for quorum
+Galera Cluster, made by the Finnish company Codership, works differently. All nodes are equal: you can write to any of them. When a transaction commits, it is sent to all nodes and certified, which means checked for conflicts, before it is confirmed. So all nodes have the same data, and if one dies nothing is lost. Galera needs at least three nodes to keep a quorum. It powers MariaDB Galera Cluster and Percona XtraDB Cluster, and it has been Severalnines' bread and butter since the very beginning. Codership is a Severalnines partner.
+
+= Group Replication and InnoDB Cluster
+* Oracle's own answer to Galera
+* Single-primary or multi-primary mode
+* Severalnines webinar: Group Replication versus Galera
+Oracle's own answer is MySQL Group Replication, packaged with MySQL Router and MySQL Shell as InnoDB Cluster. It uses a consensus protocol and can run in single-primary or multi-primary mode. Severalnines ran a webinar comparing the two on latency, conflicts and consistency. You don't need the details. Just know that a MySQL customer who wants high availability chooses between classic replication with failover, Galera, or Group Replication, and ClusterControl handles these setups.
+
+@q In MySQL replication, what do replicas read to copy changes from the primary?
++ The binary log (binlog)
+- The query cache
+- The error log
+- The slow query log
+! The primary writes changes to the binlog; replicas fetch and apply them.
+
+@q What is the main benefit of GTIDs in MySQL?
++ Each transaction has a unique ID, making failover and re-pointing replicas safe and simple
+- They encrypt transactions
+- They make queries faster
+- They replace indexes
+! With GTIDs every server knows which transactions it has applied, which is key for automated failover.
+
+@q What makes Galera Cluster different from classic MySQL replication?
++ It is synchronous and multi-primary: all nodes can take writes and commits are certified on all nodes
+- It is asynchronous and single-primary
+- It only works with MyISAM
+- It is a backup tool
+! Galera certifies each transaction across the cluster before commit, so no data is lost if a node fails.
+
+@q Which company develops Galera Cluster?
++ Codership, a Severalnines partner
+- Oracle
+- Percona
+- Microsoft
+! Codership, from Finland, builds Galera; it also powers MariaDB Galera Cluster and Percona XtraDB Cluster.
+
+@q What does semi-synchronous replication add?
++ The primary waits until at least one replica has received a transaction before confirming the commit
+- Replicas can take writes
+- Backups are taken every second
+- Queries run on two servers in parallel
+! It reduces the risk of losing the last transactions when the primary crashes.
+
+@q What is Oracle's own multi-primary-capable alternative to Galera?
++ MySQL Group Replication, packaged as InnoDB Cluster
+- MySQL Workbench
+- MaxScale
+- Vitess
+! Group Replication uses a consensus protocol and can run single- or multi-primary.
+
+@lesson [2] Load balancers and proxies for MySQL
+= Why a proxy?
+* The application needs one stable address
+* Send writes to the primary, reads to replicas
+* Hide failovers from the application
+If you have a primary and two replicas, how does the application know where to connect? And what happens when the primary changes during a failover? The answer is a proxy, or load balancer, between the application and the databases. The application connects to one stable address. The proxy sends writes to the current primary and spreads reads across replicas. When a failover happens, the proxy redirects traffic and the application barely notices.
+
+= ProxySQL
+* SQL-aware proxy for MySQL and MariaDB
+* Read-write split, query routing, caching, connection pooling
+* Deployed and managed by ClusterControl, with its own page in 2.5
+ProxySQL is the most popular MySQL proxy. It understands SQL, so it can route queries by pattern, split reads and writes, cache results, pool connections and even block dangerous queries. ClusterControl deploys ProxySQL, keeps it in sync with the cluster topology, and in version two point five gave ProxySQL management its own dedicated page. Severalnines has a whitepaper and several webinars on ProxySQL, including high availability for ProxySQL itself.
+
+= HAProxy, MaxScale and Keepalived
+* HAProxy: generic TCP load balancer
+* MaxScale: MariaDB's proxy (commercial license)
+* Keepalived: a floating virtual IP so the proxy itself is not a single point of failure
+Other tools you will hear about. HAProxy is a generic, very fast TCP load balancer, used with MySQL, Galera and PostgreSQL. MaxScale is MariaDB's own database proxy, under a business source license. And Keepalived provides a virtual IP address that floats between two proxy servers, so if one proxy dies the other takes over the address. ClusterControl can deploy all of these, which is why its marketing says "launch high availability clusters and load balancers with one click".
+
+= Monitoring MySQL
+* Key metrics: queries per second, replication lag, connections, buffer pool
+* Slow query log and performance schema
+* MySQL Enterprise Monitor reached end of life
+To monitor MySQL, engineers look at queries per second, replication lag, the number of connections, buffer pool hit ratio, and slow queries. Oracle's own commercial tool, MySQL Enterprise Monitor, was deprecated in January twenty twenty-five in favour of Oracle Enterprise Manager for MySQL. Severalnines built a campaign around that: "MySQL Enterprise Monitor is end of life, now what?", comparing ClusterControl, which starts around three thousand euros per node per year, with Oracle's option starting around five thousand three hundred and fifty euros per server, which is also MySQL-only.
+
+@q What is the main job of a proxy like ProxySQL in a replicated MySQL setup?
++ Give the application one address, route writes to the primary and reads to replicas, and hide failovers
+- Store the data on disk
+- Encrypt backups
+- Replace the binlog
+! The proxy abstracts topology changes so applications keep working during failover.
+
+@q What does Keepalived provide?
++ A floating virtual IP so a standby proxy can take over if the active one fails
+- A MySQL storage engine
+- Query caching
+- Backup compression
+! Keepalived uses VRRP to move a virtual IP between servers, removing the proxy as a single point of failure.
+
+@q Which proxy belongs to MariaDB?
++ MaxScale
+- ProxySQL
+- PgBouncer
+- HAProxy
+! MaxScale is MariaDB's database proxy; ProxySQL and HAProxy are independent open-source projects.
+
+@q What happened to MySQL Enterprise Monitor?
++ It was deprecated in January 2025 in favour of Oracle Enterprise Manager for MySQL
+- It became open source
+- It was acquired by Severalnines
+- It was renamed ProxySQL
+! Severalnines targets those customers with a "MEM is end of life, now what?" campaign.
+
+@q Which metric tells you how far behind a replica is?
++ Replication lag
+- Buffer pool size
+- Number of tables
+- Disk serial number
+! Replication lag is the delay between a change on the primary and its application on the replica.
+
+@q In ClusterControl 2.5, what changed for ProxySQL?
++ ProxySQL management got its own dedicated page instead of a pop-up dialog
+- ProxySQL support was removed
+- ProxySQL now runs inside PostgreSQL
+- ProxySQL became a paid add-on from Oracle
+! The 2.5.0 release notes mention ProxySQL management promoted to a dedicated page.
+
+@lesson [3] MySQL at expert level: what can go wrong
+= Split brain and why failover is hard
+* Two servers both think they are primary
+* Writes on both sides, data diverges
+* Fencing and quorum prevent it
+The nightmare scenario is split brain. The network between the primary and the replicas breaks. The replicas think the primary is dead and promote a new one. But the old primary is alive and still accepting writes from some applications. Now you have two primaries and two diverging versions of the data. Good automated failover must avoid this: check from several points of view, fence the old primary, for example by making it read-only, and only then promote. This is why Severalnines argues that homegrown failover scripts struggle at scale.
+
+= Errant transactions and replica drift
+* A write made directly on a replica
+* GTID sets no longer match
+* Failover can be blocked or lose data
+A subtle problem is the errant transaction: someone writes directly on a replica, maybe a quick fix by a DBA. With GTIDs, that replica now has a transaction the primary never had. If it is promoted, the others may refuse to follow it. ClusterControl checks for errant transactions before promoting a replica. This is the kind of detail that makes database people respect a tool, and that you can mention to show you understand why automation matters.
+
+= Backups for MySQL
+* Logical: mysqldump, mydumper: portable, slow for big data
+* Physical: Percona XtraBackup, MariaDB Backup: fast, hot backups
+* Plus binlogs for point-in-time recovery
+There are two kinds of MySQL backups. Logical backups, like mysqldump or mydumper, export SQL statements: portable and readable, but slow for large databases. Physical backups, with Percona XtraBackup or MariaDB Backup, copy the data files while the database runs: much faster to take and to restore, and they support incremental backups. Keep the binary logs as well, and you can do point-in-time recovery: restore last night's backup, then replay the binlogs up to one second before someone dropped a table. ClusterControl schedules all of this and can verify backups by restoring them.
+
+= Upgrades: the big risk
+* Minor versions: rolling, node by node
+* Major versions: 5.7 to 8.0 to 8.4: test, test, test
+* Change in defaults, removed features, query plan changes
+Upgrades are where many projects fail. Minor version patches can be rolled out node by node with almost no downtime, and ClusterControl automates this. Major upgrades, like from five point seven to eight point zero, or eight point zero to eight point four, change defaults, remove features and can change query plans, so some queries suddenly get slow. Experts upgrade a replica first, replay production traffic, and only then switch over. Severalnines published a MySQL five point seven upgrade guide and runs webinars on live database upgrades.
+
+= Talking MySQL with an engineer
+* Ask: which flavour, which version, which topology?
+* Ask: how do you fail over today, and how long does it take?
+* Ask: when did you last test a restore?
+When you meet a partner's engineer or a customer's DBA, three questions show you know the field. Which flavour and version: MySQL, MariaDB or Percona, and which release? Which topology: replication with failover, Galera, or Group Replication? And then the killer question: when did you last test a restore, and how long does a failover take today? Most people do not have a good answer. That silence is your opening for ClusterControl.
+
+@q What is split brain?
++ Two servers both act as primary and accept writes, so the data diverges
+- A database with two storage engines
+- A cluster with an even number of nodes that works normally
+- A backup split into two files
+! Good failover fences the old primary and uses quorum to avoid two primaries.
+
+@q What is an errant transaction in GTID replication?
++ A transaction executed directly on a replica that the primary never had
+- A transaction that failed to commit
+- A slow query
+- A transaction on the wrong database flavour
+! Errant transactions can block or corrupt failover; ClusterControl checks for them before promotion.
+
+@q Which tool makes fast, physical hot backups of MySQL?
++ Percona XtraBackup
+- mysqldump
+- EXPLAIN
+- ProxySQL
+! XtraBackup (and MariaDB Backup) copy data files while the server runs; mysqldump is a logical export.
+
+@q What do you need, besides a full backup, for point-in-time recovery in MySQL?
++ The binary logs since the backup
+- The slow query log
+- A second proxy
+- A copy of the my.cnf file only
+! Restore the backup, then replay binlogs up to just before the incident.
+
+@q What is the safest approach to a major MySQL upgrade?
++ Upgrade a replica first, test with real traffic, then switch over
+- Upgrade the primary directly in production during peak hours
+- Skip testing because minor versions are compatible
+- Drop all indexes first
+! Major versions change defaults and query plans, so testing on a replica reduces risk.
+
+@q Which question best reveals whether a customer's database operations are mature?
++ When did you last test a restore, and how long does failover take?
+- How many tables do you have?
+- Which programming language do you use?
+- What colour is your dashboard?
+! Untested backups and slow manual failovers are the most common hidden risks, and the opening for automation.

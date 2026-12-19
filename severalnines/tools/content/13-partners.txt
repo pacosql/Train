@@ -1,0 +1,215 @@
+@area partners | Severalnines' partners today | 🤝
+
+@lesson [1] The partner landscape at a glance
+= About 33 partners on the website
+* "Over 20 partners" per the About page; about 33 listed
+* Technology and service provider partners
+* Mixed: alliances, clouds, resellers, integrators
+The partners page lists about thirty-three partners, under the heading "Our technology and service provider partners". The About page says Severalnines collaborates with over twenty partners to help customers get the most out of ClusterControl and CCX. It is a mixed list, built over many years without a dedicated partner manager: some are strategic alliances, some are active resellers, some are probably dormant. One of your first tasks: find out which ones actually transacted in the last two years.
+
+= Technology alliances
+* Hyperscalers: AWS, Google Cloud, Microsoft Azure
+* Database vendors: MariaDB, MongoDB, Percona, Codership (Galera)
+* Infrastructure: Intel, Nutanix, Mirantis, Zadara
+First group: technology alliances. The three hyperscalers: AWS, Google Cloud and Azure, where ClusterControl runs and CCX Cloud is hosted. Database vendors: MariaDB Corporation, MongoDB, Percona, and Codership, the maker of Galera, which co-presented webinars with Severalnines. Infrastructure players: Intel, Nutanix for hyperconverged infrastructure, Mirantis for Kubernetes and OpenStack platforms, and Zadara, a managed infrastructure provider with pay-as-you-go pricing across on-premises, edge and cloud. These partners bring credibility and integration, but rarely sell Severalnines directly.
+
+= Cloud and hosting partners
+* Nordic: Cleura (part of Iver, Sweden), Safespring (Sweden and Norway), Elastx
+* Asia: True IDC (Thailand, AI-ready data centres)
+* New: GooshCloud (Netherlands) on Sardina's FishOS
+Second group: cloud and hosting providers, the CCX motion. In the Nordics: Cleura, the European cloud, part of the Iver group, headquartered in Sweden; Safespring, with infrastructure produced locally in Sweden and Norway; and Elastx, the CCX for CSPs launch partner. Cleura and Safespring also host CCX Cloud. In Asia: True IDC, headquartered in Bangkok, an AI-ready data centre provider with the largest power capacity in Thailand. And newest: GooshCloud, a Dutch provider running ClusterControl on Sardina Systems' FishOS OpenStack platform.
+
+= Resellers and integrators by region
+* Indonesia: DJM, Lintas Media Danawa, Nagitec, Telematic Multisystem
+* Philippines: GOCOM, iOne Resources, Sandz Solutions
+* Europe: Aspicon, dbi services, Clever Net Systems, OptimaData, Profelis (Turkey)
+* Others: G.T. Enterprises (India), NeoClova, Monsterdata Asia, Targetware (Brazil and LatAm)
+Third group: resellers and integrators, the ClusterControl motion. Indonesia is the most crowded: DJM, a Jakarta-based database reliability firm and official partner; Lintas Media Danawa; Nagitec; and Telematic Multisystem, which serves government segments nationwide. The Philippines has GOCOM, iOne Resources and Sandz Solutions. In Europe: Aspicon, an Oracle Platinum partner in Germany specialised in Severalnines products; dbi services, a Swiss database consultancy; Clever Net Systems; OptimaData, a Dutch database services provider; and Profelis in Turkey. Elsewhere: G.T. Enterprises in India, NeoClova in Korea, Monsterdata Asia, and Targetware, a software reseller for Brazil and Latin America.
+
+= What the pattern tells you
+* Strong in Southeast Asia, Nordics, Central Europe
+* Thin in North America, UK, Spain, France, Middle East
+* Many integrators are database specialists: high quality, small scale
+Step back and read the map. Severalnines is strong in Southeast Asia, especially Indonesia and the Philippines, in the Nordics, and in German-speaking Europe. It is thin in North America, the UK, Spain, France, Italy as a partner market, and the Middle East, despite customers there. Many integrators are database specialists: high quality but small. Your opportunity: add scale partners in under-covered regions, and providers who can sell CCX to many end customers.
+
+@q Roughly how many partners are listed on the Severalnines partners page?
++ About 33
+- About 3
+- About 300
+- None
+! The About page says "over 20"; the partners page lists about 33.
+
+@q Which country has the most Severalnines reseller partners?
++ Indonesia
+- United States
+- Spain
+- Japan
+! DJM, Lintas Media Danawa, Nagitec and Telematic Multisystem, plus local engineers and events like DTS Indonesia.
+
+@q Which partner is a Swedish cloud that is part of the Iver group?
++ Cleura
+- Safespring
+- Zadara
+- True IDC
+! Cleura also hosts CCX Cloud.
+
+@q Which partner is a German Oracle Platinum partner specialised in Severalnines products?
++ Aspicon
+- dbi services
+- OptimaData
+- Profelis
+! Aspicon offers licensing and deep-dive consulting for S9S products.
+
+@q Which partner develops Galera Cluster?
++ Codership
+- Percona
+- MariaDB Corp
+- Mirantis
+! Codership's Galera powers MariaDB Galera Cluster and Percona XtraDB Cluster.
+
+@q Which regions look thin in the current partner map?
++ North America, the UK, Spain, France and the Middle East
+- Indonesia and the Philippines
+- The Nordics
+- German-speaking Europe
+! These are opportunities for new scale partners.
+
+@lesson [2] Partner profiles worth knowing in depth
+= Elastx
+* Swedish cloud, ISO-certified, focused on regulated customers
+* Platform partner: CCX control plane hosted in Elastx
+* CEO Joakim Öhman: launch quote May 2024
+Elastx is a Swedish cloud provider focused on regulated and security-conscious customers. It is listed as a platform partner, and it was the launch partner for CCX for cloud service providers in May twenty twenty-four. Its partner page highlights the sovereign difference: the CCX control plane is hosted in Elastx, so customers can deploy fully sovereign clusters. Elastx is your model provider partner. Learn their story and ask them what worked and what didn't when you start.
+
+= GooshCloud and Sardina Systems
+* Dutch provider, teams in the Netherlands and Portugal, ISO 27001
+* ClusterControl replaces in-house Ansible for database operations; WHMCS stays for billing
+* Three-layer story: FishOS (cloud), ClusterControl (databases), GooshCloud (service)
+GooshCloud, announced on the twenty-fifth of November twenty twenty-six, is a Dutch cloud with teams in the Netherlands and Portugal, running OpenStack managed with FishOS from Sardina Systems. It now delivers Galera MySQL, PostgreSQL and Valkey clusters from European data centres. ClusterControl took over the database operations that Ansible used to handle, while Ansible remains for server provisioning and WHMCS for service management. CEO Bas Scholte in 't Hoff, Severalnines' Vinay Joosery and Sardina's Kenneth Tan were all quoted. This is a three-way partnership pattern you can replicate: cloud platform vendor plus Severalnines plus provider.
+
+= Indonesia: a market model
+* Partners DJM, Telematic, Lintas Media Danawa, Nagitec
+* Customers: BSrE, Veritrans; events: DTS Indonesia; Bahasa webinar on MCP
+* Local engineers at Severalnines
+Indonesia is the most developed regional partner market. Several partners, including DJM, which describes itself as a database reliability firm with local managed support and engineers who understand regulated environments, and Telematic Multisystem, which serves government nationwide. Customers like BSrE, the government certificate authority, and Veritrans, a leading payment gateway. Events like DTS Indonesia, with a dedicated landing page offering a sovereign data architecture review. A webinar in Bahasa Indonesia demoing ClusterControl MCP. And Severalnines engineers based there. Study it as a model to replicate in other regions.
+
+= Mirantis, Nutanix and Zadara: infrastructure alliances
+* Mirantis: Kubernetes and OpenStack platforms, AI-ready
+* Nutanix: hyperconverged infrastructure, popular as VMware alternative
+* Zadara: fully managed, pay-as-you-go infrastructure at the edge and on-prem
+Three infrastructure alliances deserve attention. Mirantis provides Kubernetes and OpenStack platforms for containers, virtual machines and AI workloads, and positions itself as an AI-ready platform on which to run ClusterControl and CCX workloads. Nutanix is hyperconverged infrastructure, and since Broadcom's acquisition of VMware and its licensing changes, Nutanix is a popular alternative, which means migrations, and migrations mean database projects. Zadara delivers fully managed compute, storage and networking with pay-only-for-what-you-use pricing across on-premises, hybrid and edge. Each can bring Severalnines into its own customer base.
+
+= The VMware opportunity
+* Broadcom bought VMware (2023) and changed licensing
+* Many customers move to OpenStack, Nutanix, Proxmox, Kubernetes, local clouds
+* Every infrastructure migration is a database conversation
+Here is a market event you should exploit. Broadcom completed its acquisition of VMware in November twenty twenty-three and moved to bundled subscriptions, which raised costs for many customers. Many are now moving to OpenStack, Nutanix, Proxmox, KubeVirt on Kubernetes, or local clouds. Every infrastructure migration raises the question: how will we operate our databases on the new platform? Severalnines even ran a webinar on Sovereign DBaaS on OpenStack, CloudStack and KubeVirt. Partners who do VMware exit projects are natural ClusterControl partners.
+
+@q Which company provides FishOS, the OpenStack platform GooshCloud runs on?
++ Sardina Systems
+- Mirantis
+- Canonical
+- Red Hat
+! Kenneth Tan, Executive Director of Sardina Systems, was quoted in the announcement.
+
+@q In GooshCloud's setup, what did ClusterControl replace?
++ In-house Ansible automation for database operations
+- WHMCS billing
+- OpenStack itself
+- The customers' applications
+! Ansible stays for server provisioning and WHMCS for service management.
+
+@q Which acquisition created a wave of infrastructure migrations, and therefore database conversations?
++ Broadcom's acquisition of VMware in 2023
+- Oracle's acquisition of Sun in 2010
+- Microsoft's acquisition of GitHub
+- Snowflake's acquisition of Crunchy Data
+! Licensing changes pushed many customers to OpenStack, Nutanix, Proxmox, KubeVirt or local clouds.
+
+@q What does DJM in Jakarta describe itself as?
++ A database reliability firm and official Severalnines partner with local managed support
+- A hyperscaler
+- A hardware manufacturer
+- A Swedish cloud
+! DJM serves enterprises, financial institutions and public-sector agencies across Indonesia.
+
+@q What is the replicable three-way partnership pattern from GooshCloud?
++ Cloud platform vendor plus Severalnines plus service provider
+- Hyperscaler plus Oracle plus bank
+- Two resellers in the same city
+- A university plus a student
+! FishOS for the cloud, ClusterControl for databases, GooshCloud for the service.
+
+@q Why is Nutanix an interesting alliance partner right now?
++ It is a popular VMware alternative, so its customers are migrating and need database operations on the new platform
+- It sells databases that compete with PostgreSQL
+- It owns Severalnines
+- It only works with Oracle
+! Infrastructure migrations create database automation opportunities.
+
+@lesson [3] Diagnosing the current partner base
+= Classify every partner
+* Active: transacted in the last 12 months
+* Latent: relationship but no deals
+* Logo-only: on the website, nothing behind it
+Your first diagnostic: classify every partner. Active: generated or influenced revenue in the last twelve months. Latent: there is a relationship and trained people, but no recent deals. Logo-only: the logo is on the website, but nothing happens. Use HubSpot data, invoices and conversations with sales. Expect a classic pattern: a handful of partners generate most of the partner revenue. Be careful with the logo-only ones: cleaning the website is a decision for later, not week one.
+
+= Diagnose stalled partners
+* Wrong fit, no enablement, no commercial incentive, no pipeline, channel conflict
+* Talk to the partner, not just about them
+* Fix or let go
+The job posting explicitly asks you to diagnose stalled partners. The usual causes are five. Wrong fit: they don't serve the customers who need Severalnines. No enablement: nobody on their side can demo or deploy it. No commercial incentive: the margin or discount is too small to matter. No pipeline: nobody helps them find the first opportunity. Or channel conflict: they got burned when Severalnines' direct sales took a deal. Talk to each partner, not just about them, and then decide: fix or let go.
+
+= Measure what matters
+* New ARR from recruited partners
+* Partners signed and activated (first deal)
+* Time to first deal
+The posting gives your success measures. New annual recurring revenue from partners you recruit. The number of partners signed and activated, where activated means a first deal. And time to first deal. Notice that these metrics reward quality, not quantity: signing fifty partners that never sell is a failure. Build your dashboard around these three from day one, in HubSpot, with clear definitions, so nobody argues about the numbers later.
+
+= Listen to the partners' needs
+* Technical: sandbox, training, certification, POC support
+* Commercial: margins, deal registration, pricing clarity, multi-year terms
+* Marketing: co-branded content, events, leads
+When you talk to partners, organise what you hear in three buckets. Technical needs: a sandbox, training, certification, help with the first proofs of concept. Commercial needs: margins, deal registration so their opportunities are protected, clear pricing including multi-year and pay-as-you-go terms, and simple contracts. Marketing needs: co-branded content, joint events and webinars, leads. Then compare with what Severalnines offers today. The gap list becomes your program roadmap, and your input for product, sales and marketing.
+
+@q How would you classify a partner whose logo is on the website but who has no relationship or deals?
++ Logo-only
+- Active
+- Latent
+- Strategic
+! Active partners transacted in 12 months; latent ones have a relationship but no deals.
+
+@q Which is NOT one of the usual causes of a stalled partner?
++ The partner sells too much
+- Wrong fit
+- No enablement
+- Channel conflict with direct sales
+! Others: no commercial incentive and no pipeline support.
+
+@q What does "activated" mean for a partner?
++ The partner has closed its first deal
+- The partner signed the agreement
+- The partner logo is on the website
+- The partner attended a webinar
+! Activation is measured by first deal; time to first deal is a key KPI.
+
+@q Which three KPIs does the job posting give you?
++ New ARR from recruited partners, partners signed and activated, and time to first deal
+- Website visits, likes and followers
+- Number of emails sent, calls made, meetings booked
+- Number of partner logos on the website
+! These reward quality over quantity.
+
+@q What is deal registration for partners?
++ A process that protects a partner's opportunity once registered, so others don't take it
+- A list of all customers in the world
+- A tax form
+- A product license key
+! It reduces channel conflict and rewards partners who find deals.
+
+@q What should you do with the gaps between partner needs and current offerings?
++ Turn them into your program roadmap and input for product, sales and marketing
+- Ignore them
+- Tell partners to build everything themselves
+- Hide them from management
+! The gap list drives the program's first-year priorities.
