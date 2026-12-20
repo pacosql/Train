@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Forward Cube · Documentos</title>
+  <!-- Solo se habla con Supabase; nada de CDNs ni scripts de terceros. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://dzlhsdpgyxnjwudmrnul.supabase.co wss://dzlhsdpgyxnjwudmrnul.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
+
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Forward Cube" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" href="icons/icon-192.png" />
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --surface: #111a2e;
+      --surface-2: #17223a;
+      --line: rgba(255,255,255,0.08);
+      --line-strong: rgba(255,255,255,0.16);
+      --text: #eef2ff;
+      --text-2: #94a3b8;
+      --accent: #818cf8;
+      --accent-strong: #6366f1;
+      --accent-soft: rgba(129,140,248,0.14);
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); }
+    body { min-height: 100vh; line-height: 1.45; -webkit-font-smoothing: antialiased;
+      padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0); }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    /* ---------- Login ---------- */
+    #login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    .login-card { width: 100%; max-width: 360px; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 18px; padding: 28px 24px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
+    .brand img { width: 34px; height: 34px; border-radius: 9px; }
+    .login-card p { color: var(--text-2); font-size: .9rem; margin: 8px 0 20px; }
+    label { display: block; font-size: .8rem; color: var(--text-2); margin: 12px 0 4px; }
+    input[type=text], input[type=password], input[type=search], input[type=date], select, textarea {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 10px;
+      padding: 10px 12px; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .btn { border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; background: var(--surface-2);
+      border: 1px solid var(--line-strong); }
+    .btn.primary { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+    .btn.danger { color: var(--danger); }
+    .btn.wide { width: 100%; margin-top: 18px; padding: 12px; }
+    .err { color: var(--danger); font-size: .85rem; min-height: 1.2em; margin-top: 10px; }
+
+    /* ---------- App ---------- */
+    header { position: sticky; top: 0; z-index: 5; background: rgba(11,17,32,.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line); }
+    .bar { max-width: 1000px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+    .bar .brand { flex: 1; font-size: 1rem; }
+    .bar .brand small { display: block; font-weight: 400; color: var(--text-2); font-size: .75rem; }
+    .icon-btn { background: transparent; border: 1px solid var(--line-strong); border-radius: 10px; padding: 7px 10px; font-size: .85rem; color: var(--text-2); }
+    main { max-width: 1000px; margin: 0 auto; padding: 16px 16px 120px; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+    .stat b { display: block; font-size: 1.4rem; }
+    .stat span { color: var(--text-2); font-size: .8rem; }
+
+    .drop { border: 2px dashed var(--line-strong); border-radius: 16px; padding: 22px; text-align: center;
+      color: var(--text-2); background: var(--surface); margin-bottom: 14px; cursor: pointer; }
+    .drop strong { color: var(--text); }
+    .drop:hover { border-color: var(--accent); }
+
+    #uploads { margin-bottom: 14px; display: grid; gap: 6px; }
+    .up { display: flex; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 10px; padding: 8px 12px; font-size: .85rem; }
+    .up .n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .up.ok .s { color: var(--ok); } .up.dup .s { color: var(--warn); } .up.fail .s { color: var(--danger); }
+    .up .s { white-space: nowrap; }
+
+    .filters { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .filters input { flex: 1 1 220px; }
+    .filters select { flex: 0 1 220px; width: auto; }
+
+    .list { display: grid; gap: 6px; }
+    .doc { display: grid; grid-template-columns: 38px 1fr auto; gap: 12px; align-items: center; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; }
+    .doc:hover { border-color: var(--line-strong); }
+    .ext { width: 38px; height: 38px; border-radius: 9px; display: grid; place-items: center; font-size: .65rem; font-weight: 700;
+      background: var(--accent-soft); color: var(--accent); text-transform: uppercase; }
+    .doc .t { min-width: 0; }
+    .doc .fn { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .doc .meta { color: var(--text-2); font-size: .78rem; display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill { border-radius: 999px; padding: 1px 8px; font-size: .72rem; border: 1px solid var(--line-strong); }
+    .pill.pend { color: var(--warn); border-color: rgba(251,191,36,.4); }
+    .pill.done { color: var(--ok); border-color: rgba(52,211,153,.4); }
+    .doc .acts { display: flex; gap: 6px; }
+    .doc .acts button { background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 9px; padding: 6px 10px; font-size: .8rem; }
+    .empty { color: var(--text-2); text-align: center; padding: 40px 10px; }
+
+    .fab { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); width: 60px; height: 60px; border-radius: 50%;
+      border: 0; background: var(--accent-strong); color: #fff; font-size: 2rem; line-height: 1; box-shadow: 0 8px 24px rgba(99,102,241,.45); z-index: 6; }
+
+    #dragOverlay { position: fixed; inset: 0; z-index: 20; background: rgba(79,70,229,.25); border: 4px dashed var(--accent);
+      display: grid; place-items: center; font-size: 1.4rem; font-weight: 700; pointer-events: none; }
+
+    /* Panel de detalle */
+    .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 30; display: flex; justify-content: flex-end; }
+    .sheet { width: 100%; max-width: 440px; height: 100%; background: var(--surface); border-left: 1px solid var(--line);
+      padding: 20px; overflow-y: auto; }
+    .sheet h2 { font-size: 1.05rem; margin: 0 0 4px; word-break: break-word; }
+    .sheet .sub { color: var(--text-2); font-size: .8rem; }
+    .sheet .row { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+    .kv { margin-top: 14px; background: var(--surface-2); border-radius: 10px; padding: 10px 12px; font-size: .85rem; }
+    .kv div { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--line); }
+    .kv div:last-child { border-bottom: 0; }
+    .kv span:first-child { color: var(--text-2); }
+    .hash { font-family: ui-monospace, monospace; font-size: .7rem; color: var(--text-2); word-break: break-all; margin-top: 14px; }
+
+    .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px; background: #1e293b; border: 1px solid var(--line-strong);
+      padding: 10px 16px; border-radius: 10px; z-index: 40; font-size: .9rem; max-width: 90vw; }
+    .build-id { text-align: center; color: #475569; font-size: .7rem; margin-top: 30px; }
+
+    @media (max-width: 600px) {
+      .doc { grid-template-columns: 34px 1fr; }
+      .doc .acts { grid-column: 1 / -1; justify-content: flex-end; }
+      .stats { grid-template-columns: repeat(3, 1fr); }
+      .stat b { font-size: 1.15rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== Login ===== -->
+  <section id="login" class="hidden">
+    <form class="login-card" id="loginForm" autocomplete="on">
+      <div class="brand"><img src="icons/icon-192.png" alt="" /> Forward Cube</div>
+      <p>Gestión documental privada de Forward Cube SL.</p>
+      <label for="user">Usuario</label>
+      <input id="user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" value="admin" />
+      <label for="pass">Contraseña</label>
+      <input id="pass" type="password" autocomplete="current-password" />
+      <button class="btn primary wide" type="submit" id="loginBtn">Entrar</button>
+      <div class="err" id="loginErr"></div>
+    </form>
+  </section>
+
+  <!-- ===== App ===== -->
+  <section id="app" class="hidden">
+    <header>
+      <div class="bar">
+        <div class="brand"><img src="icons/icon-192.png" alt="" style="width:30px;height:30px;border-radius:8px" />
+          <div>Forward Cube<small>Documentos de la sociedad</small></div></div>
+        <button class="icon-btn" id="accountBtn">Cuenta</button>
+        <button class="icon-btn" id="logoutBtn">Salir</button>
+      </div>
+    </header>
+    <main>
+      <div class="stats">
+        <div class="stat"><b id="stTotal">–</b><span>documentos</span></div>
+        <div class="stat"><b id="stPend">–</b><span>sin procesar</span></div>
+        <div class="stat"><b id="stSize">–</b><span>almacenado</span></div>
+      </div>
+
+      <div class="drop" id="drop">
+        <strong>Arrastra aquí tus documentos</strong> o pulsa para elegirlos<br />
+        <span style="font-size:.8rem">Facturas, tickets, nóminas, escrituras… PDF, fotos, Excel, lo que sea (hasta 50 MB). Los duplicados se detectan solos.</span>
+      </div>
+      <input type="file" id="fileInput" multiple class="hidden" />
+      <div id="uploads"></div>
+
+      <div class="filters">
+        <input type="search" id="q" placeholder="Buscar por nombre o nota…" />
+        <select id="fCat"></select>
+        <select id="fState">
+          <option value="">Todos</option>
+          <option value="pend">Sin procesar</option>
+          <option value="done">Procesados</option>
+        </select>
+      </div>
+      <div class="list" id="list"></div>
+      <div class="build-id">build __BUILD_ID__</div>
+    </main>
+    <button class="fab" id="fab" title="Subir documentos" aria-label="Subir documentos">+</button>
+  </section>
+
+  <div id="dragOverlay" class="hidden">Suelta para subir</div>
+  <div id="sheetRoot"></div>
+
+  <script src="vendor/supabase.min.js"></script>
+  <script src="config.js"></script>
+  <script>
+  (() => {
+    const CFG = window.FORWARDCUBE_CONFIG;
+    const T_DOCS = CFG.tablePrefix + "documents";
+    const sb = window.supabase.createClient(CFG.url, CFG.anonKey, {
+      auth: { persistSession: true, autoRefreshToken: true, storageKey: "forwardcube-auth" },
+    });
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    const CATS = [
+      ["sin_clasificar", "Sin clasificar"],
+      ["factura_emitida", "Factura emitida"],
+      ["factura_recibida", "Factura recibida"],
+      ["ticket", "Ticket / gasto"],
+      ["nomina", "Nómina"],
+      ["impuestos", "Impuestos (AEAT)"],
+      ["seguridad_social", "Seguridad Social"],
+      ["banco", "Banco"],
+      ["sociedad", "Sociedad (escrituras, CIF…)"],
+      ["contrato", "Contrato"],
+      ["otros", "Otros"],
+    ];
+    const CAT_LABEL = Object.fromEntries(CATS);
+
+    function guessCategory(name, mime) {
+      const n = name.toLowerCase();
+      if (/n[oó]mina|payroll/.test(n)) return "nomina";
+      if (/seg(uridad)?[ _.-]?social|tc1|tc2|\brlc\b|\brnt\b/.test(n)) return "seguridad_social";
+      if (/modelo|\b(303|111|115|130|200|202|347|349|390|190|036|037)\b|aeat|hacienda/.test(n)) return "impuestos";
+      if (/factura|invoice|\bfra\b/.test(n)) return "factura_recibida";
+      if (/ticket|recibo|receipt/.test(n)) return "ticket";
+      if (/escritura|estatuto|\bcif\b|\bnif\b|registro mercantil|constituci/.test(n)) return "sociedad";
+      if (/extracto|banco|bbva|santander|caixa|sabadell|bankinter|revolut|ing\b/.test(n)) return "banco";
+      if (/contrato|contract/.test(n)) return "contrato";
+      if (/^image\//.test(mime || "")) return "ticket";
+      return "sin_clasificar";
+    }
+
+    const fmtSize = (b) => {
+      if (b == null) return "";
+      if (b < 1024) return b + " B";
+      if (b < 1024 * 1024) return (b / 1024).toFixed(0) + " KB";
+      if (b < 1024 * 1024 * 1024) return (b / 1024 / 1024).toFixed(1) + " MB";
+      return (b / 1024 / 1024 / 1024).toFixed(2) + " GB";
+    };
+    const fmtDate = (d) => d ? new Date(d.length === 10 ? d + "T12:00:00" : d).toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" }) : "";
+    const extOf = (name) => { const m = /\.([a-z0-9]{1,5})$/i.exec(name); return m ? m[1].toLowerCase() : "?"; };
+
+    function toast(msg, ms = 3000) {
+      const t = document.createElement("div");
+      t.className = "toast"; t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), ms);
+    }
+
+    // ---------------- Sesión ----------------
+    let user = null;
+    let docs = [];
+
+    async function boot() {
+      const { data } = await sb.auth.getSession();
+      if (data.session) enter(data.session.user); else showLogin();
+      sb.auth.onAuthStateChange((ev, session) => {
+        if (ev === "SIGNED_OUT" || !session) showLogin();
+      });
+    }
+
+    function showLogin() {
+      user = null; docs = [];
+      $("app").classList.add("hidden");
+      $("login").classList.remove("hidden");
+      $("list").innerHTML = "";
+      $("pass").value = "";
+      setTimeout(() => $("pass").focus(), 50);
+    }
+
+    $("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("loginErr").textContent = "";
+      let u = $("user").value.trim().toLowerCase();
+      if (!u.includes("@")) u = u + "@" + CFG.loginDomain;
+      $("loginBtn").disabled = true;
+      const { data, error } = await sb.auth.signInWithPassword({ email: u, password: $("pass").value });
+      $("loginBtn").disabled = false;
+      if (error) { $("loginErr").textContent = "Usuario o contraseña incorrectos."; return; }
+      enter(data.user);
+    });
+
+    function enter(u) {
+      user = u;
+      $("login").classList.add("hidden");
+      $("app").classList.remove("hidden");
+      load();
+    }
+
+    $("logoutBtn").addEventListener("click", () => sb.auth.signOut());
+
+    // Cierre automático tras 30 min sin usar la app.
+    const IDLE_MS = 30 * 60 * 1000;
+    let lastActive = Date.now();
+    ["click", "keydown", "touchstart", "mousemove"].forEach((ev) => addEventListener(ev, () => (lastActive = Date.now()), { passive: true }));
+    setInterval(() => { if (user && Date.now() - lastActive > IDLE_MS) { sb.auth.signOut(); toast("Sesión cerrada por inactividad"); } }, 30000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && user && Date.now() - lastActive > IDLE_MS) sb.auth.signOut();
+    });
+
+    // ---------------- Datos ----------------
+    async function load() {
+      const { data, error } = await sb.from(T_DOCS).select("*").order("created_at", { ascending: false });
+      if (error) { toast("Error cargando: " + error.message, 5000); return; }
+      docs = data || [];
+      render();
+    }
+
+    function fillCatSelect() {
+      $("fCat").innerHTML = '<option value="">Todas las categorías</option>' +
+        CATS.map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
+    }
+
+    function render() {
+      $("stTotal").textContent = docs.length;
+      $("stPend").textContent = docs.filter((d) => !d.processed).length;
+      $("stSize").textContent = fmtSize(docs.reduce((a, d) => a + (d.size_bytes || 0), 0)) || "0 B";
+
+      const q = $("q").value.trim().toLowerCase();
+      const cat = $("fCat").value;
+      const st = $("fState").value;
+      const rows = docs.filter((d) =>
+        (!cat || d.category === cat) &&
+        (!st || (st === "done" ? d.processed : !d.processed)) &&
+        (!q || (d.filename + " " + (d.notes || "") + " " + JSON.stringify(d.extracted || "")).toLowerCase().includes(q))
+      );
+      if (!docs.length) { $("list").innerHTML = '<div class="empty">Aún no hay documentos. Arrastra alguno o pulsa “+”.</div>'; return; }
+      if (!rows.length) { $("list").innerHTML = '<div class="empty">Nada coincide con el filtro.</div>'; return; }
+      $("list").innerHTML = rows.map((d) => `
+        <div class="doc" data-id="${d.id}">
+          <div class="ext">${esc(extOf(d.filename))}</div>
+          <div class="t">
+            <div class="fn">${esc(d.filename)}</div>
+            <div class="meta">
+              <span>${esc(CAT_LABEL[d.category] || d.category)}</span>
+              <span>${fmtDate(d.doc_date || d.created_at)}</span>
+              <span>${fmtSize(d.size_bytes)}</span>
+              <span class="pill ${d.processed ? "done" : "pend"}">${d.processed ? "procesado" : "sin procesar"}</span>
+            </div>
+          </div>
+          <div class="acts">
+            <button data-act="view">Ver</button>
+            <button data-act="dl">Descargar</button>
+          </div>
+        </div>`).join("");
+    }
+
+    $("list").addEventListener("click", (e) => {
+      const row = e.target.closest(".doc"); if (!row) return;
+      const d = docs.find((x) => x.id === row.dataset.id); if (!d) return;
+      const act = e.target.closest("button")?.dataset.act;
+      if (act === "view") return openDoc(d, false);
+      if (act === "dl") return openDoc(d, true);
+      openSheet(d);
+    });
+    ["q", "fCat", "fState"].forEach((id) => $(id).addEventListener("input", render));
+
+    // Enlaces firmados de 2 minutos: el bucket es privado, nunca hay URL pública.
+    async function openDoc(d, download) {
+      const w = download ? null : window.open("", "_blank");
+      const { data, error } = await sb.storage.from(CFG.bucket).createSignedUrl(d.storage_path, 120, download ? { download: d.filename } : undefined);
+      if (error) { w && w.close(); toast("No se pudo abrir: " + error.message, 5000); return; }
+      if (w) { w.opener = null; w.location = data.signedUrl; }
+      else { const a = document.createElement("a"); a.href = data.signedUrl; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }
+    }
+
+    // ---------------- Subida ----------------
+    async function sha256(file) {
+      const buf = await file.arrayBuffer();
+      const h = await crypto.subtle.digest("SHA-256", buf);
+      return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function upRow(name) {
+      const el = document.createElement("div");
+      el.className = "up";
+      el.innerHTML = `<span class="n"></span><span class="s">calculando…</span>`;
+      el.querySelector(".n").textContent = name;
+      $("uploads").prepend(el);
+      return (cls, msg) => { el.className = "up " + (cls || ""); el.querySelector(".s").textContent = msg; };
+    }
+
+    async function uploadFiles(files) {
+      if (!user) return;
+      const seenInBatch = new Map();
+      for (const file of files) {
+        const set = upRow(file.name);
+        try {
+          if (file.size > 50 * 1024 * 1024) { set("fail", "más de 50 MB"); continue; }
+          const hash = await sha256(file);
+          if (seenInBatch.has(hash)) { set("dup", "duplicado de " + seenInBatch.get(hash) + " (misma tanda)"); continue; }
+          seenInBatch.set(hash, file.name);
+          const existing = docs.find((d) => d.sha256 === hash) ||
+            (await sb.from(T_DOCS).select("id,filename,created_at").eq("sha256", hash).maybeSingle()).data;
+          if (existing) { set("dup", `duplicado: ya lo tienes como “${existing.filename}” (${fmtDate(existing.created_at)})`); continue; }
+
+          set("", "subiendo…");
+          const now = new Date();
+          const ext = extOf(file.name);
+          const path = `${user.id}/${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${crypto.randomUUID()}${ext !== "?" ? "." + ext : ""}`;
+          const up = await sb.storage.from(CFG.bucket).upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
+          if (up.error) { set("fail", "error al subir: " + up.error.message); continue; }
+
+          const ins = await sb.from(T_DOCS).insert({
+            filename: file.name, storage_path: path, sha256: hash, size_bytes: file.size,
+            mime: file.type || null, category: guessCategory(file.name, file.type),
+          }).select().single();
+          if (ins.error) {
+            await sb.storage.from(CFG.bucket).remove([path]);
+            if (ins.error.code === "23505") { set("dup", "duplicado (ya estaba subido)"); continue; }
+            set("fail", "error: " + ins.error.message); continue;
+          }
+          docs.unshift(ins.data);
+          render();
+          set("ok", "subido ✓");
+        } catch (err) {
+          set("fail", "error: " + (err.message || err));
+        }
+      }
+    }
+
+    $("drop").addEventListener("click", () => $("fileInput").click());
+    $("fab").addEventListener("click", () => $("fileInput").click());
+    $("fileInput").addEventListener("change", (e) => { uploadFiles([...e.target.files]); e.target.value = ""; });
+
+    let dragDepth = 0;
+    addEventListener("dragenter", (e) => { if (!user || !e.dataTransfer?.types?.includes("Files")) return; e.preventDefault(); dragDepth++; $("dragOverlay").classList.remove("hidden"); });
+    addEventListener("dragover", (e) => { if (user) e.preventDefault(); });
+    addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; $("dragOverlay").classList.add("hidden"); } });
+    addEventListener("drop", (e) => {
+      e.preventDefault(); dragDepth = 0; $("dragOverlay").classList.add("hidden");
+      if (user && e.dataTransfer?.files?.length) uploadFiles([...e.dataTransfer.files]);
+    });
+
+    // ---------------- Detalle ----------------
+    function openSheet(d) {
+      const ex = d.extracted && typeof d.extracted === "object" ? d.extracted : null;
+      $("sheetRoot").innerHTML = `
+        <div class="sheet-bg" id="sheetBg">
+          <div class="sheet">
+            <h2>${esc(d.filename)}</h2>
+            <div class="sub">Subido el ${fmtDate(d.created_at)} · ${fmtSize(d.size_bytes)} · ${d.processed ? "procesado" : "sin procesar"}</div>
+            <div class="row">
+              <button class="btn primary" id="shView">Ver</button>
+              <button class="btn" id="shDl">Descargar</button>
+            </div>
+            <label>Categoría</label>
+            <select id="shCat">${CATS.map(([k, v]) => `<option value="${k}" ${k === d.category ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>
+            <label>Fecha del documento</label>
+            <input type="date" id="shDate" value="${d.doc_date || ""}" />
+            <label>Notas</label>
+            <textarea id="shNotes" rows="3">${esc(d.notes || "")}</textarea>
+            ${ex ? `<label>Datos extraídos</label><div class="kv">${Object.entries(ex).map(([k, v]) =>
+              `<div><span>${esc(k)}</span><span>${esc(typeof v === "object" ? JSON.stringify(v) : v)}</span></div>`).join("")}</div>` : ""}
+            <div class="row">
+              <button class="btn primary" id="shSave">Guardar</button>
+              <button class="btn" id="shClose">Cerrar</button>
+              <span style="flex:1"></span>
+              <button class="btn danger" id="shDel">Borrar</button>
+            </div>
+            <div class="hash">SHA-256 ${esc(d.sha256)}</div>
+          </div>
+        </div>`;
+      const close = () => ($("sheetRoot").innerHTML = "");
+      $("sheetBg").addEventListener("click", (e) => { if (e.target.id === "sheetBg") close(); });
+      $("shClose").onclick = close;
+      $("shView").onclick = () => openDoc(d, false);
+      $("shDl").onclick = () => openDoc(d, true);
+      $("shSave").onclick = async () => {
+        const patch = { category: $("shCat").value, doc_date: $("shDate").value || null, notes: $("shNotes").value.trim() || null };
+        const { error } = await sb.from(T_DOCS).update(patch).eq("id", d.id);
+        if (error) return toast("Error: " + error.message, 5000);
+        Object.assign(d, patch); render(); close(); toast("Guardado");
+      };
+      let armed = false;
+      $("shDel").onclick = async () => {
+        if (!armed) { armed = true; $("shDel").textContent = "¿Seguro? Pulsa otra vez"; return; }
+        const rm = await sb.storage.from(CFG.bucket).remove([d.storage_path]);
+        if (rm.error) return toast("Error: " + rm.error.message, 5000);
+        const { error } = await sb.from(T_DOCS).delete().eq("id", d.id);
+        if (error) return toast("Error: " + error.message, 5000);
+        docs = docs.filter((x) => x.id !== d.id); render(); close(); toast("Borrado");
+      };
+    }
+
+    // ---------------- Cuenta ----------------
+    $("accountBtn").addEventListener("click", () => {
+      $("sheetRoot").innerHTML = `
+        <div class="sheet-bg" id="sheetBg"><div class="sheet">
+          <h2>Cuenta</h2>
+          <div class="sub">Solo esta cuenta puede ver los documentos. La sesión se cierra sola tras 30 min sin uso.</div>
+          <label>Nueva contraseña (mínimo 12 caracteres)</label>
+          <input type="password" id="np1" autocomplete="new-password" />
+          <label>Repítela</label>
+          <input type="password" id="np2" autocomplete="new-password" />
+          <div class="err" id="npErr"></div>
+          <div class="row"><button class="btn primary" id="npSave">Cambiar contraseña</button><button class="btn" id="npClose">Cerrar</button></div>
+        </div></div>`;
+      const close = () => ($("sheetRoot").innerHTML = "");
+      $("sheetBg").addEventListener("click", (e) => { if (e.target.id === "sheetBg") close(); });
+      $("npClose").onclick = close;
+      $("npSave").onclick = async () => {
+        const a = $("np1").value, b = $("np2").value;
+        if (a.length < 12) return ($("npErr").textContent = "Mínimo 12 caracteres.");
+        if (a !== b) return ($("npErr").textContent = "No coinciden.");
+        const { error } = await sb.auth.updateUser({ password: a });
+        if (error) return ($("npErr").textContent = error.message);
+        close(); toast("Contraseña cambiada");
+      };
+    });
+
+    fillCatSelect();
+    boot();
+
+    if ("serviceWorker" in navigator) {
+      addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+      navigator.serviceWorker.addEventListener("message", (e) => {
+        if (e.data && e.data.type === "new-version") location.reload();
+      });
+    }
+  })();
+  </script>
+</body>
+</html>

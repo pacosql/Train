@@ -41,6 +41,8 @@ jobs:
           rm -rf mates10/fuentes mates10/tools
           # science/tools: scripts con los que se recortaron las imágenes.
           rm -rf science/tools
+          # forwardcube/tools: script de procesado (solo para Claude, no web).
+          rm -rf forwardcube/tools
       - name: Package the Empleo browser extension
         run: |
           # La extensión "Empleo Autofill" se descarga desde la app como zip

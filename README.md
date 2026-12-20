@@ -49,6 +49,7 @@ reglas para no interferir con las demás:
 | ✒️ Nombre Autor | [`autor/`](./autor) | `/Train/autor/` | `autor_` |
 | 📥 Bandeja | [`bandeja/`](./bandeja) | `/Train/bandeja/` | `bandeja_` |
 | 💶 Gastos | [`gastos/`](./gastos) | `/Train/gastos/` | `gastos_` |
+| 🧊 Forward Cube | [`forwardcube/`](./forwardcube) (privada, con login; «procesa»: [`forwardcube/RUTINA.md`](./forwardcube/RUTINA.md)) | `/Train/forwardcube/` | `forwardcube_` |
 | 🔊 Read Aloud | [`readaloud/`](./readaloud) | `/Train/readaloud/` | `readaloud_` |
 | 🔭 Observa | [`observa/`](./observa) (alumno: `/observa/alumno/`, padre: `/observa/padre/`) | `/Train/observa/` | `observa_` |
 | 🐷 Hucha | [`hucha/`](./hucha) | `/Train/hucha/` | `hucha_` |
