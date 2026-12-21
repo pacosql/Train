@@ -36,9 +36,15 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 118, f: "2026-12-21", h: "16:00", ap: "App", est: "revisa",
+    n: 119, f: "2026-12-21", h: "16:00", ap: "App", est: "revisa",
     t: "El cartel del reto de hoy ya tiene una falta de tilde que hay que tocar",
     d: "La pregunta 6 del reto del 21 de diciembre muestra «El Ebro tambien pasa por Zaragoza y Logroño.» y hay que tocar «tambien». Las otras nueve preguntas no cambian y los resultados ya guardados se conservan.",
+    url: "app/",
+  },
+  {
+    n: 118, f: "2026-12-21", h: "15:58", ap: "App", est: "revisa",
+    t: "La pregunta de buscar la falta en una frase dice ahora «Toca la falta»",
+    d: "Antes decía «Caza la falta (o di que no hay)». El botón «No hay ninguna falta» sigue debajo de la frase, porque algunas frases no tienen ninguna. Cambiado en el reto del día, en Entrenar y en la App 2.",
     url: "app/",
   },
   {

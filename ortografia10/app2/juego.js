@@ -235,7 +235,7 @@ const GEN = {
     const lista = cartel ? f.man.caza.filter((m) => m.q.length < 90) : f.man.caza;
     if (!lista.length) return null;
     const m = pick(lista);
-    return { k: "toca", enun: cartel ? "¿Este cartel tiene una falta? Tócala" : "Caza la falta (o di que no hay)", texto: m.q, mal: m.mal, cartel, bien: m.mal ? m.bien : "No había ninguna falta", explic: m.x || "" };
+    return { k: "toca", enun: cartel ? "¿Este cartel tiene una falta? Tócala" : "Toca la falta", texto: m.q, mal: m.mal, cartel, bien: m.mal ? m.bien : "No había ninguna falta", explic: m.x || "" };
   },
   cartel(f) { return GEN.caza(f, true); },
 };
