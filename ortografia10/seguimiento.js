@@ -36,6 +36,18 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 123, f: "2026-12-21", h: "16:23", ap: "Juegos", est: "revisa",
+    t: "Rompemuros 14: más ladrillos «abc», bola que acelera poco a poco y, si fallas, vuelves a empezar",
+    d: "Más de la mitad de los ladrillos llevan palabra. La bola va un poco más rápida con cada acierto, hasta un tope. Ya no hay vidas: si tocas una palabra mal escrita, el cartel enseña la correcta y la partida vuelve a empezar sola desde el muro 1; si se te escapa la bola, vuelve a empezar al instante. La franja recuerda tu mejor marca. El cartel de inicio dura cuatro segundos.",
+    url: "./?juegos=rompemuros",
+  },
+  {
+    n: 122, f: "2026-12-21", h: "16:23", ap: "Juegos", est: "revisa",
+    t: "Tirachinas 21: el cartel dice «lánzala a la nota «sin tilde»» y dura más",
+    d: "El cartel de inicio dice ahora «Lanza la tilde a la sílaba que la lleva. Si la palabra no lleva tilde, lánzala a la nota «sin tilde».» y dura cuatro segundos y medio en vez de tres. Los carteles de inicio de Vuelo y de La pluma que avanza duran cuatro.",
+    url: "./?juegos=tildesling",
+  },
+  {
     n: 121, f: "2026-12-21", h: "16:18", ap: "Juegos", est: "revisa",
     t: "La pluma que avanza 10: la franja de la frase es más baja y la pluma dispara más despacio",
     d: "La franja era alta porque reservaba sitio para tres frases. Ahora enseña una sola, la de la pareja que va más baja, y ocupa menos de la mitad: ya no queda espacio vacío encima y debajo de la frase. Además, la pluma dispara algo más despacio: unos cuatro trazos por segundo en vez de seis.",
