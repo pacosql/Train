@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 118, f: "2026-12-21", h: "15:58", ap: "App", est: "revisa",
+    t: "La pregunta de buscar la falta en una frase dice ahora «Toca la falta»",
+    d: "Antes decía «Caza la falta (o di que no hay)». El botón «No hay ninguna falta» sigue debajo de la frase, porque algunas frases no tienen ninguna. Cambiado en el reto del día, en Entrenar y en la App 2.",
+    url: "app/",
+  },
+  {
     n: 117, f: "2026-12-21", h: "15:50", ap: "App", est: "revisa",
     t: "«Volver a jugar» del marcador, con el mismo tamaño de letra que «Compartir»",
     d: "En la casilla «Reto del día», el enlace «Volver a jugar» de al lado del «/ 10» tiene ya el mismo tamaño que «Compartir».",
