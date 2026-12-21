@@ -55,8 +55,8 @@ export const SEGUIMIENTO = [
   },
   {
     n: 123, f: "2026-12-21", h: "16:23", ap: "Juegos", est: "revisa",
-    t: "Rompemuros 14: más ladrillos «abc», bola que acelera poco a poco y, si fallas, vuelves a empezar",
-    d: "Más de la mitad de los ladrillos llevan palabra. La bola va un poco más rápida con cada acierto, hasta un tope. Ya no hay vidas: si tocas una palabra mal escrita, el cartel enseña la correcta y la partida vuelve a empezar sola desde el muro 1; si se te escapa la bola, vuelve a empezar al instante. La franja recuerda tu mejor marca. El cartel de inicio dura cuatro segundos.",
+    t: "Rompemuros 14: más ladrillos «abc», bola que acelera poco a poco, base de tamaño fijo y, si fallas, vuelves a empezar",
+    d: "Más de la mitad de los ladrillos llevan palabra. La bola va un poco más rápida con cada acierto, hasta un tope. Ya no hay vidas: si tocas una palabra mal escrita, el cartel enseña la correcta y la partida vuelve a empezar sola desde el muro 1; si se te escapa la bola, vuelve a empezar al instante. La franja recuerda tu mejor marca. El cartel de inicio dura cuatro segundos. La base ya no crece con los aciertos: tiene siempre el mismo tamaño.",
     url: "./?juegos=rompemuros",
   },
   {
