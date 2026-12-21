@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 118, f: "2026-12-21", h: "16:00", ap: "App", est: "revisa",
+    t: "El cartel del reto de hoy ya tiene una falta de tilde que hay que tocar",
+    d: "La pregunta 6 del reto del 21 de diciembre muestra «El Ebro tambien pasa por Zaragoza y Logroño.» y hay que tocar «tambien». Las otras nueve preguntas no cambian y los resultados ya guardados se conservan.",
+    url: "app/",
+  },
+  {
     n: 117, f: "2026-12-21", h: "15:50", ap: "App", est: "revisa",
     t: "«Volver a jugar» del marcador, con el mismo tamaño de letra que «Compartir»",
     d: "En la casilla «Reto del día», el enlace «Volver a jugar» de al lado del «/ 10» tiene ya el mismo tamaño que «Compartir».",

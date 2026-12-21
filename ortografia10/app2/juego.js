@@ -492,6 +492,15 @@ function flash(ok) { const d = document.createElement("div"); d.className = "fla
 let reloj = null;
 function pararReloj() { if (reloj) { clearInterval(reloj); reloj = null; } }
 const RETO_N = 10, RETO_S = 120;
+// Cambios a mano en el reto de un día concreto (pedidos por Paco). Se aplican después de generar el reto,
+// así el resto de preguntas no cambia y el reto sigue siendo el mismo para todos.
+const RETO_CAMBIOS = {
+  // 21-12-2026: el cartel no tenía falta; ahora tiene una de tilde y hay que tocarla.
+  "2026-12-21|El Ebro pasa por Zaragoza y Logroño.": () => {
+    const f = FICHAS["ACE.AGUDA_NS"];
+    return { texto: "El Ebro tambien pasa por Zaragoza y Logroño.", mal: "tambien", bien: "también", explic: "«También» es una palabra aguda terminada en «n»: lleva tilde.", ...(f ? { f: f.id, area: f.area } : {}) };
+  },
+};
 function preguntasReto(fecha) {
   rng = semilla("ortografia10-reto-" + fecha);
   try {
@@ -503,7 +512,7 @@ function preguntasReto(fecha) {
       for (let k = 0; k < 6 && !q; k++) q = generar(pick(fs.length ? fs : conFormatos(a)).id, { uniforme: true });
       if (q) qs.push(q);
     }
-    return qs;
+    return qs.map((q) => RETO_CAMBIOS[fecha + "|" + q.texto] ? Object.assign(q, RETO_CAMBIOS[fecha + "|" + q.texto](q)) : q);
   } finally { rng = Math.random; }
 }
 function retoIntro() {
