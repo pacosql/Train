@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 107, f: "2026-12-21", h: "15:16", ap: "App", est: "revisa",
+    t: "El marcador con «gazapos» sale ya en todos los dispositivos, también en el móvil y la tableta",
+    d: "La versión del marcador se guardaba en cada dispositivo: en el ordenador habías elegido la 13 («Si escribieras diez mensajes de texto, hoy cometerías 4 gazapos») y el móvil seguía con la primera, la de la racha de días seguidos. Ahora la 13 es la de partida en todas partes. Abre la App en el móvil y mira la cuarta casilla.",
+    url: "app/",
+  },
+  {
     n: 106, f: "2026-12-21", h: "15:14", ap: "App", est: "revisa",
     t: "«Volver a jugar el reto del día» en el menú cuando ya lo has hecho",
     d: "Con el reto de hoy hecho, el primer botón del menú ya no es «Compartir el reto del día»: dice «Volver a jugar el reto del día», con tus aciertos y el mismo texto de siempre. Lleva a la pantalla del reto, donde puedes volver a jugar (no cuenta para la clasificación) o ver tu resultado y compartirlo. «Compartir» sigue también en el marcador.",
