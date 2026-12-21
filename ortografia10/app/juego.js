@@ -771,7 +771,7 @@ function pintarPregunta(q, cont) {
     }
   });
 }
-function flash(ok) { const d = document.createElement("div"); d.className = "flash"; d.textContent = ok ? "Bien" : "Mal"; d.style.color = "#000"; document.body.appendChild(d); setTimeout(() => d.remove(), 600); }
+function flash(ok, color = false) { const d = document.createElement("div"); d.className = "flash" + (color ? (ok ? " v" : " r") : ""); d.textContent = ok ? "Bien" : "Mal"; d.style.color = "#000"; document.body.appendChild(d); setTimeout(() => d.remove(), 600); }
 
 // ------------------------------------------------------------ Reto del día
 let reloj = null;
@@ -811,7 +811,7 @@ async function jugarReto(oficial) {
   const R = { fecha, qs, i: 0, hist: [], fin: false, t0: Date.now(), oficial };
   const restante = () => Math.max(0, RETO_S - (Date.now() - R.t0) / 1000);
   $main.innerHTML = `<div class="barra"><button class="x" id="salir">Volver</button><div class="prog tiempo"><i id="pt" style="width:100%"></i></div><span class="reloj" id="rl">2:00</span></div>
-    <div class="etq" id="cont-n"></div><div id="q"></div>`;
+    <div class="etq" id="cont-n"></div><div id="q" class="q-reto"></div>`;
   $main.querySelector("#salir").onclick = () => { R.fin = true; pararReloj(); retoIntro(); };
   const pt = $main.querySelector("#pt"), rl = $main.querySelector("#rl");
   const terminar = () => {
@@ -838,7 +838,7 @@ async function jugarReto(oficial) {
     if (R.fin) return;
     registrar(q, r.ok, "reto");
     R.hist.push({ q, ok: r.ok, elegido: r.elegido }); R.i++;
-    flash(r.ok);
+    flash(r.ok, true);
     await espera(r.ok ? 550 : 1300);
   }
   terminar();
@@ -850,7 +850,7 @@ async function resultadoReto(res, recien = false) {
   const txt = `Reto del día de Ortografía10.com, ${res.fecha.slice(8, 10)}/${res.fecha.slice(5, 7)}\n${res.puntos} puntos: ${res.aciertos}/${res.total} en ${mmss(res.segundos)}\n${cuadros(res.hist)}\n¿Me superas? ${location.origin}${location.pathname}`;
   $main.innerHTML = `<button class="volver" id="vol">Volver</button>
     <p class="puntos">${res.puntos}</p><p class="sub" style="text-align:center;margin:0">puntos${res.oficial ? "" : " (repetición: no cuenta)"}</p>
-    <div class="cuadros">${cuadros(res.hist)}</div>
+    <div class="cuadros">${res.hist.map((h) => `<span class="${h.ok ? "v" : "r"}">■</span>`).join("")}</div>
     <p style="text-align:center;margin:0 0 10px"><b>${res.aciertos}/${res.total}</b> bien en <b>${mmss(res.segundos)}</b></p>
     <button class="btn neg big" id="comp">Compartir</button>
     <div class="fila" style="margin-top:10px"><button class="btn" id="guar">Guardar imagen</button><button class="btn" id="cop">Copiar texto</button></div>

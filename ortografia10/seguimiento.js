@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 108, f: "2026-12-21", h: "15:15", ap: "App", est: "revisa",
+    t: "Reto del día: el acierto sale en verde y el fallo en rojo",
+    d: "Al responder, la opción correcta se pinta en verde y la que fallas en rojo; también «Bien» y «Mal» y los cuadros del resultado. Igual en modo claro y en oscuro. El resto de la app sigue en blanco y negro.",
+    url: "app/",
+  },
+  {
     n: 107, f: "2026-12-21", h: "15:16", ap: "App", est: "revisa",
     t: "El marcador con «gazapos» sale ya en todos los dispositivos, también en el móvil y la tableta",
     d: "La versión del marcador se guardaba en cada dispositivo: en el ordenador habías elegido la 13 («Si escribieras diez mensajes de texto, hoy cometerías 4 gazapos») y el móvil seguía con la primera, la de la racha de días seguidos. Ahora la 13 es la de partida en todas partes. Abre la App en el móvil y mira la cuarta casilla.",
