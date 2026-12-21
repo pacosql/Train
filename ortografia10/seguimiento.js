@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 106, f: "2026-12-21", h: "15:15", ap: "App", est: "revisa",
+    t: "Reto del día: el acierto sale en verde y el fallo en rojo",
+    d: "Al responder, la opción correcta se pinta en verde y la que fallas en rojo; también «Bien» y «Mal» y los cuadros del resultado. Igual en modo claro y en oscuro. El resto de la app sigue en blanco y negro.",
+    url: "app/",
+  },
+  {
     n: 105, f: "2026-12-17", h: "20:45", ap: "App", est: "revisa",
     t: "Vídeos cortos y lecciones rehechos desde cero para verse sin sonido, en claro y en oscuro",
     d: "Cada regla tiene «La lección», «Vídeo corto» y, si hay material, «Más ejemplos». Una idea por pantalla, con letra grande: la regla va por partes, la opción mala se tacha, la buena se recuadra y debajo sale el porqué. El fondo ya no cambia a mitad de vídeo: blanco en modo claro y negro en modo oscuro. Arriba solo queda la barra de progreso; «Volver», «Compartir», «Practicar» y «Siguiente» van en una línea abajo.",

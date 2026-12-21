@@ -420,6 +420,15 @@
     .mk-i .sc b .g { font: 800 28px/1.1 var(--disp); letter-spacing: -.01em; }
     .mk-usar a + a { margin-left: 18px; font-weight: 400; }
     .mk-rec { margin-top: 30px; padding-top: 12px; border-top: 1px solid #000; }
+    /* Reto del día: el acierto en verde y el fallo en rojo (pedido por Paco el 2026-12-21). Solo ahí; el resto sigue en blanco y negro.
+       En modo oscuro la página va invertida, así que se dan los colores contrarios para que se sigan viendo verde y rojo. */
+    :root { --verde: #15803d; --rojo: #c81e1e; --sobre: #fff; }
+    html.oscuro { --verde: #ea7fc2; --rojo: #37e1e1; --sobre: #000; }
+    .q-reto .op.ok, .q-reto .sils button.ok, .q-reto .tok.ok, .q-reto .cartel .tok.ok { background: var(--verde) !important; border-color: var(--verde) !important; color: var(--sobre) !important; }
+    .q-reto .op.mal, .q-reto .sils button.mal, .q-reto .tok.mal { background: var(--rojo) !important; border-color: var(--rojo) !important; color: var(--sobre) !important; text-decoration: none; }
+    .q-reto .tok.era { outline: 3px solid var(--verde); }
+    .flash.v { color: var(--verde) !important; } .flash.r { color: var(--rojo) !important; }
+    .cuadros .v { color: var(--verde); } .cuadros .r { color: var(--rojo); }
     /* Vídeos pasivos y modo oscuro (2026-12-08) */
     .rp-st { height: 100dvh !important; width: min(100vw, calc(100dvh * 9 / 16)) !important; }
     .rp-bars span { height: 3px; }
