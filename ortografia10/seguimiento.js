@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 128, f: "2026-12-21", h: "16:41", ap: "Juegos", est: "revisa",
+    t: "Los juegos ya no amplían la pantalla al tocar deprisa en el iPhone o la tableta",
+    d: "Al dar toques seguidos (por ejemplo, en Vuelo), el navegador lo tomaba por un doble toque y ampliaba la pantalla. Ahora, dentro de cualquier juego, el doble toque y el pellizco no amplían nada. Vale para todos los juegos, aquí y en la app.",
+    url: "./?juegos=vuelo",
+  },
+  {
     n: 127, f: "2026-12-21", h: "16:39", ap: "Juegos", est: "revisa",
     t: "La pluma que avanza 10: el cartel dice «Destruye las palabras mal escritas» y ya no hay selector de dibujo",
     d: "El cartel de inicio dice «Destruye las palabras mal escritas. Deja pasar las bien escritas.». La franja y los carteles de fallo usan el mismo verbo («destruye las mal escritas», «Tenías que destruirla», «Has destruido una palabra bien escrita»). Debajo del juego ya no sale «Elige con qué escribes»: se juega siempre con la pluma.",

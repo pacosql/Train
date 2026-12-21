@@ -90,6 +90,13 @@ function motor(el, j) {
   el.innerHTML = `<div class="jhud"><span class="jv"></span><span class="jp"></span><span class="jc"></span></div>
     <p class="jregla"></p><div class="jz" style="height:${j.alto || 440}px"></div><div class="jctl"></div>`;
   const z = el.querySelector(".jz");
+  // Sin ampliación de la pantalla mientras se juega (iPhone y tabletas): ni la del doble toque ni la del pellizco.
+  // El segundo toque rápido se anula; si era sobre un botón, se pulsa a mano para que no se pierda.
+  if (!el._sinZoom) {
+    el._sinZoom = true; el.style.touchAction = "manipulation"; let ultimo = 0;
+    el.addEventListener("touchend", (e) => { const ahora = Date.now(), seguido = ahora - ultimo < 450; ultimo = ahora; if (!seguido || !e.cancelable || e.target.closest("a, input, textarea, select")) return; e.preventDefault(); const b = e.target.closest("button"); if (b && !b.disabled) b.click(); }, { passive: false });
+    for (const t of ["gesturestart", "gesturechange", "dblclick"]) el.addEventListener(t, (e) => e.preventDefault(), { passive: false });
+  }
   const G = {
     el, z, ctl: el.querySelector(".jctl"), W: z.clientWidth, H: z.clientHeight,
     vidas: conVidas ? j.vidas || 3 : 0, conVidas, puntos: 0, aciertos: 0, combo: 0, nivel: 0, t: 0, acabado: false, fallos: [], limite: null,
