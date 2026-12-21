@@ -50,6 +50,12 @@ const CSS = `
 .r6pala.r6mal { background: #ff5a5f; } .r6pala.r6bien { background: #b6ff3d; }
 .r6cap { position: absolute; padding: 4px 9px; border: 2px solid #111; background: #fff; font-weight: 800; font-size: 15px; z-index: 3; border-radius: 12px !important; white-space: nowrap; box-shadow: 1px 2px 0 rgba(0,0,0,.3); }
 .r6cap.r6pot { background: #111; color: #fff; font-size: 12px; }
+.r14velo { position: absolute; inset: 0; z-index: 9; background: rgba(255,255,255,.72); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 18px; }
+.r14cartel { width: 100%; max-width: 320px; background: #fff; border: 3px solid #111; border-radius: 14px !important; box-shadow: 5px 5px 0 #111; padding: 18px 18px 16px; text-align: center; font-size: 19px; line-height: 1.3; font-weight: 700; }
+.r14cartel p { margin: 0 0 10px; } .r14cartel small { display: block; font-size: 14px; font-weight: 800; margin-bottom: 10px; }
+.r14cartel .r14ok { background: #b6ff3d; padding: 0 1px; } .r14cartel .r14no { background: #ffb3b5; padding: 0 1px; }
+.r14cartel s { text-decoration-thickness: 2px; } .r14cartel .r14pal { font-size: 26px; font-weight: 800; } .r14cartel .r14fr { font-size: 16px; font-weight: 500; } .r14cartel .r14fr b { background: #b6ff3d; padding: 0 3px; }
+.r14barra { height: 12px; border: 2px solid #111; border-radius: 7px !important; overflow: hidden; margin-top: 6px; background: #fff; } .r14barra i { display: block; height: 100%; width: 100%; background: #3ddc84; transform-origin: 0 50%; animation: r14vacia linear forwards; } @keyframes r14vacia { to { transform: scaleX(0); } } .r14mal .r14barra i { background: #ff5a5f; }
 .mt-met { position: absolute; padding: 6px 11px; border: 2px solid #111; border-radius: 16px 16px 16px 4px !important; font-weight: 800; font-size: 16px; white-space: nowrap; z-index: 3; box-shadow: 2px 3px 0 rgba(0,0,0,.25); }
 .mt-met::before { content: ""; position: absolute; left: 8px; bottom: 100%; width: 3px; height: 26px; background: linear-gradient(transparent, rgba(27,42,107,.55)); }
 .mt-lib { position: absolute; width: 74px; height: 30px; border: 2px solid #111; border-radius: 3px 3px 0 0 !important; background: repeating-linear-gradient(90deg, #111 0 2px, transparent 2px 9px) 0 0 / 100% 7px no-repeat, var(--c, #58c7ff); z-index: 2; }
@@ -661,6 +667,12 @@ export function juegos4(K) {
       const conExp = (frase, texto) => (op.baja ? `<div class="v5exp">${texto}</div>` : `${frase}<div class="v5exp">${texto}</div>`); const hechas = new Set();
       // La palabra va en hueco: solo se ve, en sílabas, en el campo. Cuando se acierta, la frase se completa.
       const marcada = (txt) => escH(d.s).replace("___", txt ? `<mark>${escH(txt)}</mark>` : `<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>`);
+      // Gastadas las tres tildes: la palabra siguiente llega sola. op.cartel: antes, un cartel enseña dónde iba la tilde (o que no la lleva).
+      const solucion = (api) => {
+        if (!op.cartel) return G.tras(3600, () => ronda(api, false));
+        const lleva = d.a.conTilde, pal = d.a.silabas.map((t, i) => (lleva && i === d.a.tonica ? `<span class="r14ok">${escH(t)}</span>` : escH(t))).join("-");
+        G.tras(900, () => cartelJuego(G, `<small>Te has quedado sin tildes</small><p class="r14pal">${pal}</p><p>${lleva ? `La tilde va en «${escH(d.a.silabas[d.a.tonica])}».` : "No lleva tilde."}</p><p class="r14fr">${corta()}</p>`, "r14mal", 4, () => ronda(api, false)));
+      };
       const juzga = (api, k, x, y) => {
         if (hecha) return; hecha = true; api.finTiro(); api.bloquea();
         const lleva = d.a.conTilde, ok = lleva ? k === d.a.tonica : k === -1;
@@ -673,7 +685,7 @@ export function juegos4(K) {
           intentos++; if (k >= 0) sil[k].o10.estado = "mal";
           const m = k === -1 ? "" : d.a.silabas.map((s, i) => (i === k ? acentua(quitarTildes(s)) : quitarTildes(s))).join("");
           if (op.municion && api.tildes > 0) { sonido(150, 0.15, "square"); G.combo = 0; mk.ponFrase(`<div class="v5exp">No. ${expl()} ${api.tildes === 1 ? "Te queda una tilde" : "Te quedan dos tildes"}.</div>`, "v5mal"); G.tras(3200, () => ronda(api, true)); return; }
-          if (op.municion) { G.mal({ m: m === d.w ? "" : m, b: d.w, p: explicarTilde(d.w) }, clamp(x - 10, 10, G.W - 50), y - 30); mk.ponFrase(conExp(marcada(d.w), `Sin tildes. ${expl()}`), "v5mal"); if (!G.acabado) G.tras(3600, () => ronda(api, false)); return; }
+          if (op.municion) { G.mal({ m: m === d.w ? "" : m, b: d.w, p: explicarTilde(d.w) }, clamp(x - 10, 10, G.W - 50), y - 30); mk.ponFrase(conExp(marcada(d.w), `Sin tildes. ${expl()}`), "v5mal"); if (!G.acabado) solucion(api); return; }
           G.mal({ m: m === d.w ? "" : m, b: d.w, p: explicarTilde(d.w) }, clamp(x - 10, 10, G.W - 50), y - 30);
           mk.ponFrase(`<div class="v5exp">No. ${expl()} Repítela.</div>`, "v5mal");
           if (!G.acabado) G.tras(3400, () => ronda(api, true));
@@ -687,6 +699,7 @@ export function juegos4(K) {
           n++; intentos = 0; let e = pick(FRASES_TILDE); for (let q = 0; q < 30 && (hechas.has(e[1]) || analizar(e[1]).silabas.length > maxSil); q++) e = pick(FRASES_TILDE);
           hechas.add(e[1]); if (hechas.size > 30) hechas.clear(); d = { w: e[1], a: analizar(e[1]), s: e[0] };
           mk.ponPantalla(n, op.total ? `Palabra ${n} de ${op.total}` : ""); quedan = 3;
+          if (op.cartel && n === 1) cartelJuego(G, `<p>Lanza la tilde a la sílaba que la lleva.</p><p>Si la palabra no lleva tilde, encéstala en la papelera.</p>`, "", 3);
           if (op.din === "mixto") disp = ["fila", "torre", "escalera"][(n - 1) % 3];
           if (op.din === "viento") { viento = n < 2 ? 0 : (n % 2 ? 1 : -1) * Math.min(0.42, 0.12 + n * 0.035); api.viento(viento); }
         } else quedan = api.tildes;
@@ -716,7 +729,7 @@ export function juegos4(K) {
         if (boton) { boton.disabled = false; boton.onclick = () => { if (hecha || G.acabado) return; boton.disabled = true; api.gasta(); juzga(api, -1, W - 90, 70); }; }
         api.carga(op.municion ? quedan : 99);
       };
-      const agotada = (api) => { hecha = true; api.bloquea(); G.mal({ m: "", b: d.w, p: explicarTilde(d.w) }, G.W / 2 - 20, 120); mk.ponFrase(conExp(marcada(d.w), `Sin tildes. ${expl()}`), "v5mal"); if (!G.acabado) G.tras(3600, () => ronda(api, false)); };
+      const agotada = (api) => { hecha = true; api.bloquea(); G.mal({ m: "", b: d.w, p: explicarTilde(d.w) }, G.W / 2 - 20, 120); mk.ponFrase(conExp(marcada(d.w), `Sin tildes. ${expl()}`), "v5mal"); if (!G.acabado) solucion(api); };
       tirachinas(G, M, K, {
         tema: "cuaderno", kv: 0.215, sinCola: true, sinPared: fuera === "margen", antes: () => { mk = marcoJuego(G, op.baja ? 62 : 92); if (fuera === "boton") { boton = document.createElement("button"); boton.className = "t4no"; boton.textContent = "No lleva tilde"; boton.addEventListener("pointerdown", (e) => e.stopPropagation()); G.z.appendChild(boton); } },
         ronda: (api) => ronda(api, false),
@@ -814,6 +827,14 @@ export function juegos4(K) {
       const cima = H - 4 - filas.length * RH - 50; p.y += (30 + pant * 4) * dt; p.s.style.transform = `translate(${p.x}px,${p.y}px)`;
       if (p.y >= cima) { p.s.remove(); pieza = null; espera = 0.45; G.combo = 0; G.hud(); mk.ponFrase("Se te pasó la letra: sube una fila", "v5mal"); hold = G.t + 1.6; sonido(150, 0.15, "square"); empuja(); }
     });
+  };
+
+  // Cartel sobre un cristal que tapa el juego (Rompemuros 14, Tirachinas 16): lleva una barra de tiempo que se vacía en `seg` segundos
+  // y entonces se quita solo y llama a `fin`. Nunca hay que tocar nada; mientras está, los toques no llegan al juego.
+  const cartelJuego = (G, html, cls, seg, fin) => {
+    const v = document.createElement("div"); v.className = "r14velo"; v.innerHTML = `<div class="r14cartel ${cls}">${html}<div class="r14barra"><i style="animation-duration:${seg}s"></i></div></div>`;
+    for (const t of ["pointerdown", "pointermove", "pointerup"]) v.addEventListener(t, (e) => e.stopPropagation());
+    G.z.appendChild(v); G.tras(seg * 1000, () => { v.remove(); if (fin) fin(); }); return v;
   };
 
   // Rompemuros con muro de verdad: ladrillos de distintos tamaños (los anchos llevan palabra, los pequeños son de relleno),
@@ -1069,8 +1090,15 @@ export function juegos4(K) {
       caps.forEach((c) => c.remove()); caps = []; G.puntos += 5; G.hud(); G.texto("¡Muro superado! +5", W / 2 - 90, H / 2 - 40, "jtgrande"); G.nivel++; pausa = 1; unaBola(); pegada = 1.9;
     };
     const acierto = () => { racha++; hechos++; const n = Math.min(PW0 + 30, PW0 + racha * 10); if (n > PW) { PW = n; pala.style.width = PW + "px"; } if (op.cinco && hechos >= 5 && lads.length) derrumba(); };
+    // op.acelera: a partir de cuatro aciertos la bola va un 10 % más rápida, y un 5 % más cada tres aciertos, hasta un 40 %.
+    const ritmo = () => (op.acelera && G.aciertos >= 4 ? Math.min(1.4, 1.1 + Math.floor((G.aciertos - 4) / 3) * 0.05) : 1);
+    // op.cartel: mientras hay cartel, el juego está parado (solo se mueve la base); al quitarse, sigue solo.
+    let quieto = false;
+    const cartel = (html, cls, fin) => { quieto = true; cartelJuego(G, html, cls, 3, () => { quieto = false; if (hold) hold = G.t; if (fin) fin(); }); };
     levanta();
+    if (op.cartel) cartel(`<p>Coge con la barra las palabras <span class="r14ok">bien escritas</span>.</p><p>Deja pasar las <span class="r14no">mal escritas</span>.</p>`, "");
     G.loop((dt) => {
+      if (quieto) { px = clamp(px, PW / 2, W - PW / 2); pon(pala, px - PW / 2, PY); return; }
       if (hold && G.t > hold) pregunta();
       if (!hold) { const o = caps.slice().sort((a, b) => b.y - a.y)[0] || null; if (o !== objetivo) { objetivo = o; if (o) mk.ponFrase(fraseDe(o)); else pregunta(); } }
       px = clamp(px, PW / 2, W - PW / 2); pon(pala, px - PW / 2, PY);
@@ -1085,7 +1113,7 @@ export function juegos4(K) {
       if (pegada > 0) { pegada -= dt; const b = bolas[0]; b.x = px - 7; b.y = PY - 16; pon(b.s, b.x, b.y); if (pegada <= 0) { const v = 205 + muro * 16; b.vx = (Math.random() < 0.5 ? -1 : 1) * v * 0.55; b.vy = -v * 0.84; } }
       else {
         for (const b of bolas.slice()) {
-          const fv = lads.length <= 3 ? 1.3 : lads.length <= 7 ? 1.15 : 1; let x = b.x + b.vx * dt * fv, y = b.y + b.vy * dt * fv; // con pocos ladrillos, la bola va un poco más rápida
+          const fv = (lads.length <= 3 ? 1.3 : lads.length <= 7 ? 1.15 : 1) * ritmo(); let x = b.x + b.vx * dt * fv, y = b.y + b.vy * dt * fv; // con pocos ladrillos, la bola va un poco más rápida
           if (x < 0) { x = 0; b.vx = Math.abs(b.vx); } if (x > W - 14) { x = W - 14; b.vx = -Math.abs(b.vx); } if (y < 0) { y = 0; b.vy = Math.abs(b.vy); }
           if (b.vy > 0 && y + 14 >= PY && y + 14 <= PY + 18 && x + 7 > px - PW / 2 - 6 && x + 7 < px + PW / 2 + 6) { const v = Math.hypot(b.vx, b.vy), r = clamp((x + 7 - px) / (PW / 2), -1, 1) * 1.05; b.vx = v * Math.sin(r); b.vy = -v * Math.cos(r); y = PY - 14; sonido(330, 0.04); }
           for (const l of lads) {
@@ -1111,6 +1139,13 @@ export function juegos4(K) {
         if (coge) {
           fuera();
           if (c.bien) { G.bien(2, px - 10, PY - 40); luz("r6bien"); mk.ponFrase(fraseDe(c, true), "v5ok"); hold = G.t + 1.2; acierto(); }
+          else if (op.cartel) {
+            // el juego se para, el cartel enseña el fallo y, cuando la barra se vacía, sigue solo. Con la última vida, la partida acaba después del cartel.
+            luz("r6mal"); racha = 0; PW = PW0; pala.style.width = PW + "px"; const ultima = G.vidas <= 1; if (!ultima) G.mal(c.f, px - 10, PY - 40); else sonido(150, 0.15, "square");
+            mk.ponFrase(`Cogiste <s>${escH(c.f.m)}</s>. ${fraseDe(c, true)}`, "v5mal"); hold = G.t + 0.01;
+            cartel(`<small>Has cogido una palabra mal escrita</small><p class="r14pal"><s>${escH(c.f.m)}</s></p><p>Se escribe <span class="r14ok">${escH(c.f.b)}</span>.</p><p class="r14fr">${fraseDe(c, true)}</p>`, "r14mal", ultima ? () => G.mal(c.f) : null);
+            return;
+          }
           else { luz("r6mal"); racha = 0; PW = PW0; pala.style.width = PW + "px"; G.mal(c.f, px - 10, PY - 40); mk.ponFrase(`Cogiste <s>${escH(c.f.m)}</s>. ${fraseDe(c, true)}`, "v5mal"); hold = G.t + 2.6; if (G.acabado) return; }
         } else if (c.y > PY + 30) { fuera(); if (!c.bien) { G.bien(1, c.x, PY - 30); mk.ponFrase(fraseDe(c, true), "v5ok"); hold = G.t + 1.3; acierto(); } }
       }
@@ -1578,6 +1613,15 @@ export function juegos4(K) {
       run: discoRun,
     },
     {
+      id: "tirasilabas16", nuevo: 4, color: true, f: "2026-12-21b", h: "15:40", vidas: 0, alto: 400, n: "Sílabas en una frase: cartel al empezar y solución al fallar", mec: "Tirachinas de izquierda a derecha, con física", tema: "Acentuar una palabra dentro de su frase",
+      dif: [["tirasilabas15", "Aquí un cartel explica el juego al empezar y, si gastas las tres tildes, otro cartel enseña dónde iba la tilde. Todo sigue solo, sin tocar nada."]],
+      desc: "Al empezar, un cartel dice qué hay que hacer; su barra de tiempo se vacía en tres segundos y el juego arranca solo. Si gastas las tres tildes de una palabra, otro cartel enseña la solución (en qué sílaba iba la tilde, o que no la lleva) y la palabra siguiente llega sola. No hay que tocar nada. Lo demás es Tirachinas 15: la papelera «Sin tilde» junto al tirachinas, la colocación que cambia en cada palabra (fila, torre o escalera) y la regla de techo, que solo sale con la escalera y obliga a tirar tenso. Sin viento. Sin vidas: la partida son diez palabras y en cada una tienes tres tildes. Si la palabra lleva tilde, dale a su sílaba. Acertar a la primera vale tres puntos; a la segunda, dos; a la tercera, uno.",
+      partes: [["El cartel", "Sale al empezar y cuando gastas las tres tildes de una palabra. Su barra de tiempo se vacía y el juego sigue solo."], ["El tirachinas", "La horquilla amarilla de la izquierda, hecha con lápices. Arrastra la tilde hacia atrás y suelta para lanzarla."], ["Las tres tildes", "Tienes tres por palabra: una en el tirachinas y dos esperando en el suelo. Cada lanzamiento gasta una. No hay vidas: si gastas las tres, ves la solución y pasas a la palabra siguiente sin puntos."], ["Las notas amarillas", "Las sílabas de la palabra. Si la palabra lleva tilde, dale a la sílaba que la lleva."], ["La papelera «Sin tilde»", "Si la palabra no lleva tilde, encesta la tilde dentro. Cuenta cuando cae dentro, no si rebota en el borde."], ["Fila, torre y escalera", "La colocación cambia en cada palabra: en fila, en torre (la primera sílaba arriba) o en escalera."], ["La regla de arriba", "Solo sale cuando las sílabas van en escalera. Hace de techo: ahí hay que tirar tenso, casi recto."], ["Los libros", "Las pilas de debajo de las notas. Solo sirven de pedestal."], ["La franja de arriba", "La frase que da contexto, con un hueco donde va la palabra. Al acertar o fallar explica la regla."], ["Palabra 3 de 10", "La partida son diez palabras. Acertar a la primera vale tres puntos; a la segunda, dos; a la tercera, uno."]],
+      ej: "Palabra 1, en fila. Palabra 2, en torre. Palabra 3, en escalera bajo la regla. Si la palabra no lleva tilde, a la papelera.",
+      novedad: "Sale de Tirachinas 15: cartel con barra de tiempo al empezar y cartel con la solución al gastar las tres tildes.",
+      run: silabasFrase("papelera", { municion: true, real: true, baja: true, total: 10, din: "mixto", techoEsc: true, cartel: true }),
+    },
+    {
       id: "tirasilabas15", nuevo: 4, color: true, f: "2026-12-12w", h: "13:45", vidas: 0, alto: 400, n: "Sílabas en una frase: papelera, colocación que cambia y regla", mec: "Tirachinas de izquierda a derecha, con física", tema: "Acentuar una palabra dentro de su frase",
       dif: [["tirasilabas14", "Aquí la papelera está junto al tirachinas y es de rejilla; allí es azul y está al fondo."], ["tirasilabas13", "Aquí los libros cambian de forma en cada palabra (fila, torre o escalera) y a veces hay una regla de techo; allí siempre están en fila."]],
       desc: "Junta lo que te ha gustado: la papelera «Sin tilde» junto al tirachinas, la colocación que cambia en cada palabra (fila, torre o escalera) y la regla de techo, que solo sale con la escalera y obliga a tirar tenso. Sin viento. Sin vidas: la partida son diez palabras y en cada una tienes tres tildes. Si la palabra lleva tilde, dale a su sílaba. Acertar a la primera vale tres puntos; a la segunda, dos; a la tercera, uno.",
@@ -1877,6 +1921,15 @@ export function juegos4(K) {
           });
         });
       },
+    },
+    {
+      id: "rompemuros14", nuevo: 4, color: true, f: "2026-12-21a", h: "15:40", vidas: 3, alto: 470, n: "Coger o esquivar: cartel al empezar y al fallar", mec: "Base, bola y muro de ladrillos", tema: "b y v, la hache, g y j, ll e y: bien o mal escrita, con su frase",
+      dif: [["rompemuros12", "Aquí un cartel explica el juego al empezar y, si coges una mal escrita, el juego se para y te enseña la correcta. Todo sigue solo, sin tocar nada."], ["rompemuros13", "Aquí la bola va más rápida a partir de cuatro aciertos y sigue acelerando poco a poco, hasta un tope."]],
+      desc: "Al empezar, un cartel dice qué hay que hacer; una barra de tiempo se vacía en tres segundos y el juego arranca solo. Si coges una palabra mal escrita, el juego se para, un cartel enseña la palabra correcta y, tres segundos después, sigue solo. No hay que tocar nada. Como en Rompemuros 12: cuando quedan cinco ladrillos o menos, la bola se divide en tres. Lleva el control de Rompemuros 9: la base sigue al dedo a cualquier altura y el titular es de una línea. Los ladrillos «abc» sueltan una palabra y la franja enseña su frase con un hueco. Si está bien escrita, cógela: dos puntos. Si está mal, esquívala: un punto. Pierdes una vida si coges una mal escrita o si se te escapa la bola.",
+      partes: [["El cartel", "Sale al empezar y cada vez que coges una palabra mal escrita. Mientras está, el juego espera. Su barra de tiempo se vacía en tres segundos y el juego sigue solo."], ["La bola que acelera", "Con cuatro aciertos va un poco más rápida. Después acelera otro poco cada tres aciertos, hasta un tope que se puede jugar."], ["La base", "La barra verde. Va al punto donde pongas el dedo, lo pongas a la altura que lo pongas: no hace falta tocarla. Está pegada abajo y crece un poco con cada acierto, hasta un tope."], ["La bola", "Rebota y rompe los ladrillos. Si se te escapa por abajo, pierdes una vida."], ["Los ladrillos «abc»", "Llevan una palabra dentro. Al romperlos cae esa palabra, bien o mal escrita."], ["La palabra que cae", "Si está bien escrita, cógela con la base. Si está mal, apártate y déjala caer. Si la bola está bajando, la palabra espera un momento en el aire para que te dé tiempo a las dos cosas."], ["La franja de arriba", "Una sola línea: el muro y su regla. Cuando cae una palabra, enseña su frase con un hueco."], ["La base que crece", "Cada acierto alarga la base un poco. Si coges una palabra mal escrita, vuelve a su tamaño."], ["Las tres bolas", "Cuando quedan cinco ladrillos o menos, la bola se divide en tres. Solo pierdes una vida si se escapan todas."]],
+      ej: "Cae «biaje» y la franja dice «Hicimos un ___ a Barcelona.»: pones el dedo a un lado y la base se aparta.",
+      novedad: "Sale de Rompemuros 12: cartel con barra de tiempo al empezar y al fallar, sin tocar nada, y bola que acelera a partir de cuatro aciertos.",
+      run: rompe2Run({ multi: true, cartel: true, acelera: true }),
     },
     {
       id: "rompemuros13", nuevo: 4, color: true, f: "2026-12-12o", h: "14:32", vidas: 3, alto: 470, n: "Coger o esquivar: cinco aciertos y muro que baja", mec: "Base, bola y muro de ladrillos", tema: "b y v, la hache, g y j, ll e y: bien o mal escrita, con su frase",
