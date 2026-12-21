@@ -513,6 +513,14 @@ export function juegos4(K) {
   };
 
   // Vuelo por pantallas (familia de «Vuelo»). Cada pantalla son cuatro columnas de una regla y empieza con un cartel.
+  // Cartel sobre un cristal que tapa el juego (Rompemuros 14, Tirachinas 16, Vuelo 15, La pluma que avanza 10): lleva una barra de tiempo que se vacía en `seg` segundos
+  // y entonces se quita solo y llama a `fin`. Nunca hay que tocar nada; mientras está, los toques no llegan al juego.
+  const cartelJuego = (G, html, cls, seg, fin) => {
+    const v = document.createElement("div"); v.className = "r14velo"; v.innerHTML = `<div class="r14cartel ${cls}">${html}<div class="r14barra"><i style="animation-duration:${seg}s"></i></div></div>`;
+    for (const t of ["pointerdown", "pointermove", "pointerup"]) v.addEventListener(t, (e) => e.stopPropagation());
+    G.z.appendChild(v); G.tras(seg * 1000, () => { v.remove(); if (fin) fin(); }); return v;
+  };
+
   // modo "avion": un toque, un aleteo. modo "pluma": mantener pulsado para subir y soltar para bajar.
   const COLS4 = ["#ffc914", "#58c7ff", "#ff9ecb", "#76b041", "#8f5bd6"];
   // Con opciones (objeto): ctrl "aleteo" o "pulsado"; datos "palabras" o "frases"; tema "dia", "tarde" o "noche";
@@ -536,11 +544,14 @@ export function juegos4(K) {
     let y = H * 0.42, vy = 0, empezado = false, pulsado = false, inmune = 0, cosas = [], sig = W + 60, hechas = 0, pantalla = 0, scroll = 0, gotas = [], estela = [];
     const fPar = (p) => ({ m: p.alt, b: p.w, p: regla(p.c) });
     const LF = O.tres ? [["H", "la hache"], ["BV", "b y v"], ["ACE", "las tildes"], ["GJ", "g y j"], ["LLY", "ll e y"]] : FAMS, famDe = (k) => LF[(k - 1) % LF.length];
-    const gh = () => Math.max(104, 128 - pantalla * 3), vel = () => Math.min(150, (frases && !ctx ? 84 : 92) + pantalla * 6);
-    const aleta = () => { if (G.acabado) return; if (!empezado) { empezado = true; if (cab) pregunta(objetivo()); else G.regla(`Pantalla 1, ${famDe(1)[1]}: pasa por la palabra bien escrita`); } vy = -285; sonido(520, 0.04); };
+    const gh = () => Math.max(104, 128 - pantalla * 3), vel = () => (O.rapido ? Math.min(176, 108 + pantalla * 9) : Math.min(150, (frases && !ctx ? 84 : 92) + pantalla * 6));
+    // O.cartel: cartel al empezar (el vuelo arranca solo) y cartel «Perdiste» al pasar por una palabra mal escrita; mientras hay cartel, todo está parado.
+    let quieto = false;
+    const aleta = () => { if (G.acabado || quieto) return; if (!empezado) { empezado = true; if (cab) pregunta(objetivo()); else G.regla(`Pantalla 1, ${famDe(1)[1]}: pasa por la palabra bien escrita`); } vy = -285; sonido(520, 0.04); };
     G.z.addEventListener("pointerdown", () => { pulsado = true; aleta(); }); G.z.addEventListener("pointerup", () => (pulsado = false)); G.z.addEventListener("pointercancel", () => (pulsado = false));
     G.teclas({ " ": aleta, ArrowUp: aleta });
-    ponFrase(pluma ? "Cada toque es un aleteo; si mantienes pulsado, sigue subiendo. Toca para empezar" : "Cada toque es un aleteo. Toca para empezar");
+    if (O.cartel) { quieto = true; ponFrase("Cada toque es un aleteo"); cartelJuego(G, `<p>Pasa por el hueco de la palabra <span class="r14ok">bien escrita</span>.</p><p>Cada toque es un aleteo.</p>`, "", 3, () => { quieto = false; aleta(); }); }
+    else ponFrase(pluma ? "Cada toque es un aleteo; si mantienes pulsado, sigue subiendo. Toca para empezar" : "Cada toque es un aleteo. Toca para empezar");
     const nuevaCol = (x) => {
       const nPant = Math.floor(nCols / POR) + 1; nCols++;
       let p = null, f = null;
@@ -628,6 +639,7 @@ export function juegos4(K) {
     };
     G.loop((dt) => {
       if (!empezado) { y = H * 0.42 + Math.sin(G.t * 3) * 6; return dibuja(); }
+      if (quieto) return dibuja();
       if (pluma && pulsado) vy = Math.max(-285, vy - 620 * dt); else vy += 820 * dt;
       y += vy * dt; if (inmune > 0) inmune -= dt;
       if (y < 12) { y = 12; vy = Math.max(0, vy); }
@@ -644,7 +656,11 @@ export function juegos4(K) {
         if (!o.hecha && o.x + CW / 2 < bx) {
           o.hecha = true; hechas++; const hh = h || o.hs.slice().sort((p, q) => Math.abs(p.y + o.g / 2 - y) - Math.abs(q.y + o.g / 2 - y))[0];
           const fallo = () => (frases ? fFr(o.f, hh.oi > 0 ? hh.oi : 1 - o.f.a) : fPar(o.p));
-          if (hh.ok) { hh.estado = "ok"; G.bien(1, bx + 20, y - 20); } else { hh.estado = "mal"; o.hs.find((q) => q.ok).estado = "ok"; if (o.chocada) G.fallos.push(fallo()); else { G.mal(fallo(), bx + 20, y - 20); inmune = 0.8; } }
+          if (hh.ok) { hh.estado = "ok"; G.bien(1, bx + 20, y - 20); } else { hh.estado = "mal"; o.hs.find((q) => q.ok).estado = "ok"; if (o.chocada) G.fallos.push(fallo()); else if (O.cartel) {
+            // el vuelo se para, el cartel enseña el fallo y, al vaciarse la barra, sigue solo con un pequeño impulso. Con la última vida, la partida acaba después del cartel.
+            const ff = fallo(), ult = G.vidas <= 1, bien = o.hs.find((q) => q.ok).txt; if (!ult) G.mal(ff, bx + 20, y - 20); else sonido(150, 0.15, "square"); quieto = true;
+            cartelJuego(G, `<small>${ult ? "Perdiste" : "Perdiste una vida"}</small><p class="r14pal"><s>${escH(hh.txt)}</s></p><p>Se escribe <span class="r14ok">${escH(bien)}</span>.</p>${frases ? `<p class="r14fr">${fraseHTML(o.f, o.f.a)}</p>` : ""}`, "r14mal", 3, () => { quieto = false; if (ult) return G.mal(ff); y = clamp(y, 60, SUE - 90); vy = -240; inmune = 1.2; });
+          } else { G.mal(fallo(), bx + 20, y - 20); inmune = 0.8; } }
           if (cab && !G.acabado) { const bien = o.hs.find((q) => q.ok).txt; if (frases) ponFrase(fraseHTML(o.f, o.f.a), hh.ok ? "v5ok" : "v5mal", 1.5); else ponFrase(hh.ok ? `Bien: <b>${escH(bien)}</b>` : `No: se escribe <b>${escH(bien)}</b>. ${escH(regla(o.p.c))}`, hh.ok ? "v5ok" : "v5mal", hh.ok ? 1 : 2.4); }
         }
       }
@@ -827,14 +843,6 @@ export function juegos4(K) {
       const cima = H - 4 - filas.length * RH - 50; p.y += (30 + pant * 4) * dt; p.s.style.transform = `translate(${p.x}px,${p.y}px)`;
       if (p.y >= cima) { p.s.remove(); pieza = null; espera = 0.45; G.combo = 0; G.hud(); mk.ponFrase("Se te pasó la letra: sube una fila", "v5mal"); hold = G.t + 1.6; sonido(150, 0.15, "square"); empuja(); }
     });
-  };
-
-  // Cartel sobre un cristal que tapa el juego (Rompemuros 14, Tirachinas 16): lleva una barra de tiempo que se vacía en `seg` segundos
-  // y entonces se quita solo y llama a `fin`. Nunca hay que tocar nada; mientras está, los toques no llegan al juego.
-  const cartelJuego = (G, html, cls, seg, fin) => {
-    const v = document.createElement("div"); v.className = "r14velo"; v.innerHTML = `<div class="r14cartel ${cls}">${html}<div class="r14barra"><i style="animation-duration:${seg}s"></i></div></div>`;
-    for (const t of ["pointerdown", "pointermove", "pointerup"]) v.addEventListener(t, (e) => e.stopPropagation());
-    G.z.appendChild(v); G.tras(seg * 1000, () => { v.remove(); if (fin) fin(); }); return v;
   };
 
   // Rompemuros con muro de verdad: ladrillos de distintos tamaños (los anchos llevan palabra, los pequeños son de relleno),
@@ -1372,6 +1380,9 @@ export function juegos4(K) {
       ds.forEach((d, k) => { ultima = pon(d.txt, d.bien, { m: d.bien ? "" : d.txt, b: d.w, p: regla(d.c) }, k, n, id); });
     };
     const acierto = (n, x, y) => { G.bien(n, x, y); };
+    // op.cartel: cartel al empezar y cartel con la explicación en cada fallo; mientras hay cartel, todo está parado y después sigue solo.
+    let quieto = false;
+    const falla = (f, x, y, html) => { const ult = G.vidas <= 1; if (!ult) G.mal(f, x, y); else sonido(150, 0.15, "square"); quieto = true; cartelJuego(G, html, "r14mal", 3, () => { quieto = false; if (ult) G.mal(f); }); };
     const cierra = (id) => { if (pals.some((o) => o.fila === id)) return; filas++; if (filas % 6 === 0) pantalla(); };
     const aX = (e) => clamp(G.xy(e).x, 16, W - 16);
     z.addEventListener("pointerdown", (e) => { dedo = true; tx = aX(e); try { z.setPointerCapture(e.pointerId); } catch {} });
@@ -1379,9 +1390,11 @@ export function juegos4(K) {
     z.addEventListener("pointerup", () => { dedo = false; }); z.addEventListener("pointercancel", () => { dedo = false; });
     G.teclas({ ArrowLeft: () => (tx = clamp(cx - 50, 16, W - 16)), ArrowRight: () => (tx = clamp(cx + 50, 16, W - 16)) });
     pantalla();
+    if (op.cartel) { quieto = true; cartelJuego(G, `<p>Ponte debajo de las palabras <span class="r14no">mal escritas</span> para tacharlas.</p><p>Deja pasar las <span class="r14ok">bien escritas</span>.</p>`, "", 3, () => { quieto = false; }); }
     G.loop((dt) => {
+      if (quieto) return;
       if (vuelve && G.t > vuelve) { vuelve = 0; objetivo = null; msg = null; if (!op.cola) mk.ponFrase(base); }
-      const vy = (op.frase ? 40 : 46) + pant * 6; fondo += vy * 1.6 * dt; z.style.backgroundPositionY = fondo + "px";
+      const vy = op.rapido ? Math.min(108, 54 + pant * 8) : (op.frase ? 40 : 46) + pant * 6; fondo += vy * 1.6 * dt; z.style.backgroundPositionY = fondo + "px";
       const dx = tx - cx; cx += Math.sign(dx) * Math.min(Math.abs(dx), 900 * dt); G.mueve(pluma, cx - 16, PY);
       if (st.recarga > 0) st.recarga -= dt; accT += dt; if (accT > 0.17 && st.recarga <= 0) { accT = 0; const s = arma ? trazo(G, arma(), st, cx, PY - 10) : G.spr("", "nv-tiro", cx - 2, PY - 10); tiros.push(s); sonido(700, 0.015, "square"); }
       ultY += vy * dt; if (ultY > (op.cola ? 112 : op.par ? 150 : Math.max(120, 200 - pant * 8)) || (op.par && !pals.length && ultY > 20)) { ultY = -40; fila(); }
@@ -1393,6 +1406,7 @@ export function juegos4(K) {
         if (o.s.y + o.s.h < PY + 6) continue;
         pals.splice(pals.indexOf(o), 1); G.quita(o.s, "jbaja");
         if (o.bien) { acierto(1, o.s.x, PY - 30); }
+        else if (op.cartel) { franja(o.q ? `<s>${escH(o.f.m)}</s> ${hueco(o.q, o.f.b)}` : `Se coló <s>${escH(o.f.m)}</s>: se escribe <b>${escH(o.f.b)}</b>`, "v5mal", 2.4); falla({ m: o.f.m, b: o.f.b, p: `Se coló sin tachar. ${o.f.p}` }, o.s.x, PY - 30, `<small>Se te ha colado una palabra mal escrita</small><p class="r14pal"><s>${escH(o.f.m)}</s></p><p>Tenías que tacharla: se escribe <span class="r14ok">${escH(o.f.b)}</span>.</p>${o.q ? `<p class="r14fr">${hueco(o.q, o.f.b)}</p>` : ""}`); cierra(o.fila); return; }
         else { G.mal({ m: o.f.m, b: o.f.b, p: `Se coló sin tachar. ${o.f.p}` }, o.s.x, PY - 30); franja(o.q ? `<s>${escH(o.f.m)}</s> ${hueco(o.q, o.f.b)}` : `Se coló <s>${escH(o.f.m)}</s>: se escribe <b>${escH(o.f.b)}</b>`, "v5mal", 2.4); if (G.acabado) return; }
         cierra(o.fila);
       }
@@ -1405,6 +1419,7 @@ export function juegos4(K) {
         pals.splice(pals.indexOf(o), 1);
         if (op.par) for (const q of pals.filter((x) => x.fila === o.fila)) { pals.splice(pals.indexOf(q), 1); G.quita(q.s, "jbaja"); }
         if (!o.bien) { G.quita(o.s, "x-tacha"); acierto(op.frase ? 2 : 1, o.s.x, o.s.y); if (o.q) franja(hueco(o.q, o.f.b), "v5ok", 1.3); }
+        else if (op.cartel) { G.quita(o.s, "jmalq"); franja(`<b>${escH(o.f.b)}</b> estaba bien escrita`, "v5mal", 2.2); falla({ m: "", b: o.f.b, p: `Tachaste una bien escrita. ${o.f.p}` }, o.s.x, o.s.y, `<small>Has tachado una palabra bien escrita</small><p class="r14pal"><span class="r14ok">${escH(o.f.b)}</span></p><p>Tenías que dejarla pasar.</p>${o.q ? `<p class="r14fr">${hueco(o.q, o.f.b)}</p>` : ""}`); cierra(o.fila); return; }
         else { G.quita(o.s, "jmalq"); G.mal({ m: "", b: o.f.b, p: `Tachaste una bien escrita. ${o.f.p}` }, o.s.x, o.s.y); franja(`<b>${escH(o.f.b)}</b> estaba bien escrita`, "v5mal", 2.2); if (G.acabado) return; }
         cierra(o.fila);
       }
@@ -1429,6 +1444,15 @@ export function juegos4(K) {
       ej: "Franja: «Leí un ___ entero.». Baja «li_ro» y los botones son «b» y «v»: eliges «b» y te pones debajo.",
       novedad: "Dinámica nueva: en lugar de tachar la falta, disparas la letra que falta al hueco.",
       run: nave2Run({ modo: "letra" }),
+    },
+    {
+      id: "avanza10", nuevo: 4, color: true, f: "2026-12-21d", h: "15:50", vidas: 3, alto: 440, n: "La pluma que avanza: cartel al empezar, explicación al fallar y más velocidad", mec: "Avanzar disparando sin parar", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
+      dif: [["avanza7", "Aquí un cartel explica el juego al empezar y, en cada fallo, el juego se para y te dice qué tenías que haber hecho. Todo sigue solo. Las palabras bajan más rápido y aceleran en cada pantalla."]],
+      desc: "Al empezar, un cartel dice qué hay que hacer; su barra de tiempo se vacía en tres segundos y el juego arranca solo. En cada fallo el juego se para y un cartel explica qué tenías que haber hecho: tachar la mal escrita o dejar pasar la bien escrita. Tres segundos después sigue solo, sin tocar nada. Las palabras bajan más rápido desde el principio y aceleran en cada pantalla, hasta un tope. Lo demás es La pluma que avanza 7. La pluma que avanza 6 con una sola frase en la franja, la de la pareja que va más baja. Debajo del juego puedes elegir el dibujo: pluma, lápiz, portaminas, bolígrafo o rotulador. Se cambia en cualquier momento y se queda guardado.",
+      partes: [["El cartel", "Sale al empezar y en cada fallo. Mientras está, el juego espera. Su barra de tiempo se vacía en tres segundos y el juego sigue solo."], ["Con qué escribes", "Debajo del juego eliges el dibujo: pluma, lápiz, portaminas, bolígrafo o rotulador. El portaminas gasta ocho minas y tarda un momento en recargar."], ["Las notas que bajan", "Las dos formas de una palabra. Tacha la mal escrita con tres disparos y la otra desaparece con ella."], ["Las notas con borde de rayas", "Acaban de salir y todavía no cuentan."], ["La franja de arriba", "Una sola frase: la de la pareja que va más baja, con un hueco."], ["Cuidado", "Si tachas la bien escrita o se te cuela abajo la mal escrita, pierdes una vida."]],
+      ej: "Eliges «Portaminas»: dispara ocho minas, recarga y sigue.",
+      novedad: "Sale de La pluma que avanza 7: cartel con barra de tiempo al empezar y en cada fallo, sin tocar nada, y palabras que bajan más rápido y aceleran en cada pantalla.",
+      run: naveRun({ frase: true, par: true, leer: true, suelto: true, elige: true, cartel: true, rapido: true }),
     },
     {
       id: "avanza7", nuevo: 4, color: true, f: "2026-12-12q", h: "14:30", vidas: 3, alto: 440, n: "La pluma que avanza: elige con qué escribes", mec: "Avanzar disparando sin parar", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
@@ -2158,6 +2182,15 @@ export function juegos4(K) {
       ej: "Franja: «El ___ llegó tarde.». En la columna, «camion», «camión» y «camíon»: pasas por «camión».",
       novedad: "Sale de Vuelo 10: el suelo es una fila de tipos de imprenta.",
       run: vueloRun({ ctrl: "aleteo", jugador: "avion", tema: "dia", datos: "contexto", marco: true, tres: true, suelo: "tipos" }),
+    },
+    {
+      id: "vuelo15", nuevo: 4, color: true, f: "2026-12-21c", h: "15:50", vidas: 3, alto: 470, n: "Avión de papel: cartel al empezar, «Perdiste» con el fallo y más velocidad", mec: "Vuelo entre columnas, por pantallas", tema: "la hache, b y v, las tildes, g y j, ll e y: la palabra dentro de su frase",
+      dif: [["vuelo10", "Aquí un cartel explica el juego y el vuelo arranca solo; si pasas por una palabra mal escrita, el juego se para y te enseña la correcta. Vuela más rápido desde el principio y acelera en cada pantalla."]],
+      desc: "Al empezar, un cartel dice qué hay que hacer; su barra de tiempo se vacía en tres segundos y el avión echa a volar solo. Si pasas por una palabra mal escrita, el vuelo se para, sale «Perdiste una vida» con la palabra tachada, la correcta y su frase, y tres segundos después sigues volando sin tocar nada. Si solo chocas, no se explica nada y sigues volando. Vuela más rápido desde el principio y acelera un poco en cada pantalla, hasta un tope. Lo demás es Vuelo 10. Sale de Vuelo 9. Las columnas ya no tienen siempre dos huecos: muchas traen tres, con una forma bien escrita y dos faltas, así que hay que elegir camino entre tres. La pantalla de las tildes es casi toda de tres huecos.",
+      partes: [["El cartel", "Sale al empezar y cuando pasas por una palabra mal escrita. Mientras está, el vuelo espera. Su barra de tiempo se vacía en tres segundos y el juego sigue solo."], ["El avión de papel", "Eres tú. Cada toque es un aleteo."], ["Las columnas de lápices", "Tienen dos o tres huecos, cada uno con una forma de la palabra que falta en la frase. Solo una está bien escrita."], ["La franja de arriba", "La frase de la columna que viene, con un hueco."], ["El suelo", "La regla de siempre. Si lo tocas, pierdes una vida."]],
+      ej: "Franja: «El ___ llegó tarde.». En la columna, «camion», «camión» y «camíon»: pasas por «camión».",
+      novedad: "Sale de Vuelo 10: cartel con barra de tiempo al empezar y al fallar una palabra, sin tocar nada, y vuelo más rápido que acelera en cada pantalla.",
+      run: vueloRun({ ctrl: "aleteo", jugador: "avion", tema: "dia", datos: "contexto", marco: true, tres: true, cartel: true, rapido: true }),
     },
     {
       id: "vuelo10", nuevo: 4, color: true, f: "2026-12-12p", h: "14:21", vidas: 3, alto: 470, n: "Avión de papel: a veces tres huecos", mec: "Vuelo entre columnas, por pantallas", tema: "la hache, b y v, las tildes, g y j, ll e y: la palabra dentro de su frase",

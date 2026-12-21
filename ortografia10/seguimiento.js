@@ -36,6 +36,18 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 114, f: "2026-12-21", h: "15:26", ap: "Juegos", est: "revisa",
+    t: "Vuelo 15: cartel al empezar, «Perdiste» con el fallo y vuelo más rápido",
+    d: "Al empezar sale un cartel («Pasa por el hueco de la palabra bien escrita. Cada toque es un aleteo.») y, a los tres segundos, el avión echa a volar solo. Si pasas por una palabra mal escrita, el vuelo se para y sale «Perdiste una vida» con la palabra tachada, la correcta y su frase; tres segundos después sigues volando sin tocar nada. Si solo chocas, no se explica nada y sigues. Vuela más rápido desde el principio y acelera en cada pantalla, hasta un tope.",
+    url: "./?juegos=vuelo",
+  },
+  {
+    n: 113, f: "2026-12-21", h: "15:26", ap: "Juegos", est: "revisa",
+    t: "La pluma que avanza 10: cartel al empezar, explicación en cada fallo y palabras más rápidas",
+    d: "Al empezar sale un cartel («Ponte debajo de las palabras mal escritas para tacharlas. Deja pasar las bien escritas.») y el juego arranca solo a los tres segundos. En cada fallo el juego se para y el cartel dice qué tenías que haber hecho: tachar la mal escrita o dejar pasar la bien escrita. Después sigue solo. Las palabras bajan más rápido desde el principio y aceleran en cada pantalla, hasta un tope.",
+    url: "./?juegos=avanza1",
+  },
+  {
     n: 112, f: "2026-12-21", h: "15:22", ap: "Juegos", est: "revisa",
     t: "Rompemuros 14: cartel al empezar, pausa con la palabra correcta al fallar y bola que acelera",
     d: "Al empezar sale un cartel («Coge con la barra las palabras bien escritas. Deja pasar las mal escritas.») con una barra de tiempo de tres segundos; al vaciarse, el juego arranca solo. Si coges una mal escrita, el juego se para, el cartel enseña la palabra tachada, la correcta y su frase, y tres segundos después sigue solo. La bola va más rápida a partir de cuatro aciertos y acelera poco a poco hasta un tope.",
