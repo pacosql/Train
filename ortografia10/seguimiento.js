@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 111, f: "2026-12-21", h: "15:22", ap: "App", est: "revisa",
+    t: "«Volver a jugar» junto a la nota del reto del día en el marcador",
+    d: "En la casilla «Reto del día» del marcador, con el reto ya hecho, al lado del «/ 10» sale el enlace «Volver a jugar», por si otra persona quiere hacerlo. Lleva a la pantalla del reto; la repetición no cuenta para la clasificación.",
+    url: "app/",
+  },
+  {
     n: 110, f: "2026-12-21", h: "15:20", ap: "App", est: "revisa",
     t: "Ajustes: el cambio de usuario queda arriba del todo",
     d: "Al tocar tu nombre, lo primero que sale es «Usuario», con el botón «Cambiar de usuario». Debajo siguen el modo claro u oscuro y el tamaño de letra.",
@@ -60,7 +66,7 @@ export const SEGUIMIENTO = [
     url: "app/",
   },
   {
-    n: 106, f: "2026-12-21", h: "15:14", ap: "App", est: "revisa",
+    n: 106, f: "2026-12-21", h: "15:14", ap: "App", est: "revisado",
     t: "«Volver a jugar el reto del día» en el menú cuando ya lo has hecho",
     d: "Con el reto de hoy hecho, el primer botón del menú ya no es «Compartir el reto del día»: dice «Volver a jugar el reto del día», con tus aciertos y el mismo texto de siempre. Lleva a la pantalla del reto, donde puedes volver a jugar (no cuenta para la clasificación) o ver tu resultado y compartirlo. «Compartir» sigue también en el marcador.",
     url: "app/",

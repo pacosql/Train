@@ -492,7 +492,7 @@ function marcadorRejilla(v, ej) {
   const [vx, sx] = faltas(d.fx, d.fx > 2 ? (rm ? rm[0] : "Y eso quita puntos.") : "Con dos o menos no restan.", d.fx > 2 ? "y eso quita puntos." : "y con dos o menos no restan.");
   const [vm, sm] = faltas(d.fm, d.fm > 0 ? (rm ? rm[d.fm === 1 ? 2 : 1] : "Y eso dice mucho de ti.") : "Y eso habla bien de ti.", d.fm > 0 ? "y eso dice mucho de ti." : "y eso habla bien de ti.", pm);
   return `<section class="score mk-r mk-${pm ? "g" : v}">
-      ${celda("Reto del día", r ? `${num((10 * r.aciertos) / r.total)}<span class="sobre"> / 10</span>` : "Pendiente", r ? `${sub}. <a href="#" class="sc-a" data-sc="compartir">Compartir</a>` : `<a href="#" class="sc-a" data-sc="jugar">Jugar ahora</a>. ${sub}.`)}
+      ${celda("Reto del día", r ? `${num((10 * r.aciertos) / r.total)}<span class="sobre"> / 10</span>` : "Pendiente", r ? `${sub}. <a href="#" class="sc-a" data-sc="compartir">Compartir</a>` : `<a href="#" class="sc-a" data-sc="jugar">Jugar ahora</a>. ${sub}.`, r ? `<a href="#" class="sc-a sc-re" data-sc="jugar">Volver a jugar</a>` : "")}
       ${celda("Tu nota a día de hoy", d.nota == null ? "—" : `${f2(d.nota)}<span class="sobre"> / 10</span>`, tend, sparkline(ev))}
       ${celda("En un examen de dos folios, hoy cometerías", vx, sx)}
       ${celda((pm && pm[2]) || "Si escribieras diez mensajes de texto, hoy cometerías", vm, sm)}
@@ -603,7 +603,7 @@ function scorecard(enlace = true, actual = false) {
   const retosTxt = nRetos ? `Has completado ${nRetos} ${nRetos === 1 ? "reto" : "retos"}` : "Aún no has completado ninguno";
   const celda = (k, v, s, extra = "") => `<div class="sc"><span class="k">${k}</span><div class="sc-v"><b>${v}</b>${extra}</div><small>${s}</small></div>`;
   return `<section class="score">
-      ${celda("Reto del día", r ? `${num(notaReto)}<span class="sobre"> / 10</span>` : "Pendiente", r ? `${retosTxt}. <a href="#" class="sc-a" data-sc="compartir">Compartir</a>` : `<a href="#" class="sc-a" data-sc="jugar">Jugar ahora</a>. ${retosTxt}.`)}
+      ${celda("Reto del día", r ? `${num(notaReto)}<span class="sobre"> / 10</span>` : "Pendiente", r ? `${retosTxt}. <a href="#" class="sc-a" data-sc="compartir">Compartir</a>` : `<a href="#" class="sc-a" data-sc="jugar">Jugar ahora</a>. ${retosTxt}.`, r ? `<a href="#" class="sc-a sc-re" data-sc="jugar">Volver a jugar</a>` : "")}
       ${celda("Tu nota a día de hoy", global == null ? "—" : `${f2(global)}<span class="sobre"> / 10</span>`, tend, sparkline(ev))}
       ${celda("En un examen de dos folios, hoy cometerías", fx == null ? "—" : `${fx} ${fx === 1 ? "falta" : "faltas"}`, fx == null ? "Juega para calcularlo." : fx > 2 ? "Y eso quita puntos." : "Con dos o menos no restan.")}
       ${celda("Racha de días seguidos", String(ra), ra ? (ra === 1 ? "Un día jugando." : `${ra} días jugando.`) : "Juega hoy para empezar.")}
