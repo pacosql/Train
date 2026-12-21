@@ -49,8 +49,8 @@ export const SEGUIMIENTO = [
   },
   {
     n: 115, f: "2026-12-21", h: "15:26", ap: "Juegos", est: "revisa",
-    t: "Vuelo 15, hecha sobre la publicada en la app: arranca sola, si te estrellas vuelves a empezar y vuela más rápido",
-    d: "Es Vuelo 9 (la publicada en la app) con cuatro cambios. Al empezar sale un cartel («Pasa por el hueco de la palabra bien escrita. Cada toque es un aleteo.») y, a los tres segundos, el avión echa a volar solo. No hay vidas: si te estrellas, vuelves a empezar desde la pantalla 1 al instante, sin explicación. Si pasas por una palabra mal escrita, sale «Perdiste» con la palabra tachada, la correcta y su frase y, tres segundos después, vuelves a empezar. La franja recuerda tu mejor marca. Vuela más rápido desde el principio y acelera en cada pantalla, hasta un tope.",
+    t: "Vuelo 15: huecos mucho más amplios, arranca sola, si te estrellas vuelves a empezar y vuela más rápido",
+    d: "Sale de Vuelo 10 (columnas de dos o tres huecos). Los huecos son mucho más altos, sobre todo cuando hay tres palabras, para que decida la ortografía y no la habilidad. Al empezar sale un cartel («Pasa por el hueco de la palabra bien escrita. Cada toque es un aleteo.») y, a los tres segundos, el avión echa a volar solo. No hay vidas: si te estrellas, vuelves a empezar desde la pantalla 1 al instante, sin explicación. Si pasas por una palabra mal escrita, sale «Perdiste» con la palabra tachada, la correcta y su frase y, tres segundos después, vuelves a empezar. La franja recuerda tu mejor marca.",
     url: "./?juegos=vuelo",
   },
   {

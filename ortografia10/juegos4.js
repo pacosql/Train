@@ -544,7 +544,8 @@ export function juegos4(K) {
     let y = H * 0.42, vy = 0, empezado = false, pulsado = false, inmune = 0, cosas = [], sig = W + 60, hechas = 0, pantalla = 0, scroll = 0, gotas = [], estela = [];
     const fPar = (p) => ({ m: p.alt, b: p.w, p: regla(p.c) });
     const LF = O.tres ? [["H", "la hache"], ["BV", "b y v"], ["ACE", "las tildes"], ["GJ", "g y j"], ["LLY", "ll e y"]] : FAMS, famDe = (k) => LF[(k - 1) % LF.length];
-    const gh = () => Math.max(104, 128 - pantalla * 3), vel = () => (O.rapido ? Math.min(176, 108 + pantalla * 9) : Math.min(150, (frases && !ctx ? 84 : 92) + pantalla * 6));
+    // O.ancho: huecos mucho más altos (que decida la ortografía, no la habilidad); con tres huecos se reparte todo el alto.
+    const gh = () => (O.ancho ? Math.max(150, 176 - pantalla * 4) : Math.max(104, 128 - pantalla * 3)), vel = () => (O.rapido ? Math.min(176, 108 + pantalla * 9) : Math.min(150, (frases && !ctx ? 84 : 92) + pantalla * 6));
     // O.cartel: cartel al empezar (el vuelo arranca solo) y cartel «Perdiste» al pasar por una palabra mal escrita; mientras hay cartel, todo está parado.
     let quieto = false;
     const aleta = () => { if (G.acabado || quieto) return; if (!empezado) { empezado = true; if (cab) pregunta(objetivo()); else G.regla(`Pantalla 1, ${famDe(1)[1]}: pasa por la palabra bien escrita`); } vy = -285; sonido(520, 0.04); };
@@ -561,7 +562,7 @@ export function juegos4(K) {
       else if (frases) f = frase2(); else { p = parDe(famDe(nPant)[0]); for (let q = 0; q < 40 && Math.max(p.w.length, p.alt.length) > 9; q++) p = parDe(famDe(nPant)[0]); }
       if (f && f.o.length === 3) {
         // Tres huecos: uno bueno y dos faltas, en orden al azar y con la holgura repartida.
-        const g = Math.min(gh(), 98), hol = Math.max(0, SUE - 16 - 3 * g - 2 * 26), r1 = Math.random(), r2 = Math.random() * (1 - r1), r3 = Math.random() * (1 - r1 - r2), ord = [0, 1, 2].sort(() => Math.random() - 0.5);
+        const g = O.ancho ? Math.floor((SUE - 16 - 52) / 3) - 2 : Math.min(gh(), 98), hol = Math.max(0, SUE - 16 - 3 * g - 2 * 26), r1 = Math.random(), r2 = Math.random() * (1 - r1), r3 = Math.random() * (1 - r1 - r2), ord = [0, 1, 2].sort(() => Math.random() - 0.5);
         const y1 = 10 + r1 * hol, y2 = y1 + g + 26 + r2 * hol, y3 = y2 + g + 26 + r3 * hol;
         cosas.push({ t: "col", x, p, f, g, hs: [y1, y2, y3].map((yy, i) => ({ y: yy, txt: f.o[ord[i]], ok: ord[i] === 0, oi: ord[i] })), color: COLS4[nCols % COLS4.length], nk: nCols, hecha: false });
         return;
@@ -2216,13 +2217,13 @@ export function juegos4(K) {
       run: vueloRun({ ctrl: "aleteo", jugador: "avion", tema: "dia", datos: "contexto", marco: true, tres: true }),
     },
     {
-      id: "vuelo15", nuevo: 4, color: true, f: "2026-12-21c", h: "16:05", vidas: 0, alto: 420, n: "Avión de papel: si te estrellas, vuelves a empezar", mec: "Vuelo entre columnas, por pantallas", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
-      dif: [["vuelo9", "Es la versión publicada en la app con cuatro cambios: arranca sola tras un cartel, no hay vidas (un choque o una palabra mal escrita y vuelves a empezar desde el principio, sin tocar nada), el fallo de palabra se explica en un cartel y vuela más rápido."]],
-      desc: "Es Vuelo 9, la versión publicada en la app, con cuatro cambios. Al empezar, un cartel dice qué hay que hacer; su barra de tiempo se vacía en tres segundos y el avión echa a volar solo. No hay vidas: si te estrellas, el vuelo vuelve a empezar desde la pantalla 1 al instante, sin explicar nada. Si pasas por una palabra mal escrita, sale «Perdiste» con la palabra tachada, la correcta y su frase y, tres segundos después, vuelves a empezar desde el principio. Nunca hay que tocar nada para seguir, y la franja recuerda tu mejor marca. Vuela más rápido desde el principio y acelera un poco en cada pantalla, hasta un tope.",
+      id: "vuelo15", nuevo: 4, color: true, f: "2026-12-21c", h: "16:05", vidas: 0, alto: 500, n: "Avión de papel: huecos amplios y, si te estrellas, vuelves a empezar", mec: "Vuelo entre columnas, por pantallas", tema: "la hache, b y v, las tildes, g y j, ll e y: la palabra dentro de su frase",
+      dif: [["vuelo10", "Aquí los huecos son mucho más altos, el vuelo arranca solo tras un cartel, no hay vidas (un choque o una palabra mal escrita y vuelves a empezar desde el principio, sin tocar nada) y vuela más rápido."]],
+      desc: "Sale de Vuelo 10: columnas de dos o tres huecos, cada uno con una forma de la palabra que falta en la frase. Los huecos son mucho más altos, sobre todo en las columnas de tres, para que decida la ortografía y no la habilidad. Al empezar, un cartel dice qué hay que hacer; su barra de tiempo se vacía en tres segundos y el avión echa a volar solo. No hay vidas: si te estrellas, el vuelo vuelve a empezar desde la pantalla 1 al instante, sin explicar nada. Si pasas por una palabra mal escrita, sale «Perdiste» con la palabra tachada, la correcta y su frase y, tres segundos después, vuelves a empezar desde el principio. Nunca hay que tocar nada para seguir, y la franja recuerda tu mejor marca. Vuela más rápido desde el principio y acelera un poco en cada pantalla, hasta un tope.",
       partes: [["El cartel", "Sale al empezar y cuando pasas por una palabra mal escrita. Mientras está, el juego espera. Su barra de tiempo se vacía y el juego sigue solo, sin tocar nada."], ["Volver a empezar", "No hay vidas. Un choque o una palabra mal escrita y el vuelo empieza otra vez desde la pantalla 1, solo. Los puntos vuelven a cero y se guarda tu mejor marca."]],
       ej: "Franja: «Sale ___ de la chimenea.». En la columna, «humo» y «umo»: pasas por «humo».",
-      novedad: "Sale de Vuelo 9, la publicada en la app: cartel al empezar, sin vidas (al estrellarte vuelves a empezar solo desde el principio), cartel «Perdiste» con la palabra correcta y vuelo más rápido.",
-      run: vueloRun({ ctrl: "aleteo", jugador: "avion", tema: "dia", datos: "contexto", marco: true, cartel: true, rapido: true, muerte: true }),
+      novedad: "Sale de Vuelo 10: huecos mucho más altos, cartel al empezar, sin vidas (al estrellarte vuelves a empezar solo desde el principio), cartel «Perdiste» con la palabra correcta y vuelo más rápido.",
+      run: vueloRun({ ctrl: "aleteo", jugador: "avion", tema: "dia", datos: "contexto", marco: true, tres: true, cartel: true, rapido: true, muerte: true, ancho: true }),
     },
     {
       id: "vuelo9", nuevo: 4, color: true, f: "2026-12-12f", h: "10:40", vidas: 3, alto: 420, n: "Avión de papel, con frase de contexto", mec: "Vuelo entre columnas, por pantallas", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
