@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 107, f: "2026-12-21", h: "15:15", ap: "App", est: "revisa",
+    t: "Todas las preguntas del reto del día y de Entrenar llevan su pregunta escrita",
+    d: "Había 141 preguntas que salían solo con las opciones (por ejemplo, «conducí» y «conduje»), sin decir qué había que hacer. Ahora dicen «¿Cuál está bien escrita?» o, si son expresiones de varias palabras («a menudo»), «¿Cuál es la forma correcta?». Las que solo traían una pista («Plural de “lápiz”», «Nombre propio») llevan la pregunta arriba y la pista debajo. Lo mismo en la App 2.",
+    url: "app/",
+  },
+  {
     n: 106, f: "2026-12-21", h: "15:14", ap: "App", est: "revisa",
     t: "«Volver a jugar el reto del día» en el menú cuando ya lo has hecho",
     d: "Con el reto de hoy hecho, el primer botón del menú ya no es «Compartir el reto del día»: dice «Volver a jugar el reto del día», con tus aciertos y el mismo texto de siempre. Lleva a la pantalla del reto, donde puedes volver a jugar (no cuenta para la clasificación) o ver tu resultado y compartirlo. «Compartir» sigue también en el marcador.",

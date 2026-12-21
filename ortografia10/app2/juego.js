@@ -222,7 +222,10 @@ const GEN = {
   },
   eligeM(f) {
     const m = pick(f.man.eligeM);
-    return { k: "op", enun: m.q, ops: m.o, ok: m.a, lay: m.o.length === 2 ? "dos" : "", bien: m.o[m.a], explic: m.x || "" };
+    // Siempre hay pregunta: si el dato no trae enunciado, se pregunta cuál está bien.
+    const q = (m.q || "").trim();
+    const enun = q || (m.o.some((o) => o.includes(" ")) ? "¿Cuál es la forma correcta?" : "¿Cuál está bien escrita?");
+    return { k: "op", enun, ops: m.o, ok: m.a, lay: m.o.length === 2 ? "dos" : "", bien: m.o[m.a], explic: m.x || "" };
   },
   frase(f) {
     const m = pick(f.man.frase);
