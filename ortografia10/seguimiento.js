@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 122, f: "2026-12-21", h: "16:25", ap: "App", est: "revisa",
+    t: "Al tocar la falta, la palabra queda tachada y aparece al lado la forma correcta",
+    d: "En las preguntas de tocar la falta (cartel o frase), al responder se tacha la palabra mal escrita y se muestra la correcta («tambien», tachada, y «también»). Vale para el reto del día, Entrenar y la App 2. El signo de puntuación ya no salta solo a otra línea.",
+    url: "app/",
+  },
+  {
     n: 121, f: "2026-12-21", h: "16:18", ap: "Juegos", est: "revisa",
     t: "La pluma que avanza 10: la franja de la frase es más baja y la pluma dispara más despacio",
     d: "La franja era alta porque reservaba sitio para tres frases. Ahora enseña una sola, la de la pareja que va más baja, y ocupa menos de la mitad: ya no queda espacio vacío encima y debajo de la frase. Además, la pluma dispara algo más despacio: unos cuatro trazos por segundo en vez de seis.",
@@ -48,7 +54,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=x",
   },
   {
-    n: 119, f: "2026-12-21", h: "16:00", ap: "App", est: "revisa",
+    n: 119, f: "2026-12-21", h: "16:00", ap: "App", est: "revisado",
     t: "El cartel del reto de hoy ya tiene una falta de tilde que hay que tocar",
     d: "La pregunta 6 del reto del 21 de diciembre muestra «El Ebro tambien pasa por Zaragoza y Logroño.» y hay que tocar «tambien». Las otras nueve preguntas no cambian y los resultados ya guardados se conservan.",
     url: "app/",

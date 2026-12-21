@@ -110,6 +110,12 @@
     .cartel { background: #111; color: #fff; border: 6px solid #fff; outline: 2px solid #111; border-radius: 6px; padding: 20px 14px; text-align: center;
       font-family: "Arial Black", var(--disp); font-weight: 800; font-size: 22px; line-height: 1.5; margin: 6px 4px 18px; }
     .cartel .tok.ok { background: #fff; color: #000; }
+    /* Al responder: la palabra con la falta, tachada, y al lado la forma correcta. */
+    .nb { white-space: nowrap; }
+    .tok.tach { text-decoration: line-through; text-decoration-thickness: 3px; opacity: .6; }
+    .corr { padding: 2px 6px; border-radius: 6px; font-weight: inherit; outline: 2px solid currentColor; outline-offset: -2px; }
+    .corr.ok { background: var(--ink); color: var(--bg); outline: 0; }
+    .cartel .corr.ok { background: #fff; color: #000; }
     .nohay { margin-top: 4px; width: 100%; }
     .sils { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 16px 0 20px; }
     .sils button { border: 2px solid var(--ink); background: var(--bg); border-radius: 12px; padding: 10px 14px; font-family: var(--disp); font-weight: 800; font-size: 28px; }
@@ -428,6 +434,8 @@
     .q-reto .op.ok, .q-reto .sils button.ok, .q-reto .tok.ok, .q-reto .cartel .tok.ok { background: var(--verde) !important; border-color: var(--verde) !important; color: var(--sobre) !important; }
     .q-reto .op.mal, .q-reto .sils button.mal, .q-reto .tok.mal { background: var(--rojo) !important; border-color: var(--rojo) !important; color: var(--sobre) !important; text-decoration: none; }
     .q-reto .tok.era { outline: 3px solid var(--verde); }
+    .q-reto .corr, .q-reto .cartel .corr { background: var(--verde) !important; color: var(--sobre) !important; outline: 0; }
+    .q-reto .tok.tach { text-decoration: line-through !important; }
     .flash.v { color: var(--verde) !important; } .flash.r { color: var(--rojo) !important; }
     .cuadros .v { color: var(--verde); } .cuadros .r { color: var(--rojo); }
     /* Vídeos pasivos y modo oscuro (2026-12-08) */

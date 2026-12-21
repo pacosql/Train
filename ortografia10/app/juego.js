@@ -759,7 +759,11 @@ function pintarPregunta(q, cont) {
     } else {
       const toks = tokens(q.texto);
       let malIdx = q.mal ? toks.indexOf(q.mal) : -1;
-      cont.innerHTML = `${cab}<p class="enun">${esc(q.enun)}</p><div class="${q.cartel ? "cartel" : "frase"}">${toks.map((t, i) => esPal(t) ? `<button class="tok" data-i="${i}">${esc(t)}</button>` : esc(t)).join("")}</div>
+      cont.innerHTML = `${cab}<p class="enun">${esc(q.enun)}</p><div class="${q.cartel ? "cartel" : "frase"}">${toks.map((t, i) => { // el signo que sigue a una palabra va pegado a ella, para que no salte solo a otra línea
+        if (!esPal(t)) return esc(i ? t.slice(t.search(/\s|$/)) : t);
+        const pega = i + 1 < toks.length ? toks[i + 1].slice(0, toks[i + 1].search(/\s|$/)) : "";
+        return `<span class="nb"><button class="tok" data-i="${i}">${esc(t)}</button>${esc(pega)}</span>`;
+      }).join("")}</div>
         <button class="btn nohay" id="nohay">No hay ninguna falta</button>`;
       const fin = (i) => {
         const ok = i === malIdx;
@@ -767,6 +771,9 @@ function pintarPregunta(q, cont) {
         cont.querySelector("#nohay").disabled = true;
         if (!ok && i >= 0) cont.querySelector(`.tok[data-i="${i}"]`).classList.add("mal");
         if (malIdx < 0 && ok) cont.querySelector("#nohay").classList.add("neg");
+        // La palabra con la falta queda tachada y, a su lado, la forma correcta: así se ve qué fallaba (pedido por Paco el 2026-12-21).
+        const tm = malIdx >= 0 && q.mal && q.bien && q.bien !== q.mal ? cont.querySelector(`.tok[data-i="${malIdx}"]`) : null;
+        if (tm) { tm.classList.remove("ok"); tm.classList.add("tach"); tm.insertAdjacentHTML("afterend", `<span class="corr${ok ? " ok" : ""}">${esc(q.bien)}</span>`); tm.parentNode.before(tm, " "); }
         res({ ok, elegido: i >= 0 ? toks[i] : "no hay falta" });
       };
       cont.querySelectorAll(".tok").forEach((b) => b.onclick = () => fin(+b.dataset.i));
@@ -851,7 +858,7 @@ async function jugarReto(oficial) {
     registrar(q, r.ok, "reto");
     R.hist.push({ q, ok: r.ok, elegido: r.elegido }); R.i++;
     flash(r.ok, true);
-    await espera(r.ok ? 550 : 1300);
+    await espera(r.ok ? (q.k === "toca" && q.mal ? 1200 : 550) : (q.k === "toca" && q.mal ? 1800 : 1300)); // en «toca la falta» se deja ver la corrección
   }
   terminar();
 }
