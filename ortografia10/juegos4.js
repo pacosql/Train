@@ -514,11 +514,13 @@ export function juegos4(K) {
 
   // Vuelo por pantallas (familia de «Vuelo»). Cada pantalla son cuatro columnas de una regla y empieza con un cartel.
   // Cartel sobre un cristal que tapa el juego (Rompemuros 14, Tirachinas 16, Vuelo 15, La pluma que avanza 10): lleva una barra de tiempo que se vacía en `seg` segundos
-  // y entonces se quita solo y llama a `fin`. Nunca hay que tocar nada; mientras está, los toques no llegan al juego.
+  // y entonces se quita solo y llama a `fin`. No hace falta tocar nada; mientras está, los toques no llegan al juego.
   const cartelJuego = (G, html, cls, seg, fin) => {
     const v = document.createElement("div"); v.className = "r14velo"; v.innerHTML = `<div class="r14cartel ${cls}">${html}<div class="r14barra"><i style="animation-duration:${seg}s"></i></div></div>`;
-    for (const t of ["pointerdown", "pointermove", "pointerup"]) v.addEventListener(t, (e) => e.stopPropagation());
-    G.z.appendChild(v); G.tras(seg * 1000, () => { v.remove(); if (fin) fin(); }); return v;
+    // Si se toca el cartel, se cierra en el momento y el juego sigue (pasado un instante, para que no lo cierre un toque que venía del juego).
+    let hecho = false; const t0 = performance.now(), cierra = () => { if (hecho || G.acabado) return; hecho = true; clearTimeout(id); v.remove(); if (fin) fin(); };
+    for (const t of ["pointerdown", "pointermove", "pointerup"]) v.addEventListener(t, (e) => { e.stopPropagation(); if (t === "pointerdown" && performance.now() - t0 > 400) cierra(); });
+    G.z.appendChild(v); const id = G.tras(seg * 1000, cierra); return v;
   };
 
   // modo "avion": un toque, un aleteo. modo "pluma": mantener pulsado para subir y soltar para bajar.

@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 129, f: "2026-12-21", h: "17:18", ap: "Juegos", est: "revisa",
+    t: "Los carteles de los juegos se cierran al tocarlos",
+    d: "En Rompemuros, Tirachinas, Vuelo y La pluma que avanza, si tocas el cartel (el de inicio o el de fallo), se cierra en el momento y el juego sigue. Si no lo tocas, se quita solo cuando se vacía la barra, como antes.",
+    url: "./?juegos=tildesling",
+  },
+  {
     n: 128, f: "2026-12-21", h: "16:41", ap: "Juegos", est: "revisa",
     t: "Los juegos ya no amplían la pantalla al tocar deprisa en el iPhone o la tableta",
     d: "Al dar toques seguidos (por ejemplo, en Vuelo), el navegador lo tomaba por un doble toque y ampliaba la pantalla. Ahora, dentro de cualquier juego, el doble toque y el pellizco no amplían nada. Vale para todos los juegos, aquí y en la app.",
