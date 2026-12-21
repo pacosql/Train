@@ -36,13 +36,19 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 126, f: "2026-12-21", h: "16:33", ap: "App", est: "revisa",
+    t: "La corrección de la falta tocada se queda más tiempo en pantalla",
+    d: "En las preguntas de tocar la falta, la palabra tachada y la forma correcta se ven ahora algo más de dos segundos antes de pasar a la siguiente (antes, poco más de uno).",
+    url: "app/",
+  },
+  {
     n: 125, f: "2026-12-21", h: "16:29", ap: "App", est: "revisa",
     t: "La App se pone al día sola: última versión y reto del día hecho en cualquier dispositivo",
     d: "Al abrir la App, o al volver a ella si se había quedado abierta, comprueba si hay una versión más nueva y la carga sola (solo desde el menú, nunca en mitad de una partida). El reto del día hecho en el móvil consta también en la tableta, con su resultado y su puesto en la clasificación.",
     url: "app/",
   },
   {
-    n: 124, f: "2026-12-21", h: "16:25", ap: "App", est: "revisa",
+    n: 124, f: "2026-12-21", h: "16:25", ap: "App", est: "revisado",
     t: "Al tocar la falta, la palabra queda tachada y aparece al lado la forma correcta",
     d: "En las preguntas de tocar la falta (cartel o frase), al responder se tacha la palabra mal escrita y se muestra la correcta («tambien», tachada, y «también»). Vale para el reto del día, Entrenar y la App 2. El signo de puntuación ya no salta solo a otra línea.",
     url: "app/",

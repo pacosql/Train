@@ -931,7 +931,7 @@ async function jugarReto(oficial) {
     registrar(q, r.ok, "reto");
     R.hist.push({ q, ok: r.ok, elegido: r.elegido }); R.i++;
     flash(r.ok, true);
-    await espera(r.ok ? (q.k === "toca" && q.mal ? 1200 : 550) : (q.k === "toca" && q.mal ? 1800 : 1300)); // en «toca la falta» se deja ver la corrección
+    await espera(r.ok ? (q.k === "toca" && q.mal ? 2200 : 550) : (q.k === "toca" && q.mal ? 2800 : 1300)); // en «toca la falta» se deja ver la corrección
   }
   terminar();
 }
