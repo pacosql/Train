@@ -73,7 +73,9 @@ self.addEventListener("fetch", (event) => {
   // versión vieja de la cabecera con un app.js nuevo. Sin red, la de caché.
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).then(async (r) => { if (r && r.ok) (await caches.open(CACHE_NAME)).put(request, r.clone()); return r; })
+      // «no-cache»: se pregunta siempre al servidor si la página ha cambiado
+      // (GitHub Pages deja guardarla 10 minutos y se abría la versión anterior).
+      fetch(request, { cache: "no-cache" }).catch(() => fetch(request)).then(async (r) => { if (r && r.ok) (await caches.open(CACHE_NAME)).put(request, r.clone()); return r; })
         .catch(async () => (await caches.match(request, { ignoreSearch: true })) || new Response("Sin conexión", { status: 503 }))
     );
     return;

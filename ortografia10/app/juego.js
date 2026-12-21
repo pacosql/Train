@@ -18,8 +18,8 @@
 //   esdrújula, sílaba fuerte, separa en sílabas, diptongo o hiato, comas y
 //   mayúsculas); y salen más cuantas más estrellas tienen.
 const V = new URL(import.meta.url).searchParams.get("v") || "0";
-const S = await import("../silabas.js");
-const { CATS, catDe } = await import("../nota.js?app=" + V);
+const S = await import("../silabas.js?v=" + V);
+const { CATS, catDe } = await import("../nota.js?v=" + V);
 const { abrirReel, videosDe, compartirVideo } = await import("./reels.js?v=" + V);
 
 const CFG = window.ORTOGRAFIA10_CONFIG;
@@ -106,7 +106,7 @@ let POOL_ACE = [];
 const pal = (i) => ({ i, w: D.P[i][0], alts: D.P[i][1] || [], g: D.P[i][2], op: D.P[i][3], c: D.P[i][4], fr: D.P[i][5] });
 
 async function cargarDatos() {
-  D = await (await fetch("../datos.json")).json();
+  D = await (await fetch("../datos.json?v=" + V)).json();
   const porComp = {};
   D.P.forEach((p, i) => { (porComp[p[4]] = porComp[p[4]] || []).push(i); });
   const man = {};
@@ -269,6 +269,39 @@ async function cargarRespuestas() {
   } catch { RESP = local; }
   ls.set("resp." + U.id, RESP.slice(-5000));
 }
+// Retos del día hechos: se guardan en el dispositivo (con el detalle de cada
+// pregunta) y en ortografia10_app_retos. Al entrar se traen los del servidor
+// que falten aquí, para que el reto hecho en el móvil conste también en la
+// tableta. Cuenta el primer intento de cada día, igual que en la clasificación.
+async function cargarRetos() {
+  if (!U) return false;
+  const id = U.id;
+  try {
+    const filas = await leer("app_retos", `usuario=eq.${encodeURIComponent(id)}&select=fecha,puntos,aciertos,total,segundos,created_at&order=created_at.asc&limit=2000`);
+    const t = ls.get("retos." + id, {});
+    let cambio = false;
+    for (const f of filas) {
+      if (t[f.fecha]) continue;
+      t[f.fecha] = { fecha: f.fecha, puntos: f.puntos, aciertos: f.aciertos, total: f.total, segundos: f.segundos, oficial: true, hist: histServidor(f) };
+      cambio = true;
+    }
+    if (cambio) ls.set("retos." + id, t);
+    return cambio;
+  } catch { return false; }
+}
+// Detalle (acierto o fallo de cada pregunta) de un reto de hoy hecho en otro
+// dispositivo, a partir de las respuestas subidas en esos dos minutos. La
+// opción que se marcó no se guarda en el servidor. Si no cuadra, sin detalle.
+function histServidor(f) {
+  try {
+    if (f.fecha !== hoyISO()) return [];
+    const fin = new Date(f.created_at).getTime();
+    const rs = RESP.filter((r) => { if (r.modo !== "reto") return false; const x = new Date(r.created_at).getTime(); return x > fin - (RETO_S + 30) * 1000 && x < fin + 30000; });
+    const qs = preguntasReto(f.fecha);
+    if (qs.length !== f.total || rs.length > qs.length || rs.filter((r) => r.acierto).length !== f.aciertos) return [];
+    return qs.map((q, i) => ({ ok: !!(rs[i] && rs[i].acierto), f: rs[i] ? rs[i].ficha : q.f, area: q.area, bien: rs[i] && rs[i].ficha !== q.f ? "" : q.bien, elegido: null, sinDato: !!rs[i] }));
+  } catch { return []; }
+}
 function registrar(q, ok, modo) {
   const fila = { usuario: U.id, area: q.area, ficha: q.f, formato: q.formato, acierto: ok, modo };
   RESP.push({ ...fila, created_at: new Date().toISOString() });
@@ -373,8 +406,46 @@ async function entrar(u) {
   U = u; ls.set("usuario", u); pintarYo();
   $main.innerHTML = `<p class="sub">Cargando tu nota…</p>`;
   await cargarRespuestas();
+  await cargarRetos();
   menu();
 }
+
+// ------------------------------------------------------------ siempre al día
+// La app suele quedarse abierta días en el móvil o la tableta. Cada vez que
+// vuelve a primer plano se comprueba (sin caché) si hay una versión publicada
+// más nueva y si el reto de hoy ya se hizo en otro dispositivo. La recarga
+// solo se hace desde el menú, nunca en mitad de una partida, y una sola vez
+// por versión (por si la red devolviera todavía la página antigua).
+let versionNueva = null;
+function recargarPorVersion() {
+  try { if (sessionStorage.getItem("o10app.recarga") === versionNueva) return false; sessionStorage.setItem("o10app.recarga", versionNueva); } catch { return false; }
+  location.reload();
+  return true;
+}
+async function comprobarVersion() {
+  if (!/^[0-9a-f]{7}$/.test(V)) return;
+  try {
+    const t = await (await fetch("./index.html?fresco=" + Date.now(), { cache: "no-store" })).text();
+    const m = t.match(/Versión ([0-9a-f]{7})/);
+    if (m && m[1] !== V) { versionNueva = m[1]; if ($main.querySelector(".mnu")) recargarPorVersion(); }
+  } catch {}
+}
+let ultimaPuesta = Date.now();
+async function ponerAlDia() {
+  if (document.visibilityState !== "visible" || Date.now() - ultimaPuesta < 5000) return;
+  ultimaPuesta = Date.now();
+  try { navigator.serviceWorker?.getRegistration().then((r) => r && r.update()).catch(() => {}); } catch {}
+  comprobarVersion();
+  if (!U || !$main.querySelector(".mnu")) return;
+  const dia = $main.dataset.dia;
+  await vaciarCola();
+  const cambio = await cargarRetos();
+  if ((cambio || dia !== hoyISO()) && $main.querySelector(".mnu")) menu();
+}
+document.addEventListener("visibilitychange", ponerAlDia);
+addEventListener("pageshow", (e) => { if (e.persisted) ponerAlDia(); });
+addEventListener("online", ponerAlDia);
+setInterval(ponerAlDia, 10 * 60 * 1000);
 
 // ------------------------------------------------------------ pantalla: menú
 function retoHecho(fecha = hoyISO()) { return (ls.get("retos." + U.id, {}))[fecha] || null; }
@@ -611,8 +682,10 @@ function scorecard(enlace = true, actual = false) {
     ${enlace ? enlacesMarcador() : ""}`;
 }
 function menu() {
+  if (versionNueva && recargarPorVersion()) return;
   pararReloj(); scrollTo(0, 0);
   const r = retoHecho(), [fr, autor, obra] = fraseDelDia();
+  $main.dataset.dia = hoyISO();
   const item = (ir, t, d, cls = "") => `<button class="mi ${cls}" data-ir="${ir}"><b>${t}</b><small>${d}</small></button>`;
   $main.innerHTML = `
     ${scorecard()}
@@ -866,7 +939,7 @@ const cuadros = (hist) => hist.map((h) => (h.ok ? "■" : "□")).join("");
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 async function resultadoReto(res, recien = false) {
   pararReloj(); scrollTo(0, 0);
-  const txt = `Reto del día de Ortografía10.com, ${res.fecha.slice(8, 10)}/${res.fecha.slice(5, 7)}\n${res.puntos} puntos: ${res.aciertos}/${res.total} en ${mmss(res.segundos)}\n${cuadros(res.hist)}\n¿Me superas? ${location.origin}${location.pathname}`;
+  const txt = `Reto del día de Ortografía10.com, ${res.fecha.slice(8, 10)}/${res.fecha.slice(5, 7)}\n${res.puntos} puntos: ${res.aciertos}/${res.total} en ${mmss(res.segundos)}${res.hist.length ? "\n" + cuadros(res.hist) : ""}\n¿Me superas? ${location.origin}${location.pathname}`;
   $main.innerHTML = `<button class="volver" id="vol">Volver</button>
     <p class="puntos">${res.puntos}</p><p class="sub" style="text-align:center;margin:0">puntos${res.oficial ? "" : " (repetición: no cuenta)"}</p>
     <div class="cuadros">${res.hist.map((h) => `<span class="${h.ok ? "v" : "r"}">■</span>`).join("")}</div>
@@ -876,7 +949,7 @@ async function resultadoReto(res, recien = false) {
     <img class="preview" id="prev" alt="Imagen del resultado para compartir">
     <p class="sub" style="text-align:center">Si tu móvil no deja compartir directo, guarda la imagen (o mantén pulsada) y súbela a tu historia, o haz captura de esta pantalla.</p>
     <div id="rk"></div>
-    ${res.hist.some((h) => !h.ok) ? `<h3>Repasa tus fallos</h3>${res.hist.filter((h) => !h.ok).map((h) => `<div class="repaso"><span><b>${esc(h.bien)}</b><br><small>${esc(FICHAS[h.f]?.titulo || "")}${h.elegido ? `. Pusiste «${esc(h.elegido)}».` : ". Sin tiempo."}</small></span><button class="mini" data-reel="${esc(h.f)}">Vídeo</button></div>`).join("")}` : ""}
+    ${res.hist.some((h) => !h.ok) ? `<h3>Repasa tus fallos</h3>${res.hist.filter((h) => !h.ok).map((h) => `<div class="repaso"><span>${h.bien ? `<b>${esc(h.bien)}</b><br>` : ""}<small>${esc(FICHAS[h.f]?.titulo || "")}${h.elegido ? `. Pusiste «${esc(h.elegido)}».` : h.sinDato ? "." : ". Sin tiempo."}</small></span><button class="mini" data-reel="${esc(h.f)}">Vídeo</button></div>`).join("")}` : ""}
     <button class="btn big" id="prac" style="margin-top:12px">Entrenar</button>`;
   $main.querySelector("#vol").onclick = menu;
   $main.querySelector("#prac").onclick = () => practicar();
@@ -1200,7 +1273,7 @@ try {
   const q = new URLSearchParams(location.search);
   // Enlace ?reiniciar=<id de usuario>: borra de este dispositivo el reto de hoy de ese usuario (la fila de Supabase se borra aparte).
   if (U && q.get("reiniciar") === U.id) { const t = ls.get("retos." + U.id, {}); delete t[hoyISO()]; ls.set("retos." + U.id, t); history.replaceState(null, "", location.pathname + "?ir=reto"); q.delete("reiniciar"); q.set("ir", "reto"); }
-  if (U) { await cargarRespuestas(); menu(); if (q.get("ir") === "reto") retoIntro(); if (q.get("ir") === "marcador") versionesMarcador(); if (q.get("ir") === "jugar") juegosApp(); } else usuarios();
+  if (U) { await cargarRespuestas(); await cargarRetos(); menu(); if (q.get("ir") === "reto") retoIntro(); if (q.get("ir") === "marcador") versionesMarcador(); if (q.get("ir") === "jugar") juegosApp(); } else usuarios();
   cargarUsuarios();
 } catch (e) {
   console.error(e);
