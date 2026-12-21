@@ -36,10 +36,22 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 111, f: "2026-12-21", h: "15:22", ap: "App", est: "revisa",
+    n: 113, f: "2026-12-21", h: "15:22", ap: "App", est: "revisa",
     t: "La App ya no muestra el cuadrado de las notas de voz",
     d: "El cuadrado de arriba, entre el logo y tu nombre, desaparece de la App y de la App 2. Para comentar con una nota de voz sigue estando en las pantallas de desarrollo.",
     url: "app/",
+  },
+  {
+    n: 112, f: "2026-12-21", h: "15:22", ap: "Juegos", est: "revisa",
+    t: "Rompemuros 14: cartel al empezar, pausa con la palabra correcta al fallar y bola que acelera",
+    d: "Al empezar sale un cartel («Coge con la barra las palabras bien escritas. Deja pasar las mal escritas.») con una barra de tiempo de tres segundos; al vaciarse, el juego arranca solo. Si coges una mal escrita, el juego se para, el cartel enseña la palabra tachada, la correcta y su frase, y tres segundos después sigue solo. La bola va más rápida a partir de cuatro aciertos y acelera poco a poco hasta un tope.",
+    url: "./?juegos=rompemuros",
+  },
+  {
+    n: 111, f: "2026-12-21", h: "15:22", ap: "Juegos", est: "revisa",
+    t: "Tirachinas 21: cartel al empezar y cartel con la solución al gastar las tres tildes",
+    d: "Al empezar sale el cartel «Lanza la tilde a la sílaba que la lleva. Si la palabra no lleva tilde, encéstala en la papelera.» y se quita solo a los tres segundos. Si gastas las tres tildes, otro cartel enseña la palabra en sílabas con la sílaba de la tilde marcada (o dice que no lleva tilde) y la regla; cuatro segundos después llega sola la palabra siguiente.",
+    url: "./?juegos=tildesling",
   },
   {
     n: 110, f: "2026-12-21", h: "15:20", ap: "App", est: "revisa",
@@ -102,7 +114,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=diana",
   },
   {
-    n: 100, f: "2026-12-12", h: "18:56", ap: "Juegos", est: "revisa",
+    n: 100, f: "2026-12-12", h: "18:56", ap: "Juegos", est: "revisado",
     t: "Competición o Entrenamiento se elige al pulsar «Jugar», y la lista de fallos sale siempre",
     d: "Los dos carteles ya no están arriba del panel: salen debajo del botón «Jugar» de la versión que pulses, y al elegir uno empieza la partida (de momento los dos hacen lo mismo). Al acabar, «Tus fallos» sale siempre; si no fallaste ninguna palabra, lo dice.",
     url: "./?juegos=rompemuros",
