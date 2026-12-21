@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 121, f: "2026-12-21", h: "16:18", ap: "Juegos", est: "revisa",
+    t: "La pluma que avanza 10: la franja de la frase es más baja",
+    d: "La franja era alta porque reservaba sitio para tres frases. Ahora enseña una sola, la de la pareja que va más baja, y ocupa menos de la mitad: ya no queda espacio vacío encima y debajo de la frase.",
+    url: "./?juegos=avanza1",
+  },
+  {
     n: 120, f: "2026-12-21", h: "16:14", ap: "Juegos", est: "revisa",
     t: "La lista de Juegos se ordena por el último cambio",
     d: "Arriba sale el juego cuya versión más reciente es la última que se ha propuesto, y así hacia abajo. Ya no suben primero los que tienes sin ver; la etiqueta «sin ver» sigue saliendo. Cada juego dice «Último cambio» con su día y hora.",
