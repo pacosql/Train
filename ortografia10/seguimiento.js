@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 106, f: "2026-12-21", h: "15:14", ap: "App", est: "revisa",
+    t: "«Volver a jugar el reto del día» en el menú cuando ya lo has hecho",
+    d: "Con el reto de hoy hecho, el primer botón del menú ya no es «Compartir el reto del día»: dice «Volver a jugar el reto del día», con tus aciertos y el mismo texto de siempre. Lleva a la pantalla del reto, donde puedes volver a jugar (no cuenta para la clasificación) o ver tu resultado y compartirlo. «Compartir» sigue también en el marcador.",
+    url: "app/",
+  },
+  {
     n: 105, f: "2026-12-17", h: "20:45", ap: "App", est: "revisa",
     t: "Vídeos cortos y lecciones rehechos desde cero para verse sin sonido, en claro y en oscuro",
     d: "Cada regla tiene «La lección», «Vídeo corto» y, si hay material, «Más ejemplos». Una idea por pantalla, con letra grande: la regla va por partes, la opción mala se tacha, la buena se recuadra y debajo sale el porqué. El fondo ya no cambia a mitad de vídeo: blanco en modo claro y negro en modo oscuro. Arriba solo queda la barra de progreso; «Volver», «Compartir», «Practicar» y «Siguiente» van en una línea abajo.",

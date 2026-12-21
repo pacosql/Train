@@ -610,7 +610,7 @@ function menu() {
   $main.innerHTML = `
     ${scorecard()}
     <nav class="mnu">
-      ${r ? item("compartir", "Compartir el reto del día", `Has sacado ${r.aciertos} de ${r.total}. Rétalos a superarlo.`) : item("reto", "Reto del día", "Diez preguntas cronometradas. El mismo para todos.")}
+      ${r ? item("reto", "Volver a jugar el reto del día", `Has sacado ${r.aciertos} de ${r.total}. Diez preguntas cronometradas. El mismo para todos.`) : item("reto", "Reto del día", "Diez preguntas cronometradas. El mismo para todos.")}
       ${item("practicar", "Entrenar", "Método adaptativo. Preguntas y explicaciones.")}
       ${item("juegos", "Jugar", "Juegos de habilidad para practicar la ortografía.")}
       ${item("reels", "Vídeos cortos", "Para aprender sin esfuerzo, en un rato de descanso.")}
@@ -794,7 +794,7 @@ function retoIntro() {
     <h2>Reto del día</h2><p class="sub">${esc(mayus(fechaBonita(fecha)))}. ${RETO_N} preguntas, una de cada área, cronometradas. Es el mismo reto para todos los usuarios hoy: compara con Juan, Paco… y compártelo.</p>
     <p>Puntos: <b>100 por acierto</b> + <b>3 por cada segundo que sobre</b>. Solo cuenta el primer intento del día.</p>
     ${r ? `<div class="sube"><span>Ya lo has hecho hoy</span><b>${r.puntos} puntos (${r.aciertos}/${r.total})</b></div>` : ""}
-    <button class="btn neg big" id="go">${r ? "Repetir (no cuenta)" : "¡Empezar!"}</button>
+    <button class="btn neg big" id="go">${r ? "Volver a jugar (no cuenta)" : "¡Empezar!"}</button>
     ${r ? `<button class="btn big" id="ver" style="margin-top:10px">Ver mi resultado y compartir</button>` : ""}
     <div id="rk"></div>`;
   $main.querySelector("#vol").onclick = menu;
