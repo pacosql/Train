@@ -37,8 +37,8 @@
 export const SEGUIMIENTO = [
   {
     n: 121, f: "2026-12-21", h: "16:18", ap: "Juegos", est: "revisa",
-    t: "La pluma que avanza 10: la franja de la frase es más baja",
-    d: "La franja era alta porque reservaba sitio para tres frases. Ahora enseña una sola, la de la pareja que va más baja, y ocupa menos de la mitad: ya no queda espacio vacío encima y debajo de la frase.",
+    t: "La pluma que avanza 10: la franja de la frase es más baja y la pluma dispara más despacio",
+    d: "La franja era alta porque reservaba sitio para tres frases. Ahora enseña una sola, la de la pareja que va más baja, y ocupa menos de la mitad: ya no queda espacio vacío encima y debajo de la frase. Además, la pluma dispara algo más despacio: unos cuatro trazos por segundo en vez de seis.",
     url: "./?juegos=avanza1",
   },
   {
