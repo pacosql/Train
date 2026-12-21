@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 110, f: "2026-12-21", h: "15:20", ap: "App", est: "revisa",
+    t: "Ajustes: el cambio de usuario queda arriba del todo",
+    d: "Al tocar tu nombre, lo primero que sale es «Usuario», con el botón «Cambiar de usuario». Debajo siguen el modo claro u oscuro y el tamaño de letra.",
+    url: "app/",
+  },
+  {
     n: 109, f: "2026-12-21", h: "15:15", ap: "App", est: "revisa",
     t: "Todas las preguntas del reto del día y de Entrenar llevan su pregunta escrita",
     d: "Había 141 preguntas que salían solo con las opciones (por ejemplo, «conducí» y «conduje»), sin decir qué había que hacer. Ahora dicen «¿Cuál está bien escrita?» o, si son expresiones de varias palabras («a menudo»), «¿Cuál es la forma correcta?». Las que solo traían una pista («Plural de “lápiz”», «Nombre propio») llevan la pregunta arriba y la pista debajo. Lo mismo en la App 2.",

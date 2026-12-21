@@ -311,6 +311,9 @@ function ajustes() {
   const m = ls.get("modo", "claro");
   const g = ls.get("letra", "normal") === "grande";
   $main.innerHTML = `<button class="volver" id="vol">Volver</button><h2>Ajustes</h2>
+    <h3>Usuario</h3>
+    <p>Has entrado como <b>${esc(U.nombre)}</b>.</p>
+    <button class="btn big" id="cambiar-u">Cambiar de usuario</button>
     <h3>Modo</h3>
     <div class="modos">
       <button class="modo ${m === "claro" ? "on" : ""}" data-m="claro"><b>Claro</b>Negro sobre blanco</button>
@@ -322,10 +325,7 @@ function ajustes() {
       <button class="modo ${g ? "" : "on"}" data-l="normal"><b>Normal</b>Como hasta ahora</button>
       <button class="modo ${g ? "on" : ""}" data-l="grande"><b>Grande</b>Textos y botones mayores</button>
     </div>
-    <p class="sub">Se aplica a la portada, el reto, Entrenar, las reglas y el progreso. Los juegos y los vídeos cortos no cambian.</p>
-    <h3>Usuario</h3>
-    <p>Has entrado como <b>${esc(U.nombre)}</b>.</p>
-    <button class="btn big" id="cambiar-u">Cambiar de usuario</button>`;
+    <p class="sub">Se aplica a la portada, el reto, Entrenar, las reglas y el progreso. Los juegos y los vídeos cortos no cambian.</p>`;
   $main.querySelector("#vol").onclick = menu;
   $main.querySelector("#cambiar-u").onclick = () => usuarios();
   $main.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { ponModo(b.dataset.m); ajustes(); });
