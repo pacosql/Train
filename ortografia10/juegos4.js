@@ -50,7 +50,7 @@ const CSS = `
 .r6pala.r6mal { background: #ff5a5f; } .r6pala.r6bien { background: #b6ff3d; }
 .r6cap { position: absolute; padding: 4px 9px; border: 2px solid #111; background: #fff; font-weight: 800; font-size: 15px; z-index: 3; border-radius: 12px !important; white-space: nowrap; box-shadow: 1px 2px 0 rgba(0,0,0,.3); }
 .r6cap.r6pot { background: #111; color: #fff; font-size: 12px; }
-.r14velo { position: absolute; inset: 0; z-index: 9; background: rgba(255,255,255,.72); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 18px; }
+.r14velo { position: absolute; inset: 0; z-index: 9; background: rgba(255,255,255,.72); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); display: flex; align-items: flex-start; justify-content: center; padding: 9% 18px 18px; }
 .r14cartel { width: 100%; max-width: 320px; background: #fff; border: 3px solid #111; border-radius: 14px !important; box-shadow: 5px 5px 0 #111; padding: 18px 18px 16px; text-align: center; font-size: 19px; line-height: 1.3; font-weight: 700; }
 .r14cartel p { margin: 0 0 10px; } .r14cartel small { display: block; font-size: 14px; font-weight: 800; margin-bottom: 10px; }
 .r14cartel .r14ok { background: #b6ff3d; padding: 0 1px; } .r14cartel .r14no { background: #ffb3b5; padding: 0 1px; }
