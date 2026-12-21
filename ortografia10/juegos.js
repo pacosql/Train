@@ -97,6 +97,9 @@ function motor(el, j) {
     el.addEventListener("touchend", (e) => { const ahora = Date.now(), seguido = ahora - ultimo < 450; ultimo = ahora; if (!seguido || !e.cancelable || e.target.closest("a, input, textarea, select")) return; e.preventDefault(); const b = e.target.closest("button"); if (b && !b.disabled) b.click(); }, { passive: false });
     for (const t of ["gesturestart", "gesturechange", "dblclick"]) el.addEventListener(t, (e) => e.preventDefault(), { passive: false });
   }
+  // En el campo de juego se anula además el toque desde su inicio: Safari de iOS no amplía nunca si el toque empieza anulado.
+  // Los juegos usan eventos de puntero, que siguen llegando; los botones de dentro del campo se dejan como están.
+  z.addEventListener("touchstart", (e) => { if (e.cancelable && !e.target.closest("button, a, input, textarea, select")) e.preventDefault(); }, { passive: false });
   const G = {
     el, z, ctl: el.querySelector(".jctl"), W: z.clientWidth, H: z.clientHeight,
     vidas: conVidas ? j.vidas || 3 : 0, conVidas, puntos: 0, aciertos: 0, combo: 0, nivel: 0, t: 0, acabado: false, fallos: [], limite: null,
