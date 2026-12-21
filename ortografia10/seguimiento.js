@@ -36,16 +36,22 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 111, f: "2026-12-21", h: "15:22", ap: "Juegos", est: "revisa",
+    n: 112, f: "2026-12-21", h: "15:22", ap: "Juegos", est: "revisa",
     t: "Rompemuros 14: cartel al empezar, pausa con la palabra correcta al fallar y bola que acelera",
     d: "Al empezar sale un cartel («Coge con la barra las palabras bien escritas. Deja pasar las mal escritas.») con una barra de tiempo de tres segundos; al vaciarse, el juego arranca solo. Si coges una mal escrita, el juego se para, el cartel enseña la palabra tachada, la correcta y su frase, y tres segundos después sigue solo. La bola va más rápida a partir de cuatro aciertos y acelera poco a poco hasta un tope.",
     url: "./?juegos=rompemuros",
   },
   {
-    n: 110, f: "2026-12-21", h: "15:22", ap: "Juegos", est: "revisa",
+    n: 111, f: "2026-12-21", h: "15:22", ap: "Juegos", est: "revisa",
     t: "Tirachinas 21: cartel al empezar y cartel con la solución al gastar las tres tildes",
     d: "Al empezar sale el cartel «Lanza la tilde a la sílaba que la lleva. Si la palabra no lleva tilde, encéstala en la papelera.» y se quita solo a los tres segundos. Si gastas las tres tildes, otro cartel enseña la palabra en sílabas con la sílaba de la tilde marcada (o dice que no lleva tilde) y la regla; cuatro segundos después llega sola la palabra siguiente.",
     url: "./?juegos=tildesling",
+  },
+  {
+    n: 110, f: "2026-12-21", h: "15:20", ap: "App", est: "revisa",
+    t: "Ajustes: el cambio de usuario queda arriba del todo",
+    d: "Al tocar tu nombre, lo primero que sale es «Usuario», con el botón «Cambiar de usuario». Debajo siguen el modo claro u oscuro y el tamaño de letra.",
+    url: "app/",
   },
   {
     n: 109, f: "2026-12-21", h: "15:15", ap: "App", est: "revisa",
