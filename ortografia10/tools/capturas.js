@@ -22,7 +22,7 @@ const DIR = path.join(__dirname, "..", "capturas"), URL0 = process.env.O10_URL |
   for (const [fam, id] of lista) {
     try {
       await p.goto(URL0 + "?juegos=" + fam); await p.waitForTimeout(700);
-      await p.click(`[data-jj="${id}"]`); await p.waitForSelector(".jz", { timeout: 5000 }); await p.waitForTimeout(2200);
+      await p.click(`[data-jj="${id}"]`); await p.waitForTimeout(300); if (await p.$(`[data-modo="competicion"]`)) await p.click(`[data-modo="competicion"]`); await p.waitForSelector(".jz", { timeout: 5000 }); await p.waitForTimeout(2200);
       const z = await p.$(".jz"), r = await z.boundingBox();
       await p.mouse.click(r.x + r.width / 2, r.y + r.height * 0.45); await p.waitForTimeout(1500);
       const caja = (await p.$(".jz")) ? await p.evaluateHandle(() => document.querySelector(".jz").parentElement) : null;
