@@ -436,7 +436,7 @@ function sparkline(vals) {
 // Paco quiere comparar varias maquetaciones del cuadro de la portada. Cada versión pinta los
 // mismos cuatro datos: nota, racha, faltas en dos folios y faltas en diez mensajes de texto.
 const MARCADORES = [
-  ["a", 1, "Actual", "La que hay ahora en la portada."],
+  ["a", 1, "Con racha", "La primera que hubo en la portada, con la racha de días seguidos."],
   ["b", 2, "Cifras grandes", "Solo dos tamaños: la cifra grande y una línea debajo."],
   ["e", 5, "Nota protagonista", "La nota en grande y los otros tres datos al lado."],
   ["f", 6, "Cuatro cifras", "Rótulo arriba y cifra muy grande, sin texto debajo."],
@@ -545,7 +545,11 @@ function marcadorHTML(v, d) {
       <div><span>En diez mensajes de texto cometerías</span><b>${faltas(d.fm)}</b></div>
     </section>`;
 }
-const marcadorElegido = () => { const v = ls.get("marcador", "a"); return MARCADORES.some((m) => m[0] === v) ? v : "a"; };
+// Por defecto, la versión 13 («gazapos»): es la que Paco quiere ver en todos sus dispositivos (2026-12-21).
+// Quien tenía guardada la anterior con racha pasa una sola vez a la 13; después puede volver a elegir la que quiera.
+const MARCADOR_DEF = "m";
+if (!ls.get("marcador.def13", false)) { if (ls.get("marcador", "a") === "a") ls.set("marcador", MARCADOR_DEF); ls.set("marcador.def13", true); }
+const marcadorElegido = () => { const v = ls.get("marcador", MARCADOR_DEF); return MARCADORES.some((m) => m[0] === v) ? v : MARCADOR_DEF; };
 const marcadorPinta = (v, d, ej) => (REJILLA.includes(v) ? marcadorRejilla(v, ej) : marcadorHTML(v, d));
 const enlacesMarcador = () => `<p class="ver-prog"><a href="#" class="sc-a sc-mini" data-sc="versiones">Ver versiones de este cuadro</a><a href="#" class="sc-a" data-sc="progreso">Ver tu progreso</a></p>`;
 // Si una cifra con su palabra no cabe en la casilla (palabras largas, móviles estrechos), se encoge hasta caber.

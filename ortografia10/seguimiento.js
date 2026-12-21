@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 106, f: "2026-12-21", h: "15:13", ap: "App", est: "revisa",
+    t: "El marcador con «gazapos» sale ya en todos los dispositivos, también en el móvil y la tableta",
+    d: "La versión del marcador se guardaba en cada dispositivo: en el ordenador habías elegido la 13 («Si escribieras diez mensajes de texto, hoy cometerías 4 gazapos») y el móvil seguía con la primera, la de la racha de días seguidos. Ahora la 13 es la de partida en todas partes. Abre la App en el móvil y mira la cuarta casilla.",
+    url: "app/",
+  },
+  {
     n: 105, f: "2026-12-17", h: "20:45", ap: "App", est: "revisa",
     t: "Vídeos cortos y lecciones rehechos desde cero para verse sin sonido, en claro y en oscuro",
     d: "Cada regla tiene «La lección», «Vídeo corto» y, si hay material, «Más ejemplos». Una idea por pantalla, con letra grande: la regla va por partes, la opción mala se tacha, la buena se recuadra y debajo sale el porqué. El fondo ya no cambia a mitad de vídeo: blanco en modo claro y negro en modo oscuro. Arriba solo queda la barra de progreso; «Volver», «Compartir», «Practicar» y «Siguiente» van en una línea abajo.",
