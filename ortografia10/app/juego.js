@@ -439,7 +439,7 @@ function sparkline(vals) {
 // Paco quiere comparar varias maquetaciones del cuadro de la portada. Cada versión pinta los
 // mismos cuatro datos: nota, racha, faltas en dos folios y faltas en diez mensajes de texto.
 const MARCADORES = [
-  ["a", 1, "Actual", "La que hay ahora en la portada."],
+  ["a", 1, "Con racha", "La primera que hubo en la portada, con la racha de días seguidos."],
   ["b", 2, "Cifras grandes", "Solo dos tamaños: la cifra grande y una línea debajo."],
   ["e", 5, "Nota protagonista", "La nota en grande y los otros tres datos al lado."],
   ["f", 6, "Cuatro cifras", "Rótulo arriba y cifra muy grande, sin texto debajo."],
@@ -548,7 +548,11 @@ function marcadorHTML(v, d) {
       <div><span>En diez mensajes de texto cometerías</span><b>${faltas(d.fm)}</b></div>
     </section>`;
 }
-const marcadorElegido = () => { const v = ls.get("marcador", "a"); return MARCADORES.some((m) => m[0] === v) ? v : "a"; };
+// Por defecto, la versión 13 («gazapos»): es la que Paco quiere ver en todos sus dispositivos (2026-12-21).
+// Quien tenía guardada la anterior con racha pasa una sola vez a la 13; después puede volver a elegir la que quiera.
+const MARCADOR_DEF = "m";
+if (!ls.get("marcador.def13", false)) { if (ls.get("marcador", "a") === "a") ls.set("marcador", MARCADOR_DEF); ls.set("marcador.def13", true); }
+const marcadorElegido = () => { const v = ls.get("marcador", MARCADOR_DEF); return MARCADORES.some((m) => m[0] === v) ? v : MARCADOR_DEF; };
 const marcadorPinta = (v, d, ej) => (REJILLA.includes(v) ? marcadorRejilla(v, ej) : marcadorHTML(v, d));
 const enlacesMarcador = () => `<p class="ver-prog"><a href="#" class="sc-a sc-mini" data-sc="versiones">Ver versiones de este cuadro</a><a href="#" class="sc-a" data-sc="progreso">Ver tu progreso</a></p>`;
 // Si una cifra con su palabra no cabe en la casilla (palabras largas, móviles estrechos), se encoge hasta caber.
@@ -770,7 +774,7 @@ function pintarPregunta(q, cont) {
     }
   });
 }
-function flash(ok) { const d = document.createElement("div"); d.className = "flash"; d.textContent = ok ? "Bien" : "Mal"; d.style.color = "#000"; document.body.appendChild(d); setTimeout(() => d.remove(), 600); }
+function flash(ok, color = false) { const d = document.createElement("div"); d.className = "flash" + (color ? (ok ? " v" : " r") : ""); d.textContent = ok ? "Bien" : "Mal"; d.style.color = "#000"; document.body.appendChild(d); setTimeout(() => d.remove(), 600); }
 
 // ------------------------------------------------------------ Reto del día
 let reloj = null;
@@ -810,7 +814,7 @@ async function jugarReto(oficial) {
   const R = { fecha, qs, i: 0, hist: [], fin: false, t0: Date.now(), oficial };
   const restante = () => Math.max(0, RETO_S - (Date.now() - R.t0) / 1000);
   $main.innerHTML = `<div class="barra"><button class="x" id="salir">Volver</button><div class="prog tiempo"><i id="pt" style="width:100%"></i></div><span class="reloj" id="rl">2:00</span></div>
-    <div class="etq" id="cont-n"></div><div id="q"></div>`;
+    <div class="etq" id="cont-n"></div><div id="q" class="q-reto"></div>`;
   $main.querySelector("#salir").onclick = () => { R.fin = true; pararReloj(); retoIntro(); };
   const pt = $main.querySelector("#pt"), rl = $main.querySelector("#rl");
   const terminar = () => {
@@ -837,7 +841,7 @@ async function jugarReto(oficial) {
     if (R.fin) return;
     registrar(q, r.ok, "reto");
     R.hist.push({ q, ok: r.ok, elegido: r.elegido }); R.i++;
-    flash(r.ok);
+    flash(r.ok, true);
     await espera(r.ok ? 550 : 1300);
   }
   terminar();
@@ -849,7 +853,7 @@ async function resultadoReto(res, recien = false) {
   const txt = `Reto del día de Ortografía10.com, ${res.fecha.slice(8, 10)}/${res.fecha.slice(5, 7)}\n${res.puntos} puntos: ${res.aciertos}/${res.total} en ${mmss(res.segundos)}\n${cuadros(res.hist)}\n¿Me superas? ${location.origin}${location.pathname}`;
   $main.innerHTML = `<button class="volver" id="vol">Volver</button>
     <p class="puntos">${res.puntos}</p><p class="sub" style="text-align:center;margin:0">puntos${res.oficial ? "" : " (repetición: no cuenta)"}</p>
-    <div class="cuadros">${cuadros(res.hist)}</div>
+    <div class="cuadros">${res.hist.map((h) => `<span class="${h.ok ? "v" : "r"}">■</span>`).join("")}</div>
     <p style="text-align:center;margin:0 0 10px"><b>${res.aciertos}/${res.total}</b> bien en <b>${mmss(res.segundos)}</b></p>
     <button class="btn neg big" id="comp">Compartir</button>
     <div class="fila" style="margin-top:10px"><button class="btn" id="guar">Guardar imagen</button><button class="btn" id="cop">Copiar texto</button></div>
