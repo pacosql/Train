@@ -36,7 +36,13 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 116, f: "2026-12-21", h: "15:22", ap: "App", est: "revisa",
+    n: 117, f: "2026-12-21", h: "15:50", ap: "App", est: "revisa",
+    t: "«Volver a jugar» del marcador, con el mismo tamaño de letra que «Compartir»",
+    d: "En la casilla «Reto del día», el enlace «Volver a jugar» de al lado del «/ 10» tiene ya el mismo tamaño que «Compartir».",
+    url: "app/",
+  },
+  {
+    n: 116, f: "2026-12-21", h: "15:22", ap: "App", est: "revisado",
     t: "«Volver a jugar» junto a la nota del reto del día en el marcador",
     d: "En la casilla «Reto del día» del marcador, con el reto ya hecho, al lado del «/ 10» sale el enlace «Volver a jugar», por si otra persona quiere hacerlo. Lleva a la pantalla del reto; la repetición no cuenta para la clasificación.",
     url: "app/",
