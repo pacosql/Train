@@ -2624,12 +2624,14 @@ function juegosVista() {
     const mejor = f.vers.map((j) => [v["juego:" + j.id] || 0, j]).sort((a, b) => b[0] - a[0])[0];
     const pub = enApp[f.id] && f.vers.find((j) => j.id === enApp[f.id]), cap = [pub, ...f.vers].find((j) => j && CAPTURAS.has(j.id)), n = ultimas(f).length, q = faltan(f);
     return `<button class="jfam${cap ? " jfam-c" : ""}" data-fam="${f.id}">${cap ? `<img class="jfam-i" src="capturas/${cap.id}.jpg?v=__BUILD_ID__" alt="" loading="lazy" width="78">` : ""}<span class="jfam-t"><span class="jfam-n">${esc(f.n)}${pub ? ` <span class="jdest" style="background:#7ed957">publicado</span>` : ""}${n ? (q ? ` <span class="jdest" style="background:#ffe600">sin ver</span>` : ` <span class="jdest">visto</span>`) : ""}</span>
-      <span class="jfam-s">${f.de ? `Mecánica de <i>${esc(f.de)}</i>. ` : ""}${f.vers.length === 1 ? "Una versión" : `${f.vers.length} versiones`}. Última revisión: ${fechaLarga(f.f)}${f.h ? `, ${f.h}` : ""}${n > 1 && q ? ` (${q === n ? `${n} versiones sin ver` : `te ${q === 1 ? "falta" : "faltan"} ${q} de ${n}`})` : ""}.${mejor[0] > 0 ? ` Tu preferida: ${esc(etiqueta(mejor[1]))} (${mejor[0]} de 5).` : ""}${pub ? ` <b>En la app: ${esc(etiqueta(pub))}.</b>` : ""}</span></span></button>`;
+      <span class="jfam-s">${f.de ? `Mecánica de <i>${esc(f.de)}</i>. ` : ""}${f.vers.length === 1 ? "Una versión" : `${f.vers.length} versiones`}. Último cambio: ${fechaLarga(f.f)}${f.h ? `, ${f.h}` : ""}${n > 1 && q ? ` (${q === n ? `${n} versiones sin ver` : `te ${q === 1 ? "falta" : "faltan"} ${q} de ${n}`})` : ""}.${mejor[0] > 0 ? ` Tu preferida: ${esc(etiqueta(mejor[1]))} (${mejor[0]} de 5).` : ""}${pub ? ` <b>En la app: ${esc(etiqueta(pub))}.</b>` : ""}</span></span></button>`;
   };
-  const lista = FAMILIAS.map((f, i) => [f, i]).sort((a, b) => (faltan(b[0]) ? 1 : 0) - (faltan(a[0]) ? 1 : 0) || a[1] - b[1]).map((x) => x[0]);
+  // Orden pedido por Paco (2026-12-21): solo por el último cambio propuesto (día y hora de la versión más reciente), lo último arriba.
+  const clave = (f) => f.f.slice(0, 10) + " " + (f.h || "00:00") + " " + f.f.slice(10);
+  const lista = FAMILIAS.map((f, i) => [f, i]).sort((a, b) => clave(b[0]).localeCompare(clave(a[0])) || a[1] - b[1]).map((x) => x[0]);
   $main.innerHTML = `
     <h2>Juegos</h2>
-    <p class="sub">${FAMILIAS.length} juegos. Arriba, los que tienen una revisión que aún no has abierto; después, el resto, por la última vez que se revisaron. Toca uno para ver todas sus versiones, de la más reciente a la más antigua, jugarlas y ponerles nota del 1 al 5. En total hay ${JUEGOS.length} versiones.</p>
+    <p class="sub">${FAMILIAS.length} juegos. Ordenados por el último cambio: arriba, el juego con la versión más reciente. Toca uno para ver todas sus versiones, de la más reciente a la más antigua, jugarlas y ponerles nota del 1 al 5. En total hay ${JUEGOS.length} versiones.</p>
     <p class="quedan"><button class="jsonido" id="jsnd">${sonidoActivo() ? "Sonido activado: quitar" : "Sonido desactivado: poner"}</button></p>
     <div class="jfams">${lista.map(fila).join("")}</div>`;
   $main.querySelector("#jsnd").onclick = () => { sonidoActivo(!sonidoActivo()); juegosVista(); };

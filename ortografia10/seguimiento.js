@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 120, f: "2026-12-21", h: "16:14", ap: "Juegos", est: "revisa",
+    t: "La lista de Juegos se ordena por el último cambio",
+    d: "Arriba sale el juego cuya versión más reciente es la última que se ha propuesto, y así hacia abajo. Ya no suben primero los que tienes sin ver; la etiqueta «sin ver» sigue saliendo. Cada juego dice «Último cambio» con su día y hora.",
+    url: "./?juegos=x",
+  },
+  {
     n: 119, f: "2026-12-21", h: "16:00", ap: "App", est: "revisa",
     t: "El cartel del reto de hoy ya tiene una falta de tilde que hay que tocar",
     d: "La pregunta 6 del reto del 21 de diciembre muestra «El Ebro tambien pasa por Zaragoza y Logroño.» y hay que tocar «tambien». Las otras nueve preguntas no cambian y los resultados ya guardados se conservan.",
