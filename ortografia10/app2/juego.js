@@ -1387,6 +1387,8 @@ try {
   vaciarCola();
   pintarYo();
   const q = new URLSearchParams(location.search);
+  // Enlace ?reiniciar=<id de usuario>: borra de este dispositivo el reto de hoy de ese usuario (la fila de Supabase se borra aparte).
+  if (U && q.get("reiniciar") === U.id) { const t = ls.get("retos." + U.id, {}); delete t[hoyISO()]; ls.set("retos." + U.id, t); history.replaceState(null, "", location.pathname + "?ir=reto"); q.delete("reiniciar"); q.set("ir", "reto"); }
   if (U) await cargarRespuestas();
   if (q.get("d") || q.get("r")) { await cargarUsuarios(); history.replaceState(null, "", location.pathname); }
   if (q.get("d")) await abrirDuelo(q.get("d"));
