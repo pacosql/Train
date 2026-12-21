@@ -85,8 +85,8 @@
     document.getElementById("lista").addEventListener("click", (e) => { const i = e.target.closest(".foto img"); if (!i) return; const g = document.createElement("div"); g.className = "grande"; g.innerHTML = `<img src="${i.src}" alt="">`; g.onclick = () => g.remove(); document.body.appendChild(g); });
     const ajt = document.getElementById("ajt"), ajb = document.getElementById("ajb");
     const leeAj = () => { try { return JSON.parse(localStorage.getItem("o10.notas")); } catch { return null; } };
-    const pintaAj = () => { const v = leeAj(); ajt.textContent = v === "1" ? "El cuadrado para comentar se ve en este dispositivo en todas las pantallas, también dentro de la App." : v === "0" ? "El cuadrado para comentar está escondido en este dispositivo." : "El cuadrado para comentar se ve en este dispositivo en las pantallas de desarrollo. Dentro de la App aparece cuando lo usas por primera vez o al pulsar este botón."; ajb.textContent = v === "1" ? "Esconder el cuadrado" : "Mostrar el cuadrado en todas las pantallas"; };
-    ajb.onclick = () => { localStorage.setItem("o10.notas", JSON.stringify(leeAj() === "1" ? "0" : "1")); location.reload(); };
+    const pintaAj = () => { const v = leeAj(); ajt.textContent = v === "0" ? "El cuadrado para comentar está escondido en este dispositivo." : "El cuadrado para comentar se ve en este dispositivo en las pantallas de desarrollo. Dentro de la App ya no aparece."; ajb.textContent = v === "0" ? "Mostrar el cuadrado" : "Esconder el cuadrado"; };
+    ajb.onclick = () => { localStorage.setItem("o10.notas", JSON.stringify(leeAj() === "0" ? "1" : "0")); location.reload(); };
     pintaAj(); carga();
   </script>
 </body>

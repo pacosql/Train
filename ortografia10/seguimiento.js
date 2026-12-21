@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 111, f: "2026-12-21", h: "15:22", ap: "App", est: "revisa",
+    t: "La App ya no muestra el cuadrado de las notas de voz",
+    d: "El cuadrado de arriba, entre el logo y tu nombre, desaparece de la App y de la App 2. Para comentar con una nota de voz sigue estando en las pantallas de desarrollo.",
+    url: "app/",
+  },
+  {
     n: 110, f: "2026-12-21", h: "15:20", ap: "App", est: "revisa",
     t: "Ajustes: el cambio de usuario queda arriba del todo",
     d: "Al tocar tu nombre, lo primero que sale es «Usuario», con el botón «Cambiar de usuario». Debajo siguen el modo claro u oscuro y el tamaño de letra.",

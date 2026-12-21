@@ -5,9 +5,9 @@
 // recuadro, lo que había dentro, una captura y la grabación. Los hilos las
 // leen con: python3 ortografia10/tools/notas.py
 //
-// Script clásico y autónomo: no depende de app.js ni de juego.js. En app/ y
-// app2/ el cuadrado solo aparece en los dispositivos donde ya se ha usado
-// (localStorage o10.notas = "1"), para que el público no lo vea.
+// Script clásico y autónomo: no depende de app.js ni de juego.js. app/ y
+// app2/ ya no lo cargan (Paco pidió quitar el cuadrado de la App el 2026-12-21):
+// solo está en las pantallas de desarrollo.
 (function () {
   "use strict";
   if (window.__o10notas) return; window.__o10notas = true;
