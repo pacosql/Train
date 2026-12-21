@@ -1399,7 +1399,7 @@ export function juegos4(K) {
     const qDe = (id) => (pals.find((o) => o.fila === id) || {}).q;
     const pintaCola = (ids) => { const l = ids.map((id) => hueco(qDe(id))), uno = msg ? msg.html : l.length ? l.shift() : base; mk.ponFrase(`<div class="nv-cola"><div class="nv-f1">${conPunto(uno)}</div>${l.slice(0, 2).map((h) => `<div class="nv-f2">${h}</div>`).join("")}</div>`, msg ? msg.cls : ""); };
     const hueco = (q, r) => escH(q).replace("___", r ? `<b>${escH(r)}</b>` : `<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>`);
-    const pantalla = () => { pant++; mk.ponPantalla(pant); base = `${FM[(pant - 1) % FM.length][1].replace(/^./, (ch) => ch.toUpperCase())}: tacha las mal escritas`; franja(base); if (pant > 1) G.texto(`Pantalla ${pant}`, W / 2 - 60, H / 2 - 30, "jtgrande"); };
+    const pantalla = () => { pant++; mk.ponPantalla(pant); base = `${FM[(pant - 1) % FM.length][1].replace(/^./, (ch) => ch.toUpperCase())}: ${op.cartel ? "destruye" : "tacha"} las mal escritas`; franja(base); if (pant > 1) G.texto(`Pantalla ${pant}`, W / 2 - 60, H / 2 - 30, "jtgrande"); };
     const pon = (txt, bien, f, k, n, fila) => { const s = G.spr(escH(txt) + "<i></i>", "nv-pal", 0, 0, true); s.style.background = NOTAS[cnt++ % NOTAS.length]; const o = { s, bien, f, hp: 3, fila, v: 1 }; if (op.leer) { o.nueva = true; s.classList.add("nv-nueva"); } G.mueve(s, clamp(((k + 0.5) * W) / n - s.w / 2, 2, W - s.w - 2), -s.h - 4); pals.push(o); return o; };
     const fila = () => {
       const fam = FM[(pant - 1) % FM.length][0], id = ++nf;
@@ -1421,7 +1421,7 @@ export function juegos4(K) {
     z.addEventListener("pointerup", () => { dedo = false; }); z.addEventListener("pointercancel", () => { dedo = false; });
     G.teclas({ ArrowLeft: () => (tx = clamp(cx - 50, 16, W - 16)), ArrowRight: () => (tx = clamp(cx + 50, 16, W - 16)) });
     pantalla();
-    if (op.cartel) { quieto = true; cartelJuego(G, `<p>Ponte debajo de las palabras <span class="r14no">mal escritas</span> para tacharlas.</p><p>Deja pasar las <span class="r14ok">bien escritas</span>.</p>`, "", 4, () => { quieto = false; }); }
+    if (op.cartel) { quieto = true; cartelJuego(G, `<p>Destruye las palabras <span class="r14no">mal escritas</span>.</p><p>Deja pasar las <span class="r14ok">bien escritas</span>.</p>`, "", 4, () => { quieto = false; }); }
     G.loop((dt) => {
       if (quieto) return;
       if (vuelve && G.t > vuelve) { vuelve = 0; objetivo = null; msg = null; if (!op.cola) mk.ponFrase(base); }
@@ -1437,7 +1437,7 @@ export function juegos4(K) {
         if (o.s.y + o.s.h < PY + 6) continue;
         pals.splice(pals.indexOf(o), 1); G.quita(o.s, "jbaja");
         if (o.bien) { acierto(1, o.s.x, PY - 30); }
-        else if (op.cartel) { franja(o.q ? `<s>${escH(o.f.m)}</s> ${hueco(o.q, o.f.b)}` : `Se coló <s>${escH(o.f.m)}</s>: se escribe <b>${escH(o.f.b)}</b>`, "v5mal", 2.4); falla({ m: o.f.m, b: o.f.b, p: `Se coló sin tachar. ${o.f.p}` }, o.s.x, PY - 30, `<small>Se te ha colado una palabra mal escrita</small><p class="r14pal"><s>${escH(o.f.m)}</s></p><p>Tenías que tacharla: se escribe <span class="r14ok">${escH(o.f.b)}</span>.</p>${o.q ? `<p class="r14fr">${hueco(o.q, o.f.b)}</p>` : ""}`); cierra(o.fila); return; }
+        else if (op.cartel) { franja(o.q ? `<s>${escH(o.f.m)}</s> ${hueco(o.q, o.f.b)}` : `Se coló <s>${escH(o.f.m)}</s>: se escribe <b>${escH(o.f.b)}</b>`, "v5mal", 2.4); falla({ m: o.f.m, b: o.f.b, p: `Se coló sin tachar. ${o.f.p}` }, o.s.x, PY - 30, `<small>Se te ha colado una palabra mal escrita</small><p class="r14pal"><s>${escH(o.f.m)}</s></p><p>Tenías que destruirla: se escribe <span class="r14ok">${escH(o.f.b)}</span>.</p>${o.q ? `<p class="r14fr">${hueco(o.q, o.f.b)}</p>` : ""}`); cierra(o.fila); return; }
         else { G.mal({ m: o.f.m, b: o.f.b, p: `Se coló sin tachar. ${o.f.p}` }, o.s.x, PY - 30); franja(o.q ? `<s>${escH(o.f.m)}</s> ${hueco(o.q, o.f.b)}` : `Se coló <s>${escH(o.f.m)}</s>: se escribe <b>${escH(o.f.b)}</b>`, "v5mal", 2.4); if (G.acabado) return; }
         cierra(o.fila);
       }
@@ -1450,7 +1450,7 @@ export function juegos4(K) {
         pals.splice(pals.indexOf(o), 1);
         if (op.par) for (const q of pals.filter((x) => x.fila === o.fila)) { pals.splice(pals.indexOf(q), 1); G.quita(q.s, "jbaja"); }
         if (!o.bien) { G.quita(o.s, "x-tacha"); acierto(op.frase ? 2 : 1, o.s.x, o.s.y); if (o.q) franja(hueco(o.q, o.f.b), "v5ok", 1.3); }
-        else if (op.cartel) { G.quita(o.s, "jmalq"); franja(`<b>${escH(o.f.b)}</b> estaba bien escrita`, "v5mal", 2.2); falla({ m: "", b: o.f.b, p: `Tachaste una bien escrita. ${o.f.p}` }, o.s.x, o.s.y, `<small>Has tachado una palabra bien escrita</small><p class="r14pal"><span class="r14ok">${escH(o.f.b)}</span></p><p>Tenías que dejarla pasar.</p>${o.q ? `<p class="r14fr">${hueco(o.q, o.f.b)}</p>` : ""}`); cierra(o.fila); return; }
+        else if (op.cartel) { G.quita(o.s, "jmalq"); franja(`<b>${escH(o.f.b)}</b> estaba bien escrita`, "v5mal", 2.2); falla({ m: "", b: o.f.b, p: `Tachaste una bien escrita. ${o.f.p}` }, o.s.x, o.s.y, `<small>Has destruido una palabra bien escrita</small><p class="r14pal"><span class="r14ok">${escH(o.f.b)}</span></p><p>Tenías que dejarla pasar.</p>${o.q ? `<p class="r14fr">${hueco(o.q, o.f.b)}</p>` : ""}`); cierra(o.fila); return; }
         else { G.quita(o.s, "jmalq"); G.mal({ m: "", b: o.f.b, p: `Tachaste una bien escrita. ${o.f.p}` }, o.s.x, o.s.y); franja(`<b>${escH(o.f.b)}</b> estaba bien escrita`, "v5mal", 2.2); if (G.acabado) return; }
         cierra(o.fila);
       }
@@ -1488,11 +1488,11 @@ export function juegos4(K) {
     {
       id: "avanza10", nuevo: 4, color: true, f: "2026-12-21e", h: "16:17", vidas: 3, alto: 440, n: "La pluma que avanza: cartel al empezar, explicación al fallar y más velocidad", mec: "Avanzar disparando sin parar", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
       dif: [["avanza6", "Es la versión publicada en la app con cinco cambios: cartel al empezar, pausa con la explicación en cada fallo, palabras más rápidas, una sola frase en la franja, que es más baja, y disparos algo más espaciados. Nada pide un toque para seguir."]],
-      desc: "Es La pluma que avanza 6, la versión publicada en la app, con cinco cambios. La pluma dispara un poco más despacio. La franja de arriba es más baja y enseña una sola frase, la de la pareja que va más baja. Al empezar, un cartel dice qué hay que hacer; su barra de tiempo se vacía en tres segundos y el juego arranca solo. En cada fallo el juego se para y un cartel explica qué tenías que haber hecho: tachar la mal escrita o dejar pasar la bien escrita. Tres segundos después sigue solo. Las palabras bajan más rápido desde el principio y aceleran en cada pantalla, hasta un tope.",
-      partes: [["Con qué escribes", "Debajo del juego eliges el dibujo: pluma, lápiz, portaminas, bolígrafo o rotulador. El portaminas gasta ocho minas y tarda un momento en recargar."], ["El cartel", "Sale al empezar y en cada fallo. Mientras está, el juego espera. Su barra de tiempo se vacía y el juego sigue solo, sin tocar nada."], ["La pluma", "Eres tú. Dispara sola, sin parar. Tú solo la mueves arrastrando el dedo."], ["Las notas que bajan", "Las dos formas de una palabra. Tacha la mal escrita con tres disparos y la otra desaparece con ella."], ["Las notas con borde de rayas", "Acaban de salir y todavía no cuentan: los disparos las atraviesan hasta que bajan un poco y da tiempo a leerlas."], ["La franja de arriba", "Una sola frase: la de la pareja que va más baja, con un hueco."], ["Cuidado", "Si tachas la bien escrita o se te cuela abajo la mal escrita, pierdes una vida."]],
-      ej: "Franja: «Sale ___ de la chimenea.». Bajan «humo» y «umo»: te pones debajo de «umo» y, al tacharla, «humo» se va con ella.",
+      desc: "Es La pluma que avanza 6, la versión publicada en la app, con cinco cambios. La pluma dispara un poco más despacio. La franja de arriba es más baja y enseña una sola frase, la de la pareja que va más baja. Al empezar, un cartel dice qué hay que hacer; su barra de tiempo se vacía en tres segundos y el juego arranca solo. En cada fallo el juego se para y un cartel explica qué tenías que haber hecho: destruir la mal escrita o dejar pasar la bien escrita. Tres segundos después sigue solo. Las palabras bajan más rápido desde el principio y aceleran en cada pantalla, hasta un tope.",
+      partes: [["El cartel", "Sale al empezar y en cada fallo. Mientras está, el juego espera. Su barra de tiempo se vacía y el juego sigue solo, sin tocar nada."], ["La pluma", "Eres tú. Dispara sola, sin parar. Tú solo la mueves arrastrando el dedo."], ["Las notas que bajan", "Las dos formas de una palabra. Destruye la mal escrita con tres disparos y la otra desaparece con ella."], ["Las notas con borde de rayas", "Acaban de salir y todavía no cuentan: los disparos las atraviesan hasta que bajan un poco y da tiempo a leerlas."], ["La franja de arriba", "Una sola frase: la de la pareja que va más baja, con un hueco."], ["Cuidado", "Si destruyes la bien escrita o se te cuela abajo la mal escrita, pierdes una vida."]],
+      ej: "Franja: «Sale ___ de la chimenea.». Bajan «humo» y «umo»: te pones debajo de «umo» y, al destruirla, «humo» se va con ella.",
       novedad: "Sale de La pluma que avanza 6, la publicada en la app: cartel con barra de tiempo al empezar y en cada fallo, sin tocar nada, y palabras que bajan más rápido.",
-      run: naveRun({ frase: true, par: true, leer: true, suelto: true, elige: true, cartel: true, rapido: true, cadencia: 0.24 }),
+      run: naveRun({ frase: true, par: true, leer: true, suelto: true, cartel: true, rapido: true, cadencia: 0.24 }),
     },
     {
       id: "avanza6", nuevo: 4, color: true, f: "2026-12-12p", h: "13:58", vidas: 3, alto: 440, n: "La pluma que avanza: todo junto", mec: "Avanzar disparando sin parar", tema: "b y v, la hache, g y j, ll e y: la palabra dentro de su frase",
