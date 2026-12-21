@@ -119,7 +119,7 @@ export const VIRALES = [
   ["Tetris", "1984", ["encaja8", "encaja7", "encaja6", "encaja5", "encaja4", "encaja3", "encaja2", "encaja", "coma"]],
   ["Space Invaders", "1978", ["marcianos8", "marcianos7", "marcianos6", "marcianos5", "marcianos4", "marcianos3", "marcianos2", "marcianos"]],
   ["Angry Birds", "2009", ["tirasilabas16", "tirasilabas15", "tirasilabas14", "tirasilabas13", "tirasilabas12", "tirasilabas11", "tirasilabas10", "tirasilabas9", "tirasilabas8", "tirasilabas7", "tirasilabas6", "tirasilabas5", "tirasilabas4", "tirasilabas3", "tirasilabas2", "tirasilabas", "tirapizarra", "pluma", "tildesling2", "tirachinas", "tildesling"]],
-  ["Flappy Bird", "2013", ["vuelo14", "vuelo13", "vuelo12", "vuelo11", "vuelo10", "vuelo9", "vuelo8", "vuelo7", "vuelo6", "vuelo5", "vuelo4", "vuelo3", "vuelo2", "vuelo"]],
+  ["Flappy Bird", "2013", ["vuelo15", "vuelo14", "vuelo13", "vuelo12", "vuelo11", "vuelo10", "vuelo9", "vuelo8", "vuelo7", "vuelo6", "vuelo5", "vuelo4", "vuelo3", "vuelo2", "vuelo"]],
   ["Breakout", "1976", ["rompemuros14", "rompemuros13", "rompemuros12", "rompemuros11", "rompemuros10", "rompemuros9", "rompemuros8", "rompemuros7", "rompemuros6", "rompemuros5", "rompemuros4", "rompemuros3", "rompemuros2", "rompemuros"]],
   ["Doodle Jump", "2009", ["salto", "escalada"]],
   ["Timberman", "2014", ["lenador"]],
@@ -139,7 +139,7 @@ export const VIRALES = [
   ["Puzzle Bobble y Bubble Shooter", "1994", ["burbujas3"]],
   ["2048 y Suika Game", "2014 y 2021", ["fusion"]],
   ["Pang", "1989", ["gotas7", "gotas6", "gotas5", "gotas4", "gotas3", "gotas2", "gotas1"]],
-  ["Galaxian y Galaga", "1979 y 1981", ["avanza9", "avanza8", "avanza7", "avanza6", "avanza5", "avanza4", "avanza3", "avanza2", "avanza1"]],
+  ["Galaxian y Galaga", "1979 y 1981", ["avanza10", "avanza9", "avanza8", "avanza7", "avanza6", "avanza5", "avanza4", "avanza3", "avanza2", "avanza1"]],
   ["Knife Hit", "2018", ["disco6", "disco5", "disco4", "disco3", "disco2", "disco", "diana", "diana2"]],
 ];
 
