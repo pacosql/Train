@@ -17,7 +17,8 @@
 //   d   detalle breve de qué mirar (con punto final)
 //   url enlace relativo a ortografia10/ para ir a revisarlo
 //   zona (opcional) área de la App a la que pertenece, para la fila de arriba
-//       del menú: "reto", "progreso", "jugar", "entrenar", "videos", "reglas"
+//       del menú: "portada", "reto", "progreso", "jugar", "entrenar", "videos",
+//       "reglas"
 //       o "frase" (o una lista con varias). Si falta, se deduce de ap y t.
 //   pasos (opcional) lista numerada que se pinta debajo del detalle
 //   nota  (opcional) párrafo final, debajo de los pasos
@@ -39,10 +40,16 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 148, f: "2026-12-22", h: "11:10", ap: "App", est: "revisa", zona: ["reto", "entrenar"],
+    n: 149, f: "2026-12-22", h: "11:10", ap: "App", est: "revisa", zona: ["reto", "entrenar"],
     t: "Al fallar, el rojo ya no cae sobre una palabra bien escrita",
     d: "En todas las preguntas de la App, si lo que tocas por error no está mal escrito («generación», «Bien», «Aguda», una palabra correcta de la frase), la casilla ya no se pinta de rojo: tiembla, se queda en blanco y pone «Bien escrita» o «No era esta». El rojo queda para el «Mal» y para las opciones que sí son faltas («¿Cómo se escribe?»). En «¿Está bien escrita?», la palabra con la falta se tacha y sale la correcta. En la página de variantes hay cinco formas de marcar el fallo, con «Publicar».",
     url: "tacha/",
+  },
+  {
+    n: 148, f: "2026-12-22", h: "11:08", ap: "Portada de la App", est: "revisa", zona: "portada",
+    t: "Área «Portada» en el menú de arriba, con nueve variantes de la portada de la App",
+    d: "«Portada» es ahora la primera área de la fila de arriba. Dentro están las variantes de la portada de la App, el menú principal: la A es la de hoy y las demás van numeradas del 01 al 09. Toca una para verla como en el móvil. Cada una tiene «Descartar», «Me gusta» y «Publicar». Al publicar una, pasa a ser la portada de la App. La 01 y la 02 son las antiguas C y D de la prueba A/B de la portada, que ya no hace falta.",
+    url: "./portada/",
   },
   {
     n: 147, f: "2026-12-22", h: "11:04", ap: "Progreso", est: "revisa", zona: "progreso",

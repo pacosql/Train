@@ -2334,6 +2334,7 @@ let tab = "jugar";
 // relacionada [id, texto] y cómo reconocer sus entradas de seguimiento.js
 // cuando no llevan el campo zona.
 const ZONAS = [
+  ["portada", "Portada", "Lo primero que se ve al entrar: el marcador, el menú con las secciones y la frase del día.", "app/", null, (x, s) => /\bportada\b/i.test(s) && !/portada de (diseño|desarrollo)|Ortodev/i.test(s)],
   ["reto", "Reto del día", "Diez preguntas cronometradas, las mismas para todos ese día. Al acabar se ve el resultado y se puede compartir.", "app/?ir=reto", null, (x, s) => !/^App 2/.test(x.ap) && /\bretos?\b/i.test(s)],
   ["progreso", "Progreso", "El marcador de la portada con la nota global y, al tocarlo, la nota por áreas y la evolución de los últimos días.", "app/?ir=progreso", null, (x, s) => /progreso|marcador|nota global|evolución/i.test(s)],
   ["jugar", "Jugar", "Los juegos de habilidad publicados en la App. Aquí se deciden cuáles entran y con qué versión.", "app/?ir=jugar", ["juegos", "Versiones de los juegos"], (x, s) => /^(Juegos|App: Jugar|Decisiones: Juegos)/.test(x.ap) || x.area === "juegos"],
@@ -2343,13 +2344,13 @@ const ZONAS = [
   ["frase", "Frase del día", "La cita que cierra la portada de la App y cambia cada día.", "app/", ["citas", "Citas para votar"], (x, s) => /frase del día|\bcitas?\b/i.test(s)],
 ];
 // Enlaces propios de cada área (páginas sueltas de ortografia10/): { id: [[dirección, texto], …] }.
-const ZONA_ENLACES = { progreso: [["progreso/categorias.html", "Elegir categorías"], ["progreso/", "Variantes de la pantalla de progreso"]], reto: [["retos.html", "Los retos de los próximos diez días"], ["tarjeta/", "Tarjeta de compartir: variantes"], ["tacha/", "Cómo se corrige la palabra mal escrita: variantes"]] };
+const ZONA_ENLACES = { portada: [["portada/", "Variantes de la portada"]], progreso: [["progreso/categorias.html", "Elegir categorías"], ["progreso/", "Variantes de la pantalla de progreso"]], reto: [["retos.html", "Los retos de los próximos diez días"], ["tarjeta/", "Tarjeta de compartir: variantes"], ["tacha/", "Cómo se corrige la palabra mal escrita: variantes"]] };
 const deJuegos = (x) => /^(Juegos|App: Jugar|Decisiones: Juegos)/.test(x.ap) || x.area === "juegos";
 // Lo de los juegos solo sale en «Jugar», aunque su texto nombre reglas o entrenamientos.
 const enZona = (x, [id, , , , , f]) => (x.zona ? [].concat(x.zona).includes(id) : id === "jugar" ? deJuegos(x) : !deJuegos(x) && f(x, `${x.ap || ""} ${x.t}`));
 // Áreas que Paco quiere limpias: solo la descripción, el botón de la App y sus
 // enlaces propios, sin «Notas de voz», «Prueba A/B» ni las listas de seguimiento.
-const ZONA_LIMPIA = new Set(["reto", "progreso"]);
+const ZONA_LIMPIA = new Set(["portada", "reto", "progreso"]);
 function zona(id) {
   const z = ZONAS.find((y) => y[0] === id) || ZONAS[0], [, nombre, desc, url, rel] = z;
   const mias = segValidas().filter((x) => enZona(x, z)).sort(segOrden);
@@ -2377,6 +2378,7 @@ function zona(id) {
 if (!document.querySelector(".tabs.zonas")) { const cab = document.querySelector("header");
   if (cab) { const nav = document.createElement("nav"); nav.className = "tabs zonas"; nav.setAttribute("aria-label", "Áreas de la App");
     for (const [id, n] of ZONAS) { const b = document.createElement("button"); b.dataset.tab = "z-" + id; b.textContent = n; nav.appendChild(b); } cab.prepend(nav); } }
+{ const zn = document.querySelector(".tabs.zonas"); if (zn && !zn.querySelector('[data-tab="z-portada"]')) { const b = document.createElement("button"); b.dataset.tab = "z-portada"; b.textContent = "Portada"; zn.prepend(b); } }
 { const nav = document.querySelector(".tabs:not(.zonas)");
   for (const [id, n] of [["valorar", "Ejercicios"], ["fichas", "Fichas"], ["nota", "Nota"], ["juegos", "Juegos"], ["ideas", "Ideas"], ["citas", "Citas"]]) if (nav && !nav.querySelector(`[data-tab="${id}"]`)) { const b = document.createElement("button"); b.dataset.tab = id; b.textContent = n; nav.appendChild(b); }
   const vb = nav && nav.querySelector('[data-tab="valorar"]'); if (vb) vb.textContent = "Ejercicios";
