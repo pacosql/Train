@@ -188,7 +188,33 @@ Contenido nuevo en archivos aparte, para no tocar los originales:
 
 Cada pestaña tiene filtros «Nuevos» y «Versiones 2» para verlos aparte.
 
-## Sección Instagram (`instagram/`)
+## Redes sociales (`redes/`)
+
+Entrada «Redes sociales» del menú de la portada de diseño. Sustituye a la
+sección Instagram (que sigue en `instagram/` y de la que toma los datos).
+Tres áreas, en `redes/app.js`:
+
+- **Simuladores** (`sim.js` + `sim.css`): Instagram, TikTok, YouTube,
+  Facebook y LinkedIn, con la disposición y el comportamiento de cada
+  aplicación (sin logotipos). Enseñan lo publicado; si en una red no hay
+  nada, enseñan ejemplos.
+- **Sugerencias**: todas las ideas de `instagram/*.js` (`laminas.js` las
+  reúne y dibuja cada lámina en 4:5, 9:16, 1:1 o 16:9) con «Descartar»,
+  «Me gusta», «Publicar» (se elige red y formato) y «Qué cambiarías».
+- **Para publicar**: cada pieza publicada con su archivo en la medida
+  exacta (`exportar.js`: PNG, vídeo MP4 o WebM grabado en el navegador y
+  PDF para LinkedIn), su texto con etiquetas y la casilla «Ya está en la
+  cuenta real». No publica nada en cuentas reales.
+
+Redes, formatos, medidas y textos por defecto: `formatos.js`. Para añadir
+una red o un formato, se añade ahí y se pinta en `sim.js`. Estado en la
+tabla `ortografia10_redes` (`tablas_redes.sql`; registro de acciones, manda
+la última: `gusta`, `descarta`, `publica`, `subido`, `texto`, `nota`); los
+votos antiguos `ig:<id>` de `ortografia10_votos` se respetan como punto de
+partida. Las notas de Paco («Qué cambiarías») se leen con
+`accion=eq.nota`.
+
+## Sección Instagram (versión anterior) (`instagram/`)
 
 Botón «Instagram» en la portada, junto a «App» y «App 2». Página propia
 (`instagram/index.html` + `app.js`) con ideas de contenido para la cuenta

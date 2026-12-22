@@ -40,6 +40,14 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 152, f: "2026-12-22", h: "13:11", ap: "Redes sociales", est: "revisa",
+    t: "Redes sociales rehecho: simuladores de Instagram, TikTok, YouTube, Facebook y LinkedIn, sugerencias y archivos para publicar",
+    d: "Tiene tres áreas. «Simuladores» imita cada aplicación (inicio, vídeos verticales, historias, perfil, canal) con lo que publiques. «Sugerencias» reúne las 196 ideas guardadas con «Descartar», «Me gusta» y «Publicar», y un recuadro para decir qué cambiarías. «Para publicar» da cada pieza en su medida exacta (imagen, vídeo o PDF) con su texto, para subirla tú a la cuenta real.",
+    url: "./redes/",
+    pasos: ["Entra en «Sugerencias» y pulsa «Publicar» en una idea: eliges en qué redes y formatos.", "Vuelve a «Simuladores» y mira cómo queda en cada red.", "En «Para publicar», descarga el archivo y copia el texto cuando quieras subirlo de verdad."],
+    nota: "Mientras no publiques nada en una red, su simulador enseña ejemplos para que no salga vacío. Desde aquí no se publica nada en ninguna cuenta real.",
+  },
+  {
     n: 151, f: "2026-12-22", h: "12:38", ap: "Portada de la App", est: "revisa", zona: "portada",
     t: "Con el reto de hoy hecho, el menú ya no ofrece «Volver a jugar el reto del día»",
     d: "La entrada que quedaba encima de «Entrenar» desaparece cuando ya has hecho el reto; el menú empieza en «Entrenar». El enlace «Volver a jugar» del marcador se queda. Con el reto sin hacer, «Reto del día» sigue saliendo. En las variantes de la portada pasa lo mismo: las listas quitan la entrada y los botones grandes del reto enseñan el resultado («Has sacado 7 de 10 en el reto de hoy») y llevan a verlo y compartirlo.",
@@ -148,7 +156,7 @@ export const SEGUIMIENTO = [
     url: "./app/",
   },
   {
-    n: 133, f: "2026-12-22", h: "10:17", ap: "Portada", est: "revisa",
+    n: 133, f: "2026-12-22", h: "10:17", ap: "Portada", est: "revisado",
     t: "El menú de arriba tiene una entrada «Redes sociales»",
     d: "Está al final del menú, después de «Citas», y abre la sección de Instagram con las ideas de publicaciones, las cuentas de referencia y la firma.",
     url: "instagram/",
@@ -921,7 +929,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=",
   },
   {
-    n: 2, f: "2026-12-12", h: "09:11", ap: "Instagram", est: "revisa",
+    n: 2, f: "2026-12-12", h: "09:11", ap: "Instagram", est: "revisado",
     t: "Filtros que se combinan",
     d: "Ya puedes marcar a la vez varios apartados (Reels, Stories, Post, Imitar, Firma o «Todo») y varias series, por ejemplo Reels y Post de «Cómo se hizo».",
     url: "instagram/",
