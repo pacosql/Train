@@ -2329,7 +2329,50 @@ function siguienteTipo(ultimo, forzado) {
 // ------------------------------------------------------------ pantallas
 let tab = "jugar";
 // Si el móvil aún tiene un index.html viejo en caché, añadir la pestaña que falte.
-{ const nav = document.querySelector(".tabs");
+// Áreas de la App (fila de arriba del menú): una pantalla de diseño por área.
+// id, nombre, qué es hoy en la App, enlace a la App, pestaña de desarrollo
+// relacionada [id, texto] y cómo reconocer sus entradas de seguimiento.js
+// cuando no llevan el campo zona.
+const ZONAS = [
+  ["reto", "Reto del día", "Diez preguntas cronometradas, las mismas para todos ese día. Al acabar se ve el resultado y se puede compartir.", "app/?ir=reto", null, (x, s) => !/^App 2/.test(x.ap) && /\bretos?\b/i.test(s)],
+  ["progreso", "Progreso", "El marcador de la portada con la nota global y, al tocarlo, la nota por áreas y la evolución de los últimos días.", "app/", ["nota", "Nota por categorías"], (x, s) => /progreso|marcador|nota global|evolución/i.test(s)],
+  ["jugar", "Jugar", "Los juegos de habilidad publicados en la App. Aquí se deciden cuáles entran y con qué versión.", "app/?ir=jugar", ["juegos", "Versiones de los juegos"], (x, s) => /^(Juegos|App: Jugar|Decisiones: Juegos)/.test(x.ap) || x.area === "juegos"],
+  ["entrenar", "Entrenar", "Práctica adaptativa: preguntas según el nivel de cada uno, con la explicación de la regla al fallar.", "app/", ["valorar", "Tipos de ejercicio"], (x, s) => /entrenar|entrenamiento|practicar|práctica|adaptativ|ejercicio/i.test(s)],
+  ["videos", "Vídeos cortos", "Vídeos breves por regla, para ver uno detrás de otro deslizando hacia arriba.", "app/", null, (x, s) => /vídeo/i.test(s)],
+  ["reglas", "Reglas", "Las reglas de ortografía, una a una, con ejemplos y trucos.", "app/", ["fichas", "Fichas de reglas"], (x, s) => /\breglas?\b|\bfichas?\b/i.test(s) && !/regla de publicación/i.test(s)],
+  ["frase", "Frase del día", "La cita que cierra la portada de la App y cambia cada día.", "app/", ["citas", "Citas para votar"], (x, s) => /frase del día|\bcitas?\b/i.test(s)],
+];
+// Enlaces propios de cada área (páginas sueltas de ortografia10/): { id: [[dirección, texto], …] }.
+const ZONA_ENLACES = {};
+const deJuegos = (x) => /^(Juegos|App: Jugar|Decisiones: Juegos)/.test(x.ap) || x.area === "juegos";
+// Lo de los juegos solo sale en «Jugar», aunque su texto nombre reglas o entrenamientos.
+const enZona = (x, [id, , , , , f]) => (x.zona ? [].concat(x.zona).includes(id) : id === "jugar" ? deJuegos(x) : !deJuegos(x) && f(x, `${x.ap || ""} ${x.t}`));
+function zona(id) {
+  const z = ZONAS.find((y) => y[0] === id) || ZONAS[0], [, nombre, desc, url, rel] = z;
+  const mias = segValidas().filter((x) => enZona(x, z)).sort(segOrden);
+  const porDecidir = mias.filter((x) => esDecision(x) && x.dec !== "decidido"), decidido = mias.filter((x) => x.dec === "decidido");
+  const revisa = mias.filter((x) => !esDecision(x) && x.est !== "revisado"), revisado = mias.filter((x) => !esDecision(x) && x.est === "revisado");
+  const li = (x, abrir) => `<li><div class="seg-t">${segNum(x)}${esc(x.t)}</div>${x.dec === "decidido" ? `<div class="seg-d">${esc(x.r || x.d || "")}</div>` : x.d ? `<div class="seg-d">${esc(x.d)}</div>` : ""}<div class="area-f">${fechaLarga(x.f)}${x.h ? `, ${esc(x.h)}` : ""}</div>${x.url && abrir ? `<a class="seg-a" href="${esc(x.url)}">${abrir}</a>` : ""}</li>`;
+  const caja = (titulo, lista, abrir) => (lista.length ? `<div class="area"><div class="area-k">${titulo} (${lista.length})</div><ul>${lista.map((x) => li(x, typeof abrir === "function" ? abrir(x) : abrir)).join("")}</ul></div>` : "");
+  $main.innerHTML = `<section class="zona">
+    <h2>${nombre}</h2>
+    <p class="zona-app"><b>En la App hoy.</b> ${desc}</p>
+    <div class="ir-fila"><a class="btn neg big ir-app" href="${url}">${url === "app/" ? "Abrir la App" : "Abrir en la App"}</a>${rel ? `<button type="button" class="btn big ir-app ir-kan" data-ir="${rel[0]}">${rel[1]}</button>` : ""}</div>
+    <div class="ir-fila ir-fila2"><a class="btn big ir-app ir-kan" href="notas.html">Notas de voz</a><a class="btn big ir-app ir-kan" href="ab.html">Prueba A/B</a></div>
+    ${(ZONA_ENLACES[id] || []).map(([u, t]) => `<div class="ir-fila"><a class="btn big ir-app ir-kan" href="${esc(u)}">${esc(t)}</a></div>`).join("")}
+    ${caja("Por decidir", porDecidir, (x) => (/^temas\//.test(x.url) ? "Leer la explicación" : "Abrir"))}
+    ${caja("Hecho, revisa", revisa, "Abrir para revisar")}
+    ${caja("Decidido", decidido, "Leer la explicación")}
+    ${revisado.length ? `<details class="area zrev"><summary>Revisado (${revisado.length})</summary><ul>${revisado.map((x) => li(x, "")).join("")}</ul></details>` : ""}
+    ${mias.length ? "" : `<p class="sub">Aún no hay nada apuntado en esta área. Lo que se decida o se publique sobre ella aparecerá aquí.</p>`}
+  </section>`;
+  $main.querySelectorAll("button[data-ir]").forEach((b) => b.onclick = () => irA(b.dataset.ir));
+}
+// Si el móvil aún tiene un index.html viejo en caché, añadir la fila de áreas.
+if (!document.querySelector(".tabs.zonas")) { const cab = document.querySelector("header");
+  if (cab) { const nav = document.createElement("nav"); nav.className = "tabs zonas"; nav.setAttribute("aria-label", "Áreas de la App");
+    for (const [id, n] of ZONAS) { const b = document.createElement("button"); b.dataset.tab = "z-" + id; b.textContent = n; nav.appendChild(b); } cab.prepend(nav); } }
+{ const nav = document.querySelector(".tabs:not(.zonas)");
   for (const [id, n] of [["valorar", "Ejercicios"], ["fichas", "Fichas"], ["nota", "Nota"], ["juegos", "Juegos"], ["ideas", "Ideas"], ["citas", "Citas"]]) if (nav && !nav.querySelector(`[data-tab="${id}"]`)) { const b = document.createElement("button"); b.dataset.tab = id; b.textContent = n; nav.appendChild(b); }
   const vb = nav && nav.querySelector('[data-tab="valorar"]'); if (vb) vb.textContent = "Ejercicios";
   // «Redes sociales» no es una pestaña: lleva a la sección instagram/.
@@ -2338,7 +2381,7 @@ document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => b.dat
 function irA(t) {
   tab = t; ronda = null; if (t !== "ideas") ideaAbierta = null;
   document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
-  t === "jugar" ? inicio() : t === "juegos" ? (jAbierto = null, famAbierta = null, juegosVista()) : t === "ideas" ? ideas() : t === "citas" ? citas() : t === "fichas" ? fichas() : t === "nota" ? pintarNota($main, { COMP, esc, empezar }) : valorar();
+  t.startsWith("z-") ? zona(t.slice(2)) : t === "jugar" ? inicio() : t === "juegos" ? (jAbierto = null, famAbierta = null, juegosVista()) : t === "ideas" ? ideas() : t === "citas" ? citas() : t === "fichas" ? fichas() : t === "nota" ? pintarNota($main, { COMP, esc, empezar }) : valorar();
   scrollTo(0, 0);
 }
 

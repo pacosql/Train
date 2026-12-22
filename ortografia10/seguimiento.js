@@ -16,6 +16,9 @@
 //   t   qué se ha hecho, en una línea (sin punto final)
 //   d   detalle breve de qué mirar (con punto final)
 //   url enlace relativo a ortografia10/ para ir a revisarlo
+//   zona (opcional) área de la App a la que pertenece, para la fila de arriba
+//       del menú: "reto", "progreso", "jugar", "entrenar", "videos", "reglas"
+//       o "frase" (o una lista con varias). Si falta, se deduce de ap y t.
 //   pasos (opcional) lista numerada que se pinta debajo del detalle
 //   nota  (opcional) párrafo final, debajo de los pasos
 //
@@ -35,6 +38,12 @@
 //                     Sin él, la tarjeta sale en «Decidido, por hacer».
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
+  {
+    n: 135, f: "2026-12-22", h: "10:31", ap: "Portada", est: "revisa",
+    t: "Fila nueva encima del menú con las áreas de la App",
+    d: "Reto del día, Progreso, Jugar, Entrenar, Vídeos cortos, Reglas y Frase del día. Cada una abre su pantalla de diseño: qué es hoy en la App, botón para abrirla, y lo que hay por decidir, por revisar y ya decidido sobre ella.",
+    url: "./",
+  },
   {
     n: 134, f: "2026-12-22", h: "10:19", ap: "App", est: "revisa",
     t: "«Versión», al pie de la App, enlaza a la parte de diseño",
