@@ -135,11 +135,17 @@ def main():
                     r["elegida"] = None
             elif e == "recuperadas":
                 r["fuera"] = []
+            elif e.startswith("publicada:"):
+                r["publicada"] = e[10:]
+            elif e.startswith("gusta:"):
+                r["gusta"] = [y for y in r.get("gusta", []) if y != e[6:]] + [e[6:]]
+            elif e.startswith("nogusta:"):
+                r["gusta"] = [y for y in r.get("gusta", []) if y != e[8:]]
             else:
                 r["elegida"] = e
             r["cuando"] = str(x["cuando"])[:16]
         for p, r in res.items():
-            print(f"{p}: elegida {r['elegida'] or 'ninguna'}; descartadas {', '.join(r['fuera']) or 'ninguna'}  (último cambio {r['cuando']})")
+            print(f"{p}: elegida {r['elegida'] or 'ninguna'}; descartadas {', '.join(r['fuera']) or 'ninguna'}  (último cambio {r['cuando']})" + (f"\n  publicada {r.get('publicada', 'ninguna')}; le gustan {', '.join(r.get('gusta', [])) or 'ninguna'}" if "publicada" in r or "gusta" in r else ""))
         print("Aplica lo elegido que falte y pon aplicada: \"X\" en la prueba de ab.js.")
         if not filas:
             print("Todavía no ha elegido en ninguna prueba.")

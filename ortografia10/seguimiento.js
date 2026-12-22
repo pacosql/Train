@@ -39,6 +39,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 143, f: "2026-12-22", h: "10:45", ap: "Portada", est: "revisa", zona: "reto",
+    t: "Doce variantes nuevas de la tarjeta de compartir y botón «Publicar»",
+    d: "Las nuevas (16 a 27, marcadas «Nueva») siguen la línea de las que no descartaste: puntuación grande, casillas numeradas, negro y cabecera de periódico. Cada tarjeta tiene «Descartar», «Me gusta» y «Publicar». Al pulsar «Publicar», esa es la tarjeta que sale en la App al acabar el reto.",
+    url: "tarjeta/",
+  },
+  {
     n: 142, f: "2026-12-22", h: "10:40", ap: "App", est: "revisa", zona: "reto",
     t: "En «¿Cuál está mal escrita?», la palabra con la falta queda tachada",
     d: "Al responder, la palabra mal escrita sigue en verde, pero tachada y con la forma correcta debajo («munizipal» tachada, «municipal»). Vale para el reto del día y para Entrenar. La explicación ya no repite «Se escribe…». En la simulación de los próximos retos hay además un botón «Pregunta anterior».",
@@ -65,7 +71,7 @@ export const SEGUIMIENTO = [
   {
     n: 138, f: "2026-12-22", h: "10:33", ap: "Por decidir", est: "revisa", dec: "pendiente", area: "viralidad", zona: "reto",
     t: "Qué diseño lleva la tarjeta de compartir del reto del día",
-    d: "Hay 15 variantes numeradas, además de la actual (A), pintadas con un resultado flojo, uno normal y uno perfecto. Toca una para verla en grande, pulsa «Me quedo con esta» en la que prefieras y descarta las demás. La tarjeta de la App no cambia hasta que elijas.",
+    d: "Hay 27 variantes numeradas, además de la que había (A). Cada una tiene «Descartar», «Me gusta» y «Publicar». La que publiques pasa a ser la tarjeta de la App en ese momento.",
     url: "tarjeta/",
   },
   {
