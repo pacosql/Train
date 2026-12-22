@@ -53,7 +53,6 @@
       <button type="button" class="bt" data-ej="1">Normal, 940 puntos</button>
       <button type="button" class="bt" data-ej="2">Perfecto, 1450 puntos</button>
     </div>
-    <div class="fila"><b>Nombre</b><input id="nom" maxlength="24" value="Paco" aria-label="Nombre que sale en la tarjeta"></div>
     <div id="estado"></div>
     <div class="rej" id="rej"></div>
     <div id="descs"></div>
@@ -74,12 +73,12 @@
     const V = true, F = false;
     const EJ = [
       { puntos: 200, aciertos: 2, total: 10, tiempo: "2:00", cuadros: [V, F, V, F, null, null, null, null, null, null] },
-      { puntos: 940, aciertos: 7, total: 10, tiempo: "1:12", cuadros: [V, V, F, V, V, F, V, V, F, V] },
+      { puntos: 940, aciertos: 7, total: 10, tiempo: "1:58", cuadros: [V, V, F, V, V, F, V, V, F, V] },
       { puntos: 1450, aciertos: 10, total: 10, tiempo: "0:48", cuadros: [V, V, V, V, V, V, V, V, V, V] },
     ];
     let ej = 0, publicada = "A", gusta = [], fuera = [], grande = null;
     const $ = (s) => document.querySelector(s);
-    const datos = () => ({ ...EJ[ej], fecha: hoy, nombre: $("#nom").value.trim() || "Paco" });
+    const datos = () => ({ ...EJ[ej], fecha: hoy });
     // Lo que se descarta en esta visita sigue a la vista, tachado, para no mover la pantalla: deja de salir al volver a entrar.
     const aqui = new Set();
     const visibles = () => VARIANTES.filter((v) => !fuera.includes(v.k) || aqui.has(v.k));
@@ -131,7 +130,6 @@
       else if (b.id === "ant") paso(-1);
       else if (b.id === "sig") paso(1);
     });
-    $("#nom").addEventListener("input", lienzos);
     monta();
     // Lo ya elegido y descartado se lee de la base de datos, en orden: vale lo último.
     try {

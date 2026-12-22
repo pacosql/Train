@@ -40,10 +40,22 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 160, f: "2026-12-22", h: "20:04", ap: "Portada", est: "revisa",
+    n: 162, f: "2026-12-22", h: "20:04", ap: "Portada", est: "revisa",
     t: "Al descartar, la tarjeta se queda en su sitio, tachada, y la pantalla no se mueve",
     d: "En todas las pantallas donde descartas o valoras, lo que marcas sigue donde estaba, tachado o atenuado, y deja de salir la próxima vez que entres. Si vuelves a pulsar «Descartada», se recupera. Vale para las variantes de la portada, del progreso, de la tarjeta de compartir y de cómo se tacha; para la prueba A/B, Redes sociales, Instagram, las citas, las ideas, las versiones de los juegos y las versiones del marcador.",
     url: "./portada/",
+  },
+  {
+    n: 161, f: "2026-12-22", h: "20:02", ap: "Por decidir", est: "revisa", dec: "pendiente", area: "general", zona: "progreso",
+    t: "Las trece categorías: qué cabe en cada una, qué falta y qué añadiría",
+    d: "«Las que más se escriben mal» se llama ya «Errores comunes». La página explica qué reglas hay dentro de cada categoría, qué tipos de falta no caben hoy en ninguna y mi propuesta: partir «Otras letras» en dos con nombre propio y añadir «Números y abreviaturas».",
+    url: "temas/categorias.html",
+  },
+  {
+    n: 160, f: "2026-12-22", h: "20:00", ap: "Portada", est: "revisa", zona: "reto",
+    t: "Diez variaciones de la tarjeta publicada, sin nombre y con el resultado en palabras",
+    d: "Las nuevas (28 a 37) parten de la publicada: el bloque sube un poco, el resultado se escribe «2 de 10 bien en 2 minutos» y «¿Me superas?» y la marca de abajo son más grandes. En todas las tarjetas se ha quitado el nombre y la barra del resultado, y la 01 va alineada a la izquierda. La tarjeta de la App también sale ya sin nombre.",
+    url: "tarjeta/",
   },
   {
     n: 159, f: "2026-12-22", h: "19:56", ap: "Portada de la App", est: "revisa", zona: "portada",
