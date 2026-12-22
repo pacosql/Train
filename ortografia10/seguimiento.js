@@ -36,7 +36,13 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 131, f: "2026-12-22", h: "10:01", ap: "App", est: "revisa",
+    n: 132, f: "2026-12-22", h: "10:16", ap: "App", est: "revisa",
+    t: "El botón «Compartir» del resultado del reto lleva el icono de compartir",
+    d: "En iPhone, iPad y Mac sale el icono de Apple (recuadro con flecha hacia arriba); en Android y en el resto, el de los tres puntos unidos.",
+    url: "./app/?ir=reto",
+  },
+  {
+    n: 131, f: "2026-12-22", h: "10:01", ap: "App", est: "revisado",
     t: "Pantalla de resultado del reto rehecha y sin botones «Volver»",
     d: "Arriba del todo va la tarjeta de compartir, con los cuadros en verde y rojo, y debajo el botón «Compartir». Ya no salen la puntuación repetida, «Guardar imagen», «Copiar texto» ni «Clasificación de hoy» (tampoco en la pantalla previa al reto). Al final, «Tus retos» lista todos los días con su puntuación; al tocar uno se abre su resultado. No queda ningún botón «Volver»: tocar «Ortografía10» en la cabecera lleva siempre al menú.",
     url: "./app/?ir=reto",

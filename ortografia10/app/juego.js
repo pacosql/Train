@@ -933,12 +933,18 @@ async function jugarReto(oficial) {
 }
 const cuadros = (hist) => hist.map((h) => (h.ok ? "■" : "□")).join("");
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+// Icono de compartir (única excepción a «sin iconos», pedida por Paco el 2026-12-22): el de Apple (recuadro con flecha
+// hacia arriba) en iPhone, iPad y Mac; el de Android (tres puntos unidos) en lo demás. En las aplicaciones de tienda irá el de cada una.
+const ES_APPLE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+const ICONO_COMPARTIR = ES_APPLE
+  ? `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M8 11H6v10h12V11h-2"/></svg>`
+  : `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 12 18 5.5M6 12l12 6.5" fill="none"/><circle cx="18" cy="5.5" r="2.4" stroke="none"/><circle cx="6" cy="12" r="2.4" stroke="none"/><circle cx="18" cy="18.5" r="2.4" stroke="none"/></svg>`;
 async function resultadoReto(res, recien = false) {
   pararReloj(); scrollTo(0, 0);
   const txt = `Reto del día de Ortografía10.com, ${res.fecha.slice(8, 10)}/${res.fecha.slice(5, 7)}\n${res.puntos} puntos: ${res.aciertos}/${res.total} en ${mmss(res.segundos)}${res.hist.length ? "\n" + cuadros(res.hist) : ""}\n¿Me superas? ${location.origin}${location.pathname}`;
   const dias = Object.values(ls.get("retos." + U.id, {})).sort((x, y) => (x.fecha < y.fecha ? 1 : -1));
   $main.innerHTML = `<img class="preview" id="prev" alt="Imagen del resultado para compartir">
-    <button class="btn neg big" id="comp">Compartir</button>
+    <button class="btn neg big" id="comp">${ICONO_COMPARTIR}Compartir</button>
     ${res.oficial ? "" : `<p class="sub" style="text-align:center;margin:10px 0 0">Repetición: no cuenta.</p>`}
     ${res.hist.some((h) => !h.ok) ? `<h3>Repasa tus fallos</h3>${res.hist.filter((h) => !h.ok).map((h) => `<div class="repaso"><span>${h.bien ? `<b>${esc(h.bien)}</b><br>` : ""}<small>${esc(FICHAS[h.f]?.titulo || "")}${h.elegido ? `. Pusiste «${esc(h.elegido)}».` : h.sinDato ? "." : ". Sin tiempo."}</small></span><button class="mini" data-reel="${esc(h.f)}">Vídeo</button></div>`).join("")}` : ""}
     <button class="btn big" id="prac" style="margin-top:12px">Entrenar</button>
