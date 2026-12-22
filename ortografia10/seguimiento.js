@@ -40,6 +40,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 160, f: "2026-12-22", h: "20:00", ap: "Portada", est: "revisa", zona: "reto",
+    t: "Diez variaciones de la tarjeta publicada, sin nombre y con el resultado en palabras",
+    d: "Las nuevas (28 a 37) parten de la publicada: el bloque sube un poco, el resultado se escribe «2 de 10 bien en 2 minutos» y «¿Me superas?» y la marca de abajo son más grandes. En todas las tarjetas se ha quitado el nombre y la barra del resultado, y la 01 va alineada a la izquierda. La tarjeta de la App también sale ya sin nombre.",
+    url: "tarjeta/",
+  },
+  {
     n: 159, f: "2026-12-22", h: "19:56", ap: "Portada de la App", est: "revisa", zona: "portada",
     t: "Trece variaciones más de la portada, de la 18 a la 30, cuidando la cabecera, y el enlace de las citas más discreto",
     d: "La 18 es exactamente la portada de hoy con la frase del día arriba. De la 19 a la 25 cambia la cabecera y se conserva el marcador de cuatro casillas: una sola línea, marcador en caja, franja negra, cabecera de periódico, logo partido, saludo grande y líneas finas. De la 26 a la 30 se mezclan con lo que te gusta de la 04 y la 06. La cabecera de la variante publicada vale para toda la App. Además, «Ver citas de días anteriores» ya no va en negrita: es un enlace del mismo tamaño que el lema.",

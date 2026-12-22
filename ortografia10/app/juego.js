@@ -1133,7 +1133,7 @@ async function imagenReto(res) {
     try { k = M.publicadaDe(await leer("ab", "select=elegida&prueba=eq.tarjeta&elegida=like.publicada:*&order=id.desc&limit=1")); ls.set("tarjeta", k); } catch {}
     const c = document.createElement("canvas"), cuadros = res.hist.map((h) => !!h.ok);
     while (cuadros.length < res.total) cuadros.push(null);
-    await M.pinta(c, k, { puntos: res.puntos, aciertos: res.aciertos, total: res.total, tiempo: mmss(res.segundos), fecha: fechaBonita(res.fecha), nombre: U.nombre, cuadros });
+    await M.pinta(c, k, { puntos: res.puntos, aciertos: res.aciertos, total: res.total, tiempo: mmss(res.segundos), fecha: fechaBonita(res.fecha), cuadros });
     const blob = await new Promise((r) => c.toBlob(r, "image/png"));
     if (blob) return blob;
   } catch {}
@@ -1154,8 +1154,7 @@ async function imagenRetoBase(res) {
   const n = res.hist.length, lado = Math.min(70, (W - 180 - (n - 1) * 14) / n);
   res.hist.forEach((h, i) => { const X = 90 + i * (lado + 14); x.fillStyle = h.ok ? "#15803d" : "#c81e1e"; x.fillRect(X, 1110, lado, lado); });
   x.fillStyle = "#000"; x.font = '600 52px "P10", Arial';
-  x.fillText(`${res.aciertos}/${res.total} bien en ${mmss(res.segundos)}`, 90, 1300);
-  x.fillText(`${U.nombre}`, 90, 1380);
+  x.fillText(`${res.aciertos} de ${res.total} bien`, 90, 1300);
   x.fillRect(90, 1560, W - 180, 230);
   x.fillStyle = "#fff"; x.font = '800 64px "P10", Arial'; x.fillText("¿Me superas?", 130, 1660);
   x.font = '600 36px "P10", Arial'; x.fillText("Ortografía10.com", 130, 1735);
