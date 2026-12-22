@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Los retos de los próximos diez días | Ortografía10</title>
+  <link rel="stylesheet" href="temas/tema.css?v=__BUILD_ID__">
+  <style>
+    @font-face { font-family: "P10"; src: url("fonts/poppins-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+    .dia { border: 2px solid #000; margin: 0 0 1rem; }
+    .dia-c { display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: .8rem 1rem; flex-wrap: wrap; }
+    .dia-c h2 { border: 0; margin: 0; padding: 0; font-size: 1.35rem; }
+    .dia-c small { display: block; font-size: 1rem; font-family: Inter, system-ui, sans-serif; font-weight: 400; letter-spacing: 0; margin-top: .2rem; }
+    .bots { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .bt { font: inherit; font-size: 1.05rem; font-weight: 700; border: 2px solid #000; background: #fff; color: #000; padding: .5rem .9rem; cursor: pointer; }
+    .bt.neg { background: #000; color: #fff; }
+    .pregs { list-style: none; margin: 0; padding: 0; border-top: 1px solid #000; }
+    .pregs[hidden] { display: none; }
+    .pregs li { margin: 0; padding: .9rem 1rem; border-bottom: 1px solid #000; }
+    .pregs li:last-child { border-bottom: 0; }
+    .p-n { font-size: 1rem; font-weight: 700; margin: 0 0 .2rem; }
+    .p-e { font-weight: 700; margin: 0 0 .3rem; }
+    .p-t { font-size: 1.35rem; margin: 0 0 .5rem; }
+    .p-t mark { background: none; color: inherit; text-decoration: underline; text-decoration-thickness: 3px; }
+    .p-t.cartel { border: 3px solid #000; padding: .6rem .8rem; font-weight: 700; }
+    .p-o { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .5rem; }
+    .p-o span { border: 1.5px solid #000; padding: .25rem .6rem; font-size: 1.1rem; }
+    .p-o span.ok { background: #000; color: #fff; font-weight: 700; }
+    .p-r, .p-x { font-size: 1.05rem; margin: 0 0 .3rem; }
+    .sim { position: fixed; inset: 0; background: #fff; z-index: 50; display: flex; flex-direction: column; align-items: center; }
+    .sim[hidden] { display: none; }
+    .sim-b { width: 100%; max-width: 30rem; display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .5rem .8rem; border-bottom: 2px solid #000; font-size: 1rem; }
+    .sim iframe { flex: 1; width: 100%; max-width: 30rem; border: 0; border-left: 1px solid #000; border-right: 1px solid #000; }
+    @media (max-width: 32rem) { .sim iframe { border: 0; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="./" aria-label="Ortografía10, ir a la portada"><span>Orto-</span><span>grafía</span><span>10</span></a>
+      <a class="volver" href="./">Volver a la portada</a>
+    </header>
+    <p class="ante">Reto del día</p>
+    <h1>Los retos de los próximos diez días</h1>
+    <p class="entrada">Estos son los retos que saldrán en la App, uno por día, para que los revises antes. Puedes jugar cada uno tal como se jugará ese día, con su reloj de dos minutos, o leer sus diez preguntas con la respuesta correcta y la explicación.</p>
+    <p>Nada de lo que hagas aquí cuenta ni se guarda. Si una pregunta no te convence, dime el día y el número y la cambio antes de que salga.</p>
+    <div id="dias"><p>Preparando los retos…</p></div>
+    <p class="pie">Las preguntas salen del mismo programa que usa la App, así que son exactamente las que verá todo el mundo ese día. <a href="app/">Abrir la App</a>.</p>
+    <p class="build">Versión __BUILD_ID__</p>
+  </div>
+  <div class="sim" id="sim" hidden>
+    <div class="sim-b"><span id="sim-t"></span><button class="bt" id="sim-x">Cerrar</button></div>
+    <iframe id="sim-f" title="Simulación del reto"></iframe>
+  </div>
+  <iframe id="motor" src="app/?simular=2000-01-01" title="" hidden></iframe>
+  <script>
+    const DIAS = 10, V = "__BUILD_ID__";
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const bonita = (f) => { const t = new Date(f + "T12:00:00").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }); return t[0].toUpperCase() + t.slice(1); };
+    const fechas = Array.from({ length: DIAS }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i + 1); return iso(d); });
+    const $dias = document.getElementById("dias"), $sim = document.getElementById("sim"), $simF = document.getElementById("sim-f");
+
+    function pregunta(q, i, app) {
+      const area = (app.AREAS.find((a) => a.id === q.area) || {}).n || "", ficha = (app.FICHAS[q.f] || {}).titulo || "";
+      let cuerpo = "", resp = "";
+      if (q.k === "op") {
+        cuerpo = `${q.palabra ? `<p class="p-t">${q.palabra}</p>` : ""}${q.frase ? `<p class="p-t">${q.frase.replace(/<b style[^>]*> <\/b>/, "<b>______</b>")}</p>` : ""}
+          <div class="p-o">${q.ops.map((o, j) => `<span${j === q.ok ? ' class="ok"' : ""}>${esc(o)}</span>`).join("")}</div>`;
+        resp = `Respuesta correcta: «${esc(String(q.ops[q.ok]).replace(/([^.])\.$/, "$1"))}»`;
+      } else if (q.k === "silaba") {
+        cuerpo = `<div class="p-o">${q.sils.map((o, j) => `<span${j === q.ok ? ' class="ok"' : ""}>${esc(o)}</span>`).join("")}</div>`;
+        resp = `Respuesta correcta: la sílaba «${esc(q.sils[q.ok])}»`;
+      } else {
+        cuerpo = `<p class="p-t${q.cartel ? " cartel" : ""}">${esc(q.texto)}</p><div class="p-o"><span${q.mal ? "" : ' class="ok"'}>No hay ninguna falta</span></div>`;
+        resp = q.mal ? `Respuesta correcta: tocar «${esc(q.mal)}», que se escribe «${esc(q.bien)}»` : "Respuesta correcta: «No hay ninguna falta»";
+      }
+      const x = String(q.explic || "").trim();
+      return `<li><p class="p-n">Pregunta ${i + 1}${area ? ". " + esc(area) : ""}</p><p class="p-e">${esc(q.enun)}</p>${cuerpo}
+        <p class="p-r">${resp}.</p>${x ? `<p class="p-x">${esc(x)}</p>` : ""}${ficha ? `<p class="p-x">Regla: ${esc(ficha)}${/[.?!…]$/.test(ficha) ? "" : "."}</p>` : ""}</li>`;
+    }
+    function pintar(app) {
+      $dias.innerHTML = fechas.map((f, n) => {
+        let qs = []; try { qs = app.preguntasReto(f); } catch (e) { console.error(e); }
+        return `<section class="dia" data-f="${f}"><div class="dia-c"><h2>${esc(bonita(f))}<small>${n === 0 ? "Mañana. " : ""}${qs.length} preguntas</small></h2>
+          <div class="bots"><button class="bt neg" data-jugar>Jugar</button><button class="bt" data-ver aria-expanded="false">Ver las preguntas</button></div></div>
+          <ol class="pregs" hidden>${qs.map((q, i) => pregunta(q, i, app)).join("")}</ol></section>`;
+      }).join("");
+      $dias.querySelectorAll("[data-ver]").forEach((b) => b.onclick = () => {
+        const l = b.closest(".dia").querySelector(".pregs"); l.hidden = !l.hidden;
+        b.textContent = l.hidden ? "Ver las preguntas" : "Ocultar las preguntas"; b.setAttribute("aria-expanded", String(!l.hidden));
+      });
+      $dias.querySelectorAll("[data-jugar]").forEach((b) => b.onclick = () => {
+        const f = b.closest(".dia").dataset.f;
+        document.getElementById("sim-t").textContent = "Simulación del " + bonita(f).toLowerCase();
+        $simF.src = "app/?simular=" + f + "&r=" + Date.now(); $sim.hidden = false; document.body.style.overflow = "hidden";
+      });
+    }
+    document.getElementById("sim-x").onclick = () => { $sim.hidden = true; $simF.src = "about:blank"; document.body.style.overflow = ""; };
+    // El «motor» es la propia App, cargada sin mostrarse: de ella salen las preguntas de cada fecha.
+    const motor = document.getElementById("motor");
+    let intentos = 0;
+    const esperar = setInterval(() => {
+      let app = null; try { app = motor.contentWindow.__o10app; } catch {}
+      if (app) { clearInterval(esperar); pintar(app); }
+      else if (++intentos > 150) { clearInterval(esperar); $dias.innerHTML = "<p>No se han podido preparar los retos. Recarga la página.</p>"; }
+    }, 200);
+  </script>
+  <script src="notas.js?v=__BUILD_ID__"></script>
+</body>
+</html>

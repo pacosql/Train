@@ -303,6 +303,7 @@ function histServidor(f) {
   } catch { return []; }
 }
 function registrar(q, ok, modo) {
+  if (SIM) return; // en la simulación de un reto futuro no se guarda nada
   const fila = { usuario: U.id, area: q.area, ficha: q.f, formato: q.formato, acierto: ok, modo };
   RESP.push({ ...fila, created_at: new Date().toISOString() });
   ls.set("resp." + U.id, RESP.slice(-5000));
@@ -433,7 +434,7 @@ async function comprobarVersion() {
 }
 let ultimaPuesta = Date.now();
 async function ponerAlDia() {
-  if (document.visibilityState !== "visible" || Date.now() - ultimaPuesta < 5000) return;
+  if (SIM || document.visibilityState !== "visible" || Date.now() - ultimaPuesta < 5000) return;
   ultimaPuesta = Date.now();
   try { navigator.serviceWorker?.getRegistration().then((r) => r && r.update()).catch(() => {}); } catch {}
   comprobarVersion();
@@ -859,6 +860,9 @@ function flash(ok, color = false) { const d = document.createElement("div"); d.c
 let reloj = null;
 function pararReloj() { if (reloj) { clearInterval(reloj); reloj = null; } }
 const RETO_N = 10, RETO_S = 120;
+// Simulación (?simular=AAAA-MM-DD): se juega el reto de esa fecha tal como saldrá ese día, sin guardar ni subir nada.
+// La usa la parte de diseño (../retos.html) para que Paco revise los retos antes de que salgan.
+const SIM = (() => { const f = new URLSearchParams(location.search).get("simular") || ""; return /^\d{4}-\d{2}-\d{2}$/.test(f) && !isNaN(new Date(f + "T12:00:00")) ? f : null; })();
 // Cambios a mano en el reto de un día concreto (pedidos por Paco). Se aplican después de generar el reto,
 // así el resto de preguntas no cambia y el reto sigue siendo el mismo para todos.
 const RETO_CAMBIOS = {
@@ -884,7 +888,7 @@ function preguntasReto(fecha) {
 }
 function retoIntro() {
   pararReloj(); scrollTo(0, 0);
-  const r = retoHecho(), fecha = hoyISO();
+  const r = SIM ? null : retoHecho(), fecha = SIM || hoyISO();
   $main.innerHTML = `<h2>Reto del día</h2><p class="sub">${esc(mayus(fechaBonita(fecha)))}. ${RETO_N} preguntas, una de cada área, cronometradas.${r ? "" : " Al terminar, podrás compartir el resultado."}</p>
     <p>Puntuación: <b>100 por acierto</b> + <b>3 por cada segundo que sobre</b>. Solo cuenta el primer intento del día.</p>
     ${r ? `<div class="sube"><span>Ya lo has hecho hoy</span><b>${r.puntos} puntos (${r.aciertos}/${r.total})</b></div>` : ""}
@@ -895,7 +899,8 @@ function retoIntro() {
   const v = $main.querySelector("#ver"); if (v) v.onclick = () => resultadoReto(r);
 }
 async function jugarReto(oficial) {
-  const fecha = hoyISO(), qs = preguntasReto(fecha);
+  const fecha = SIM || hoyISO(), qs = preguntasReto(fecha);
+  if (SIM) oficial = false;
   const R = { fecha, qs, i: 0, hist: [], fin: false, t0: Date.now(), oficial };
   const restante = () => Math.max(0, RETO_S - (Date.now() - R.t0) / 1000);
   $main.innerHTML = `<div class="barra"><div class="prog tiempo"><i id="pt" style="width:100%"></i></div><span class="reloj" id="rl">2:00</span></div>
@@ -924,7 +929,7 @@ async function jugarReto(oficial) {
     $main.querySelector("#cont-n").textContent = `Pregunta ${R.i + 1} de ${qs.length}. Aciertos: ${R.hist.filter((h) => h.ok).length}`;
     const r = await pintarPregunta(q, $main.querySelector("#q"));
     if (R.fin) return;
-    registrar(q, r.ok, "reto");
+    if (!SIM) registrar(q, r.ok, "reto");
     R.hist.push({ q, ok: r.ok, elegido: r.elegido }); R.i++;
     flash(r.ok, true);
     await espera(r.ok ? (q.k === "toca" && q.mal ? 2200 : 550) : (q.k === "toca" && q.mal ? 2800 : 1300)); // en «toca la falta» se deja ver la corrección
@@ -942,15 +947,15 @@ const ICONO_COMPARTIR = ES_APPLE
 async function resultadoReto(res, recien = false) {
   pararReloj(); scrollTo(0, 0);
   const txt = `Reto del día de Ortografía10.com, ${res.fecha.slice(8, 10)}/${res.fecha.slice(5, 7)}\n${res.puntos} puntos: ${res.aciertos}/${res.total} en ${mmss(res.segundos)}${res.hist.length ? "\n" + cuadros(res.hist) : ""}\n¿Me superas? ${location.origin}${location.pathname}`;
-  const dias = Object.values(ls.get("retos." + U.id, {})).sort((x, y) => (x.fecha < y.fecha ? 1 : -1));
+  const dias = SIM ? [] : Object.values(ls.get("retos." + U.id, {})).sort((x, y) => (x.fecha < y.fecha ? 1 : -1));
   $main.innerHTML = `<img class="preview" id="prev" alt="Imagen del resultado para compartir">
     <button class="btn neg big" id="comp">${ICONO_COMPARTIR}Compartir</button>
-    ${res.oficial ? "" : `<p class="sub" style="text-align:center;margin:10px 0 0">Repetición: no cuenta.</p>`}
+    ${res.oficial ? "" : `<p class="sub" style="text-align:center;margin:10px 0 0">${SIM ? "Simulación: no cuenta ni se guarda." : "Repetición: no cuenta."}</p>`}
     ${res.hist.some((h) => !h.ok) ? `<h3>Repasa tus fallos</h3>${res.hist.filter((h) => !h.ok).map((h) => `<div class="repaso"><span>${h.bien ? `<b>${esc(h.bien)}</b><br>` : ""}<small>${esc(FICHAS[h.f]?.titulo || "")}${h.elegido ? `. Pusiste «${esc(h.elegido)}».` : h.sinDato ? "." : ". Sin tiempo."}</small></span><button class="mini" data-reel="${esc(h.f)}">Vídeo</button></div>`).join("")}` : ""}
-    <button class="btn big" id="prac" style="margin-top:12px">Entrenar</button>
+    <button class="btn big" id="prac" style="margin-top:12px">${SIM ? "Volver a empezar" : "Entrenar"}</button>
     ${dias.length ? `<h3>Tus retos</h3><div class="tabla">${dias.map((x) => `<button class="fila-r${x.fecha === res.fecha && res.oficial ? " hoy" : ""}" data-dia="${esc(x.fecha)}"><span class="n">${esc(mayus(fechaBonita(x.fecha)))}</span><span class="v">${x.puntos} puntos (${x.aciertos}/${x.total})</span></button>`).join("")}</div>` : ""}`;
   $main.querySelectorAll("[data-dia]").forEach((b) => b.onclick = () => { const d = retoHecho(b.dataset.dia); if (d) resultadoReto(d); });
-  $main.querySelector("#prac").onclick = () => practicar();
+  $main.querySelector("#prac").onclick = () => (SIM ? retoIntro() : practicar());
   $main.querySelectorAll("[data-reel]").forEach((b) => b.onclick = () => verReel(b.dataset.reel));
   const blob = await imagenReto(res);
   if (!$main.querySelector("#prev")) return;
@@ -1242,6 +1247,7 @@ document.querySelector("header .logo").onclick = (e) => {
   e.preventDefault();
   const f = alSalir; alSalir = null; if (f) f();
   sesion = null; ctxJuego = null;
+  if (SIM) return retoIntro();
   if (U) menu(); else usuarios();
 };
 
@@ -1254,8 +1260,9 @@ try {
   const q = new URLSearchParams(location.search);
   // Enlace ?reiniciar=<id de usuario>: borra de este dispositivo el reto de hoy de ese usuario (la fila de Supabase se borra aparte).
   if (U && q.get("reiniciar") === U.id) { const t = ls.get("retos." + U.id, {}); delete t[hoyISO()]; ls.set("retos." + U.id, t); history.replaceState(null, "", location.pathname + "?ir=reto"); q.delete("reiniciar"); q.set("ir", "reto"); }
-  if (U) { await cargarRespuestas(); await cargarRetos(); menu(); if (q.get("ir") === "reto") retoIntro(); if (q.get("ir") === "marcador") versionesMarcador(); if (q.get("ir") === "jugar") juegosApp(); } else usuarios();
-  cargarUsuarios();
+  if (SIM) { U = U || { id: "simulacion", nombre: "Tu nombre" }; retoIntro(); }
+  else if (U) { await cargarRespuestas(); await cargarRetos(); menu(); if (q.get("ir") === "reto") retoIntro(); if (q.get("ir") === "marcador") versionesMarcador(); if (q.get("ir") === "jugar") juegosApp(); } else usuarios();
+  if (!SIM) cargarUsuarios();
 } catch (e) {
   console.error(e);
   $main.innerHTML = `<p>No se ha podido cargar la app. ${esc(e.message)}</p>`;
