@@ -24,21 +24,10 @@ const TIPOS = [["", "Todo"], ["reel", "Vídeos cortos"], ["story", "Historias"],
 const nomTipo = { reel: "Vídeo corto", story: "Historia", post: "Publicación", ref: "Fórmula de otra cuenta" };
 
 // ------------------------------------------------------------ simuladores
-// Si aún no hay nada publicado en una red, se enseña con ejemplos para que no salga vacía.
-function ejemplos(r) {
-  const out = [], ahora = Date.now();
-  const orden = [...IDEAS].filter((x) => !E.descarta[x.id]).sort((a, b) => (E.gusta[b.id] || 0) - (E.gusta[a.id] || 0) || b.v - a.v);
-  for (const [dest, d] of Object.entries(DESTINOS)) if (d.red === r) {
-    const usadas = new Set(out.map((x) => x.idea.id));
-    orden.filter((x) => destinosDe(x).includes(dest) && !usadas.has(x.id) && (d.clase !== "img" || out.length % 2 || x.s.length > 1)).slice(0, d.clase === "historia" ? 2 : 3)
-      .forEach((idea, i) => out.push({ idea, dest, t: new Date(ahora - (out.length * 7 + i + 1) * 3600e3).toISOString() }));
-  }
-  return out.sort((a, b) => (a.t < b.t ? 1 : -1));
-}
+// Cada simulador enseña solo lo publicado: sin nada publicado, la cuenta sale vacía (pedido por Paco el 2026-12-22).
 function itemsDe(r) {
   const mias = publicadas().filter((x) => DESTINOS[x.dest].red === r);
-  const lista = mias.length ? mias : ejemplos(r);
-  return { lista: lista.map((x) => ({ ...x, texto: texto(x.idea, x.dest) })), ejemplo: !mias.length };
+  return { lista: mias.map((x) => ({ ...x, texto: texto(x.idea, x.dest) })), ejemplo: !mias.length };
 }
 function simuladores() {
   const { lista, ejemplo } = itemsDe(red), R = REDES[red];
@@ -48,7 +37,7 @@ function simuladores() {
       <div class="movil"><div id="sim"></div></div>
       <aside class="sim-info">
         <h2>${R.n}</h2>
-        ${ejemplo ? `<p class="aviso"><b>Lo que ves son ejemplos.</b> Todavía no has publicado nada en ${R.n}. Ve a «Sugerencias», pulsa «Publicar» en la que quieras y aparecerá aquí en lugar de los ejemplos.</p>`
+        ${ejemplo ? `<p class="aviso"><b>La cuenta está vacía.</b> Todavía no has publicado nada en ${R.n}. Ve a «Sugerencias», pulsa «Publicar» en la que quieras y aparecerá aquí.</p>`
           : `<p class="aviso"><b>Así se vería tu cuenta.</b> ${lista.length === 1 ? "Hay 1 pieza publicada" : `Hay ${lista.length} piezas publicadas`} en este simulador. Nada de esto está todavía en la cuenta real.</p>`}
         <p class="ayuda">Funciona como la aplicación: desliza, toca dos veces para dar «Me gusta», toca un vídeo para pararlo y usa la barra de abajo para cambiar de pantalla.</p>
         <h3>Formatos de ${R.n}</h3>
@@ -100,9 +89,9 @@ function tarjeta(idea) {
         <textarea id="n-${idea.id}" data-nota rows="2" placeholder="Escribe aquí lo que quieres y lo que no. Se guarda solo.">${esc(E.nota[idea.id] || "")}</textarea>
       </div>
     </div>
-    ${abierta ? `<div class="elegir"><b>¿En qué simuladores la publico?</b>
-      ${ds.map((d) => `<label><input type="checkbox" value="${d}" ${!pubs.length || pubs.includes(d) ? "checked" : ""}> ${nomDestino(d)} <small>${nFormato(idea, d)}</small></label>`).join("")}
-      <div class="pie"><button class="voto on" data-confirma>Publicar en los marcados</button><button class="voto" data-cancela>Cancelar</button></div></div>`
+    ${abierta ? `<div class="elegir"><b>¿Dónde la publico?</b><span>Marca la red y el formato. Puedes marcar varios.</span>
+      ${Object.keys(REDES).filter((r) => ds.some((d) => DESTINOS[d].red === r)).map((r) => `<div class="el-red"><em>${REDES[r].n}</em>${ds.filter((d) => DESTINOS[d].red === r).map((d) => `<label><input type="checkbox" value="${d}" ${pubs.includes(d) ? "checked" : ""}> ${DESTINOS[d].n} <small>${nFormato(idea, d)}</small></label>`).join("")}</div>`).join("")}
+      <div class="pie"><button class="voto on" data-confirma>Publicar</button><button class="voto" data-cancela>Cancelar</button></div></div>`
     : `<div class="pie"><button class="voto ${E.descarta[idea.id] ? "on" : ""}" data-acc="descarta">${E.descarta[idea.id] ? "Descartada" : "Descartar"}</button><button class="voto ${E.gusta[idea.id] ? "on" : ""}" data-acc="gusta">Me gusta</button><button class="voto ${pubs.length ? "on" : ""}" data-acc="publica">${pubs.length ? "Publicada" : "Publicar"}</button></div>`}
   </article>`;
 }
@@ -118,7 +107,7 @@ function sugerencias() {
   const { por, lista } = listaSug();
   const est = [["sin", "Por decidir"], ["gusta", "Me gustan"], ["pub", "Publicadas"], ["desc", "Descartadas"], ["todas", "Todas"]];
   $main.innerHTML = `${cabecera()}
-    <p class="sub">Todas las ideas guardadas. «Descartar» la aparta, «Me gusta» la guarda para más adelante y «Publicar» la manda a los simuladores que elijas. En «Qué cambiarías» me dices lo que quieres y lo que no.</p>
+    <p class="sub">Todas las ideas guardadas. «Descartar» la aparta, «Me gusta» la guarda para más adelante y con «Publicar» eliges la red y el formato (Instagram como reel, TikTok como vídeo…) y aparece en ese simulador. En «Qué cambiarías» me dices lo que quieres y lo que no.</p>
     <div class="pegado">
       <div class="filtros">${est.map(([k, n]) => `<button class="${F.estado === k ? "on" : ""}" data-f="estado" data-v="${k}">${n} (${por[k].length})</button>`).join("")}</div>
       <div class="filtros fino">${TIPOS.map(([k, n]) => `<button class="${F.tipo === k ? "on" : ""}" data-f="tipo" data-v="${k}">${n}</button>`).join("")}</div>
@@ -237,6 +226,7 @@ $main.addEventListener("click", async (ev) => {
     if (b("[data-cancela]")) { abiertas.delete(id); return repintarTarjeta(id); }
     if (b("[data-confirma]")) {
       const marcados = [...art.querySelectorAll(".elegir input:checked")].map((i) => i.value), antes = destinosPub(id);
+      if (!marcados.length && !antes.length) return toast("Marca al menos una red y un formato");
       for (const d of marcados) if (!antes.includes(d)) anotar(id, "publica", d, "1");
       for (const d of antes) if (!marcados.includes(d)) anotar(id, "publica", d, "0");
       abiertas.delete(id); repintarTarjeta(id);

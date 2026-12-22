@@ -40,10 +40,16 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 165, f: "2026-12-22", h: "20:11", ap: "Progreso", est: "revisa", zona: "progreso",
+    n: 166, f: "2026-12-22", h: "20:11", ap: "Progreso", est: "revisa", zona: "progreso",
     t: "Índice por estado en las variantes de progreso: Me gusta, Por clasificar, Descartadas y Publicadas anteriormente",
     d: "Encima de las miniaturas hay cinco botones con su recuento, iguales que los de la página de la portada. Al entrar ves las que no has descartado; pulsa un apartado para ver solo esas.",
     url: "./progreso/",
+  },
+  {
+    n: 165, f: "2026-12-22", h: "20:05", ap: "Redes sociales", est: "revisa",
+    t: "Los simuladores salen vacíos y los llenas tú al publicar cada sugerencia",
+    d: "Ya no hay publicaciones de ejemplo: cada red muestra la cuenta recién creada hasta que publiques algo. En «Sugerencias», el botón «Publicar» abre la lista de redes y formatos que admite esa idea (Instagram como reel, TikTok como vídeo, YouTube como Short…), sin nada marcado: marcas los que quieras y solo eso aparece en los simuladores.",
+    url: "./redes/",
   },
   {
     n: 164, f: "2026-12-22", h: "20:09", ap: "Portada de la App", est: "revisa", zona: "portada",
@@ -112,12 +118,12 @@ export const SEGUIMIENTO = [
     url: "./?zona=frase",
   },
   {
-    n: 153, f: "2026-12-22", h: "13:11", ap: "Redes sociales", est: "revisa",
+    n: 153, f: "2026-12-22", h: "13:11", ap: "Redes sociales", est: "revisado",
     t: "Redes sociales rehecho: simuladores de Instagram, TikTok, YouTube, Facebook y LinkedIn, sugerencias y archivos para publicar",
     d: "Tiene tres áreas. «Simuladores» imita cada aplicación (inicio, vídeos verticales, historias, perfil, canal) con lo que publiques. «Sugerencias» reúne las 196 ideas guardadas con «Descartar», «Me gusta» y «Publicar», y un recuadro para decir qué cambiarías. «Para publicar» da cada pieza en su medida exacta (imagen, vídeo o PDF) con su texto, para subirla tú a la cuenta real.",
     url: "./redes/",
     pasos: ["Entra en «Sugerencias» y pulsa «Publicar» en una idea: eliges en qué redes y formatos.", "Vuelve a «Simuladores» y mira cómo queda en cada red.", "En «Para publicar», descarga el archivo y copia el texto cuando quieras subirlo de verdad."],
-    nota: "Mientras no publiques nada en una red, su simulador enseña ejemplos para que no salga vacío. Desde aquí no se publica nada en ninguna cuenta real.",
+    nota: "Desde aquí no se publica nada en ninguna cuenta real.",
   },
   {
     n: 152, f: "2026-12-22", h: "13:10", ap: "Portada de la App", est: "revisado", zona: "frase",

@@ -196,8 +196,8 @@ Tres áreas, en `redes/app.js`:
 
 - **Simuladores** (`sim.js` + `sim.css`): Instagram, TikTok, YouTube,
   Facebook y LinkedIn, con la disposición y el comportamiento de cada
-  aplicación (sin logotipos). Enseñan lo publicado; si en una red no hay
-  nada, enseñan ejemplos.
+  aplicación (sin logotipos). Enseñan solo lo publicado; si en una red no
+  hay nada, la cuenta sale vacía.
 - **Sugerencias**: todas las ideas de `instagram/*.js` (`laminas.js` las
   reúne y dibuja cada lámina en 4:5, 9:16, 1:1 o 16:9) con «Descartar»,
   «Me gusta», «Publicar» (se elige red y formato) y «Qué cambiarías».
