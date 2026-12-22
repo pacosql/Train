@@ -1218,10 +1218,7 @@ window.O10_CONTEXTO = () => { const h = $main.querySelector("h2"); return "App, 
 async function jugarApp(m, x) {
   ctxJuego = (x && x.j && (x.j.id || x.j.n)) || null;
   const { j, f } = x; scrollTo(0, 0);
-  $main.innerHTML = `<div id="jesc" class="jescena"></div>
-    <div class="jpie">${j.partes ? "" : `<h3>Cómo se juega</h3><p>${esc(j.desc)}</p>`}
-      ${j.partes ? `<h3>Qué es cada cosa</h3><ul>${j.partes.map((p) => `<li><b>${esc(p[0])}.</b> ${esc(p[1])}</li>`).join("")}</ul>` : ""}
-      ${j.ej ? `<h3>Ejemplo</h3><p>${esc(j.ej)}</p>` : ""}</div>`;
+  $main.innerHTML = `<div id="jesc" class="jescena"></div>`;
 
   const el = $main.querySelector("#jesc"), r = await m.jugar(el, j);
   if (!el.isConnected) return;
