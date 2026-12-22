@@ -105,12 +105,12 @@ const LISTA = [
 
 // ------------------------------------------------------------ revisión de autenticidad (2026-12-22)
 // Paco pidió comprobar que cada cita es real. Clave = comienzo del texto de la lista.
-//   c: "texto" = cotejada con el texto completo de la obra (descargado y buscado);
-//      "web"   = contrastada en varias fuentes de la red;
-//      sin c   = localizada en la obra que se cita (pasaje conocido), sin cotejo nuevo.
+//   Solo hay dos estados (pedido por Paco el 22-12-2026):
+//   validada en más de una fuente (todas las que no llevan `no`) o
+//   no ha sido posible validarla (campo `no`, con el motivo; no se vota ni se programa).
 //   d: dónde está exactamente o qué se comprobó.   t / obra: texto u obra corregidos
 //   (el id sigue siendo el del texto antiguo, para no perder los votos).
-//   no: motivo por el que se RETIRA (no se vota ni se programa).
+//   c: cómo se validó ("texto" = además cotejada con el texto completo; "web" = varias fuentes).
 const REV = [
   ["En un lugar de la Mancha", { c: "texto", d: "Primera parte, capítulo I." }],
   ["La pluma es lengua del alma", { c: "texto", d: "Segunda parte, capítulo XVI." }],
@@ -129,7 +129,6 @@ const REV = [
   ["El que no inventa, no vive", { c: "web", obra: "discurso del Premio Cervantes (Alcalá de Henares, 2011)", d: "Estaba atribuida a su discurso de ingreso en la RAE; es del discurso del Premio Cervantes («San Juan dijo: “el que no ama está muerto”, y yo me atrevo a decir: “el que no inventa, no vive”»)." }],
   ["Limpia, fija y da esplendor", { c: "web", obra: "lema de la institución (1715)", d: "El lema se eligió en 1715, no en 1713 (año de fundación), según la propia RAE." }],
   ["No habrá ser humano completo", { c: "web", obra: "«Defensa del lenguaje», en *El defensor*", d: "Va precedida de «El hombre se posee en la medida que posee su lengua»." }],
-  ["La duda es uno de los nombres", { c: "web", obra: "declaración recogida en *Borges verbal* (1999)", d: "No es de una obra escrita: es una declaración oral recogida en ese libro (p. 140). Una sola fuente." }],
   ["Donde haya un árbol que plantar", { c: "web", obra: "«El placer de servir» (1919)", d: "Publicado con su firma en la revista *Atlántida* en 1919." }],
   ["Que otros se jacten", { c: "web", obra: "«Un lector», en *Elogio de la sombra*" }],
   ["El tiempo es la sustancia", { c: "web" }], ["He cometido el peor de los pecados", { c: "web", obra: "«El remordimiento», en *La moneda de hierro*" }],
@@ -141,7 +140,18 @@ const REV = [
   ["Para dialogar, preguntad primero", { c: "web", obra: "«Proverbios y cantares», en *Nuevas canciones*" }],
   ["Puedo escribir los versos", { c: "web" }], ["Quiero hacer contigo", { c: "web" }],
   ["No hay medicina que cure", { c: "web" }], ["La vida no es la que uno vivió", { c: "web" }], ["El mundo era tan reciente", { c: "web" }],
-  // Retiradas
+  ["No le toques ya más", { obra: "«El poema», en *Piedra y cielo*" }],
+  ["Madrid es una ciudad de más de un millón", { obra: "«Insomnio», en *Hijos de la ira*" }],
+  ["Lo bueno, si breve", { d: "Aforismo 105." }],
+  ["Toco tu boca", { d: "Capítulo 7." }],
+  ["La rebelión consiste en mirar", { d: "Poema 23." }],
+  ["¿Para qué sirve la utopía?", { obra: "«Ventana sobre la utopía», en *Las palabras andantes*", d: "Galeano la cuenta como respuesta de su amigo Fernando Birri." }],
+  ["No adjetives sin necesidad", { d: "Es el séptimo mandamiento del decálogo." }],
+  ["Saber meter la cabeza en lo oscuro", { d: "Cotejada con el texto del discurso publicado en *Letras Libres* (1999)." }],
+  ["Nada te turbe", { d: "Versos hallados en su breviario." }],
+  // No ha sido posible validarlas
+  ["La duda es uno de los nombres", { obra: "declaración recogida en *Borges verbal* (1999)", no: "Solo una fuente dice de dónde sale (una declaración oral recogida en *Borges verbal*, 1999); las demás la repiten sin indicar el origen." }],
+  ["Nada podrá medir el poder", { no: "No se ha encontrado en ninguna fuente con estas palabras. En *La seducción de las palabras* sí está la idea («Las palabras tienen, pues, un poder oculto por cuanto evocan»), pero no esta frase." }],
   ["Podrán cortar todas las flores", { no: "Apócrifa. No aparece en ninguna obra de Neruda; su biógrafo Mark Eisner la da por falsa atribución." }],
   ["Uno no es lo que es por lo que escribe", { no: "Sin fuente. Solo aparece en páginas de frases; no está en ninguna obra ni entrevista localizada de Borges (parece una deformación de «Un lector»)." }],
   ["Las palabras nunca alcanzan", { no: "Sin fuente. Se atribuye a Cortázar en páginas de frases, pero nadie da obra ni capítulo y no aparece en *Rayuela*." }],
@@ -153,7 +163,7 @@ const REV = [
 const rev = (t) => (REV.find(([k]) => t.startsWith(k)) || [, {}])[1];
 
 // nueva = tanda del 8 de diciembre; hoy = tanda del 9 de diciembre (citas2.js, con mayoría de autores de América).
-// TODAS incluye las retiradas (campo no); CITAS, solo las que se pueden votar y programar.
+// TODAS incluye las no validadas (campo no); CITAS, solo las validadas, que se pueden votar y programar.
 export const TODAS = [...LISTA, ...LISTA2].map(([t, autor, obra, nueva]) => { const r = rev(t); return { id: h(t), t: r.t || t, autor, obra: r.obra || obra, nueva: nueva === 1, hoy: nueva === 2, c: r.c || "obra", d: r.d || "", no: r.no || "" }; });
 export const CITAS = TODAS.filter((c) => !c.no);
 export const RETIRADAS = TODAS.filter((c) => c.no);

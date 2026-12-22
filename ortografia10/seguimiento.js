@@ -40,6 +40,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 155, f: "2026-12-22", h: "13:30", ap: "Frase del día", est: "revisa", zona: "frase",
+    t: "Citas: solo dos estados, «Validada en más de una fuente» o «No ha sido posible validarla»",
+    d: "Se han buscado una a una las 99 que estaban como «Localizada». Quedan 130 validadas en más de una fuente y nueve que no ha sido posible validar: están aparte, en el filtro «No validadas», con el motivo, y no se pueden votar ni publicar. Las dos nuevas de esa lista son la de Grijelmo («Nada podrá medir el poder que oculta una palabra») y la de Borges sobre la duda, que solo tiene una fuente.",
+    url: "./?zona=frase",
+  },
+  {
     n: 154, f: "2026-12-22", h: "13:12", ap: "Frase del día", est: "revisa", zona: "frase",
     t: "Filtro «Ya han salido» en las citas para votar",
     d: "Junto a «Descartadas» hay un filtro con las citas que ya han salido en la App, y cada una lo dice en su tarjeta. Hoy solo está la de Cervantes, que es la frase fija; se irá llenando cuando se active el calendario.",
@@ -66,7 +72,7 @@ export const SEGUIMIENTO = [
     url: "./app/",
   },
   {
-    n: 150, f: "2026-12-22", h: "11:13", ap: "Frase del día", est: "revisa", zona: "frase",
+    n: 150, f: "2026-12-22", h: "11:13", ap: "Frase del día", est: "revisado", zona: "frase",
     t: "Frase del día: citas para votar, calendario de publicación y citas comprobadas",
     d: "El área tiene dos vistas. En «Citas para votar», cada cita dice cómo se ha comprobado; siete se han retirado por falsas o sin fuente y están en «Retiradas» con el motivo. En «Calendario de publicación» se ve qué cita sale cada día y se pueden mover (arrastrando o con los botones), cambiar o quitar. Todavía no cambia la App.",
     url: "./?zona=frase",

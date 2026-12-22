@@ -43,7 +43,7 @@ const deISO = (s) => { const [a, m, d] = s.split("-").map(Number); return new Da
 const suma = (s, n) => { const d = deISO(s); d.setDate(d.getDate() + n); return iso(d); };
 const mayus = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const diaLargo = (s) => deISO(s).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
-const COMPROBADA = { texto: "<b>Comprobada.</b> Cotejada con el texto completo de la obra.", web: "<b>Comprobada.</b> Contrastada en varias fuentes.", obra: "<b>Localizada.</b> Es un pasaje conocido de la obra que se cita; falta cotejarla con el texto." };
+const VALIDADA = "<b>Validada en más de una fuente.</b>";
 const POR_ID = Object.fromEntries(CITAS.map((c) => [c.id, c]));
 
 // Citas que ya han salido en la App. Hoy solo la frase fija (FRASE_FIJA de app/juego.js, desde el 8 de
@@ -97,13 +97,13 @@ export function pintarFrases($main, ctx, op = {}) {
     const lista = listas[filtro];
     const tarjeta = (c) => { const d = voto(c) > 0 ? diaDe(c.id) : null;
       return `<div class="tarjeta ${voto(c) > 0 ? "like" : voto(c) === -1 ? "dislike" : ""}">${cita(c)}
-        <p class="fz-ver">${COMPROBADA[c.c]}${c.d ? " " + cursiva(c.d) : ""}</p>
+        <p class="fz-ver">${VALIDADA}${c.d ? " " + cursiva(c.d) : ""}</p>
         <div class="pie">${botonesVoto("cita:" + c.id, voto(c))}</div>
         ${salio[c.id] ? `<p class="fz-prog">Ya ha salido. ${salio[c.id]}</p>` : ""}
         ${voto(c) > 0 ? `<p class="fz-prog">${d ? `Sale el ${diaLargo(d)}.` : "Elegida, todavía sin día."}</p>` : ""}</div>`; };
-    const retirada = (c) => `<div class="fz-ret">${cita(c)}<p class="fz-ver" style="margin:0"><b>Retirada.</b> ${cursiva(c.no)}</p></div>`;
-    return `<p class="sub">Di Sí o No a cada una. Las de Sí pasan al calendario. Llevas ${si.length} elegidas y ${no.length} descartadas de ${CITAS.length}. Cada una dice cómo se ha comprobado; las ${RETIRADAS.length} que no se han podido confirmar están en «Retiradas», con el motivo.</p>
-      <div class="filtros">${[["sin", "Sin valorar", sin], ["si", "Elegidas", si], ["no", "Descartadas", no], ["sal", "Ya han salido", salidas], ["todas", "Todas", CITAS], ["ret", "Retiradas", RETIRADAS]].map(([k, n, l]) => `<button data-fc="${k}" class="${filtro === k ? "on" : ""}">${n} (${l.length})</button>`).join("")}</div>
+    const retirada = (c) => `<div class="fz-ret">${cita(c)}<p class="fz-ver" style="margin:0"><b>No ha sido posible validarla.</b> ${cursiva(c.no)}</p></div>`;
+    return `<p class="sub">Di Sí o No a cada una. Las de Sí pasan al calendario. Llevas ${si.length} elegidas y ${no.length} descartadas de ${CITAS.length}. Todas las de esta lista están validadas en más de una fuente. Las ${RETIRADAS.length} que no ha sido posible validar están aparte, en «No validadas», con el motivo, y no se publican.</p>
+      <div class="filtros">${[["sin", "Sin valorar", sin], ["si", "Elegidas", si], ["no", "Descartadas", no], ["sal", "Ya han salido", salidas], ["todas", "Todas", CITAS], ["ret", "No validadas", RETIRADAS]].map(([k, n, l]) => `<button data-fc="${k}" class="${filtro === k ? "on" : ""}">${n} (${l.length})</button>`).join("")}</div>
       ${lista.length ? lista.map(filtro === "ret" ? retirada : tarjeta).join("") : `<p class="sub">${filtro === "sin" ? "Ya las has valorado todas." : "Ninguna todavía."}</p>`}`;
   }
 
