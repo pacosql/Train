@@ -134,7 +134,7 @@
     @keyframes flash { from { opacity: 1; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.1); } to { opacity: 0; transform: scale(1.2); } }
     .cuadros { font-size: 22px; letter-spacing: 2px; text-align: center; margin: 6px 0 12px; }
     .puntos { font-family: var(--disp); font-weight: 800; font-size: 72px; line-height: 1; text-align: center; margin: 10px 0 0; }
-    .preview { display: block; width: 62%; margin: 14px auto; border: 2px solid var(--ink); border-radius: 12px; }
+    .preview { display: block; width: 62%; aspect-ratio: 9 / 16; margin: 0 auto 14px; border: 2px solid var(--ink); border-radius: 12px; }
     .rank { border: 2px solid var(--ink); border-radius: 14px; padding: 6px 12px; margin: 10px 0; }
     .rank div { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); }
     .rank div:last-child { border-bottom: 0; }
@@ -371,6 +371,7 @@
     .lab-a { margin: 18px 0 6px; font-size: 13px; font-weight: 700; }
     .fila-r { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; width: 100%; background: none; border: 0; border-bottom: 1px solid #000; padding: 12px 0; text-align: left; font-size: 15px; }
     .fila-r .n { font-weight: 600; }
+    .fila-r.hoy .n, .fila-r.hoy .v { font-weight: 800; }
     .fila-r .v { font-size: 13px; white-space: nowrap; }
     .tag { display: inline-block; margin-left: 8px; border: 1px solid #000; padding: 0 6px; font-size: 12px; font-weight: 700; }
     .rp-st.sube { animation: rpSube .35s ease both; } .rp-st.baja { animation: rpBaja .35s ease both; }
@@ -484,7 +485,7 @@
 <body>
   <div class="wrap">
     <header>
-      <a class="logo" href="../" aria-label="Ortografía10, ir a la portada">Ortografía10</a>
+      <a class="logo" href="./" aria-label="Ortografía10, ir al menú">Ortografía10</a>
       <div id="yo"></div>
     </header>
     <main id="main"><p class="sub">Cargando…</p></main>
