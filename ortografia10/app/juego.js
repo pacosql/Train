@@ -864,12 +864,14 @@ function progreso() {
 
 // Cómo se corrige la palabra mal escrita al responder: la variante que Paco ha publicado en la página de diseño tacha/
 // (última fila «publicada:K» de la tabla ab con prueba «tacha»; sin ninguna, la A). Con ?tacha=K se prueba otra sin publicarla.
-// Si el módulo no carga, se corrige como antes (clases .op-tach y .corr).
-let TACHA = null, tachaK = new URLSearchParams(location.search).get("tacha") || ls.get("tacha", "A");
+// Si el módulo no carga, se corrige como antes (clases .op-tach y .corr). falloK: cómo se marca lo tocado por error cuando
+// está bien escrito (última fila «fallo:K»; sin ninguna, la S: no se pinta de rojo).
+const ROJO_VALE = new Set(["elige", "eligeM", "frase", "separa"]); // formatos en los que la opción equivocada sí está mal escrita
+let TACHA = null, falloK = ls.get("tachafallo", "S"), tachaK = new URLSearchParams(location.search).get("tacha") || ls.get("tacha", "A");
 import("../tacha/tacha.js?v=" + V).then(async (M) => {
   M.poneCSS(); TACHA = M;
-  if (new URLSearchParams(location.search).get("tacha")) return;
-  try { tachaK = M.publicadaDe(await leer("ab", "select=elegida&prueba=eq.tacha&elegida=like.publicada:*&order=id.desc&limit=1")); ls.set("tacha", tachaK); } catch {}
+  if (!new URLSearchParams(location.search).get("tacha")) try { tachaK = M.publicadaDe(await leer("ab", "select=elegida&prueba=eq.tacha&elegida=like.publicada:*&order=id.desc&limit=1")); ls.set("tacha", tachaK); } catch {}
+  try { falloK = M.falloDe(await leer("ab", "select=elegida&prueba=eq.tacha&elegida=like.fallo:*&order=id.desc&limit=1")); ls.set("tachafallo", falloK); } catch {}
 }).catch(() => {});
 
 // ------------------------------------------------------------ pintar una pregunta (devuelve {ok, elegido})
@@ -882,10 +884,14 @@ function pintarPregunta(q, cont) {
       cont.querySelectorAll(".op").forEach((b) => b.onclick = () => {
         const i = +b.dataset.i, ok = i === q.ok;
         cont.querySelectorAll(".op").forEach((x) => { x.disabled = true; if (+x.dataset.i === q.ok) x.classList.add("ok"); });
-        if (!ok) b.classList.add("mal");
+        // El rojo solo cae sobre lo que está mal escrito de verdad (pedido por Paco el 2026-12-22). Si lo tocado por error es una palabra
+        // correcta, «Bien», «Aguda»…, se marca sin rojo (marcaFallo de tacha/tacha.js) para que no parezca que la falta está ahí.
+        if (!ok && q.formato !== "intruso") { if (TACHA && !ROJO_VALE.has(q.formato)) TACHA.marcaFallo(b, falloK); else b.classList.add("mal"); }
+        if (!ok && q.formato === "intruso" && !(TACHA && q.mal && q.bien)) b.classList.add("mal");
+        if (TACHA && q.formato === "bienmal" && q.mal && q.bien && q.bien !== q.mal && cont.querySelector(".palabra")) TACHA.corrige(cont.querySelector(".palabra"), q.mal, q.bien, tachaK, { color: true });
         // En «¿Cuál está mal escrita?», la palabra con la falta queda tachada y con la forma correcta al lado (pedido por Paco el 2026-12-22).
         if (q.formato === "intruso" && q.mal && q.bien) { const x = cont.querySelector(`.op[data-i="${q.ok}"]`);
-          if (TACHA) TACHA.corrige(x, q.mal, q.bien, tachaK, { fallo: ok ? null : b, tras: cont.querySelector(".ops") });
+          if (TACHA) TACHA.corrige(x, q.mal, q.bien, tachaK, { fallo: ok ? null : b, fk: falloK, tras: cont.querySelector(".ops") });
           else x.innerHTML = `<span class="op-tach">${esc(q.mal)}</span> <span class="op-bien">${esc(q.bien)}</span>`; }
         res({ ok, elegido: q.ops[i] });
       });
@@ -894,7 +900,7 @@ function pintarPregunta(q, cont) {
       cont.querySelectorAll(".sils button").forEach((b) => b.onclick = () => {
         const i = +b.dataset.i, ok = i === q.ok;
         cont.querySelectorAll(".sils button").forEach((x) => { x.disabled = true; if (+x.dataset.i === q.ok) x.classList.add("ok"); });
-        if (!ok) b.classList.add("mal");
+        if (!ok) { if (TACHA) TACHA.marcaFallo(b, falloK); else b.classList.add("mal"); }
         res({ ok, elegido: q.sils[i] });
       });
     } else {
@@ -910,11 +916,11 @@ function pintarPregunta(q, cont) {
         const ok = i === malIdx;
         cont.querySelectorAll(".tok").forEach((x) => { x.disabled = true; if (+x.dataset.i === malIdx) x.classList.add(ok ? "ok" : "era"); });
         cont.querySelector("#nohay").disabled = true;
-        if (!ok && i >= 0) cont.querySelector(`.tok[data-i="${i}"]`).classList.add("mal");
+        if (!ok && i >= 0) { const t = cont.querySelector(`.tok[data-i="${i}"]`); if (TACHA) TACHA.marcaFallo(t, falloK, { linea: true }); else t.classList.add("mal"); }
         if (malIdx < 0 && ok) cont.querySelector("#nohay").classList.add("neg");
         // La palabra con la falta queda tachada y, a su lado, la forma correcta: así se ve qué fallaba (pedido por Paco el 2026-12-21).
         const tm = malIdx >= 0 && q.mal && q.bien && q.bien !== q.mal ? cont.querySelector(`.tok[data-i="${malIdx}"]`) : null;
-        if (tm && TACHA) { tm.classList.remove("ok", "era"); TACHA.corrige(tm, q.mal, q.bien, tachaK, { linea: true, fallo: ok || i < 0 ? null : cont.querySelector(`.tok[data-i="${i}"]`), tras: cont.querySelector(".frase, .cartel") }); }
+        if (tm && TACHA) { tm.classList.remove("ok", "era"); TACHA.corrige(tm, q.mal, q.bien, tachaK, { linea: true, tras: cont.querySelector(".frase, .cartel") }); }
         else if (tm) { tm.classList.remove("ok"); tm.classList.add("tach"); tm.insertAdjacentHTML("afterend", `<span class="corr${ok ? " ok" : ""}">${esc(q.bien)}</span>`); tm.parentNode.before(tm, " "); }
         res({ ok, elegido: i >= 0 ? toks[i] : "no hay falta" });
       };
@@ -1010,7 +1016,7 @@ async function jugarReto(oficial) {
     if (!SIM) registrar(q, r.ok, "reto");
     R.hist.push({ q, ok: r.ok, elegido: r.elegido }); R.i++;
     flash(r.ok, true);
-    const corrige = (q.k === "toca" && q.mal) || q.formato === "intruso"; // se deja ver la corrección de la palabra tachada
+    const corrige = (q.k === "toca" && q.mal) || q.formato === "intruso" || (q.formato === "bienmal" && q.mal); // se deja ver la corrección de la palabra tachada
     await espera(r.ok ? (corrige ? 2200 : 550) : (corrige ? 2800 : 1300));
     if (pedidaAtras) { R.hist.length = n; R.i = n; n--; } // pulsada mientras se veía la corrección: se repite esta misma
   }

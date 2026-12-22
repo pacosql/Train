@@ -39,6 +39,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 148, f: "2026-12-22", h: "11:10", ap: "App", est: "revisa", zona: ["reto", "entrenar"],
+    t: "Al fallar, el rojo ya no cae sobre una palabra bien escrita",
+    d: "En todas las preguntas de la App, si lo que tocas por error no está mal escrito («generación», «Bien», «Aguda», una palabra correcta de la frase), la casilla ya no se pinta de rojo: tiembla, se queda en blanco y pone «Bien escrita» o «No era esta». El rojo queda para el «Mal» y para las opciones que sí son faltas («¿Cómo se escribe?»). En «¿Está bien escrita?», la palabra con la falta se tacha y sale la correcta. En la página de variantes hay cinco formas de marcar el fallo, con «Publicar».",
+    url: "tacha/",
+  },
+  {
     n: 147, f: "2026-12-22", h: "11:04", ap: "Progreso", est: "revisa", zona: "progreso",
     t: "Seis variaciones de «La nota en grande» (17 a 22) con las áreas como en la pantalla de hoy y la invitación a entrenar cada una",
     d: "Cada área lleva su nota y su barra, y anima a entrenarla de una forma distinta: «Entrenar» subrayado, un botón, una frase según la nota o el recuadro «Hoy te conviene entrenar». La pantalla de hoy pasa a llevar el número 00.",

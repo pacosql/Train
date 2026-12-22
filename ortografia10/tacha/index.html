@@ -28,6 +28,7 @@
     .tj > p { font-size: 14px; margin: 10px 0; min-height: 5.6em; }
     .tj .acc { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     .tj.elegida .pant { outline: 6px solid #000; outline-offset: 3px; }
+    h2.sec { font-family: var(--disp); font-weight: 800; font-size: 22px; line-height: 1.15; margin: 26px 0 8px; }
     .build { font-size: 12px; margin-top: 40px; }
 
     /* La pantalla de la pregunta, con los mismos estilos que el reto del día de la App */
@@ -56,7 +57,7 @@
     </header>
     <p class="ante">Reto del día</p>
     <h1>Cómo se corrige la palabra mal escrita: variantes</h1>
-    <p>Cada recuadro es una pregunta del reto que se puede jugar: toca una respuesta y verás la transición. «Ver acierto» y «Ver fallo» la repiten sin tener que tocar. «Descartar» quita la variante de la lista. «Me gusta» la marca para la siguiente tanda. «Publicar» la convierte en la de la App: desde ese momento es como se corrige en el reto del día y en Entrenar.</p>
+    <p>Cada recuadro es una pregunta del reto que se puede jugar: toca una respuesta y verás la transición, al acertar y al fallar. «Ver acierto» y «Ver fallo» la repiten sin tener que tocar. «Descartar» quita la variante de la lista. «Me gusta» la marca para la siguiente tanda. «Publicar» la convierte en la de la App: desde ese momento es como se corrige en el reto del día y en Entrenar.</p>
     <div class="fila"><b>Tipo de pregunta</b>
       <button type="button" class="bt" data-tipo="op">¿Cuál está mal escrita?</button>
       <button type="button" class="bt" data-tipo="frase">Falta en una frase</button>
@@ -69,6 +70,10 @@
       <button type="button" class="bt" data-ej="3">hechar</button>
     </div>
     <div class="fila"><button type="button" class="bt" id="todas">Ver todas a la vez</button></div>
+    <h2 class="sec">Cuando fallas: cómo se marca lo que has tocado</h2>
+    <p>Antes, la casilla tocada por error se pintaba de rojo aunque su palabra estuviera bien escrita, y parecía que la falta estaba ahí. Elige cómo se marca ahora: al pulsar una opción, todas las variantes de abajo enseñan el fallo de esa manera. Vale para todas las preguntas de la App en las que lo tocado no está mal escrito. Donde la opción equivocada sí es una falta («¿Cómo se escribe?», por ejemplo), sigue en rojo.</p>
+    <div class="fila" id="fallos"></div>
+    <div id="estadof"></div>
     <div id="estado"></div>
     <div class="rej" id="rej"></div>
     <p class="build">Versión __BUILD_ID__</p>
@@ -77,7 +82,7 @@
   <script src="../config.js"></script>
   <script src="../notas.js?v=__BUILD_ID__"></script>
   <script type="module">
-    import { VARIANTES, corrige, poneCSS, publicadaDe } from "./tacha.js?v=__BUILD_ID__";
+    import { VARIANTES, FALLOS, corrige, poneCSS, publicadaDe, falloDe } from "./tacha.js?v=__BUILD_ID__";
     poneCSS();
     const C = window.ORTOGRAFIA10_CONFIG, PRUEBA = "tacha";
     const H = { apikey: C.anonKey, Authorization: "Bearer " + C.anonKey, "Content-Type": "application/json" };
@@ -91,12 +96,12 @@
       { mal: "exibir", bien: "exhibir", ops: ["prohibir", "escribir", "recibir", "exibir"], frase: "Van a [exibir] sus cuadros en la galería.", cartel: "Prohibido [exibir] carteles" },
       { mal: "hechar", bien: "echar", ops: ["hechar", "hablar", "hervir", "hacer"], frase: "No olvides [hechar] la carta al buzón.", cartel: "No [hechar] basura aquí" },
     ];
-    let ej = 0, tipo = "op", publicada = "A", gusta = [], fuera = [];
+    let ej = 0, tipo = "op", publicada = "A", fk = "S", fpub = "S", gusta = [], fuera = [];
     const $ = (s) => document.querySelector(s);
     const visibles = () => VARIANTES.filter((v) => !fuera.includes(v.k));
     const guarda = (valor) => fetch(`${C.url}/rest/v1/${C.tablePrefix}ab`, { method: "POST", headers: { ...H, Prefer: "return=minimal" }, body: JSON.stringify({ prueba: PRUEBA, elegida: valor, dispositivo: DISP }) })
       .then((r) => { if (!r.ok) throw 0; }).catch(() => alert("No se ha podido guardar. Comprueba la conexión y vuelve a pulsar."));
-    window.O10_CONTEXTO = () => `variantes de cómo se corrige la palabra mal escrita, pregunta «${tipo}», ejemplo «${EJ[ej].mal}», publicada ${publicada}${gusta.length ? `, me gustan ${gusta.join(", ")}` : ""}${fuera.length ? `, descartadas ${fuera.join(", ")}` : ""}`;
+    window.O10_CONTEXTO = () => `variantes de cómo se corrige la palabra mal escrita, pregunta «${tipo}», ejemplo «${EJ[ej].mal}», publicada ${publicada}, fallo «${fk}» (publicado «${fpub}»)${gusta.length ? `, me gustan ${gusta.join(", ")}` : ""}${fuera.length ? `, descartadas ${fuera.join(", ")}` : ""}`;
 
     // Pinta la pregunta sin responder dentro de la pantalla de una variante.
     function pregunta(p) {
@@ -119,12 +124,12 @@
         buena = p.querySelector(`.op[data-i="${e.ops.indexOf(e.mal)}"]`); ok = el === buena;
         p.querySelectorAll(".op").forEach((x) => { x.disabled = true; }); buena.classList.add("ok");
         if (!ok) el.classList.add("mal");
-        corrige(buena, e.mal, e.bien, k, { fallo: ok ? null : el, tras: p.querySelector(".ops") });
+        corrige(buena, e.mal, e.bien, k, { fallo: ok ? null : el, fk, tras: p.querySelector(".ops") });
       } else {
         buena = p.querySelector(".tok[data-m]"); ok = el === buena;
         p.querySelectorAll(".tok, .nohay").forEach((x) => { x.disabled = true; });
         if (!ok && el.classList.contains("tok")) el.classList.add("mal");
-        corrige(buena, e.mal, e.bien, k, { linea: true, fallo: ok ? null : el, tras: p.querySelector(".frase, .cartel") });
+        corrige(buena, e.mal, e.bien, k, { linea: true, fallo: ok || !el.classList.contains("tok") ? null : el, fk, tras: p.querySelector(".frase, .cartel") });
       }
       const f = document.createElement("div"); f.className = "flash " + (ok ? "v" : "r"); f.textContent = ok ? "Bien" : "Mal"; p.appendChild(f); setTimeout(() => f.remove(), 600);
     }
@@ -137,6 +142,9 @@
     function monta() {
       document.querySelectorAll("[data-ej]").forEach((b) => b.classList.toggle("neg", +b.dataset.ej === ej));
       document.querySelectorAll("[data-tipo]").forEach((b) => b.classList.toggle("neg", b.dataset.tipo === tipo));
+      const fv = FALLOS.find((x) => x.k === fk), fp = FALLOS.find((x) => x.k === fpub);
+      $("#fallos").innerHTML = FALLOS.map((x) => `<button type="button" class="bt${x.k === fk ? " neg" : ""}" data-fk="${x.k}">${esc(x.t)}</button>`).join("");
+      $("#estadof").innerHTML = `<p>${esc(fv.d)}</p><p class="eleg">Publicada en la App: ${esc(fp.t)}. ${fk === fpub ? "" : `<button type="button" class="bt" id="fpub">Publicar «${esc(fv.t)}»</button>`}</p>`;
       const v = VARIANTES.find((x) => x.k === publicada);
       $("#estado").innerHTML = `<p class="eleg">Publicada en la App: ${v.k}, ${esc(v.t)}. Así se corrige ahora la palabra mal escrita.</p>`
         + (fuera.length ? `<p>${fuera.length === 1 ? "Has descartado la variante" : "Has descartado las variantes"} ${fuera.slice().sort().join(", ")}. <button type="button" class="bt" id="rec">Volver a mostrarlas</button></p>` : "");
@@ -153,6 +161,8 @@
       if (p) return responde(p, b);
       if (b.dataset.ej) { ej = +b.dataset.ej; monta(); }
       else if (b.dataset.tipo) { tipo = b.dataset.tipo; monta(); }
+      else if (b.dataset.fk) { fk = b.dataset.fk; monta(); document.querySelectorAll(".pant").forEach((x) => ver(x, false)); }
+      else if (b.id === "fpub") { fpub = fk; monta(); guarda("fallo:" + fpub); }
       else if (b.dataset.va) ver(pant(b.dataset.va), true);
       else if (b.dataset.vf) ver(pant(b.dataset.vf), false);
       else if (b.id === "todas") document.querySelectorAll(".pant").forEach((x) => ver(x, true));
@@ -174,7 +184,7 @@
           else if (que === "gusta") gusta = [...gusta.filter((x) => x !== k), k];
           else if (que === "nogusta") gusta = gusta.filter((x) => x !== k);
         }
-        publicada = publicadaDe(filas); fuera = fuera.filter((k) => k !== publicada);
+        publicada = publicadaDe(filas); fpub = fk = falloDe(filas); fuera = fuera.filter((k) => k !== publicada);
         monta();
       }
     } catch {}

@@ -13,22 +13,34 @@
 // corrige(el, mal, bien, k, o) cambia el contenido de el (la casilla de la
 // opción o la palabra tocada en la frase) por la corrección animada.
 //   o.linea   true si el va dentro de una frase o un cartel (no en una casilla)
-//   o.fallo   elemento que el jugador ha tocado por error (para que tiemble)
+//   o.fallo   elemento que el jugador ha tocado por error; o.fk, cómo se marca (FALLOS)
 //   o.tras    elemento tras el que se escribe «Se escribe…» (variante L)
 export const VARIANTES = [
   { k: "A", t: "Como está ahora", d: "La palabra queda tachada y la forma correcta aparece debajo, todo de golpe, sin movimiento." },
-  { k: "B", t: "La raya se dibuja", tiembla: true, d: "Una raya cruza la palabra de izquierda a derecha, como al tachar a mano, y después sube la forma correcta. Si fallas, la casilla que has tocado tiembla." },
-  { k: "C", t: "Se sustituye", tiembla: true, d: "La palabra se tacha, se desvanece y en su sitio queda solo la forma correcta. La casilla no cambia de tamaño. Si fallas, la casilla tocada tiembla." },
+  { k: "B", t: "La raya se dibuja", d: "Una raya cruza la palabra de izquierda a derecha, como al tachar a mano, y después sube la forma correcta." },
+  { k: "C", t: "Se sustituye", d: "La palabra se tacha, se desvanece y en su sitio queda solo la forma correcta. La casilla no cambia de tamaño." },
   { k: "D", t: "Solo la letra, corregida encima", hueca: true, letra: true, d: "Como corrige un profesor: se tacha en rojo solo la letra que falla y la buena aparece encima, en verde. La casilla queda blanca con el borde verde." },
   { k: "E", t: "La letra cambia sola", letra: true, d: "Sin tachar nada: la letra equivocada encoge y desaparece, y la buena ocupa su sitio, subrayada. Al final se lee la palabra bien escrita." },
   { k: "F", t: "Rotulador rojo", hueca: true, d: "Casilla blanca. Un trazo rojo irregular, de rotulador, tacha la palabra, y la forma correcta aparece debajo en verde." },
-  { k: "G", t: "Se borra y se escribe", tiembla: true, d: "La palabra se borra letra a letra desde el final y la forma correcta se escribe en su lugar, también letra a letra. Si fallas, la casilla tocada tiembla." },
+  { k: "G", t: "Se borra y se escribe", d: "La palabra se borra letra a letra desde el final y la forma correcta se escribe en su lugar, también letra a letra." },
   { k: "H", t: "Redondel en la falta", hueca: true, letra: true, d: "No se tacha: un redondel rojo rodea la letra que falla y debajo aparece la forma correcta en verde." },
   { k: "I", t: "Subrayador verde", hueca: true, d: "La palabra mal escrita queda pequeña y tachada, y un subrayador verde pasa por la forma correcta, que es la que destaca." },
   { k: "J", t: "Pequeña arriba, grande abajo", d: "La palabra mal escrita encoge y se tacha arriba; la forma correcta entra debajo, más grande. Se ve cuál importa." },
-  { k: "K", t: "La casilla se da la vuelta", tiembla: true, d: "La casilla gira como una ficha: por delante la palabra mal escrita, por detrás la forma correcta. Si fallas, la casilla tocada tiembla." },
+  { k: "K", t: "La casilla se da la vuelta", d: "La casilla gira como una ficha: por delante la palabra mal escrita, por detrás la forma correcta." },
   { k: "L", t: "La corrección, fuera de la casilla", d: "En la casilla solo se dibuja la raya sobre la palabra. La forma correcta se escribe debajo de las opciones, en una línea: «Se escribe…»." },
 ];
+
+// Cómo se marca la casilla (o la palabra) que el jugador ha tocado por error cuando esa palabra está BIEN escrita.
+// Paco, 2026-12-22: «da a entender que "generación" está mal porque la has puesto en rojo». La publicada es la
+// última fila «fallo:K» de la misma prueba; sin ninguna, la S. La R es como estaba (casilla roja).
+export const FALLOS = [
+  { k: "S", t: "Dice «Bien escrita»", d: "La casilla tocada tiembla, se queda en blanco y debajo de la palabra pone «Bien escrita» (en otras preguntas, «No era esta»). Lo único rojo es el «Mal»." },
+  { k: "T", t: "Solo tiembla", d: "La casilla tocada tiembla y queda con el borde más grueso, sin color. Lo único rojo es el «Mal»." },
+  { k: "U", t: "Las demás se apagan", d: "La casilla tocada tiembla y después las tres bien escritas se atenúan: solo destaca la que tenía la falta." },
+  { k: "V", t: "Etiqueta «Tu respuesta»", d: "La palabra se queda como estaba y en la esquina de la casilla aparece una etiqueta roja pequeña: «Tu respuesta»." },
+  { k: "R", t: "Casilla roja (como estaba)", d: "La casilla tocada se pinta entera de rojo. Es lo que da a entender que esa palabra está mal escrita." },
+];
+export const falloDe = (filas) => filas.reduce((k, f) => (/^fallo:/.test(f.elegida) && FALLOS.some((v) => v.k === f.elegida.slice(6)) ? f.elegida.slice(6) : k), "S");
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -54,14 +66,27 @@ export function corrige(el, mal, bien, k = "A", o = {}) {
   if (v.hueca && !o.linea) el.classList.add("tc-hueca");
   if (v.k === "K" && !o.linea) el.classList.add("tc-gira");
   el.setAttribute("aria-label", `${mal}, mal escrita. Se escribe ${bien}`);
-  el.innerHTML = `<span class="tc tc-${v.k}${o.linea ? " tc-linea" : " tc-caja"}${v.hueca || o.linea ? " tc-color" : ""}${p.entera ? " tc-entera" : ""}" style="--n:${n}">`
+  el.innerHTML = `<span class="tc tc-${v.k}${o.linea ? " tc-linea" : " tc-caja"}${v.hueca || o.linea || o.color ? " tc-color" : ""}${p.entera ? " tc-entera" : ""}" style="--n:${n}">`
     + `<span class="tc-m">${esc(p.pre)}<span class="tc-x"><span class="tc-z">${esc(p.x)}</span><span class="tc-y">${esc(p.y)}</span></span>${esc(p.suf)}${TRAZO}</span>`
     + `<span class="tc-b">${esc(p.pre)}<span class="tc-n">${esc(p.y)}</span>${esc(p.suf)}</span></span>`;
   if (v.k === "L" && o.tras) {
     o.tras.parentNode.querySelectorAll(".tc-fuera").forEach((z) => z.remove());
     o.tras.insertAdjacentHTML("afterend", `<p class="tc-fuera">Se escribe «<b>${esc(bien)}</b>».</p>`);
   }
-  if (v.tiembla && o.fallo && o.fallo !== el) o.fallo.classList.add("tc-tiembla");
+  el.classList.add("tc-on");
+  if (o.fallo && o.fallo !== el) marcaFallo(o.fallo, o.fk, { linea: o.linea, texto: "Bien escrita" });
+}
+
+// Marca lo que el jugador ha tocado por error cuando NO es algo mal escrito (una palabra correcta, «Bien», «Aguda»…):
+// no se pinta de rojo, para que no parezca que la falta está ahí. texto: lo que dice la variante S debajo.
+export function marcaFallo(f, fk, o = {}) {
+  if (!FALLOS.some((z) => z.k === fk)) fk = "S";
+  if (fk === "R") return f.classList.add("mal");
+  f.classList.remove("mal"); f.classList.add("tf", "tf-" + fk, "tc-tiembla");
+  if (fk === "U") f.closest(".ops, .sils, .frase, .cartel")?.classList.add("tf-apaga");
+  if (o.linea) return f.classList.add("tf-linea");
+  if (fk === "S") f.insertAdjacentHTML("beforeend", `<small class="tf-nota">${esc(o.texto || "No era esta")}</small>`);
+  if (fk === "V") f.insertAdjacentHTML("beforeend", `<small class="tf-eti">Tu respuesta</small>`);
 }
 
 export const publicadaDe = (filas) => filas.reduce((k, f) => (/^publicada:/.test(f.elegida) && VARIANTES.some((v) => v.k === f.elegida.slice(10)) ? f.elegida.slice(10) : k), "A");
@@ -91,6 +116,18 @@ html.oscuro .q-reto .cartel .tc { --m: #007575; --b: #901c65; }
 @keyframes tc-entra { from { opacity: 0; } }
 @keyframes tc-sale { to { opacity: 0; } }
 @keyframes tc-salta { from { opacity: 0; transform: scale(.5); } 70% { transform: scale(1.12); } }
+
+/* El fallo: la casilla o la palabra tocada por error, que está bien escrita, no se pinta de rojo */
+.tf { position: relative; }
+.tf-nota { display: block; font: 600 .68em/1.2 var(--sans, sans-serif); margin-top: 2px; animation: tc-entra .3s .35s both; }
+.tf-T:not(.tf-linea) { box-shadow: inset 0 0 0 3px currentColor; }
+.tf-eti { position: absolute; top: -10px; left: 8px; background: var(--rojo, #c81e1e); color: var(--sobre, #fff); font: 700 11px/1 var(--sans, sans-serif); padding: 3px 6px; animation: tc-entra .25s .2s both; }
+.tf-apaga button:not(.tc-on):not(.ok) { opacity: .3; transition: opacity .4s .5s; }
+.tf-linea { outline: 2px solid currentColor; }
+.tf-linea.tf-U { outline: 0; }
+.tf-linea.tf-V { outline: 2px solid var(--rojo, #c81e1e); }
+
+.palabra .tc-b { color: var(--b); }
 
 /* A: como está ahora */
 .tc-A .tc-m { text-decoration: line-through; text-decoration-thickness: 3px; }
