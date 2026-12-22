@@ -40,6 +40,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 165, f: "2026-12-22", h: "20:11", ap: "Progreso", est: "revisa", zona: "progreso",
+    t: "Índice por estado en las variantes de progreso: Me gusta, Por clasificar, Descartadas y Publicadas anteriormente",
+    d: "Encima de las miniaturas hay cinco botones con su recuento, iguales que los de la página de la portada. Al entrar ves las que no has descartado; pulsa un apartado para ver solo esas.",
+    url: "./progreso/",
+  },
+  {
     n: 164, f: "2026-12-22", h: "20:09", ap: "Portada de la App", est: "revisa", zona: "portada",
     t: "Índice por estado en las variantes de la portada",
     d: "Encima de las variantes hay cinco apartados con su recuento: «Sin descartar», «Me gusta», «Por clasificar», «Descartadas» y «Publicadas anteriormente». Al tocar uno, solo se ven esas. «Por clasificar» son las que aún no has marcado ni descartado. «Publicadas anteriormente» recoge las que estuvieron publicadas en la App y ya no lo están.",

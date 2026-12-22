@@ -33,6 +33,9 @@
     .tj.pub .mini { outline: 6px solid #000; outline-offset: 3px; }
     .tj.desc h2, .tj.desc > p { text-decoration: line-through; }
     .tj.desc .mini { opacity: .3; }
+    .indice { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; }
+    .indice .bt span { font-weight: 400; }
+    .vacio { margin: 18px 0; font-weight: 700; }
     .tj .est { font-size: 14px; font-weight: 700; margin: 0 0 6px; min-height: 0; }
     #gr { position: fixed; inset: 0; background: #fff; z-index: 5; display: none; flex-direction: column; }
     #gr.on { display: flex; }
@@ -53,6 +56,7 @@
     <p>La primera, 00, es la pantalla que tiene hoy la App. Las demás siguen numeradas. Toca una para verla tal como se vería en el móvil y pulsa «Volver» para regresar aquí. En cada una puedes pulsar «Descartar», «Me gusta» o «Publicar». Al publicar una, pasa a ser la pantalla de progreso de la App.</p>
     <div class="fila"><a class="bt" href="categorias.html">Elegir categorías</a></div>
     <div id="estado"></div>
+    <nav class="indice" id="indice" aria-label="Índice de variantes"></nav>
     <div class="rej" id="rej"></div>
     <div id="descs"></div>
     <p class="build">Versión __BUILD_ID__</p>
@@ -77,7 +81,20 @@
     const $ = (s) => document.querySelector(s);
     // Lo que se descarta en esta visita sigue a la vista, tachado, para no mover la pantalla: deja de salir al volver a entrar.
     const aqui = new Set();
-    const visibles = () => VARIANTES.filter((v) => !fuera.includes(v.k) || aqui.has(v.k));
+    // Índice por estado (Paco, 2026-12-22), igual que en portada/. «Publicadas anteriormente»: las que estuvieron publicadas y ya no lo están.
+    let vista = "sin", antes = [];
+    const VISTAS = [
+      ["sin", "Sin descartar", (k) => !fuera.includes(k)],
+      ["gusta", "Me gusta", (k) => gustan.includes(k)],
+      ["nuevas", "Por clasificar", (k) => k !== "a" && k !== publicada && !gustan.includes(k) && !fuera.includes(k)],
+      ["fuera", "Descartadas", (k) => fuera.includes(k)],
+      ["antes", "Publicadas anteriormente", (k) => antes.includes(k) && k !== publicada],
+    ];
+    const enVista = (k) => VISTAS.find((v) => v[0] === vista)[2](k);
+    const publica = (k) => { if (k === publicada) return; antes = [publicada, ...antes.filter((x) => x !== publicada && x !== k)]; publicada = k; };
+    function indice() { $("#indice").innerHTML = VISTAS.map(([id, t, f]) => `<button type="button" class="bt${id === vista ? " neg" : ""}" data-i="${id}" aria-pressed="${id === vista}">${t} <span>(${VARIANTES.filter((x) => f(x.k)).length})</span></button>`).join(""); }
+    // Dentro de un apartado, lo que se marca o se descarta sigue a la vista hasta cambiar de apartado, para no mover la pantalla.
+    const visibles = () => VARIANTES.filter((v) => enVista(v.k) || aqui.has(v.k));
     const url = (k, ej = true) => `../app/?progreso=${k}${ej ? "&ejemplo=1" : ""}&v=__BUILD_ID__`;
     let cola = Promise.resolve();
     const guarda = (valor) => cola = cola.then(() => fetch(`${C.url}/rest/v1/${C.tablePrefix}ab`, { method: "POST", headers: { ...H, Prefer: "return=minimal" }, body: JSON.stringify({ prueba: PRUEBA, elegida: valor, dispositivo: DISP }) }))
@@ -90,17 +107,17 @@
       const v = VARIANTES.find((x) => x.k === publicada);
       $("#estado").innerHTML = `<p class="eleg">En la App ahora: ${N(v.k)}, ${esc(v.t)}.</p>`;
     }
-    const descs = () => { $("#descs").innerHTML = (fuera.length ? `<p>${fuera.length === 1 ? "Has descartado la variante" : "Has descartado las variantes"} ${fuera.map(N).join(", ")}. Siguen aquí, tachadas, para que no pierdas el sitio; la próxima vez que entres ya no estarán. <button type="button" class="bt" id="rec">Volver a mostrarlas</button></p>` : ""); };
+    const descs = () => { $("#descs").innerHTML = (fuera.length ? `<p>${fuera.length === 1 ? "Has descartado la variante" : "Has descartado las variantes"} ${fuera.map(N).join(", ")}. Están en el apartado «Descartadas» del índice de arriba. <button type="button" class="bt" id="rec">Volver a mostrarlas</button></p>` : ""); };
     // Deshace un descarte: en la base de datos solo existe «recuperadas», así que se recuperan todas y se vuelven a apuntar las demás.
     function recupera(k) { fuera = fuera.filter((x) => x !== k); guarda("recuperadas"); for (const x of fuera) guarda("descartada:" + x); }
     // La rejilla solo se rehace cuando cambia qué variantes se ven, para no recargar las miniaturas.
     let pintadas = "";
     function monta() {
-      estado(); descs();
+      estado(); descs(); indice();
       const lista = visibles(), clave = lista.map((x) => x.k).join();
       if (clave !== pintadas) {
         pintadas = clave;
-        $("#rej").innerHTML = lista.map((x) => `<div class="tj" data-k="${x.k}"><h2><span>${N(x.k)}</span>${esc(x.t)}</h2><p class="est"></p><button type="button" class="mini" data-v="${x.k}" aria-label="Ver la variante ${N(x.k)} tal como se vería"><iframe src="${url(x.k)}" loading="lazy" scrolling="no" tabindex="-1" aria-hidden="true"></iframe></button><p>${esc(x.d)}</p><div class="acc"></div></div>`).join("");
+        $("#rej").innerHTML = !lista.length ? '<p class="vacio">No hay ninguna variante en este apartado.</p>' : lista.map((x) => `<div class="tj" data-k="${x.k}"><h2><span>${N(x.k)}</span>${esc(x.t)}</h2><p class="est"></p><button type="button" class="mini" data-v="${x.k}" aria-label="Ver la variante ${N(x.k)} tal como se vería"><iframe src="${url(x.k)}" loading="lazy" scrolling="no" tabindex="-1" aria-hidden="true"></iframe></button><p>${esc(x.d)}</p><div class="acc"></div></div>`).join("");
         escala();
       }
       for (const x of lista) { const t = $(`.tj[data-k="${x.k}"]`); t.classList.toggle("pub", x.k === publicada); t.classList.toggle("desc", fuera.includes(x.k)); t.querySelector(".est").textContent = x.k === publicada ? "Publicada en la App" : ""; t.querySelector(".acc").innerHTML = botones(x); }
@@ -116,9 +133,10 @@
     document.body.addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.v) abre(b.dataset.v);
-      else if (b.dataset.g) { const k = b.dataset.g, ya = gustan.includes(k); if (fuera.includes(k)) recupera(k); gustan = ya ? gustan.filter((x) => x !== k) : [...gustan, k]; monta(); guarda((ya ? "nogusta:" : "gusta:") + k); }
-      else if (b.dataset.p) { if (b.dataset.p === publicada) return; if (fuera.includes(b.dataset.p)) recupera(b.dataset.p); publicada = b.dataset.p; monta(); guarda("publicada:" + publicada); }
-      else if (b.dataset.x) { const k = b.dataset.x; if (fuera.includes(k)) { recupera(k); monta(); return; } aqui.add(k); fuera = [...fuera, k]; gustan = gustan.filter((x) => x !== k); const era = publicada === k; if (era) publicada = "a"; monta(); guarda("descartada:" + k); if (era) guarda("publicada:a"); }
+      else if (b.dataset.i) { vista = b.dataset.i; aqui.clear(); monta(); }
+      else if (b.dataset.g) { const k = b.dataset.g, ya = gustan.includes(k); aqui.add(k); if (fuera.includes(k)) recupera(k); gustan = ya ? gustan.filter((x) => x !== k) : [...gustan, k]; monta(); guarda((ya ? "nogusta:" : "gusta:") + k); }
+      else if (b.dataset.p) { if (b.dataset.p === publicada) return; aqui.add(b.dataset.p); aqui.add(publicada); if (fuera.includes(b.dataset.p)) recupera(b.dataset.p); publica(b.dataset.p); monta(); guarda("publicada:" + publicada); }
+      else if (b.dataset.x) { const k = b.dataset.x; aqui.add(k); if (fuera.includes(k)) { recupera(k); monta(); return; } fuera = [...fuera, k]; gustan = gustan.filter((x) => x !== k); const era = publicada === k; if (era) publica("a"); monta(); guarda("descartada:" + k); if (era) guarda("publicada:a"); }
       else if (b.id === "rec") { fuera = []; aqui.clear(); monta(); guarda("recuperadas"); }
       else if (b.id === "cer") abre(null);
       else if (b.id === "ant") paso(-1);
@@ -139,7 +157,7 @@
           else if (q === "descartada") { fuera = [...fuera.filter((x) => x !== k), k]; gustan = gustan.filter((x) => x !== k); }
           else if (q === "gusta") gustan = [...gustan.filter((x) => x !== k), k];
           else if (q === "nogusta") gustan = gustan.filter((x) => x !== k);
-          else if (q === "publicada") publicada = k;
+          else if (q === "publicada") publica(k);
         }
         monta();
       }
