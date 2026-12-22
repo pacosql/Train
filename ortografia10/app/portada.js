@@ -30,6 +30,15 @@ export const VARIANTES = [
   { k: "07", t: "Índice numerado", d: "Las secciones numeradas, como el índice de un periódico, con las cifras en una fila arriba." },
   { k: "08", t: "Cabecera en negro", d: "Un bloque negro con la nota y el botón del reto. Debajo, las cifras y las demás secciones." },
   { k: "09", t: "Hoy toca", d: "El plan del día en tres pasos, con lo que ya has hecho hoy: el reto, entrenar y un vídeo corto." },
+  // Tanda del 2026-12-22 por la tarde: a Paco le gustó la 04 (las tres cifras en una fila y los botones en rejilla).
+  { k: "10", t: "Tres cifras y lista", d: "Las tres cifras de la 04 arriba y, debajo, las secciones en la lista de siempre." },
+  { k: "11", t: "Rejilla sin texto", d: "Como la 04, con los botones más bajos y solo el nombre de cada sección. Cabe todo en una pantalla." },
+  { k: "12", t: "Cifras en negro", d: "Como la 04, con las tres cifras en una franja negra." },
+  { k: "13", t: "Cifras grandes", d: "Como la 04, con las cifras más grandes y sin el botón del reto en negro: los cinco botones iguales." },
+  { k: "14", t: "Seis botones", d: "Las tres cifras y seis botones iguales, de dos en dos: las cinco secciones y «Tu progreso»." },
+  { k: "15", t: "Botones a lo ancho", d: "Las tres cifras y, debajo, un botón por sección a todo lo ancho." },
+  { k: "16", t: "Cuatro cifras", d: "Como la 04, con una cuarta cifra: los días seguidos." },
+  { k: "17", t: "Cifras con remate", d: "Como la 04, con una frase bajo cada cifra: si sube la nota, si las faltas quitan puntos y qué dicen de ti los gazapos." },
 ];
 
 const f2 = (x) => (x == null ? "—" : x.toFixed(2).replace(".", ","));
@@ -45,14 +54,20 @@ const rb = (p) => (p.r ? { ir: "compartir", t: `Has sacado ${p.r.aciertos} de ${
 const lista = (p) => (p.r ? resto : ["reto", ...resto]);
 const pie = (p) => `${p.cita}${p.lema}`;
 // Fila de cifras: la nota, las faltas en dos folios, los gazapos en diez mensajes y, si se pide, la racha.
-function tira(p, { nota = true, racha = false } = {}) {
+// cls añade clases (pt-tneg: franja negra; pt-tgr: cifras grandes); rem pone una frase bajo cada cifra.
+function tira(p, { nota = true, racha = false, cls = "", rem = false } = {}) {
   const d = p.d, c = [];
-  if (nota) c.push(["Tu nota", f2(d.nota)]);
-  c.push([d.fx === 1 ? "Falta en dos folios de examen" : "Faltas en dos folios de examen", n(d.fx)]);
-  c.push([d.fm === 1 ? "Gazapo en diez mensajes" : "Gazapos en diez mensajes", n(d.fm)]);
-  if (racha) c.push([d.racha === 1 ? "Día seguido" : "Días seguidos", n(d.racha)]);
-  return `<section class="pt-tira" style="--n:${c.length}">${c.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join("")}</section>`;
+  if (nota) c.push(["Tu nota", f2(d.nota), tend(d)]);
+  c.push([d.fx === 1 ? "Falta en dos folios de examen" : "Faltas en dos folios de examen", n(d.fx), d.fx == null ? "" : d.fx > 2 ? "Y eso quita puntos." : "Con dos o menos no restan."]);
+  c.push([d.fm === 1 ? "Gazapo en diez mensajes" : "Gazapos en diez mensajes", n(d.fm), d.fm == null ? "" : d.fm > 0 ? "Y eso dice mucho de ti." : "Y eso habla bien de ti."]);
+  if (racha) c.push([d.racha === 1 ? "Día seguido" : "Días seguidos", n(d.racha), d.racha ? "Sin fallar un día." : "Juega hoy para empezar."]);
+  return `<section class="pt-tira ${cls}" style="--n:${c.length}">${c.map(([k, v, r]) => `<div><b>${v}</b><span>${k}</span>${rem && r ? `<small>${r}</small>` : ""}</div>`).join("")}</section>`;
 }
+// Botones en rejilla de la 04: el del reto a lo ancho (en negro, salvo que se pida igual que los demás) y los otros cuatro.
+const rej = (p, { cls = "", neg = true } = {}) => `<nav class="mnu pt-rej ${cls}">
+      ${mi(rb(p).ir, rb(p), "", "pt-bot pt-ancho" + (neg ? " pt-neg" : ""))}
+      ${resto.map((k) => mi(k, p.it[k], "", "pt-bot")).join("")}
+    </nav>`;
 const enlaces = (p, c = true) => `<p class="pt-enl">${prog()}${c ? comp(p) : ""}</p>`;
 const resto = ["practicar", "juegos", "reels", "fichas"];
 
@@ -74,13 +89,26 @@ const PINTA = {
       </div>
     </nav>
     ${pie(p)}`,
-  "04": (p) => `
-    ${tira(p)}${enlaces(p, false)}
-    <nav class="mnu pt-rej">
+  "04": (p) => `${tira(p)}${enlaces(p, false)}${rej(p)}${pie(p)}`,
+  "10": (p) => `${tira(p)}${enlaces(p)}<nav class="mnu pt-l10">${lista(p).map((k) => mi(k, p.it[k])).join("")}</nav>${pie(p)}`,
+  "11": (p) => `${tira(p)}${enlaces(p, false)}${rej(p, { cls: "pt-sin" })}${pie(p)}`,
+  "12": (p) => `${tira(p, { cls: "pt-tneg" })}${enlaces(p, false)}${rej(p)}${pie(p)}`,
+  "13": (p) => `${tira(p, { cls: "pt-tgr" })}${enlaces(p, false)}${rej(p, { neg: false })}${pie(p)}`,
+  "14": (p) => `${tira(p)}
+    <nav class="mnu pt-rej pt-seis">
+      ${mi(rb(p).ir, rb(p), "", "pt-bot pt-neg")}
+      ${resto.map((k) => mi(k, p.it[k], "", "pt-bot")).join("")}
+      <a href="#" class="sc-a pt-bot" data-sc="progreso"><span class="pt-tx"><b>Tu progreso</b><small>Tu nota por áreas y cómo ha cambiado.</small></span></a>
+    </nav>
+    ${pie(p)}`,
+  "15": (p) => `${tira(p)}${enlaces(p, false)}
+    <nav class="mnu pt-col">
       ${mi(rb(p).ir, rb(p), "", "pt-bot pt-neg")}
       ${resto.map((k) => mi(k, p.it[k], "", "pt-bot")).join("")}
     </nav>
     ${pie(p)}`,
+  "16": (p) => `${tira(p, { racha: true })}${enlaces(p, false)}${rej(p)}${pie(p)}`,
+  "17": (p) => `${tira(p, { rem: true })}${enlaces(p, false)}${rej(p)}${pie(p)}`,
   "05": (p) => `
     <section class="pt-nota">
       <span class="pt-k">Tu nota a día de hoy</span>
@@ -168,8 +196,25 @@ export const CSS = `
 .pt-lat p { font-size: 14px; margin: 8px 0 0; }
 
 .pt-rej { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
-.pt-rej .pt-neg { grid-column: 1 / -1; padding: 18px 14px; }
-.pt-rej .pt-bot:not(.pt-neg) { min-height: 118px; }
+.pt-rej .pt-ancho { grid-column: 1 / -1; padding: 18px 14px; }
+.pt-rej .pt-bot:not(.pt-ancho) { min-height: 118px; }
+.pt-rej .pt-ancho:not(.pt-neg) b { font-size: 24px; }
+.pt-sin .pt-bot small { display: none; }
+.pt-sin .pt-bot:not(.pt-ancho) { min-height: 0; padding: 22px 12px; }
+.pt-sin .pt-ancho small { display: block; }
+.pt-seis .pt-neg { grid-column: auto; padding: 14px 12px; }
+.pt-seis .pt-neg b { font-size: 20px; }
+.pt-seis .pt-bot { min-height: 118px; text-decoration: none; }
+.pt-seis { margin-top: 14px; }
+.pt-col { display: grid; gap: 10px; }
+.mnu.pt-col, .mnu.pt-l10 { border-top: 0; }
+.pt-l10 { border-top: 1px solid #000 !important; }
+.pt-tneg { background: #000; color: #fff; border: 0; }
+.pt-tneg div { border-right-color: #fff; padding: 12px 10px; }
+.pt-tneg div:first-child { padding-left: 12px; }
+.pt-tneg div:last-child { padding-right: 12px; }
+.pt-tgr b { font-size: 40px; letter-spacing: -.02em; }
+.pt-tira small { display: block; font-size: 13px; line-height: 1.25; margin-top: 6px; font-weight: 700; color: inherit; }
 
 .pt-nota { margin: 18px 0 20px; }
 .pt-nota > b { display: block; font-family: var(--disp); font-weight: 800; font-size: 88px; line-height: 1; letter-spacing: -.03em; margin: 2px 0 6px; }
@@ -226,7 +271,8 @@ html.grande .pt-cols { grid-template-columns: 1fr; }
 html.grande .pt-sec { padding-right: 0; border-right: 0; border-bottom: 1px solid #000; }
 html.grande .pt-lat { padding-left: 0; }
 html.grande .pt-rej, html.grande .pt-dos { grid-template-columns: 1fr; }
-html.grande .pt-rej .pt-bot:not(.pt-neg) { min-height: 0; }
+html.grande .pt-rej .pt-bot { min-height: 0; }
+html.grande .pt-tgr b { font-size: 28px; }
 html.grande .pt-paso { grid-template-columns: 36px minmax(0, 1fr); }
 html.grande .pt-paso em { grid-column: 2; justify-self: start; margin-top: 6px; max-width: none; }
 html.grande .pt-cita-g .cita blockquote { font-size: 24px; }

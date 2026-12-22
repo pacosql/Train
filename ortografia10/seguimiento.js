@@ -40,6 +40,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 157, f: "2026-12-22", h: "19:51", ap: "Portada de la App", est: "revisa", zona: "portada",
+    t: "Ocho variaciones más de la portada, de la 10 a la 17, a partir de la 04",
+    d: "Todas llevan arriba las tres cifras en una fila (tu nota, faltas en dos folios y gazapos en diez mensajes), que es lo que te ha gustado de la 04. Cambia lo demás: con la lista de siempre, botones sin texto, cifras en negro, cifras grandes, seis botones iguales, botones a lo ancho, una cuarta cifra con los días seguidos y una frase bajo cada cifra.",
+    url: "./portada/",
+  },
+  {
     n: 156, f: "2026-12-22", h: "19:48", ap: "Portada de la App", est: "revisa", zona: "portada",
     t: "El hueco encima de «Entrenar» es ya igual que el de las demás entradas del menú",
     d: "Entre la línea del marcador y «Entrenar» había 36 píxeles y entre las demás entradas, 14. Ahora hay 14 en todas. También queda así en las variantes 01 y 02 de la portada.",
