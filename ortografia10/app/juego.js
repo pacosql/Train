@@ -886,7 +886,7 @@ function retoIntro() {
   pararReloj(); scrollTo(0, 0);
   const r = retoHecho(), fecha = hoyISO();
   $main.innerHTML = `<h2>Reto del día</h2><p class="sub">${esc(mayus(fechaBonita(fecha)))}. ${RETO_N} preguntas, una de cada área, cronometradas.${r ? "" : " Al terminar, podrás compartir el resultado."}</p>
-    <p>Puntos: <b>100 por acierto</b> + <b>3 por cada segundo que sobre</b>. Solo cuenta el primer intento del día.</p>
+    <p>Puntuación: <b>100 por acierto</b> + <b>3 por cada segundo que sobre</b>. Solo cuenta el primer intento del día.</p>
     ${r ? `<div class="sube"><span>Ya lo has hecho hoy</span><b>${r.puntos} puntos (${r.aciertos}/${r.total})</b></div>` : ""}
     <button class="btn neg big" id="go">${r ? "Volver a jugar (no cuenta)" : "¡Empezar!"}</button>
     ${r ? `<button class="btn big" id="ver" style="margin-top:10px">Ver mi resultado y compartir</button>` : ""}`;

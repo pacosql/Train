@@ -39,10 +39,16 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 135, f: "2026-12-22", h: "10:31", ap: "Portada", est: "revisa",
+    n: 136, f: "2026-12-22", h: "10:31", ap: "Portada", est: "revisa",
     t: "Fila nueva encima del menú con las áreas de la App",
     d: "Reto del día, Progreso, Jugar, Entrenar, Vídeos cortos, Reglas y Frase del día. Cada una abre su pantalla de diseño: qué es hoy en la App, botón para abrirla, y lo que hay por decidir, por revisar y ya decidido sobre ella.",
     url: "./",
+  },
+  {
+    n: 135, f: "2026-12-22", h: "10:28", ap: "App", est: "revisa",
+    t: "En el reto del día pone «Puntuación» en vez de «Puntos»",
+    d: "En la pantalla previa al reto, la línea empieza ahora por «Puntuación: 100 por acierto + 3 por cada segundo que sobre». El resto no cambia.",
+    url: "./app/?ir=reto",
   },
   {
     n: 134, f: "2026-12-22", h: "10:19", ap: "App", est: "revisa",
