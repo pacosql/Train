@@ -24,21 +24,10 @@ const TIPOS = [["", "Todo"], ["reel", "Vídeos cortos"], ["story", "Historias"],
 const nomTipo = { reel: "Vídeo corto", story: "Historia", post: "Publicación", ref: "Fórmula de otra cuenta" };
 
 // ------------------------------------------------------------ simuladores
-// Si aún no hay nada publicado en una red, se enseña con ejemplos para que no salga vacía.
-function ejemplos(r) {
-  const out = [], ahora = Date.now();
-  const orden = [...IDEAS].filter((x) => !E.descarta[x.id]).sort((a, b) => (E.gusta[b.id] || 0) - (E.gusta[a.id] || 0) || b.v - a.v);
-  for (const [dest, d] of Object.entries(DESTINOS)) if (d.red === r) {
-    const usadas = new Set(out.map((x) => x.idea.id));
-    orden.filter((x) => destinosDe(x).includes(dest) && !usadas.has(x.id) && (d.clase !== "img" || out.length % 2 || x.s.length > 1)).slice(0, d.clase === "historia" ? 2 : 3)
-      .forEach((idea, i) => out.push({ idea, dest, t: new Date(ahora - (out.length * 7 + i + 1) * 3600e3).toISOString() }));
-  }
-  return out.sort((a, b) => (a.t < b.t ? 1 : -1));
-}
+// Cada simulador enseña solo lo publicado: sin nada publicado, la cuenta sale vacía (pedido por Paco el 2026-12-22).
 function itemsDe(r) {
   const mias = publicadas().filter((x) => DESTINOS[x.dest].red === r);
-  const lista = mias.length ? mias : ejemplos(r);
-  return { lista: lista.map((x) => ({ ...x, texto: texto(x.idea, x.dest) })), ejemplo: !mias.length };
+  return { lista: mias.map((x) => ({ ...x, texto: texto(x.idea, x.dest) })), ejemplo: !mias.length };
 }
 function simuladores() {
   const { lista, ejemplo } = itemsDe(red), R = REDES[red];
@@ -48,7 +37,7 @@ function simuladores() {
       <div class="movil"><div id="sim"></div></div>
       <aside class="sim-info">
         <h2>${R.n}</h2>
-        ${ejemplo ? `<p class="aviso"><b>Lo que ves son ejemplos.</b> Todavía no has publicado nada en ${R.n}. Ve a «Sugerencias», pulsa «Publicar» en la que quieras y aparecerá aquí en lugar de los ejemplos.</p>`
+        ${ejemplo ? `<p class="aviso"><b>La cuenta está vacía.</b> Todavía no has publicado nada en ${R.n}. Ve a «Sugerencias», pulsa «Publicar» en la que quieras y aparecerá aquí.</p>`
           : `<p class="aviso"><b>Así se vería tu cuenta.</b> ${lista.length === 1 ? "Hay 1 pieza publicada" : `Hay ${lista.length} piezas publicadas`} en este simulador. Nada de esto está todavía en la cuenta real.</p>`}
         <p class="ayuda">Funciona como la aplicación: desliza, toca dos veces para dar «Me gusta», toca un vídeo para pararlo y usa la barra de abajo para cambiar de pantalla.</p>
         <h3>Formatos de ${R.n}</h3>
