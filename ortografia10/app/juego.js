@@ -808,6 +808,16 @@ function progreso() {
   $main.querySelectorAll(".sc-a").forEach((x) => x.onclick = (e) => { e.preventDefault(); ({ jugar: retoIntro, compartir: () => resultadoReto(retoHecho()) })[x.dataset.sc](); });
 }
 
+// Cómo se corrige la palabra mal escrita al responder: la variante que Paco ha publicado en la página de diseño tacha/
+// (última fila «publicada:K» de la tabla ab con prueba «tacha»; sin ninguna, la A). Con ?tacha=K se prueba otra sin publicarla.
+// Si el módulo no carga, se corrige como antes (clases .op-tach y .corr).
+let TACHA = null, tachaK = new URLSearchParams(location.search).get("tacha") || ls.get("tacha", "A");
+import("../tacha/tacha.js?v=" + V).then(async (M) => {
+  M.poneCSS(); TACHA = M;
+  if (new URLSearchParams(location.search).get("tacha")) return;
+  try { tachaK = M.publicadaDe(await leer("ab", "select=elegida&prueba=eq.tacha&elegida=like.publicada:*&order=id.desc&limit=1")); ls.set("tacha", tachaK); } catch {}
+}).catch(() => {});
+
 // ------------------------------------------------------------ pintar una pregunta (devuelve {ok, elegido})
 function pintarPregunta(q, cont) {
   return new Promise((res) => {
@@ -820,7 +830,9 @@ function pintarPregunta(q, cont) {
         cont.querySelectorAll(".op").forEach((x) => { x.disabled = true; if (+x.dataset.i === q.ok) x.classList.add("ok"); });
         if (!ok) b.classList.add("mal");
         // En «¿Cuál está mal escrita?», la palabra con la falta queda tachada y con la forma correcta al lado (pedido por Paco el 2026-12-22).
-        if (q.formato === "intruso" && q.mal && q.bien) { const x = cont.querySelector(`.op[data-i="${q.ok}"]`); x.innerHTML = `<span class="op-tach">${esc(q.mal)}</span> <span class="op-bien">${esc(q.bien)}</span>`; }
+        if (q.formato === "intruso" && q.mal && q.bien) { const x = cont.querySelector(`.op[data-i="${q.ok}"]`);
+          if (TACHA) TACHA.corrige(x, q.mal, q.bien, tachaK, { fallo: ok ? null : b, tras: cont.querySelector(".ops") });
+          else x.innerHTML = `<span class="op-tach">${esc(q.mal)}</span> <span class="op-bien">${esc(q.bien)}</span>`; }
         res({ ok, elegido: q.ops[i] });
       });
     } else if (q.k === "silaba") {
@@ -848,7 +860,8 @@ function pintarPregunta(q, cont) {
         if (malIdx < 0 && ok) cont.querySelector("#nohay").classList.add("neg");
         // La palabra con la falta queda tachada y, a su lado, la forma correcta: así se ve qué fallaba (pedido por Paco el 2026-12-21).
         const tm = malIdx >= 0 && q.mal && q.bien && q.bien !== q.mal ? cont.querySelector(`.tok[data-i="${malIdx}"]`) : null;
-        if (tm) { tm.classList.remove("ok"); tm.classList.add("tach"); tm.insertAdjacentHTML("afterend", `<span class="corr${ok ? " ok" : ""}">${esc(q.bien)}</span>`); tm.parentNode.before(tm, " "); }
+        if (tm && TACHA) { tm.classList.remove("ok", "era"); TACHA.corrige(tm, q.mal, q.bien, tachaK, { linea: true, fallo: ok || i < 0 ? null : cont.querySelector(`.tok[data-i="${i}"]`), tras: cont.querySelector(".frase, .cartel") }); }
+        else if (tm) { tm.classList.remove("ok"); tm.classList.add("tach"); tm.insertAdjacentHTML("afterend", `<span class="corr${ok ? " ok" : ""}">${esc(q.bien)}</span>`); tm.parentNode.before(tm, " "); }
         res({ ok, elegido: i >= 0 ? toks[i] : "no hay falta" });
       };
       cont.querySelectorAll(".tok").forEach((b) => b.onclick = () => fin(+b.dataset.i));

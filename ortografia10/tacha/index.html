@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cómo se corrige la palabra mal escrita | Ortografía10</title>
+  <style>
+    @font-face { font-family: "P10"; src: url("../fonts/poppins-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+    @font-face { font-family: "P10"; src: url("../fonts/poppins-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+    :root { --bg: #fff; --ink: #000; --verde: #15803d; --rojo: #c81e1e; --sobre: #fff; --disp: "P10", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 18px 16px 60px; background: #fff; color: #000; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; font-size: 17px; line-height: 1.45; }
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    header { border-bottom: 3px double #000; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .logo { font-family: var(--disp); font-weight: 800; font-size: 24px; line-height: 1.02; letter-spacing: -.02em; display: flex; flex-direction: column; color: #000; text-decoration: none; }
+    header a.v { color: #000; font-size: 15px; }
+    .ante { font-weight: 700; font-size: 15px; margin: 0; }
+    h1 { font-family: var(--disp); font-weight: 800; font-size: 32px; line-height: 1.1; margin: 4px 0 10px; }
+    p { margin: 0 0 12px; max-width: 46em; }
+    .bt { font: inherit; font-size: 15px; font-weight: 700; background: #fff; color: #000; border: 2px solid #000; padding: 8px 12px; cursor: pointer; }
+    .bt.neg { background: #000; color: #fff; }
+    .fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
+    .fila > b { font-size: 15px; margin-right: 4px; flex-basis: 100%; }
+    .eleg { border: 2px solid #000; padding: 10px 12px; font-weight: 700; margin: 14px 0; }
+    .rej { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 34px 22px; margin-top: 18px; }
+    .tj h2 { font-family: var(--disp); font-weight: 800; font-size: 19px; line-height: 1.15; margin: 0 0 8px; display: flex; gap: 8px; align-items: baseline; }
+    .tj h2 span { background: #000; color: #fff; padding: 1px 8px; }
+    .tj > p { font-size: 14px; margin: 10px 0; min-height: 5.6em; }
+    .tj .acc { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .tj.elegida .pant { outline: 6px solid #000; outline-offset: 3px; }
+    .build { font-size: 12px; margin-top: 40px; }
+
+    /* La pantalla de la pregunta, con los mismos estilos que el reto del día de la App */
+    .pant { border: 1px solid #000; padding: 14px 12px 16px; position: relative; overflow: hidden; min-height: 268px; }
+    .enun { font-family: var(--disp); font-weight: 800; font-size: 22px; line-height: 1.2; margin: 0 0 14px; }
+    .ops { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+    .op { border: 2px solid var(--ink); background: var(--bg); color: #000; padding: 14px 10px; font: inherit; font-size: 19px; font-weight: 700; text-align: center; min-height: 56px; word-break: break-word; cursor: pointer; }
+    .op:disabled, .tok:disabled, .nohay:disabled { cursor: default; opacity: 1; }
+    .frase { font-size: 21px; line-height: 1.7; margin: 6px 0 18px; }
+    .cartel { background: #111; color: #fff; border: 6px solid #fff; outline: 2px solid #111; padding: 20px 14px; text-align: center; font-family: "Arial Black", var(--disp); font-weight: 800; font-size: 22px; line-height: 1.5; margin: 6px 4px 18px; }
+    .tok { display: inline; border: 0; background: none; padding: 2px 1px; font-size: inherit; font-family: inherit; font-weight: inherit; color: inherit; cursor: pointer; }
+    .nohay { width: 100%; border: 2px solid #000; background: #fff; color: #000; font: inherit; font-size: 17px; font-weight: 700; min-height: 52px; cursor: pointer; }
+    .q-reto .op.ok, .q-reto .tok.ok { background: var(--verde); border-color: var(--verde); color: var(--sobre); }
+    .q-reto .op.mal, .q-reto .tok.mal { background: var(--rojo); border-color: var(--rojo); color: var(--sobre); }
+    .q-reto .tok.era { outline: 3px solid var(--verde); }
+    .flash { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 3; font-family: var(--disp); font-weight: 800; font-size: 56px; text-transform: uppercase; animation: flash .55s ease forwards; }
+    .flash.v { color: var(--verde); } .flash.r { color: var(--rojo); }
+    @keyframes flash { from { opacity: 1; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.1); } to { opacity: 0; transform: scale(1.2); } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="../" aria-label="Ortografía10, ir a la portada"><span>Orto-</span><span>grafía</span><span>10</span></a>
+      <a class="v" href="../">Ir a la portada de diseño</a>
+    </header>
+    <p class="ante">Reto del día</p>
+    <h1>Cómo se corrige la palabra mal escrita: variantes</h1>
+    <p>Cada recuadro es una pregunta del reto que se puede jugar: toca una respuesta y verás la transición. «Ver acierto» y «Ver fallo» la repiten sin tener que tocar. «Descartar» quita la variante de la lista. «Me gusta» la marca para la siguiente tanda. «Publicar» la convierte en la de la App: desde ese momento es como se corrige en el reto del día y en Entrenar.</p>
+    <div class="fila"><b>Tipo de pregunta</b>
+      <button type="button" class="bt" data-tipo="op">¿Cuál está mal escrita?</button>
+      <button type="button" class="bt" data-tipo="frase">Falta en una frase</button>
+      <button type="button" class="bt" data-tipo="cartel">Falta en un cartel</button>
+    </div>
+    <div class="fila"><b>Palabra de ejemplo</b>
+      <button type="button" class="bt" data-ej="0">munizipal</button>
+      <button type="button" class="bt" data-ej="1">camion</button>
+      <button type="button" class="bt" data-ej="2">exibir</button>
+      <button type="button" class="bt" data-ej="3">hechar</button>
+    </div>
+    <div class="fila"><button type="button" class="bt" id="todas">Ver todas a la vez</button></div>
+    <div id="estado"></div>
+    <div class="rej" id="rej"></div>
+    <p class="build">Versión __BUILD_ID__</p>
+  </div>
+
+  <script src="../config.js"></script>
+  <script src="../notas.js?v=__BUILD_ID__"></script>
+  <script type="module">
+    import { VARIANTES, corrige, poneCSS, publicadaDe } from "./tacha.js?v=__BUILD_ID__";
+    poneCSS();
+    const C = window.ORTOGRAFIA10_CONFIG, PRUEBA = "tacha";
+    const H = { apikey: C.anonKey, Authorization: "Bearer " + C.anonKey, "Content-Type": "application/json" };
+    let DISP = null; try { DISP = JSON.parse(localStorage.getItem("o10.dev")); } catch {}
+    if (!DISP) { DISP = Math.random().toString(36).slice(2, 10); try { localStorage.setItem("o10.dev", JSON.stringify(DISP)); } catch {} }
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    // ops: las cuatro opciones (la mal escrita, en la posición ok). frase y cartel: la palabra con la falta va entre corchetes.
+    const EJ = [
+      { mal: "munizipal", bien: "municipal", ops: ["generación", "cocina", "munizipal", "edición"], frase: "La piscina [munizipal] abre en junio.", cartel: "Mercado [munizipal]" },
+      { mal: "camion", bien: "camión", ops: ["jardín", "camion", "ratón", "balón"], frase: "El [camion] llegó tarde al almacén.", cartel: "Cuidado: sale un [camion]" },
+      { mal: "exibir", bien: "exhibir", ops: ["prohibir", "escribir", "recibir", "exibir"], frase: "Van a [exibir] sus cuadros en la galería.", cartel: "Prohibido [exibir] carteles" },
+      { mal: "hechar", bien: "echar", ops: ["hechar", "hablar", "hervir", "hacer"], frase: "No olvides [hechar] la carta al buzón.", cartel: "No [hechar] basura aquí" },
+    ];
+    let ej = 0, tipo = "op", publicada = "A", gusta = [], fuera = [];
+    const $ = (s) => document.querySelector(s);
+    const visibles = () => VARIANTES.filter((v) => !fuera.includes(v.k));
+    const guarda = (valor) => fetch(`${C.url}/rest/v1/${C.tablePrefix}ab`, { method: "POST", headers: { ...H, Prefer: "return=minimal" }, body: JSON.stringify({ prueba: PRUEBA, elegida: valor, dispositivo: DISP }) })
+      .then((r) => { if (!r.ok) throw 0; }).catch(() => alert("No se ha podido guardar. Comprueba la conexión y vuelve a pulsar."));
+    window.O10_CONTEXTO = () => `variantes de cómo se corrige la palabra mal escrita, pregunta «${tipo}», ejemplo «${EJ[ej].mal}», publicada ${publicada}${gusta.length ? `, me gustan ${gusta.join(", ")}` : ""}${fuera.length ? `, descartadas ${fuera.join(", ")}` : ""}`;
+
+    // Pinta la pregunta sin responder dentro de la pantalla de una variante.
+    function pregunta(p) {
+      const e = EJ[ej];
+      if (tipo === "op") p.innerHTML = `<p class="enun">¿Cuál está mal escrita?</p><div class="ops">${e.ops.map((o, i) => `<button type="button" class="op" data-i="${i}">${esc(o)}</button>`).join("")}</div>`;
+      else {
+        const txt = tipo === "frase" ? e.frase : e.cartel;
+        const trozos = txt.split(/(\[[^\]]+\]|[\p{L}]+)/u).filter(Boolean);
+        p.innerHTML = `<p class="enun">${tipo === "frase" ? "Toca la palabra mal escrita" : "Toca la falta del cartel"}</p><div class="${tipo}">${trozos.map((t) => /^\[/.test(t) ? `<button type="button" class="tok" data-m="1">${esc(t.slice(1, -1))}</button>` : /\p{L}/u.test(t) ? `<button type="button" class="tok">${esc(t)}</button>` : esc(t)).join("")}</div><button type="button" class="nohay">No hay ninguna falta</button>`;
+      }
+      p.dataset.hecha = "";
+    }
+    // Responde: el es lo que se ha tocado. Hace lo mismo que la App y aplica la variante de esa pantalla.
+    function responde(p, el) {
+      if (p.dataset.hecha) return;
+      p.dataset.hecha = "1";
+      const e = EJ[ej], k = p.dataset.k;
+      let buena, ok;
+      if (tipo === "op") {
+        buena = p.querySelector(`.op[data-i="${e.ops.indexOf(e.mal)}"]`); ok = el === buena;
+        p.querySelectorAll(".op").forEach((x) => { x.disabled = true; }); buena.classList.add("ok");
+        if (!ok) el.classList.add("mal");
+        corrige(buena, e.mal, e.bien, k, { fallo: ok ? null : el, tras: p.querySelector(".ops") });
+      } else {
+        buena = p.querySelector(".tok[data-m]"); ok = el === buena;
+        p.querySelectorAll(".tok, .nohay").forEach((x) => { x.disabled = true; });
+        if (!ok && el.classList.contains("tok")) el.classList.add("mal");
+        corrige(buena, e.mal, e.bien, k, { linea: true, fallo: ok ? null : el, tras: p.querySelector(".frase, .cartel") });
+      }
+      const f = document.createElement("div"); f.className = "flash " + (ok ? "v" : "r"); f.textContent = ok ? "Bien" : "Mal"; p.appendChild(f); setTimeout(() => f.remove(), 600);
+    }
+    function ver(p, acierto) {
+      pregunta(p);
+      const buena = tipo === "op" ? p.querySelector(`.op[data-i="${EJ[ej].ops.indexOf(EJ[ej].mal)}"]`) : p.querySelector(".tok[data-m]");
+      const otra = [...p.querySelectorAll(tipo === "op" ? ".op" : ".tok")].find((x) => x !== buena);
+      setTimeout(() => responde(p, acierto ? buena : otra), 350);
+    }
+    function monta() {
+      document.querySelectorAll("[data-ej]").forEach((b) => b.classList.toggle("neg", +b.dataset.ej === ej));
+      document.querySelectorAll("[data-tipo]").forEach((b) => b.classList.toggle("neg", b.dataset.tipo === tipo));
+      const v = VARIANTES.find((x) => x.k === publicada);
+      $("#estado").innerHTML = `<p class="eleg">Publicada en la App: ${v.k}, ${esc(v.t)}. Así se corrige ahora la palabra mal escrita.</p>`
+        + (fuera.length ? `<p>${fuera.length === 1 ? "Has descartado la variante" : "Has descartado las variantes"} ${fuera.slice().sort().join(", ")}. <button type="button" class="bt" id="rec">Volver a mostrarlas</button></p>` : "");
+      $("#rej").innerHTML = visibles().map((x) => `<div class="tj${x.k === publicada ? " elegida" : ""}"><h2><span>${x.k}</span>${esc(x.t)}</h2><div class="pant q-reto" data-k="${x.k}"></div>
+        <div class="acc"><button type="button" class="bt" data-va="${x.k}">Ver acierto</button><button type="button" class="bt" data-vf="${x.k}">Ver fallo</button></div>
+        <p>${esc(x.d)}</p>
+        <div class="acc">${x.k !== publicada ? `<button type="button" class="bt" data-x="${x.k}">Descartar</button>` : ""}<button type="button" class="bt${gusta.includes(x.k) ? " neg" : ""}" data-g="${x.k}" aria-pressed="${gusta.includes(x.k)}">Me gusta</button><button type="button" class="bt${x.k === publicada ? " neg" : ""}" data-q="${x.k}">${x.k === publicada ? "Publicada" : "Publicar"}</button></div></div>`).join("");
+      document.querySelectorAll(".pant").forEach(pregunta);
+    }
+    const pant = (k) => document.querySelector(`.pant[data-k="${k}"]`);
+    document.body.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      const p = b.closest(".pant");
+      if (p) return responde(p, b);
+      if (b.dataset.ej) { ej = +b.dataset.ej; monta(); }
+      else if (b.dataset.tipo) { tipo = b.dataset.tipo; monta(); }
+      else if (b.dataset.va) ver(pant(b.dataset.va), true);
+      else if (b.dataset.vf) ver(pant(b.dataset.vf), false);
+      else if (b.id === "todas") document.querySelectorAll(".pant").forEach((x) => ver(x, true));
+      else if (b.dataset.q) { if (b.dataset.q === publicada) return; publicada = b.dataset.q; monta(); guarda("publicada:" + publicada); }
+      else if (b.dataset.g) { const k = b.dataset.g, ya = gusta.includes(k); gusta = ya ? gusta.filter((y) => y !== k) : [...gusta, k]; monta(); guarda((ya ? "nogusta:" : "gusta:") + k); }
+      else if (b.dataset.x) { fuera = [...fuera, b.dataset.x]; gusta = gusta.filter((y) => y !== b.dataset.x); monta(); guarda("descartada:" + b.dataset.x); }
+      else if (b.id === "rec") { fuera = []; monta(); guarda("recuperadas"); }
+    });
+    monta();
+    // Lo ya elegido y descartado se lee de la base de datos, en orden: vale lo último.
+    try {
+      const r = await fetch(`${C.url}/rest/v1/${C.tablePrefix}ab?select=elegida&prueba=eq.${PRUEBA}&order=id.asc&limit=2000`, { headers: H });
+      if (r.ok) {
+        const filas = await r.json();
+        for (const v of filas) {
+          const [que, k] = v.elegida.includes(":") ? v.elegida.split(":") : [v.elegida, ""];
+          if (que === "descartada") { fuera = [...fuera.filter((x) => x !== k), k]; gusta = gusta.filter((x) => x !== k); }
+          else if (que === "recuperadas") fuera = [];
+          else if (que === "gusta") gusta = [...gusta.filter((x) => x !== k), k];
+          else if (que === "nogusta") gusta = gusta.filter((x) => x !== k);
+        }
+        publicada = publicadaDe(filas); fuera = fuera.filter((k) => k !== publicada);
+        monta();
+      }
+    } catch {}
+  </script>
+</body>
+</html>

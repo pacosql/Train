@@ -39,6 +39,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 144, f: "2026-12-22", h: "10:53", ap: "Reto del día", est: "revisa", zona: "reto",
+    t: "Doce variantes de cómo se corrige la palabra mal escrita, para elegir",
+    d: "Cada variante es una pregunta que se puede jugar: toca una respuesta y verás cómo se tacha y cómo aparece la forma correcta, al acertar y al fallar. Se puede cambiar el tipo de pregunta (cuatro opciones, frase o cartel) y la palabra de ejemplo. Cada una tiene «Descartar», «Me gusta» y «Publicar». Al pulsar «Publicar», así se corrige en la App, en el reto del día y en Entrenar. La A es como estaba.",
+    url: "tacha/",
+  },
+  {
     n: 143, f: "2026-12-22", h: "10:45", ap: "Portada", est: "revisa", zona: "reto",
     t: "Doce variantes nuevas de la tarjeta de compartir y botón «Publicar»",
     d: "Las nuevas (16 a 27, marcadas «Nueva») siguen la línea de las que no descartaste: puntuación grande, casillas numeradas, negro y cabecera de periódico. Cada tarjeta tiene «Descartar», «Me gusta» y «Publicar». Al pulsar «Publicar», esa es la tarjeta que sale en la App al acabar el reto.",
