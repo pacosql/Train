@@ -160,7 +160,7 @@ const GEN = {
     for (let k = 0; k < 40 && ps.length < 4; k++) { const p = palDe(f); if (!vistos.has(p.w)) { vistos.add(p.w); ps.push(p); } }
     if (ps.length < 4) return null;
     const m = rnd(4), ops = ps.map((p, i) => (i === m ? p.alts[0] : p.w));
-    return { k: "op", enun: "¿Cuál está mal escrita?", ops, ok: m, lay: "dos", bien: ps[m].w, mal: ops[m], explic: `«${ops[m]}» está mal: se escribe «${ps[m].w}». ${explicaPal(ps[m])}`, pal: ps[m] };
+    return { k: "op", enun: "¿Cuál está mal escrita?", ops, ok: m, lay: "dos", bien: ps[m].w, mal: ops[m], explic: `«${ops[m]}» está mal: se escribe «${ps[m].w}».${ps[m].c.startsWith("ACE.") ? " " + explicaPal(ps[m]) : ""}`, pal: ps[m] };
   },
   porque(f) {
     const p = palDe(f);

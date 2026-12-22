@@ -158,7 +158,7 @@ const GEN = {
     for (let k = 0; k < 40 && ps.length < 4; k++) { const p = palDe(f); if (!vistos.has(p.w)) { vistos.add(p.w); ps.push(p); } }
     if (ps.length < 4) return null;
     const m = rnd(4), ops = ps.map((p, i) => (i === m ? p.alts[0] : p.w));
-    return { k: "op", enun: "¿Cuál está mal escrita?", ops, ok: m, lay: "dos", bien: ps[m].w, mal: ops[m], explic: `«${ops[m]}» está mal: se escribe «${ps[m].w}». ${explicaPal(ps[m])}`, pal: ps[m] };
+    return { k: "op", enun: "¿Cuál está mal escrita?", ops, ok: m, lay: "dos", bien: ps[m].w, mal: ops[m], explic: `«${ops[m]}» está mal: se escribe «${ps[m].w}».${ps[m].c.startsWith("ACE.") ? " " + explicaPal(ps[m]) : ""}`, pal: ps[m] };
   },
   porque(f) {
     const p = palDe(f);
@@ -819,6 +819,8 @@ function pintarPregunta(q, cont) {
         const i = +b.dataset.i, ok = i === q.ok;
         cont.querySelectorAll(".op").forEach((x) => { x.disabled = true; if (+x.dataset.i === q.ok) x.classList.add("ok"); });
         if (!ok) b.classList.add("mal");
+        // En «¿Cuál está mal escrita?», la palabra con la falta queda tachada y con la forma correcta al lado (pedido por Paco el 2026-12-22).
+        if (q.formato === "intruso" && q.mal && q.bien) { const x = cont.querySelector(`.op[data-i="${q.ok}"]`); x.innerHTML = `<span class="op-tach">${esc(q.mal)}</span> <span class="op-bien">${esc(q.bien)}</span>`; }
         res({ ok, elegido: q.ops[i] });
       });
     } else if (q.k === "silaba") {
@@ -924,15 +926,26 @@ async function jugarReto(oficial) {
     rl.textContent = `${Math.floor(r / 60)}:${String(Math.floor(r % 60)).padStart(2, "0")}`;
     if (r <= 0) terminar();
   }, 250);
-  for (const q of qs) {
+  // Solo en la simulación: «Pregunta anterior» vuelve una atrás para revisarla otra vez (pedido por Paco el 2026-12-22).
+  let atras = null, pedidaAtras = false;
+  const ba = SIM ? document.createElement("button") : null;
+  if (ba) { ba.className = "btn"; ba.textContent = "Pregunta anterior"; ba.style.marginTop = "22px"; $main.querySelector("#q").after(ba); ba.onclick = () => { pedidaAtras = true; if (atras) atras(); }; }
+  for (let n = 0; n < qs.length; n++) {
+    const q = qs[n];
     if (R.fin) return;
     $main.querySelector("#cont-n").textContent = `Pregunta ${R.i + 1} de ${qs.length}. Aciertos: ${R.hist.filter((h) => h.ok).length}`;
-    const r = await pintarPregunta(q, $main.querySelector("#q"));
+    if (ba) ba.hidden = n === 0;
+    pedidaAtras = false;
+    const r = await Promise.race([pintarPregunta(q, $main.querySelector("#q")), new Promise((res) => { atras = () => res({ atras: true }); })]);
+    atras = null;
     if (R.fin) return;
+    if (r.atras) { n = Math.max(0, n - 1); R.hist.length = n; R.i = n; n--; continue; }
     if (!SIM) registrar(q, r.ok, "reto");
     R.hist.push({ q, ok: r.ok, elegido: r.elegido }); R.i++;
     flash(r.ok, true);
-    await espera(r.ok ? (q.k === "toca" && q.mal ? 2200 : 550) : (q.k === "toca" && q.mal ? 2800 : 1300)); // en «toca la falta» se deja ver la corrección
+    const corrige = (q.k === "toca" && q.mal) || q.formato === "intruso"; // se deja ver la corrección de la palabra tachada
+    await espera(r.ok ? (corrige ? 2200 : 550) : (corrige ? 2800 : 1300));
+    if (pedidaAtras) { R.hist.length = n; R.i = n; n--; } // pulsada mientras se veía la corrección: se repite esta misma
   }
   terminar();
 }
