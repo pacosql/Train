@@ -40,6 +40,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 164, f: "2026-12-22", h: "20:09", ap: "Portada de la App", est: "revisa", zona: "portada",
+    t: "Índice por estado en las variantes de la portada",
+    d: "Encima de las variantes hay cinco apartados con su recuento: «Sin descartar», «Me gusta», «Por clasificar», «Descartadas» y «Publicadas anteriormente». Al tocar uno, solo se ven esas. «Por clasificar» son las que aún no has marcado ni descartado. «Publicadas anteriormente» recoge las que estuvieron publicadas en la App y ya no lo están.",
+    url: "./portada/",
+  },
+  {
     n: 163, f: "2026-12-22", h: "20:06", ap: "Progreso", est: "revisa", zona: "progreso",
     t: "La pantalla de hoy, limpia (23), y cinco variaciones con la gráfica (24 a 28); la gráfica se toca y enseña toda la historia",
     d: "La 23 es la 00 sin el bloque de explicaciones: casillas, nota por área y últimos retos. De la 24 a la 28 se añade la gráfica en distintos sitios. Toca cualquier gráfica para ver la nota desde el primer día, con la primera nota, la mejor y la de hoy; tócala otra vez para volver.",
