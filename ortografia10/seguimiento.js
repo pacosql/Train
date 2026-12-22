@@ -17,7 +17,8 @@
 //   d   detalle breve de qué mirar (con punto final)
 //   url enlace relativo a ortografia10/ para ir a revisarlo
 //   zona (opcional) área de la App a la que pertenece, para la fila de arriba
-//       del menú: "reto", "progreso", "jugar", "entrenar", "videos", "reglas"
+//       del menú: "portada", "reto", "progreso", "jugar", "entrenar", "videos",
+//       "reglas"
 //       o "frase" (o una lista con varias). Si falta, se deduce de ap y t.
 //   pasos (opcional) lista numerada que se pinta debajo del detalle
 //   nota  (opcional) párrafo final, debajo de los pasos
@@ -39,6 +40,42 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   { f: "2026-12-22", ap: "Frase del día", zona: "frase", est: "revisa", t: "Frase del día: citas para votar, calendario de publicación y citas comprobadas", d: "El área tiene dos vistas. En «Citas para votar», cada cita dice cómo se ha comprobado; siete se han retirado por falsas o sin fuente y están en «Retiradas» con el motivo. En «Calendario de publicación» se ve qué cita sale cada día y se pueden mover (arrastrando o con los botones), cambiar o quitar. Todavía no cambia la App.", url: "./?zona=frase" },
+  {
+    n: 149, f: "2026-12-22", h: "11:10", ap: "App", est: "revisa", zona: ["reto", "entrenar"],
+    t: "Al fallar, el rojo ya no cae sobre una palabra bien escrita",
+    d: "En todas las preguntas de la App, si lo que tocas por error no está mal escrito («generación», «Bien», «Aguda», una palabra correcta de la frase), la casilla ya no se pinta de rojo: tiembla, se queda en blanco y pone «Bien escrita» o «No era esta». El rojo queda para el «Mal» y para las opciones que sí son faltas («¿Cómo se escribe?»). En «¿Está bien escrita?», la palabra con la falta se tacha y sale la correcta. En la página de variantes hay cinco formas de marcar el fallo, con «Publicar».",
+    url: "tacha/",
+  },
+  {
+    n: 148, f: "2026-12-22", h: "11:08", ap: "Portada de la App", est: "revisa", zona: "portada",
+    t: "Área «Portada» en el menú de arriba, con nueve variantes de la portada de la App",
+    d: "«Portada» es ahora la primera área de la fila de arriba. Dentro están las variantes de la portada de la App, el menú principal: la A es la de hoy y las demás van numeradas del 01 al 09. Toca una para verla como en el móvil. Cada una tiene «Descartar», «Me gusta» y «Publicar». Al publicar una, pasa a ser la portada de la App. La 01 y la 02 son las antiguas C y D de la prueba A/B de la portada, que ya no hace falta.",
+    url: "./portada/",
+  },
+  {
+    n: 147, f: "2026-12-22", h: "11:04", ap: "Progreso", est: "revisa", zona: "progreso",
+    t: "Seis variaciones de «La nota en grande» (17 a 22) con las áreas como en la pantalla de hoy y la invitación a entrenar cada una",
+    d: "Cada área lleva su nota y su barra, y anima a entrenarla de una forma distinta: «Entrenar» subrayado, un botón, una frase según la nota o el recuadro «Hoy te conviene entrenar». La pantalla de hoy pasa a llevar el número 00.",
+    url: "./progreso/",
+  },
+  {
+    n: 146, f: "2026-12-22", h: "10:57", ap: "Progreso", est: "revisa", zona: "progreso",
+    t: "Siete variantes más de la pantalla de progreso, de la 10 a la 16",
+    d: "Parten de las que te gustan (01, 06, 07 y 08): nota y barras, barras con el antes, dos folios, diez de diez, el ritmo, tres cifras y lo que más has mejorado. Las miniaturas ya no enseñan la barra de desplazamiento.",
+    url: "./progreso/",
+  },
+  {
+    n: 145, f: "2026-12-22", h: "10:53", ap: "Reto del día", est: "revisado", zona: "reto",
+    t: "Doce variantes de cómo se corrige la palabra mal escrita, para elegir",
+    d: "Cada variante es una pregunta que se puede jugar: toca una respuesta y verás cómo se tacha y cómo aparece la forma correcta, al acertar y al fallar. Se puede cambiar el tipo de pregunta (cuatro opciones, frase o cartel) y la palabra de ejemplo. Cada una tiene «Descartar», «Me gusta» y «Publicar». Al pulsar «Publicar», así se corrige en la App, en el reto del día y en Entrenar. La A es como estaba.",
+    url: "tacha/",
+  },
+  {
+    n: 144, f: "2026-12-22", h: "10:51", ap: "Progreso", est: "revisado", zona: "progreso",
+    t: "Nueve variantes de la pantalla de progreso, con «Descartar», «Me gusta» y «Publicar», y página para elegir categorías",
+    d: "El área «Progreso» queda con dos botones. En «Variantes de la pantalla de progreso», toca una para verla como en el móvil y pulsa «Volver»; la que publiques pasa a ser la pantalla de progreso de la App. En «Elegir categorías» decides qué categorías se enseñan.",
+    url: "./progreso/",
+  },
   {
     n: 143, f: "2026-12-22", h: "10:45", ap: "Portada", est: "revisa", zona: "reto",
     t: "Doce variantes nuevas de la tarjeta de compartir y botón «Publicar»",

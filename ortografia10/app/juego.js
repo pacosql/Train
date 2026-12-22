@@ -21,6 +21,19 @@ const V = new URL(import.meta.url).searchParams.get("v") || "0";
 const S = await import("../silabas.js?v=" + V);
 const { CATS, catDe } = await import("../nota.js?v=" + V);
 const { abrirReel, videosDe, compartirVideo } = await import("./reels.js?v=" + V);
+const PG = await import("./progreso.js?v=" + V);
+const PT = await import("./portada.js?v=" + V);
+// Variantes de «Tu progreso» (app/progreso.js). ?progreso=<k> abre esa variante sin
+// publicarla; con &ejemplo=1 usa datos inventados y no hace falta entrar con un usuario
+// (así las enseña la página de diseño ortografia10/progreso/).
+const PROG_VER = (() => { try { const v = (new URLSearchParams(location.search).get("progreso") || "").toLowerCase(); return PG.VARIANTES.some((x) => x.k === v) ? v : null; } catch { return null; } })();
+// ?progreso=publicada&ejemplo=1 enseña, con datos inventados, la que esté publicada.
+const EJEMPLO = (() => { try { const q = new URLSearchParams(location.search); return !!(q.get("progreso") || q.get("portada")) && q.get("ejemplo") === "1"; } catch { return false; } })();
+// Variantes de la portada (app/portada.js). ?portada=<k> la enseña sin publicarla; con
+// &ejemplo=1, con datos inventados y botones inertes (página de diseño ortografia10/portada/).
+const PORT_VER = (() => { try { const v = (new URLSearchParams(location.search).get("portada") || "").toLowerCase(); return PT.VARIANTES.some((x) => x.k === v) ? v : null; } catch { return null; } })();
+const EJ_PORT = EJEMPLO && (() => { try { return !!new URLSearchParams(location.search).get("portada"); } catch { return false; } })();
+let EJ_RETOS = null;
 
 const CFG = window.ORTOGRAFIA10_CONFIG;
 const $main = document.getElementById("main");
@@ -450,7 +463,8 @@ addEventListener("online", ponerAlDia);
 setInterval(ponerAlDia, 10 * 60 * 1000);
 
 // ------------------------------------------------------------ pantalla: menú
-function retoHecho(fecha = hoyISO()) { return (ls.get("retos." + U.id, {}))[fecha] || null; }
+const misRetos = () => EJ_RETOS || ls.get("retos." + U.id, {});
+function retoHecho(fecha = hoyISO()) { return misRetos()[fecha] || null; }
 // Frase del día: homenaje a quienes usan bien el español. Una por día, igual para todos.
 const FRASES = [
   ["Despacito y buena letra: el hacer las cosas bien importa más que el hacerlas.", "Antonio Machado", "«Proverbios y cantares», en *Nuevas canciones*"],
@@ -548,7 +562,7 @@ const REMATE = { r1: ["Y eso quita puntos.", "Dicen mucho de ti.", "Dice mucho d
 const REJILLA = ["g", "h", "i", "j", ...Object.keys(PALABRA_MSJ), ...Object.keys(REMATE)];
 function marcadorRejilla(v, ej) {
   const r = retoHecho(), d = { ...marcadorDatos(), ...(ej || {}) };
-  const nRetos = Object.keys(ls.get("retos." + U.id, {})).length;
+  const nRetos = Object.keys(misRetos()).length;
   const num = (x) => (Number.isInteger(x) ? String(x) : f2(x));
   let ev = evolucion(14);
   if (ej && ev.filter((x) => x != null).length < 2) ev = [6.9, 6.9, 7, 7, 7.1, 7.1, 7.1, 7.08, 7.08, 7.2, 7.4, 7.5, 7.58, 7.58];
@@ -663,7 +677,7 @@ function versionesMarcador() {
 function scorecard(enlace = true, actual = false) {
   if (!actual && marcadorElegido() !== "a") return marcadorPinta(marcadorElegido(), marcadorDatos()) + (enlace ? enlacesMarcador() : "");
   const { global } = notas(), r = retoHecho(), ra = racha();
-  const nRetos = Object.keys(ls.get("retos." + U.id, {})).length;
+  const nRetos = Object.keys(misRetos()).length;
   const notaReto = r ? (10 * r.aciertos) / r.total : null;
   const num = (x) => (Number.isInteger(x) ? String(x) : f2(x));
   // Faltas en 2 folios (4 caras, unas 600 palabras) con tus últimas 100 respuestas: (1 − aciertos) × 6 por cada 100 palabras.
@@ -688,24 +702,37 @@ function menu() {
   const r = retoHecho(), [fr, autor, obra] = fraseDelDia();
   $main.dataset.dia = hoyISO();
   const item = (ir, t, d, cls = "") => `<button class="mi ${cls}" data-ir="${ir}"><b>${t}</b><small>${d}</small></button>`;
-  $main.innerHTML = `
-    ${scorecard()}
-    <nav class="mnu">
-      ${r ? item("reto", "Volver a jugar el reto del día", `Has sacado ${r.aciertos} de ${r.total}. Diez preguntas cronometradas. El mismo para todos.`) : item("reto", "Reto del día", "Diez preguntas cronometradas. El mismo para todos.")}
-      ${item("practicar", "Entrenar", "Método adaptativo. Preguntas y explicaciones.")}
-      ${item("juegos", "Jugar", "Juegos de habilidad para practicar la ortografía.")}
-      ${item("reels", "Vídeos cortos", "Para aprender sin esfuerzo, en un rato de descanso.")}
-      ${item("fichas", "Reglas", `${Object.keys(FICHAS).length} reglas con ejemplos y trucos.`)}
-    </nav>
-    <figure class="cita">
+  const it = {
+    reto: r ? { t: "Volver a jugar el reto del día", d: `Has sacado ${r.aciertos} de ${r.total}. Diez preguntas cronometradas. El mismo para todos.` } : { t: "Reto del día", d: "Diez preguntas cronometradas. El mismo para todos." },
+    practicar: { t: "Entrenar", d: "Método adaptativo. Preguntas y explicaciones." },
+    juegos: { t: "Jugar", d: "Juegos de habilidad para practicar la ortografía." },
+    reels: { t: "Vídeos cortos", d: "Para aprender sin esfuerzo, en un rato de descanso." },
+    fichas: { t: "Reglas", d: `${Object.keys(FICHAS).length} reglas con ejemplos y trucos.` },
+  };
+  const cita = `<figure class="cita">
       <span class="k">Frase del día</span>
       <blockquote>«${esc(sinPunto(fr))}».</blockquote>
       <figcaption>${refCita(autor, obra)}</figcaption>
-    </figure>
-    <p class="lema"><b>Ortografía10</b> rinde homenaje a quienes escriben bien en español.</p>`;
+    </figure>`;
+  const lema = `<p class="lema"><b>Ortografía10</b> rinde homenaje a quienes escriben bien en español.</p>`;
+  // La portada publicada se elige en ortografia10/portada/ (prueba «portadas» de ortografia10_ab).
+  const pv = PT.VARIANTES.find((x) => x.k === (PORT_VER || PORT)) || PT.VARIANTES[0];
+  if (PT.tiene(pv.k)) {
+    if (!document.getElementById("pt-css")) { const st = document.createElement("style"); st.id = "pt-css"; st.textContent = PT.CSS; document.head.appendChild(st); }
+    $main.innerHTML = PT.pinta(pv.k, { sc: scorecard(), r, d: marcadorDatos(), it, cita, lema, fecha: fechaBonita(hoyISO()), hoyN: deHoy().n });
+  } else $main.innerHTML = `
+    ${scorecard()}
+    <nav class="mnu">
+      ${Object.entries(it).map(([k, x]) => item(k, x.t, x.d)).join("")}
+    </nav>
+    ${cita}
+    ${lema}`;
+  if (EJEMPLO) $main.querySelectorAll("[data-ir], .sc-a").forEach((b) => b.onclick = (e) => e.preventDefault()); // maqueta: los botones no hacen nada
+  else {
   $main.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ({ reto: retoIntro, compartir: () => resultadoReto(r), practicar: () => practicar(), juegos: () => juegosApp(), fichas: () => fichas(), reels })[b.dataset.ir]());
   $main.querySelectorAll(".sc-a").forEach((a) => a.onclick = (e) => { e.preventDefault(); ({ jugar: retoIntro, compartir: () => resultadoReto(r), progreso, versiones: versionesMarcador })[a.dataset.sc](); });
-  abPortada(AB_PORTADA);
+  }
+  abPortada(AB_PORTADA || pv.ab || null);
   if (AB_AMIGOS) import("../ab/clasificacion/amigos.js").then((m) => { if ($main.querySelector(".mnu")) m.pinta($main, AB_AMIGOS, { nota: notas().global }); });
 }
 // Prueba A/B «clasificacion» (maqueta de la clasificación de amigos, con datos de
@@ -748,7 +775,11 @@ function abPortada(v) {
       .ab-d.score .sc b { font-size: 21px; }
       .ab-d.score .sc .k { font-size: 12px !important; }
       .ab-d.score .spark { display: none; }
-      .ab-d-ver { margin: 8px 0 18px !important; }`;
+      .ab-d-ver { margin: 8px 0 18px !important; }
+      html.grande .ab-c.score, html.grande .ab-d.score { grid-template-columns: minmax(0, 1fr) !important; }
+      html.grande .ab-c.score .sc, html.grande .ab-d.score .sc { border-right: 0 !important; border-bottom: 1px solid #000 !important; padding: 12px 0 !important; }
+      html.grande .ab-c.score .sc:last-child, html.grande .ab-d.score .sc:last-child { border-bottom: 0 !important; }
+      html.grande .ab-c.score .sc.ab-nota b { font-size: 44px; }`;
     document.head.appendChild(st);
   }
   const sc = $main.querySelector(".score"), celdas = sc ? [...sc.querySelectorAll(".sc")] : [], prog = $main.querySelector('.ver-prog [data-sc="progreso"]');
@@ -784,12 +815,62 @@ function abPortada(v) {
 }
 
 // ------------------------------------------------------------ pantalla: progreso
+// La variante publicada y las áreas que se enseñan se eligen en ortografia10/progreso/
+// y se guardan en ortografia10_ab: prueba «progreso» (publicada:<k>) y «progreso-cats»
+// (ids separados por comas, o «todas»). Vale lo último apuntado.
+let PROG = ls.get("progreso", { v: "a", cats: null });
+let PORT = ls.get("portada", "a");
+async function cargarPortada() {
+  try {
+    const p = await leer("ab", "select=elegida&prueba=eq.portadas&elegida=like.publicada*&order=id.desc&limit=1");
+    const v = p[0] ? p[0].elegida.slice(10) : "a", n = PT.VARIANTES.some((x) => x.k === v) ? v : "a", cambio = n !== PORT;
+    PORT = n; ls.set("portada", n);
+    return cambio;
+  } catch { return false; }
+}
+async function cargarProgreso() {
+  try {
+    const [p, c] = await Promise.all([leer("ab", "select=elegida&prueba=eq.progreso&elegida=like.publicada*&order=id.desc&limit=1"), leer("ab", "select=elegida&prueba=eq.progreso-cats&order=id.desc&limit=1")]);
+    const v = p[0] ? p[0].elegida.slice(10) : "a", ids = c[0] && c[0].elegida !== "todas" ? c[0].elegida.split(",").filter((x) => AREA[x]) : null;
+    const n = { v: PG.VARIANTES.some((x) => x.k === v) ? v : "a", cats: ids && ids.length ? ids : null };
+    const cambio = JSON.stringify(n) !== JSON.stringify(PROG);
+    PROG = n; ls.set("progreso", n);
+    return cambio;
+  } catch { return false; }
+}
+const areasVisibles = (filas) => filas.filter((a) => !PROG.cats || PROG.cats.includes(a.id));
+const faltasFolio = (lista) => { const rec = lista.slice(-100); return rec.length >= 10 ? Math.round((1 - rec.filter((x) => x.acierto).length / rec.length) * 6 * 600 / 100) : null; };
+const gz = (fx) => (fx == null ? null : Math.round(fx / 2)); // diez mensajes de 30 palabras: la mitad que los dos folios, como en el marcador
+// Todo lo que necesitan las variantes de app/progreso.js, calculado con las respuestas del usuario.
+function datosProgreso() {
+  const finDia = (k) => { const t = new Date(); t.setHours(23, 59, 59, 999); t.setDate(t.getDate() - k); return t; };
+  const hace30 = finDia(30).toISOString(), ahora = notas(), ev = evolucion(30), retos = misRetos();
+  const prev = RESP; RESP = prev.filter((x) => x.created_at && x.created_at <= hace30);
+  let antes, faltasAntes; try { antes = notas(); faltasAntes = faltasFolio(RESP); } finally { RESP = prev; }
+  const porDia = {};
+  for (const r of RESP) if (r.created_at) { const x = (porDia[diaDe(r.created_at)] ||= { n: 0, ok: 0 }); x.n++; if (r.acierto) x.ok++; }
+  const dias = [];
+  for (let k = 34; k >= 0; k--) { const iso = diaDe(finDia(k)); dias.push({ iso, n: 0, ok: 0, ...porDia[iso], reto: retos[iso] ? { aciertos: retos[iso].aciertos, total: retos[iso].total } : null }); }
+  const sem = dias.slice(-7), hace7 = ev[ev.length - 8];
+  return {
+    nombre: U.nombre, global: ahora.global, globalAntes: antes.global, dif7: ahora.global != null && hace7 != null ? ahora.global - hace7 : null, ev,
+    areas: areasVisibles(ahora.filas).map((a) => ({ id: a.id, nom: a.nom, nota: a.nota, n: a.n, antes: antes.filas.find((x) => x.id === a.id).nota })),
+    dias, racha: racha(), faltas: faltasFolio(RESP), faltasAntes, gazapos: gz(faltasFolio(RESP)), gazaposAntes: gz(faltasAntes),
+    retos: Object.values(retos).sort((a, b) => (a.fecha < b.fecha ? 1 : -1)).slice(0, 10), nRetos: Object.keys(retos).length,
+    total: RESP.length, semana: { n: sem.reduce((s, x) => s + x.n, 0), ok: sem.reduce((s, x) => s + x.ok, 0), dias: sem.filter((x) => x.n).length },
+  };
+}
 function progreso() {
   pararReloj(); scrollTo(0, 0);
+  const v = PROG_VER || PROG.v;
+  if (v !== "a") {
+    if (!document.getElementById("pg-css")) { const st = document.createElement("style"); st.id = "pg-css"; st.textContent = PG.CSS; document.head.appendChild(st); }
+    $main.innerHTML = PG.pinta(v, datosProgreso());
+  } else {
   const { filas } = notas();
-  const ord = [...filas].sort((a, b) => (b.n > 0) - (a.n > 0) || (a.nota ?? 0) - (b.nota ?? 0));
-  const retos = Object.values(ls.get("retos." + U.id, {})).sort((a, b) => (a.fecha < b.fecha ? 1 : -1)).slice(0, 10);
-  $main.innerHTML = `<h2>Tu progreso</h2>
+  const ord = [...areasVisibles(filas)].sort((a, b) => (b.n > 0) - (a.n > 0) || (a.nota ?? 0) - (b.nota ?? 0));
+  const retos = Object.values(misRetos()).sort((a, b) => (a.fecha < b.fecha ? 1 : -1)).slice(0, 10);
+  $main.innerHTML = `<h2 data-pgv="a">Tu progreso</h2>
     ${scorecard(false)}
     <dl class="def">
       <dt>Reto del día</dt><dd>Tus aciertos en el reto de hoy, sobre 10, y cuántos retos has completado.</dd>
@@ -803,10 +884,26 @@ function progreso() {
     <div class="tabla">${ord.map((a) => `<button class="fila-a" data-area="${a.id}"><span class="n">${esc(a.nom)}</span><span class="v">${a.n ? f2(a.nota) : "—"}</span><span class="bar"><i style="width:${(a.nota ?? 0) * 10}%"></i></span></button>`).join("")}</div>
     <h3>Tus últimos retos</h3>
     ${retos.length ? `<div class="tabla">${retos.map((x) => `<div class="fila-a"><span class="n">${esc(fechaBonita(x.fecha))}</span><span class="v">${x.aciertos} / ${x.total}</span></div>`).join("")}</div>` : `<p class="sub">Aún no has hecho ningún reto del día.</p>`}`;
-
+  }
+  if (EJEMPLO) return; // maqueta con datos inventados: los botones no hacen nada
   $main.querySelectorAll("[data-area]").forEach((b) => b.onclick = () => practicar({ area: b.dataset.area }));
+  $main.querySelectorAll("[data-pg]").forEach((b) => b.onclick = () => practicar());
   $main.querySelectorAll(".sc-a").forEach((x) => x.onclick = (e) => { e.preventDefault(); ({ jugar: retoIntro, compartir: () => resultadoReto(retoHecho()) })[x.dataset.sc](); });
+  // Si Paco ha publicado otra variante u otras áreas mientras tanto, se repinta.
+  cargarProgreso().then((c) => { if (c && $main.querySelector("[data-pgv]")) progreso(); });
 }
+
+// Cómo se corrige la palabra mal escrita al responder: la variante que Paco ha publicado en la página de diseño tacha/
+// (última fila «publicada:K» de la tabla ab con prueba «tacha»; sin ninguna, la A). Con ?tacha=K se prueba otra sin publicarla.
+// Si el módulo no carga, se corrige como antes (clases .op-tach y .corr). falloK: cómo se marca lo tocado por error cuando
+// está bien escrito (última fila «fallo:K»; sin ninguna, la S: no se pinta de rojo).
+const ROJO_VALE = new Set(["elige", "eligeM", "frase", "separa"]); // formatos en los que la opción equivocada sí está mal escrita
+let TACHA = null, falloK = ls.get("tachafallo", "S"), tachaK = new URLSearchParams(location.search).get("tacha") || ls.get("tacha", "A");
+import("../tacha/tacha.js?v=" + V).then(async (M) => {
+  M.poneCSS(); TACHA = M;
+  if (!new URLSearchParams(location.search).get("tacha")) try { tachaK = M.publicadaDe(await leer("ab", "select=elegida&prueba=eq.tacha&elegida=like.publicada:*&order=id.desc&limit=1")); ls.set("tacha", tachaK); } catch {}
+  try { falloK = M.falloDe(await leer("ab", "select=elegida&prueba=eq.tacha&elegida=like.fallo:*&order=id.desc&limit=1")); ls.set("tachafallo", falloK); } catch {}
+}).catch(() => {});
 
 // ------------------------------------------------------------ pintar una pregunta (devuelve {ok, elegido})
 function pintarPregunta(q, cont) {
@@ -818,9 +915,15 @@ function pintarPregunta(q, cont) {
       cont.querySelectorAll(".op").forEach((b) => b.onclick = () => {
         const i = +b.dataset.i, ok = i === q.ok;
         cont.querySelectorAll(".op").forEach((x) => { x.disabled = true; if (+x.dataset.i === q.ok) x.classList.add("ok"); });
-        if (!ok) b.classList.add("mal");
+        // El rojo solo cae sobre lo que está mal escrito de verdad (pedido por Paco el 2026-12-22). Si lo tocado por error es una palabra
+        // correcta, «Bien», «Aguda»…, se marca sin rojo (marcaFallo de tacha/tacha.js) para que no parezca que la falta está ahí.
+        if (!ok && q.formato !== "intruso") { if (TACHA && !ROJO_VALE.has(q.formato)) TACHA.marcaFallo(b, falloK); else b.classList.add("mal"); }
+        if (!ok && q.formato === "intruso" && !(TACHA && q.mal && q.bien)) b.classList.add("mal");
+        if (TACHA && q.formato === "bienmal" && q.mal && q.bien && q.bien !== q.mal && cont.querySelector(".palabra")) TACHA.corrige(cont.querySelector(".palabra"), q.mal, q.bien, tachaK, { color: true });
         // En «¿Cuál está mal escrita?», la palabra con la falta queda tachada y con la forma correcta al lado (pedido por Paco el 2026-12-22).
-        if (q.formato === "intruso" && q.mal && q.bien) { const x = cont.querySelector(`.op[data-i="${q.ok}"]`); x.innerHTML = `<span class="op-tach">${esc(q.mal)}</span> <span class="op-bien">${esc(q.bien)}</span>`; }
+        if (q.formato === "intruso" && q.mal && q.bien) { const x = cont.querySelector(`.op[data-i="${q.ok}"]`);
+          if (TACHA) TACHA.corrige(x, q.mal, q.bien, tachaK, { fallo: ok ? null : b, fk: falloK, tras: cont.querySelector(".ops") });
+          else x.innerHTML = `<span class="op-tach">${esc(q.mal)}</span> <span class="op-bien">${esc(q.bien)}</span>`; }
         res({ ok, elegido: q.ops[i] });
       });
     } else if (q.k === "silaba") {
@@ -828,7 +931,7 @@ function pintarPregunta(q, cont) {
       cont.querySelectorAll(".sils button").forEach((b) => b.onclick = () => {
         const i = +b.dataset.i, ok = i === q.ok;
         cont.querySelectorAll(".sils button").forEach((x) => { x.disabled = true; if (+x.dataset.i === q.ok) x.classList.add("ok"); });
-        if (!ok) b.classList.add("mal");
+        if (!ok) { if (TACHA) TACHA.marcaFallo(b, falloK); else b.classList.add("mal"); }
         res({ ok, elegido: q.sils[i] });
       });
     } else {
@@ -844,11 +947,12 @@ function pintarPregunta(q, cont) {
         const ok = i === malIdx;
         cont.querySelectorAll(".tok").forEach((x) => { x.disabled = true; if (+x.dataset.i === malIdx) x.classList.add(ok ? "ok" : "era"); });
         cont.querySelector("#nohay").disabled = true;
-        if (!ok && i >= 0) cont.querySelector(`.tok[data-i="${i}"]`).classList.add("mal");
+        if (!ok && i >= 0) { const t = cont.querySelector(`.tok[data-i="${i}"]`); if (TACHA) TACHA.marcaFallo(t, falloK, { linea: true }); else t.classList.add("mal"); }
         if (malIdx < 0 && ok) cont.querySelector("#nohay").classList.add("neg");
         // La palabra con la falta queda tachada y, a su lado, la forma correcta: así se ve qué fallaba (pedido por Paco el 2026-12-21).
         const tm = malIdx >= 0 && q.mal && q.bien && q.bien !== q.mal ? cont.querySelector(`.tok[data-i="${malIdx}"]`) : null;
-        if (tm) { tm.classList.remove("ok"); tm.classList.add("tach"); tm.insertAdjacentHTML("afterend", `<span class="corr${ok ? " ok" : ""}">${esc(q.bien)}</span>`); tm.parentNode.before(tm, " "); }
+        if (tm && TACHA) { tm.classList.remove("ok", "era"); TACHA.corrige(tm, q.mal, q.bien, tachaK, { linea: true, tras: cont.querySelector(".frase, .cartel") }); }
+        else if (tm) { tm.classList.remove("ok"); tm.classList.add("tach"); tm.insertAdjacentHTML("afterend", `<span class="corr${ok ? " ok" : ""}">${esc(q.bien)}</span>`); tm.parentNode.before(tm, " "); }
         res({ ok, elegido: i >= 0 ? toks[i] : "no hay falta" });
       };
       cont.querySelectorAll(".tok").forEach((b) => b.onclick = () => fin(+b.dataset.i));
@@ -943,7 +1047,7 @@ async function jugarReto(oficial) {
     if (!SIM) registrar(q, r.ok, "reto");
     R.hist.push({ q, ok: r.ok, elegido: r.elegido }); R.i++;
     flash(r.ok, true);
-    const corrige = (q.k === "toca" && q.mal) || q.formato === "intruso"; // se deja ver la corrección de la palabra tachada
+    const corrige = (q.k === "toca" && q.mal) || q.formato === "intruso" || (q.formato === "bienmal" && q.mal); // se deja ver la corrección de la palabra tachada
     await espera(r.ok ? (corrige ? 2200 : 550) : (corrige ? 2800 : 1300));
     if (pedidaAtras) { R.hist.length = n; R.i = n; n--; } // pulsada mientras se veía la corrección: se repite esta misma
   }
@@ -1273,11 +1377,21 @@ document.querySelector("header .logo").onclick = (e) => {
   const f = alSalir; alSalir = null; if (f) f();
   sesion = null; ctxJuego = null;
   if (SIM) return retoIntro();
+  if (EJEMPLO) return EJ_PORT ? menu() : progreso();
   if (U) menu(); else usuarios();
 };
 
 // ------------------------------------------------------------ arranque
 try {
+  if (EJEMPLO) { // maqueta de «Tu progreso» con datos inventados: no carga ejercicios ni usuario
+    const ej = PG.ejemplo(AREAS.map((a) => a.id)); U = { id: "ejemplo", nombre: "Paco" }; RESP = ej.resp; EJ_RETOS = ej.retos;
+    if (EJ_PORT) { try { await cargarDatos(); } catch {} }
+    pintarYo(); $yo.querySelector("#cambiar").onclick = null;
+    if (EJ_PORT) { menu(); cargarPortada().then((c) => { if (c) menu(); }); throw "ejemplo"; }
+    progreso();
+    cargarProgreso().then((c) => { if (c) progreso(); }); // por las áreas elegidas
+    throw "ejemplo";
+  }
   await cargarDatos();
   cargarGustos();
   vaciarCola();
@@ -1286,10 +1400,12 @@ try {
   // Enlace ?reiniciar=<id de usuario>: borra de este dispositivo el reto de hoy de ese usuario (la fila de Supabase se borra aparte).
   if (U && q.get("reiniciar") === U.id) { const t = ls.get("retos." + U.id, {}); delete t[hoyISO()]; ls.set("retos." + U.id, t); history.replaceState(null, "", location.pathname + "?ir=reto"); q.delete("reiniciar"); q.set("ir", "reto"); }
   if (SIM) { U = U || { id: "simulacion", nombre: "Tu nombre" }; retoIntro(); }
-  else if (U) { await cargarRespuestas(); await cargarRetos(); menu(); if (q.get("ir") === "reto") retoIntro(); if (q.get("ir") === "marcador") versionesMarcador(); if (q.get("ir") === "jugar") juegosApp(); } else usuarios();
+  else if (U) { await cargarRespuestas(); await cargarRetos(); menu(); if (q.get("ir") === "reto") retoIntro(); if (q.get("ir") === "marcador") versionesMarcador(); if (q.get("ir") === "jugar") juegosApp(); if (PROG_VER || q.get("ir") === "progreso") progreso(); cargarProgreso(); cargarPortada().then((c) => { if (c && $main.querySelector(".mnu")) menu(); }); } else usuarios();
   if (!SIM) cargarUsuarios();
 } catch (e) {
+  if (e !== "ejemplo") {
   console.error(e);
   $main.innerHTML = `<p>No se ha podido cargar la app. ${esc(e.message)}</p>`;
+  }
 }
 window.__o10app = { FICHAS, AREAS, generar, preguntasReto, notas, verReel, ctx, get RESP() { return RESP; } };

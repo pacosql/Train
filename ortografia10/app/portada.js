@@ -1,0 +1,230 @@
+// Ortografía10 — variantes de la portada de la App (el menú principal).
+//
+// Paco las compara en ortografia10/portada/ («Descartar», «Me gusta»,
+// «Publicar»). La que publica se apunta en ortografia10_ab (prueba «portadas»,
+// valor «publicada:<k>») y menu() de app/juego.js la pinta con pinta(k, p).
+// La «a» es la portada de siempre y vive en juego.js; la 01 y la 02 son las
+// antiguas C y D de la prueba A/B «portada» (abPortada en juego.js), por eso
+// solo llevan `ab`.
+//
+// Para añadir una variante: una fila en VARIANTES y una función en PINTA.
+// Solo blanco y negro, sin iconos; las clases empiezan por «pt-».
+// Cada variante debe llevar un <nav class="mnu"> (así reconoce la App que está
+// en la portada), botones con data-ir (reto, practicar, juegos, reels, fichas)
+// y enlaces .sc-a con data-sc (progreso, compartir, jugar): juego.js les pone
+// la acción.
+//
+// p = { sc: HTML del marcador elegido, r: reto de hoy ({aciertos, total}) o null,
+//       d: { nota, dif, racha, fx, fm }, it: { reto, practicar, juegos, reels,
+//       fichas } con { t, d }, cita: HTML, lema: HTML, fecha: «martes, 22 de
+//       diciembre», hoyN: respuestas de hoy }
+
+export const VARIANTES = [
+  { k: "a", t: "La de hoy", d: "El marcador de cuatro casillas, la lista de secciones y la frase del día." },
+  { k: "01", ab: "c", t: "La nota manda", d: "La nota arriba, a lo ancho y en grande, con su gráfica. Debajo, las otras tres cifras en una fila." },
+  { k: "02", ab: "d", t: "Primero se juega", d: "El reto del día arriba, en negro. Debajo, las cifras en una fila y el resto del menú." },
+  { k: "03", t: "Primera plana", d: "Como la portada de un periódico: la fecha, el reto como titular y, al lado de las secciones, tu marcador en una columna." },
+  { k: "04", t: "Botones en rejilla", d: "Tres cifras arriba y las secciones como botones grandes: el reto a lo ancho y las otras cuatro de dos en dos." },
+  { k: "05", t: "Solo lo esencial", d: "Lo mínimo: la nota enorme, un botón negro para el reto y las demás secciones en dos líneas." },
+  { k: "06", t: "La frase primero", d: "La frase del día abre la portada en letra grande. Después, las secciones y, al final, el marcador." },
+  { k: "07", t: "Índice numerado", d: "Las secciones numeradas del 1 al 5, como el índice de un periódico, con las cifras en una fila arriba." },
+  { k: "08", t: "Cabecera en negro", d: "Un bloque negro con la nota y el botón del reto. Debajo, las cifras y las demás secciones." },
+  { k: "09", t: "Hoy toca", d: "El plan del día en tres pasos, con lo que ya has hecho hoy: el reto, entrenar y un vídeo corto." },
+];
+
+const f2 = (x) => (x == null ? "—" : x.toFixed(2).replace(".", ","));
+const n = (x) => (x == null ? "—" : String(x));
+const mayus = (t) => t.replace(/^./, (c) => c.toUpperCase());
+const tend = (d) => (d.dif == null ? (d.nota == null ? "Juega para tener nota." : "Tu primera semana.") : Math.abs(d.dif) < 0.05 ? "Igual que hace una semana." : `${d.dif > 0 ? "Sube" : "Baja"} ${Math.abs(d.dif).toFixed(1).replace(".", ",")} esta semana.`);
+const mi = (ir, x, extra = "", cls = "mi") => `<button class="${cls}" data-ir="${ir}">${extra}<span class="pt-tx"><b>${x.t}</b><small>${x.d}</small></span></button>`;
+const prog = (t = "Ver tu progreso") => `<a href="#" class="sc-a" data-sc="progreso">${t}</a>`;
+const comp = (p) => (p.r ? `<a href="#" class="sc-a" data-sc="compartir">Compartir el reto de hoy</a>` : "");
+const pie = (p) => `${p.cita}${p.lema}`;
+// Fila de cifras: la nota, las faltas en dos folios, los gazapos en diez mensajes y, si se pide, la racha.
+function tira(p, { nota = true, racha = false } = {}) {
+  const d = p.d, c = [];
+  if (nota) c.push(["Tu nota", f2(d.nota)]);
+  c.push([d.fx === 1 ? "Falta en dos folios de examen" : "Faltas en dos folios de examen", n(d.fx)]);
+  c.push([d.fm === 1 ? "Gazapo en diez mensajes" : "Gazapos en diez mensajes", n(d.fm)]);
+  if (racha) c.push([d.racha === 1 ? "Día seguido" : "Días seguidos", n(d.racha)]);
+  return `<section class="pt-tira" style="--n:${c.length}">${c.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join("")}</section>`;
+}
+const enlaces = (p) => `<p class="pt-enl">${prog()}${comp(p)}</p>`;
+const resto = ["practicar", "juegos", "reels", "fichas"];
+
+const PINTA = {
+  "03": (p) => `
+    <p class="pt-fecha">${mayus(p.fecha)}</p>
+    <nav class="mnu pt-plana">
+      <button class="pt-lead" data-ir="reto"><span class="pt-k">Reto del día</span><b>${p.r ? `Has sacado ${p.r.aciertos} de ${p.r.total}` : "Diez preguntas cronometradas"}</b><small>${p.r ? "Puedes volver a jugarlo. El mismo para todos." : "El mismo para todos. Jugar ahora."}</small></button>
+      <div class="pt-cols">
+        <div class="pt-sec">${resto.map((k) => mi(k, p.it[k])).join("")}</div>
+        <aside class="pt-lat">
+          <span class="pt-k">Tu marcador</span>
+          <div><b>${f2(p.d.nota)}</b><span>Tu nota a día de hoy</span></div>
+          <div><b>${n(p.d.fx)}</b><span>${p.d.fx === 1 ? "Falta" : "Faltas"} en dos folios de examen</span></div>
+          <div><b>${n(p.d.fm)}</b><span>${p.d.fm === 1 ? "Gazapo" : "Gazapos"} en diez mensajes</span></div>
+          <div><b>${n(p.d.racha)}</b><span>${p.d.racha === 1 ? "Día seguido" : "Días seguidos"}</span></div>
+          <p>${prog()}</p>${p.r ? `<p>${comp(p)}</p>` : ""}
+        </aside>
+      </div>
+    </nav>
+    ${pie(p)}`,
+  "04": (p) => `
+    ${tira(p)}${enlaces(p)}
+    <nav class="mnu pt-rej">
+      ${mi("reto", p.it.reto, "", "pt-bot pt-neg")}
+      ${resto.map((k) => mi(k, p.it[k], "", "pt-bot")).join("")}
+    </nav>
+    ${pie(p)}`,
+  "05": (p) => `
+    <section class="pt-nota">
+      <span class="pt-k">Tu nota a día de hoy</span>
+      <b>${f2(p.d.nota)}<span> / 10</span></b>
+      <small>${tend(p.d)} ${prog()}</small>
+    </section>
+    <nav class="mnu pt-min">
+      <button class="pt-bot pt-neg" data-ir="reto"><span class="pt-tx"><b>${p.it.reto.t}</b><small>${p.it.reto.d}</small></span></button>
+      ${p.r ? `<p class="pt-enl">${comp(p)}</p>` : ""}
+      <div class="pt-otros">${resto.map((k) => `<button data-ir="${k}">${p.it[k].t}</button>`).join("")}</div>
+    </nav>
+    ${pie(p)}`,
+  "06": (p) => `
+    <div class="pt-cita-g">${p.cita}</div>
+    <nav class="mnu">${mi("reto", p.it.reto)}${resto.map((k) => mi(k, p.it[k])).join("")}</nav>
+    ${p.sc}
+    ${p.lema}`,
+  "07": (p) => `
+    ${tira(p)}${enlaces(p)}
+    <nav class="mnu pt-num">${["reto", ...resto].map((k, i) => mi(k, p.it[k], `<i>${i + 1}</i>`)).join("")}</nav>
+    ${pie(p)}`,
+  "08": (p) => `
+    <section class="pt-negro">
+      <span class="pt-k">Tu nota a día de hoy</span>
+      <b>${f2(p.d.nota)}<span> / 10</span></b>
+      <small>${tend(p.d)}</small>
+    </section>
+    <nav class="mnu pt-tras">
+      <button class="pt-bl" data-ir="reto"><b>${p.it.reto.t}</b><small>${p.it.reto.d}</small></button>
+      ${tira(p, { nota: false, racha: true })}${enlaces(p)}
+      <div class="pt-lista">${resto.map((k) => mi(k, p.it[k])).join("")}</div>
+    </nav>
+    ${pie(p)}`,
+  "09": (p) => {
+    const paso = (i, ir, t, d, est) => `<button class="pt-paso" data-ir="${ir}"><i>${i}</i><span class="pt-tx"><b>${t}</b><small>${d}</small></span><em>${est}</em></button>`;
+    return `
+    <span class="pt-k">${mayus(p.fecha)}</span>
+    <h2 class="pt-h">Hoy toca</h2>
+    <nav class="mnu pt-plan">
+      ${paso(1, "reto", "Reto del día", "Diez preguntas cronometradas. El mismo para todos.", p.r ? `${p.r.aciertos} de ${p.r.total}` : "Pendiente")}
+      ${paso(2, "practicar", "Entrenar", "Diez preguntas a tu nivel, con su explicación.", p.hoyN ? `${p.hoyN} ${p.hoyN === 1 ? "pregunta" : "preguntas"} hoy` : "Pendiente")}
+      ${paso(3, "reels", "Un vídeo corto", "Para aprender sin esfuerzo, en un rato de descanso.", "Cuando quieras")}
+      <span class="pt-k pt-ad">Además</span>
+      <div class="pt-dos">${mi("juegos", p.it.juegos, "", "pt-bot")}${mi("fichas", p.it.fichas, "", "pt-bot")}</div>
+    </nav>
+    ${tira(p, { racha: true })}${enlaces(p)}
+    ${pie(p)}`;
+  },
+};
+
+export const tiene = (k) => !!PINTA[k];
+export const pinta = (k, p) => PINTA[k](p);
+
+export const CSS = `
+.pt-k { display: block; font-size: 13px; font-weight: 600; }
+.pt-tx { display: block; min-width: 0; }
+.pt-enl { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; margin: 8px 0 18px; }
+.pt-enl a, .pt-lat a, .pt-nota a { color: #000; font-weight: 700; text-underline-offset: 3px; }
+.pt-tira { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); border-top: 2px solid #000; border-bottom: 1px solid #000; margin: 14px 0 0; }
+.pt-tira div { padding: 10px 8px; border-right: 1px solid #000; }
+.pt-tira div:first-child { padding-left: 0; }
+.pt-tira div:last-child { border-right: 0; padding-right: 0; }
+.pt-tira b { display: block; font-family: var(--disp); font-weight: 800; font-size: 28px; line-height: 1.1; }
+.pt-tira span { display: block; font-size: 13px; line-height: 1.25; margin-top: 2px; }
+.pt-bot { display: block; width: 100%; text-align: left; background: #fff; color: #000; border: 2px solid #000; padding: 14px 12px; font: inherit; cursor: pointer; }
+.pt-bot b { display: block; font-family: var(--disp); font-weight: 800; font-size: 20px; line-height: 1.15; }
+.pt-bot small { display: block; font-size: 14px; line-height: 1.3; margin-top: 4px; color: #000; }
+.pt-neg { background: #000; color: #fff; }
+.pt-neg b { font-size: 24px; }
+.pt-neg small { color: #fff !important; }
+.mnu.pt-rej, .mnu.pt-min, .mnu.pt-plana, .mnu.pt-tras, .mnu.pt-plan { border-top: 0; }
+
+.pt-fecha { font-size: 14px; font-weight: 600; margin: 12px 0 0; padding: 6px 0; border-top: 1px solid #000; border-bottom: 1px solid #000; }
+.pt-lead { display: block; width: 100%; text-align: left; background: none; color: #000; border: 0; border-bottom: 4px double #000; padding: 16px 0 16px; font: inherit; cursor: pointer; }
+.pt-lead b { display: block; font-family: var(--disp); font-weight: 800; font-size: 34px; line-height: 1.05; letter-spacing: -.02em; margin: 4px 0 8px; }
+.pt-lead small { display: block; font-size: 15px; color: #000; text-decoration: underline; text-underline-offset: 3px; }
+.pt-cols { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+.pt-sec { padding-right: 12px; border-right: 1px solid #000; }
+.pt-sec .mi { border-bottom: 1px solid #000; }
+.pt-sec .mi:last-child { border-bottom: 0; }
+.pt-sec .mi b { font-size: 19px; }
+.pt-lat { padding: 14px 0 0 12px; }
+.pt-lat div { padding: 8px 0; border-bottom: 1px solid #000; }
+.pt-lat div b { display: block; font-family: var(--disp); font-weight: 800; font-size: 26px; line-height: 1.1; }
+.pt-lat div span { display: block; font-size: 13px; line-height: 1.25; }
+.pt-lat p { font-size: 14px; margin: 8px 0 0; }
+
+.pt-rej { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.pt-rej .pt-neg { grid-column: 1 / -1; padding: 18px 14px; }
+.pt-rej .pt-bot:not(.pt-neg) { min-height: 118px; }
+
+.pt-nota { margin: 18px 0 20px; }
+.pt-nota > b { display: block; font-family: var(--disp); font-weight: 800; font-size: 88px; line-height: 1; letter-spacing: -.03em; margin: 2px 0 6px; }
+.pt-nota > b span { font-size: 24px; font-weight: 600; letter-spacing: 0; }
+.pt-nota small { display: block; font-size: 15px; color: #000; }
+.pt-min .pt-neg { padding: 20px 14px; }
+.pt-min .pt-enl { margin: 10px 0 0; }
+.pt-otros { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 18px; border-top: 1px solid #000; }
+.pt-otros button { background: none; color: #000; border: 0; border-bottom: 1px solid #000; padding: 16px 0; text-align: left; font-family: var(--disp); font-weight: 800; font-size: 20px; cursor: pointer; }
+.pt-otros button:nth-child(odd) { border-right: 1px solid #000; }
+.pt-otros button:nth-child(even) { padding-left: 14px; }
+
+.pt-cita-g .cita { border-top: 0; padding-top: 8px; margin-bottom: 22px; }
+.pt-cita-g .cita blockquote { font-size: 30px; line-height: 1.25; margin: 10px 0 12px; }
+.pt-cita-g .cita figcaption { font-size: 14px; }
+.pt-cita-g + .mnu { border-top: 2px solid #000; margin-bottom: 0; }
+.pt-cita-g + .mnu .mi:last-child { border-bottom: 0; }
+.pt-cita-g ~ .score { margin-top: 0; }
+
+.pt-num .mi { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; }
+.pt-num .mi i { font-family: var(--disp); font-style: normal; font-weight: 800; font-size: 40px; line-height: 1; }
+.mnu.pt-num { border-top: 0; }
+
+.pt-negro { background: #000; color: #fff; padding: 18px 16px 20px; margin: 14px 0 0; }
+.pt-negro .pt-k { color: #fff; }
+.pt-negro > b { display: block; font-family: var(--disp); font-weight: 800; font-size: 72px; line-height: 1; letter-spacing: -.03em; margin: 4px 0 6px; }
+.pt-negro > b span { font-size: 22px; font-weight: 600; letter-spacing: 0; }
+.pt-negro small { display: block; font-size: 15px; color: #fff !important; }
+.pt-bl { display: block; width: 100%; text-align: left; background: #fff; color: #000; border: 2px solid #000; border-top: 0; padding: 16px 14px; font: inherit; cursor: pointer; }
+.pt-bl b { display: block; font-family: var(--disp); font-weight: 800; font-size: 24px; line-height: 1.15; }
+.pt-bl small { display: block; font-size: 14px; margin-top: 4px; color: #000; }
+.pt-tras .pt-tira { border-top: 0; margin-top: 0; }
+.pt-lista { border-top: 1px solid #000; }
+
+.pt-h { font-size: 40px; margin: 0 0 10px; }
+.pt-plan { border-top: 2px solid #000 !important; }
+.pt-paso { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 0 8px; width: 100%; text-align: left; background: none; color: #000; border: 0; border-bottom: 1px solid #000; padding: 14px 0; font: inherit; cursor: pointer; }
+.pt-paso i { font-family: var(--disp); font-style: normal; font-weight: 800; font-size: 40px; line-height: 1; }
+.pt-paso b { display: block; font-family: var(--disp); font-weight: 800; font-size: 21px; line-height: 1.15; }
+.pt-paso small { display: block; font-size: 14px; margin-top: 2px; color: #000; }
+.pt-paso em { font-style: normal; font-size: 13px; font-weight: 700; border: 2px solid #000; padding: 4px 8px; max-width: 96px; text-align: center; line-height: 1.2; }
+.pt-ad { margin: 16px 0 8px; }
+.pt-dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.pt-plan ~ .pt-tira { margin-top: 22px; }
+html.grande .pt-nota > b { font-size: 64px; }
+html.grande .pt-negro > b { font-size: 54px; }
+html.grande .pt-tira b { font-size: 22px; }
+html.grande .pt-tira[style*="--n:4"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+html.grande .pt-tira[style*="--n:4"] div:nth-child(even) { border-right: 0; padding-right: 0; }
+html.grande .pt-tira[style*="--n:4"] div:nth-child(odd) { padding-left: 0; }
+html.grande .pt-tira[style*="--n:4"] div:nth-child(-n+2) { border-bottom: 1px solid #000; }
+html.grande .pt-lead b { font-size: 28px; }
+html.grande .pt-cols { grid-template-columns: 1fr; }
+html.grande .pt-sec { padding-right: 0; border-right: 0; border-bottom: 1px solid #000; }
+html.grande .pt-lat { padding-left: 0; }
+html.grande .pt-rej, html.grande .pt-dos { grid-template-columns: 1fr; }
+html.grande .pt-rej .pt-bot:not(.pt-neg) { min-height: 0; }
+html.grande .pt-paso { grid-template-columns: 36px minmax(0, 1fr); }
+html.grande .pt-paso em { grid-column: 2; justify-self: start; margin-top: 6px; max-width: none; }
+html.grande .pt-cita-g .cita blockquote { font-size: 24px; }
+`;
