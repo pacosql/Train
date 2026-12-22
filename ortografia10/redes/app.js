@@ -56,8 +56,10 @@ function simuladores() {
         <div class="fmt"><b>Perfil</b><span>Cómo queda la cuenta entera: foto, nombre, descripción y todo lo publicado.</span><button data-ver="perfil">Verlo en el simulador</button></div>
       </aside>
     </div>`;
+  const antes = sim && sim.estado.red === red ? { ...sim.estado } : null; // al refrescar datos no se pierde la pantalla en la que estaba
   if (sim) sim.cerrar();
   sim = crearSim(document.getElementById("sim"), red, lista);
+  if (antes && antes.vista !== "inicio" && !pendiente) sim.ir(antes.vista, antes.arg);
   if (pendiente) { const p = pendiente; pendiente = null; verEnSim(p); }
 }
 let pendiente = null;
