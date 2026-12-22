@@ -45,6 +45,12 @@ export const SEGUIMIENTO = [
     url: "./retos.html",
   },
   {
+    n: 140, f: "2026-12-22", h: "10:34", ap: "App", est: "revisa", zona: "jugar",
+    t: "Los juegos de la App ya no llevan la explicación debajo",
+    d: "Al jugar desde «Jugar» ya no salen «Qué es cada cosa», «Cómo se juega» ni «Ejemplo» debajo del juego: solo queda el juego. Vale para todos los juegos publicados en la App. En la parte de diseño (lista de Juegos) la explicación se mantiene.",
+    url: "./app/",
+  },
+  {
     n: 138, f: "2026-12-22", h: "10:33", ap: "Por decidir", est: "revisa", dec: "pendiente", area: "viralidad", zona: "reto",
     t: "Qué diseño lleva la tarjeta de compartir del reto del día",
     d: "Hay 15 variantes numeradas, además de la actual (A), pintadas con un resultado flojo, uno normal y uno perfecto. Toca una para verla en grande, pulsa «Me quedo con esta» en la que prefieras y descarta las demás. La tarjeta de la App no cambia hasta que elijas.",
