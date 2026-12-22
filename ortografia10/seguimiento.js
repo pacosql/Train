@@ -40,10 +40,22 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 163, f: "2026-12-22", h: "20:05", ap: "Redes sociales", est: "revisa",
+    n: 165, f: "2026-12-22", h: "20:05", ap: "Redes sociales", est: "revisa",
     t: "Los simuladores salen vacíos y los llenas tú al publicar cada sugerencia",
     d: "Ya no hay publicaciones de ejemplo: cada red muestra la cuenta recién creada hasta que publiques algo. En «Sugerencias», el botón «Publicar» abre la lista de redes y formatos que admite esa idea (Instagram como reel, TikTok como vídeo, YouTube como Short…), sin nada marcado: marcas los que quieras y solo eso aparece en los simuladores.",
     url: "./redes/",
+  },
+  {
+    n: 164, f: "2026-12-22", h: "20:09", ap: "Portada de la App", est: "revisa", zona: "portada",
+    t: "Índice por estado en las variantes de la portada",
+    d: "Encima de las variantes hay cinco apartados con su recuento: «Sin descartar», «Me gusta», «Por clasificar», «Descartadas» y «Publicadas anteriormente». Al tocar uno, solo se ven esas. «Por clasificar» son las que aún no has marcado ni descartado. «Publicadas anteriormente» recoge las que estuvieron publicadas en la App y ya no lo están.",
+    url: "./portada/",
+  },
+  {
+    n: 163, f: "2026-12-22", h: "20:06", ap: "Progreso", est: "revisa", zona: "progreso",
+    t: "La pantalla de hoy, limpia (23), y cinco variaciones con la gráfica (24 a 28); la gráfica se toca y enseña toda la historia",
+    d: "La 23 es la 00 sin el bloque de explicaciones: casillas, nota por área y últimos retos. De la 24 a la 28 se añade la gráfica en distintos sitios. Toca cualquier gráfica para ver la nota desde el primer día, con la primera nota, la mejor y la de hoy; tócala otra vez para volver.",
+    url: "./progreso/",
   },
   {
     n: 162, f: "2026-12-22", h: "20:04", ap: "Portada", est: "revisa",
@@ -144,7 +156,7 @@ export const SEGUIMIENTO = [
     url: "./progreso/",
   },
   {
-    n: 146, f: "2026-12-22", h: "10:57", ap: "Progreso", est: "revisa", zona: "progreso",
+    n: 146, f: "2026-12-22", h: "10:57", ap: "Progreso", est: "revisado", zona: "progreso",
     t: "Siete variantes más de la pantalla de progreso, de la 10 a la 16",
     d: "Parten de las que te gustan (01, 06, 07 y 08): nota y barras, barras con el antes, dos folios, diez de diez, el ritmo, tres cifras y lo que más has mejorado. Las miniaturas ya no enseñan la barra de desplazamiento.",
     url: "./progreso/",

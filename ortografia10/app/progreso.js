@@ -36,6 +36,12 @@ export const VARIANTES = [
   { k: "20", t: "La nota en grande, con tres cifras", d: "Como la 17, con una franja de faltas, gazapos y racha, y un recuadro «Hoy te conviene entrenar» con su botón." },
   { k: "21", t: "La nota y la gráfica, a la par", d: "La nota a la izquierda y la gráfica a la derecha. Cada área anima a entrenarla con una frase según su nota." },
   { k: "22", t: "La nota en grande, áreas en dos columnas", d: "Como la 17, con el recuadro «Hoy te conviene entrenar» y las áreas en dos columnas." },
+  { k: "23", t: "La de hoy, limpia", d: "La 00 sin el bloque de explicaciones: las cuatro casillas, la nota por área y tus últimos retos." },
+  { k: "24", t: "Limpia, con la gráfica", d: "La 23 con la gráfica de la nota entre las casillas y las áreas. Al tocarla se ve toda tu historia." },
+  { k: "25", t: "Limpia, con la gráfica arriba", d: "Primero la gráfica, que se toca para ver toda la historia; después las casillas, las áreas y los retos." },
+  { k: "26", t: "Limpia, con la gráfica y «Entrenar»", d: "La 24 con «Entrenar» subrayado en cada área, como en la 17." },
+  { k: "27", t: "Limpia, con la gráfica y lo que debes repasar", d: "La 24, pero en vez de todas las áreas, las tres que debes repasar con su botón y las tres que mejor llevas, como en la 18." },
+  { k: "28", t: "Limpia, con dos gráficas", d: "La 24 con los últimos retos dibujados en columnas en lugar de en lista." },
 ];
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -55,7 +61,8 @@ const entrenar = (a) => (a ? `<button class="btn neg big pg-bt" data-area="${a.i
 const ultimosRetos = (d, n = 5) => (d.retos.length ? `<div class="pg-tabla">${d.retos.slice(0, n).map((x) => `<div class="pg-fila"><span class="pg-n">${esc(fechaDia(x.fecha))}</span><span class="pg-v">${x.aciertos} / ${x.total}</span></div>`).join("")}</div>` : `<p>Aún no has hecho ningún reto del día.</p>`);
 
 // Gráfica de línea de la nota global (los días sin nota no se pintan).
-function grafica(vals, pie, obj = null) {
+// Con «toca», la gráfica es un botón: app/juego.js la cambia por la de toda la historia (historiaHTML).
+function grafica(vals, pie, obj = null, toca = !obj) {
   const pts = vals.map((v, i) => [i, v]).filter(([, v]) => v != null);
   if (pts.length < 2) return "";
   const W = 340, H = 150, iz = 30, ab = 18, n = vals.length - 1;
@@ -66,7 +73,22 @@ function grafica(vals, pie, obj = null) {
   const linea = pts.map(([i, v], k) => `${k ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join("");
   const [li, lv] = pts[pts.length - 1];
   if (obj) ejes += `<line x1="${iz}" x2="${W}" y1="${Y(obj[0]).toFixed(1)}" y2="${Y(obj[0]).toFixed(1)}" stroke="#000" stroke-width="2" stroke-dasharray="7 4"/><text x="${iz + 4}" y="${(Y(obj[0]) - 5).toFixed(1)}" font-size="12" font-weight="700">${esc(obj[1])}</text>`;
-  return `<figure class="pg-graf"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(pie)}">${ejes}<path d="${linea}" fill="none" stroke="#000" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(li).toFixed(1)}" cy="${Y(lv).toFixed(1)}" r="4.5" fill="#000"/></svg><figcaption>${esc(pie)}</figcaption></figure>`;
+  return `<figure class="pg-graf"${toca ? ' data-pg-hist="1" role="button" tabindex="0"' : ""}><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(pie)}">${ejes}<path d="${linea}" fill="none" stroke="#000" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(li).toFixed(1)}" cy="${Y(lv).toFixed(1)}" r="4.5" fill="#000"/></svg><figcaption>${esc(pie)}${toca ? `. <u>Toca para ver toda tu historia</u>` : ""}</figcaption></figure>`;
+}
+// Toda la historia: hist = [{ iso, nota }], un punto por día desde la primera respuesta.
+export function historiaHTML(hist) {
+  const pts = hist.map((x, i) => [i, x.nota]).filter(([, v]) => v != null);
+  if (pts.length < 2) return `<figure class="pg-graf pg-hist" data-pg-hist="0" role="button" tabindex="0"><figcaption>Aún no hay historia suficiente para dibujarla. <u>Toca para volver</u></figcaption></figure>`;
+  const W = 340, H = 230, iz = 30, ab = 22, n = hist.length - 1, ini = pts[0], fin = pts[pts.length - 1];
+  const max = pts.reduce((a, b) => (b[1] > a[1] ? b : a));
+  const X = (i) => iz + (i / n) * (W - iz - 8), Y = (v) => 8 + (1 - v / 10) * (H - ab - 8);
+  let ejes = "";
+  for (let g = 0; g <= 10; g += 2) ejes += `<line x1="${iz}" x2="${W}" y1="${Y(g).toFixed(1)}" y2="${Y(g).toFixed(1)}" stroke="#000" stroke-width="${g ? 0.5 : 1.5}" stroke-dasharray="${g ? "1 4" : ""}"/><text x="${iz - 6}" y="${(Y(g) + 4).toFixed(1)}" text-anchor="end" font-size="11">${g}</text>`;
+  const linea = pts.map(([i, v], k) => `${k ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join("");
+  const fechas = `<text x="${iz}" y="${H - 5}" font-size="11">${fechaCorta(hist[0].iso)}</text><text x="${W}" y="${H - 5}" text-anchor="end" font-size="11">hoy</text>`;
+  return `<figure class="pg-graf pg-hist" data-pg-hist="0" role="button" tabindex="0"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tu nota desde el primer día">${ejes}${fechas}<path d="${linea}" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(fin[0]).toFixed(1)}" cy="${Y(fin[1]).toFixed(1)}" r="4.5" fill="#000"/></svg>
+    <figcaption>Tu nota desde el primer día, el ${fechaCorta(hist[0].iso)}: ${pl(hist.length, "día", "días")}. <u>Toca para volver a los últimos 30 días</u></figcaption>
+    <div class="pg-tres"><div><b>${nota(ini[1])}</b><span>tu primera nota</span></div><div><b>${nota(max[1])}</b><span>tu mejor nota, el ${fechaCorta(hist[max[0]].iso)}</span></div><div><b>${nota(fin[1])}</b><span>hoy</span></div></div></figure>`;
 }
 
 const barras = (d, marca = "aprobado") => [...d.areas].sort((a, b) => (b.nota ?? -1) - (a.nota ?? -1)).map((a) => `<button class="pg-b" data-area="${a.id}"><span class="pg-n">${esc(a.nom)}</span><span class="pg-v">${marca === "antes" && a.antes != null && a.nota != null ? `<small>de ${nota(a.antes)} a </small>` : ""}${nota(a.nota)}</span><span class="pg-b-r"><i style="width:${(a.nota ?? 0) * 10}%"></i>${marca === "aprobado" ? "<u></u>" : a.antes != null ? `<u style="left:${a.antes * 10}%"></u>` : ""}</span></button>`).join("");
@@ -94,7 +116,25 @@ const areasHoy = (lista, inc, extra) => `<h3>Nota por área</h3><div class="pg-t
 // Recuadro que propone el área que más conviene entrenar hoy.
 const hoyToca = (d) => { const p = peores(d)[0]; return p ? `<div class="pg-toca-c"><span>Hoy te conviene entrenar</span><b>${esc(p.nom)}</b><span>Tu nota en esta área es ${nota(p.nota)}, la más baja.</span>${entrenar(p)}</div>` : entrenar(null); };
 
+// Los últimos retos, en columnas (el más reciente, a la derecha).
+const retosColumnas = (d) => { const l = d.retos.slice(0, 10).reverse(); return l.length ? `<div class="pg-cols" role="img" aria-label="Aciertos en tus últimos retos">${l.map((x) => `<div><b>${x.aciertos}</b><i style="height:${Math.max(2, (x.aciertos / x.total) * 90)}px"></i><span>${+x.fecha.slice(8)}/${+x.fecha.slice(5, 7)}</span></div>`).join("")}</div><p class="pg-p">Aciertos sobre ${l[0].total} en cada reto del día.</p>` : `<p>Aún no has hecho ningún reto del día.</p>`; };
+const graf30 = (d) => grafica(d.ev, "Tu nota en los últimos 30 días");
+const retosLista = (d) => `<h3>Tus últimos retos</h3>${ultimosRetos(d, 10)}`;
+const areasLimpia = (d, inc = "") => `<h3>Nota por área</h3><div class="pg-tabla">${peorPrimero(d).map((a) => filaBarra(a, inc)).join("")}</div>`;
+
 const PINTA = {
+  "23": (d) => `${d.marcador}${areasLimpia(d)}${retosLista(d)}`,
+  "24": (d) => `${d.marcador}${graf30(d)}${areasLimpia(d)}${retosLista(d)}`,
+  "25": (d) => `${graf30(d)}${d.marcador}${areasLimpia(d)}${retosLista(d)}`,
+  "26": (d) => `${d.marcador}${graf30(d)}${areasLimpia(d, "enlace")}${retosLista(d)}`,
+  "27": (d) => {
+    const m = mejores(d).slice(0, 3), p = peores(d).filter((a) => !m.includes(a)).slice(0, 3);
+    return `${d.marcador}${graf30(d)}
+      ${p.length ? `<h3>Lo que debes repasar</h3><div class="pg-tabla">${p.map((a) => filaBarra(a, "boton")).join("")}</div>` : ""}
+      ${m.length ? `<h3>Lo que mejor llevas</h3><div class="pg-tabla">${m.map((a) => filaBarra(a)).join("")}</div>` : ""}
+      ${retosLista(d)}`;
+  },
+  "28": (d) => `${d.marcador}${graf30(d)}<h3>Tus últimos retos</h3>${retosColumnas(d)}${areasLimpia(d)}`,
   "17": (d) => `${cabeza01(d)}${areasHoy(peorPrimero(d), "enlace")}${entrenar(peores(d)[0])}`,
   "18": (d) => {
     const m = mejores(d).slice(0, 3), p = peores(d).filter((a) => !m.includes(a)).slice(0, 3);
@@ -277,7 +317,16 @@ export function ejemplo(areas) {
     }
     if (r() < 0.7 || k < 3) { const iso = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; retos[iso] = { fecha: iso, aciertos: 5 + Math.floor(r() * 6), total: 10, puntos: 900, segundos: 80, hist: [] }; }
   }
-  return { resp, retos };
+  // Cuatro meses anteriores, con peores notas, para que «toda tu historia» tenga recorrido.
+  let s2 = 77; const r2 = () => ((s2 = (s2 * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const viejas = [];
+  for (let k = 165; k >= 45; k--) {
+    if (r2() < 0.45) continue;
+    const t = new Date(); t.setDate(t.getDate() - k); t.setHours(18, 0, 0, 0);
+    const n = 8 + Math.floor(r2() * 16);
+    for (let j = 0; j < n; j++) { const i = Math.floor(r2() * areas.length); viejas.push({ area: areas[i], ficha: "", formato: "", acierto: r2() < base[i % base.length] - 0.3 + ((165 - k) / 120) * 0.2, modo: "practica", created_at: new Date(t.getTime() + j * 20000).toISOString() }); }
+  }
+  return { resp: [...viejas, ...resp], retos };
 }
 
 export const CSS = `
@@ -353,6 +402,18 @@ export const CSS = `
 .pg-cifras > div:nth-child(n+3) { border-bottom: 0; }
 .pg-cifras span { font-size: 13px; font-weight: 600; line-height: 1.25; }
 .pg-cifras b { font-family: var(--disp); font-weight: 800; font-size: 28px; line-height: 1.1; }
+.pg .score { margin-bottom: 14px; }
+.pg-graf[data-pg-hist] { cursor: pointer; }
+.pg-graf figcaption u { font-weight: 700; text-underline-offset: 3px; white-space: nowrap; }
+.pg-hist .pg-tres { margin-top: 10px; }
+.pg-cols { display: flex; align-items: flex-end; gap: 6px; border-bottom: 2px solid #000; padding-top: 6px; }
+.pg-cols > div { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; margin-bottom: -22px; }
+.pg-cols b { font-family: var(--disp); font-weight: 800; font-size: 14px; line-height: 1; }
+.pg-cols i { display: block; width: 100%; background: #000; }
+.pg-cols span { font-size: 11px; line-height: 1; height: 19px; padding-top: 6px; }
+.pg-cols + .pg-p { margin-top: 30px; }
+html.grande .pg-cols { gap: 3px; }
+html.grande .pg-cols span { font-size: 8px; }
 .pg-fb { padding-bottom: 8px; }
 .pg-fb-b { grid-column: 1 / -1; height: 4px; display: block; }
 .pg-fb-b i { display: block; height: 100%; background: #000; }
