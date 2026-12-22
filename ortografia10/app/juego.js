@@ -1037,7 +1037,22 @@ async function resultadoReto(res, recien = false) {
     guardar();
   };
 }
+// La tarjeta es la variante que Paco ha publicado en la página de diseño tarjeta/ (última fila «publicada:K» de la
+// tabla ab con prueba «tarjeta»; sin ninguna, la A). Si algo falla, se pinta la de siempre (imagenRetoBase).
 async function imagenReto(res) {
+  try {
+    const M = await import("../tarjeta/tarjetas.js?v=" + V);
+    let k = ls.get("tarjeta", "A");
+    try { k = M.publicadaDe(await leer("ab", "select=elegida&prueba=eq.tarjeta&elegida=like.publicada:*&order=id.desc&limit=1")); ls.set("tarjeta", k); } catch {}
+    const c = document.createElement("canvas"), cuadros = res.hist.map((h) => !!h.ok);
+    while (cuadros.length < res.total) cuadros.push(null);
+    await M.pinta(c, k, { puntos: res.puntos, aciertos: res.aciertos, total: res.total, tiempo: mmss(res.segundos), fecha: fechaBonita(res.fecha), nombre: U.nombre, cuadros });
+    const blob = await new Promise((r) => c.toBlob(r, "image/png"));
+    if (blob) return blob;
+  } catch {}
+  return imagenRetoBase(res);
+}
+async function imagenRetoBase(res) {
   try { await Promise.all([document.fonts.load('800 100px "P10"'), document.fonts.load('600 40px "P10"')]); } catch {}
   const W = 1080, Hh = 1920, c = document.createElement("canvas"); c.width = W; c.height = Hh;
   const x = c.getContext("2d");

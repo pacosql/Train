@@ -39,10 +39,16 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 143, f: "2026-12-22", h: "10:51", ap: "Progreso", est: "revisa", zona: "progreso",
+    n: 144, f: "2026-12-22", h: "10:51", ap: "Progreso", est: "revisa", zona: "progreso",
     t: "Nueve variantes de la pantalla de progreso, con «Descartar», «Me gusta» y «Publicar», y página para elegir categorías",
     d: "El área «Progreso» queda con dos botones. En «Variantes de la pantalla de progreso», toca una para verla como en el móvil y pulsa «Volver»; la que publiques pasa a ser la pantalla de progreso de la App. En «Elegir categorías» decides qué categorías se enseñan.",
     url: "./progreso/",
+  },
+  {
+    n: 143, f: "2026-12-22", h: "10:45", ap: "Portada", est: "revisa", zona: "reto",
+    t: "Doce variantes nuevas de la tarjeta de compartir y botón «Publicar»",
+    d: "Las nuevas (16 a 27, marcadas «Nueva») siguen la línea de las que no descartaste: puntuación grande, casillas numeradas, negro y cabecera de periódico. Cada tarjeta tiene «Descartar», «Me gusta» y «Publicar». Al pulsar «Publicar», esa es la tarjeta que sale en la App al acabar el reto.",
+    url: "tarjeta/",
   },
   {
     n: 142, f: "2026-12-22", h: "10:40", ap: "App", est: "revisa", zona: "reto",
@@ -71,7 +77,7 @@ export const SEGUIMIENTO = [
   {
     n: 138, f: "2026-12-22", h: "10:33", ap: "Por decidir", est: "revisa", dec: "pendiente", area: "viralidad", zona: "reto",
     t: "Qué diseño lleva la tarjeta de compartir del reto del día",
-    d: "Hay 15 variantes numeradas, además de la actual (A), pintadas con un resultado flojo, uno normal y uno perfecto. Toca una para verla en grande, pulsa «Me quedo con esta» en la que prefieras y descarta las demás. La tarjeta de la App no cambia hasta que elijas.",
+    d: "Hay 27 variantes numeradas, además de la que había (A). Cada una tiene «Descartar», «Me gusta» y «Publicar». La que publiques pasa a ser la tarjeta de la App en ese momento.",
     url: "tarjeta/",
   },
   {

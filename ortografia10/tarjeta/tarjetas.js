@@ -2,8 +2,12 @@
 // 2026-12-22: «no me gusta el diseño, dame 15 variantes para elegir»).
 //
 // Cada variante es una función pinta(x, d) que dibuja en un lienzo de
-// 1080 × 1920 (formato de historia). Cuando Paco elija, se copia la suya a
-// imagenReto() de app/juego.js; hasta entonces la App no cambia.
+// 1080 × 1920 (formato de historia). La página tarjeta/ las enseña con los
+// botones «Descartar», «Me gusta» y «Publicar». La App (imagenReto en
+// app/juego.js) pinta la variante publicada: la última fila «publicada:K» de
+// la tabla ortografia10_ab con prueba «tarjeta»; si no hay ninguna, la A.
+// NO borres ni cambies la clave k de una variante: puede ser la publicada.
+// nueva: true marca las de la última tanda (quítalo al añadir otra tanda).
 //
 //   d = { puntos, aciertos, total, tiempo: "2:00", fecha: "martes, 22 de diciembre",
 //         nombre, cuadros: [true | false | null, …] }   (null = sin contestar)
@@ -44,6 +48,17 @@ function fila(x, d, X, Y, ancho, o = {}) {
   return lado;
 }
 const resumen = (d) => `${d.aciertos}/${d.total} bien en ${d.tiempo}`;
+// Casillas grandes y numeradas en filas de col. Devuelve la Y donde acaban.
+function casillas(x, d, X, Y, ancho, o = {}) {
+  const col = o.col || 5, sep = o.sep ?? 18, lado = (ancho - (col - 1) * sep) / col, tinta = o.tinta || "#000";
+  d.cuadros.forEach((ok, i) => {
+    const cx = X + (i % col) * (lado + sep), cy = Y + Math.floor(i / col) * (lado + sep);
+    if (ok === null) marco(x, cx, cy, lado, lado, 6, tinta); else R(x, cx, cy, lado, lado, ok ? VERDE : ROJO);
+    T(x, String(i + 1), cx + lado / 2, cy + lado / 2 + lado * 0.16, { t: lado * 0.45, a: "center", c: ok === null ? tinta : "#fff" });
+  });
+  return Y + Math.ceil(d.cuadros.length / col) * (lado + sep) - sep;
+}
+const doble = (x, Y, c = "#000", X = 80) => { R(x, X, Y, W - 2 * X, 8, c); R(x, X, Y + 18, W - 2 * X, 2, c); };
 
 export const VARIANTES = [
   {
@@ -368,6 +383,184 @@ export const VARIANTES = [
       T(x, "¿Me superas?", W / 2, 1775, { t: 84, c: "#fff", a: "center" });
     },
   },
+  {
+    k: "16", nueva: true, t: "Diez casillas en negro", d: "La 04 sobre fondo negro: las casillas numeradas arriba y la puntuación en blanco.",
+    pinta(x, d) {
+      fondo(x, "#000"); const b = "#fff";
+      T(x, "Reto del día", 80, 230, { t: 96, c: b }); T(x, d.fecha, 80, 305, { p: 600, t: 44, c: b });
+      const y = casillas(x, d, 80, 420, W - 160, { tinta: b }) + 60;
+      R(x, 80, y, W - 160, 6, b);
+      T(x, String(d.puntos), 70, y + 330, { t: 320, c: b, max: 640 }); T(x, "puntos", 84, y + 415, { t: 60, c: b });
+      T(x, `${d.aciertos}/${d.total} bien`, W - 80, y + 230, { p: 600, t: 52, a: "right", c: b });
+      T(x, `en ${d.tiempo}`, W - 80, y + 300, { p: 600, t: 52, a: "right", c: b });
+      T(x, d.nombre, W - 80, y + 415, { t: 52, a: "right", c: b, max: 380 });
+      R(x, 80, 1650, W - 160, 190, b);
+      T(x, "¿Me superas?", 120, 1770, { t: 72 }); T(x, MARCA, W - 120, 1765, { p: 600, t: 34, a: "right" });
+    },
+  },
+  {
+    k: "17", nueva: true, t: "Marcador con casillas", d: "La 02 con las casillas numeradas de la 04: puntuación centrada arriba y las diez preguntas debajo.",
+    pinta(x, d) {
+      fondo(x);
+      T(x, MARCA, W / 2, 180, { t: 60, a: "center" });
+      T(x, "Reto del día", W / 2, 350, { t: 64, a: "center" }); T(x, d.fecha, W / 2, 415, { p: 600, t: 42, a: "center" });
+      T(x, String(d.puntos), W / 2, 790, { t: 400, a: "center", max: W - 120 }); T(x, "puntos", W / 2, 880, { t: 64, a: "center" });
+      const y = casillas(x, d, 120, 970, W - 240);
+      T(x, `${d.nombre}: ${resumen(d)}`, W / 2, y + 100, { p: 600, t: 52, a: "center", max: W - 180 });
+      R(x, 0, 1660, W, 260); T(x, "¿Me superas?", W / 2, 1815, { t: 96, c: "#fff", a: "center" });
+    },
+  },
+  {
+    k: "18", nueva: true, t: "Primera plana en negro", d: "La 01 invertida: periódico en negro, con el titular en blanco.",
+    pinta(x, d) {
+      fondo(x, "#000"); const b = "#fff";
+      T(x, MARCA, W / 2, 250, { t: 96, a: "center", c: b });
+      doble(x, 300, b);
+      T(x, "Reto del día", 80, 372, { p: 600, t: 34, c: b }); T(x, d.fecha, W - 80, 372, { p: 600, t: 34, a: "right", c: b });
+      R(x, 80, 400, W - 160, 2, b);
+      const y = P(x, `${d.nombre} consigue ${d.puntos} puntos`, 80, 610, W - 160, { t: 124, alto: 136, c: b });
+      T(x, `Acierta ${d.aciertos} de ${d.total} en ${d.tiempo}`, 80, y + 110, { p: 600, t: 52, c: b });
+      R(x, 80, y + 170, W - 160, 2, b);
+      const lado = fila(x, d, 80, y + 230, W - 160, { sep: 12, tinta: b });
+      R(x, 80, y + 290 + lado, W - 160, 2, b);
+      R(x, 80, 1590, W - 160, 250, b);
+      T(x, "¿Me superas?", W / 2, 1750, { t: 104, a: "center" });
+    },
+  },
+  {
+    k: "19", nueva: true, t: "Primera plana con casillas", d: "La cabecera de periódico de la 01, la puntuación en grande y las casillas numeradas de la 04.",
+    pinta(x, d) {
+      fondo(x);
+      T(x, MARCA, W / 2, 230, { t: 96, a: "center" });
+      doble(x, 280);
+      T(x, "Reto del día", 80, 352, { p: 600, t: 34 }); T(x, d.fecha, W - 80, 352, { p: 600, t: 34, a: "right" });
+      R(x, 80, 380, W - 160, 2);
+      T(x, String(d.puntos), 70, 740, { t: 360, max: 640 }); T(x, "puntos", 84, 830, { t: 60 });
+      T(x, d.nombre, W - 80, 650, { t: 56, a: "right", max: 300 });
+      T(x, `${d.aciertos}/${d.total} bien`, W - 80, 730, { p: 600, t: 46, a: "right" });
+      T(x, `en ${d.tiempo}`, W - 80, 795, { p: 600, t: 46, a: "right" });
+      R(x, 80, 890, W - 160, 2);
+      const y = casillas(x, d, 80, 940, W - 160);
+      R(x, 80, y + 50, W - 160, 2);
+      doble(x, 1590);
+      T(x, "¿Me superas?", W / 2, 1760, { t: 116, a: "center" });
+    },
+  },
+  {
+    k: "20", nueva: true, t: "Franja negra", d: "Todo centrado y en blanco, con la puntuación dentro de una franja negra que cruza la tarjeta.",
+    pinta(x, d) {
+      fondo(x);
+      T(x, MARCA, W / 2, 200, { t: 64, a: "center" });
+      doble(x, 250);
+      T(x, "Reto del día", W / 2, 440, { t: 80, a: "center" }); T(x, d.fecha, W / 2, 510, { p: 600, t: 44, a: "center" });
+      R(x, 0, 600, W, 560);
+      T(x, String(d.puntos), W / 2, 990, { t: 400, a: "center", c: "#fff", max: W - 120 });
+      T(x, "puntos", W / 2, 1090, { t: 64, a: "center", c: "#fff" });
+      const lado = fila(x, d, 90, 1250, W - 180, { sep: 12 });
+      T(x, resumen(d), W / 2, 1345 + lado, { p: 600, t: 54, a: "center" });
+      T(x, d.nombre, W / 2, 1420 + lado, { t: 54, a: "center", max: W - 180 });
+      doble(x, 1610);
+      T(x, "¿Me superas?", W / 2, 1780, { t: 116, a: "center" });
+    },
+  },
+  {
+    k: "21", nueva: true, t: "Mitad y mitad, al revés", d: "La 07 dada la vuelta: arriba, en blanco, la puntuación; abajo, en negro, las casillas y el reto.",
+    pinta(x, d) {
+      fondo(x); R(x, 0, 1000, W, 920); const b = "#fff";
+      T(x, MARCA, 90, 190, { t: 60 }); R(x, 90, 230, W - 180, 8);
+      T(x, "Reto del día", 90, 400, { t: 60 }); T(x, d.fecha, 90, 460, { p: 600, t: 40 });
+      T(x, String(d.puntos), 76, 850, { t: 400, max: W - 160 }); T(x, "puntos", 96, 940, { t: 60 });
+      const lado = fila(x, d, 90, 1090, W - 180, { sep: 12, tinta: b });
+      T(x, resumen(d), 90, 1190 + lado, { p: 600, t: 56, c: b }); T(x, d.nombre, 90, 1270 + lado, { t: 56, c: b, max: W - 180 });
+      R(x, 90, 1590, W - 180, 8, b);
+      T(x, "¿Me superas?", 90, 1760, { t: 124, c: b, max: W - 180 });
+    },
+  },
+  {
+    k: "22", nueva: true, t: "Tres franjas", d: "Cabecera negra con la marca, el resultado en blanco en el centro y el reto en negro abajo.",
+    pinta(x, d) {
+      fondo(x); R(x, 0, 0, W, 330); R(x, 0, 1620, W, 300);
+      T(x, MARCA, W / 2, 205, { t: 92, a: "center", c: "#fff" });
+      T(x, "Reto del día", W / 2, 520, { t: 72, a: "center" }); T(x, d.fecha, W / 2, 590, { p: 600, t: 44, a: "center" });
+      T(x, String(d.puntos), W / 2, 1010, { t: 420, a: "center", max: W - 120 }); T(x, "puntos", W / 2, 1100, { t: 64, a: "center" });
+      const lado = fila(x, d, 90, 1200, W - 180, { sep: 12 });
+      T(x, `${d.nombre}: ${resumen(d)}`, W / 2, 1300 + lado, { p: 600, t: 52, a: "center", max: W - 180 });
+      T(x, "¿Me superas?", W / 2, 1805, { t: 110, c: "#fff", a: "center" });
+    },
+  },
+  {
+    k: "23", nueva: true, t: "Marco negro", d: "La 02 dentro de un marco negro grueso, como una tarjeta enmarcada.",
+    pinta(x, d) {
+      fondo(x, "#000"); R(x, 50, 50, W - 100, H - 100, "#fff");
+      T(x, MARCA, W / 2, 230, { t: 64, a: "center" });
+      doble(x, 280, "#000", 130);
+      T(x, "Reto del día", W / 2, 500, { t: 72, a: "center" }); T(x, d.fecha, W / 2, 570, { p: 600, t: 44, a: "center" });
+      T(x, String(d.puntos), W / 2, 980, { t: 400, a: "center", max: W - 240 }); T(x, "puntos", W / 2, 1070, { t: 64, a: "center" });
+      const lado = fila(x, d, 130, 1170, W - 260, { sep: 12 });
+      T(x, resumen(d), W / 2, 1265 + lado, { p: 600, t: 52, a: "center" });
+      T(x, d.nombre, W / 2, 1340 + lado, { t: 52, a: "center", max: W - 260 });
+      R(x, 50, 1600, W - 100, 270);
+      T(x, "¿Me superas?", W / 2, 1765, { t: 100, c: "#fff", a: "center" });
+    },
+  },
+  {
+    k: "24", nueva: true, t: "Clásica, más llena", d: "La de ahora (A) sin huecos: puntuación mucho más grande, casillas numeradas y el reto sin caja.",
+    pinta(x, d) {
+      fondo(x);
+      T(x, MARCA, 80, 200, { t: 92 }); R(x, 80, 245, W - 160, 8);
+      T(x, "Reto del día", 80, 345, { t: 52 }); T(x, d.fecha, W - 80, 345, { p: 600, t: 40, a: "right" });
+      T(x, String(d.puntos), 66, 800, { t: 460, max: W - 140 }); T(x, "puntos", 84, 890, { t: 64 });
+      T(x, `${d.nombre}: ${resumen(d)}`, W - 80, 890, { p: 600, t: 44, a: "right", max: 620 });
+      const y = casillas(x, d, 80, 960, W - 160);
+      R(x, 80, y + 70, W - 160, 8);
+      T(x, "¿Me superas?", 80, 1780, { t: 130, max: W - 160 });
+    },
+  },
+  {
+    k: "25", nueva: true, t: "Marcador en negro", d: "La 02 invertida: centrada, en negro, con el pie blanco.",
+    pinta(x, d) {
+      fondo(x, "#000"); const b = "#fff";
+      T(x, MARCA, W / 2, 200, { t: 60, a: "center", c: b });
+      T(x, "Reto del día", W / 2, 520, { t: 64, a: "center", c: b }); T(x, d.fecha, W / 2, 590, { p: 600, t: 42, a: "center", c: b });
+      T(x, String(d.puntos), W / 2, 1010, { t: 420, a: "center", c: b, max: W - 120 }); T(x, "puntos", W / 2, 1100, { t: 64, a: "center", c: b });
+      const lado = fila(x, d, 90, 1200, W - 180, { sep: 12, tinta: b });
+      T(x, resumen(d), W / 2, 1290 + lado, { p: 600, t: 54, a: "center", c: b });
+      T(x, d.nombre, W / 2, 1365 + lado, { t: 54, a: "center", c: b, max: W - 180 });
+      R(x, 0, 1660, W, 260, b); T(x, "¿Me superas?", W / 2, 1815, { t: 96, a: "center" });
+    },
+  },
+  {
+    k: "26", nueva: true, t: "Titular centrado", d: "Un titular corto y centrado entre filetes dobles, con las casillas numeradas en una sola fila.",
+    pinta(x, d) {
+      fondo(x);
+      T(x, MARCA, W / 2, 220, { t: 80, a: "center" });
+      doble(x, 270);
+      T(x, `Reto del día, ${d.fecha}`, W / 2, 345, { p: 600, t: 36, a: "center", max: W - 160 });
+      R(x, 80, 375, W - 160, 2);
+      T(x, d.nombre, W / 2, 620, { t: 150, a: "center", max: W - 160 });
+      T(x, String(d.puntos), W / 2, 980, { t: 400, a: "center", max: W - 120 });
+      T(x, "puntos", W / 2, 1075, { t: 72, a: "center" });
+      const y = casillas(x, d, 80, 1170, W - 160, { col: 10, sep: 10 });
+      T(x, `Acierta ${d.aciertos} de ${d.total} en ${d.tiempo}`, W / 2, y + 100, { p: 600, t: 52, a: "center" });
+      doble(x, 1590);
+      T(x, "¿Me superas?", W / 2, 1765, { t: 116, a: "center" });
+    },
+  },
+  {
+    k: "27", nueva: true, t: "Cabecera negra", d: "Mitad y mitad con menos negro: una cabecera negra con la marca y el reto, y todo lo demás en blanco con casillas numeradas.",
+    pinta(x, d) {
+      fondo(x); R(x, 0, 0, W, 470);
+      T(x, MARCA, 80, 190, { t: 84, c: "#fff" });
+      T(x, "Reto del día", 80, 330, { t: 60, c: "#fff" }); T(x, d.fecha, 80, 395, { p: 600, t: 42, c: "#fff" });
+      T(x, String(d.puntos), 66, 870, { t: 400, max: 640 }); T(x, "puntos", 84, 960, { t: 60 });
+      T(x, d.nombre, W - 80, 770, { t: 54, a: "right", max: 280 });
+      T(x, `${d.aciertos}/${d.total} bien`, W - 80, 850, { p: 600, t: 46, a: "right" });
+      T(x, `en ${d.tiempo}`, W - 80, 915, { p: 600, t: 46, a: "right" });
+      casillas(x, d, 80, 1040, W - 160);
+      R(x, 0, 1620, W, 300);
+      T(x, "¿Me superas?", 80, 1805, { t: 116, c: "#fff", max: W - 160 });
+    },
+  },
 ];
 
 export async function pinta(lienzo, k, d) {
@@ -375,5 +568,7 @@ export async function pinta(lienzo, k, d) {
   lienzo.width = W; lienzo.height = H;
   const x = lienzo.getContext("2d");
   x.setTransform(1, 0, 0, 1, 0, 0); x.setLineDash([]);
-  VARIANTES.find((v) => v.k === k).pinta(x, d);
+  (VARIANTES.find((v) => v.k === k) || VARIANTES[0]).pinta(x, d);
 }
+// Clave de la variante publicada, según las filas de ortografia10_ab (en orden).
+export const publicadaDe = (filas) => filas.reduce((k, f) => (/^publicada:/.test(f.elegida) && VARIANTES.some((v) => v.k === f.elegida.slice(10)) ? f.elegida.slice(10) : k), "A");

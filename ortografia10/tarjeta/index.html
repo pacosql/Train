@@ -25,6 +25,7 @@
     .rej { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 26px 18px; margin-top: 18px; }
     .tj h2 { font-family: "P10", sans-serif; font-weight: 800; font-size: 19px; line-height: 1.15; margin: 0 0 6px; display: flex; gap: 8px; align-items: baseline; }
     .tj h2 span { background: #000; color: #fff; padding: 1px 8px; }
+    .tj h2 em { font: 700 12px/1 sans-serif; font-style: normal; border: 1.5px solid #000; padding: 3px 6px; margin-left: auto; }
     .tj canvas { display: block; width: 100%; height: auto; border: 1px solid #000; cursor: zoom-in; }
     .tj p { font-size: 14px; margin: 8px 0; min-height: 4.2em; }
     .tj .acc { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -43,8 +44,8 @@
       <a class="v" href="../">Ir a la portada de diseño</a>
     </header>
     <p class="ante">Reto del día</p>
-    <h1>Tarjeta de compartir: 15 variantes</h1>
-    <p>La primera, A, es la tarjeta de hoy. Las demás van numeradas del 01 al 15. Toca una tarjeta para verla en grande, pulsa «Me quedo con esta» en la que prefieras y descarta las que no te gusten. La App no cambia hasta que elijas.</p>
+    <h1>Tarjeta de compartir: variantes</h1>
+    <p>Cada tarjeta tiene tres botones. «Descartar» la quita de la lista. «Me gusta» la marca para tenerla en cuenta en la siguiente tanda. «Publicar» la convierte en la tarjeta de la App: desde ese momento es la que se comparte al acabar el reto. Toca una tarjeta para verla en grande.</p>
     <div class="fila"><b>Resultado de ejemplo</b>
       <button type="button" class="bt" data-ej="0">Flojo, 200 puntos</button>
       <button type="button" class="bt" data-ej="1">Normal, 940 puntos</button>
@@ -60,7 +61,7 @@
   <script src="../config.js"></script>
   <script src="../notas.js?v=__BUILD_ID__"></script>
   <script type="module">
-    import { VARIANTES, pinta } from "./tarjetas.js?v=__BUILD_ID__";
+    import { VARIANTES, pinta, publicadaDe } from "./tarjetas.js?v=__BUILD_ID__";
     const C = window.ORTOGRAFIA10_CONFIG, PRUEBA = "tarjeta";
     const H = { apikey: C.anonKey, Authorization: "Bearer " + C.anonKey, "Content-Type": "application/json" };
     let DISP = null; try { DISP = JSON.parse(localStorage.getItem("o10.dev")); } catch {}
@@ -73,13 +74,13 @@
       { puntos: 940, aciertos: 7, total: 10, tiempo: "1:12", cuadros: [V, V, F, V, V, F, V, V, F, V] },
       { puntos: 1450, aciertos: 10, total: 10, tiempo: "0:48", cuadros: [V, V, V, V, V, V, V, V, V, V] },
     ];
-    let ej = 0, elegida = null, fuera = [], grande = null;
+    let ej = 0, publicada = "A", gusta = [], fuera = [], grande = null;
     const $ = (s) => document.querySelector(s);
     const datos = () => ({ ...EJ[ej], fecha: hoy, nombre: $("#nom").value.trim() || "Paco" });
     const visibles = () => VARIANTES.filter((v) => !fuera.includes(v.k));
     const guarda = (valor) => fetch(`${C.url}/rest/v1/${C.tablePrefix}ab`, { method: "POST", headers: { ...H, Prefer: "return=minimal" }, body: JSON.stringify({ prueba: PRUEBA, elegida: valor, dispositivo: DISP }) })
       .then((r) => { if (!r.ok) throw 0; }).catch(() => alert("No se ha podido guardar. Comprueba la conexión y vuelve a pulsar."));
-    window.O10_CONTEXTO = () => `variantes de la tarjeta de compartir del reto${grande ? `, viendo en grande la ${grande}` : ""}${elegida ? `, elegida ${elegida}` : ""}${fuera.length ? `, descartadas ${fuera.join(", ")}` : ""}`;
+    window.O10_CONTEXTO = () => `variantes de la tarjeta de compartir del reto${grande ? `, viendo en grande la ${grande}` : ""}${`, publicada ${publicada}`}${gusta.length ? `, me gustan ${gusta.join(", ")}` : ""}${fuera.length ? `, descartadas ${fuera.join(", ")}` : ""}`;
 
     function lienzos() {
       const d = datos();
@@ -88,11 +89,11 @@
     }
     function monta() {
       document.querySelectorAll("[data-ej]").forEach((b) => b.classList.toggle("neg", +b.dataset.ej === ej));
-      const v = VARIANTES.find((x) => x.k === elegida);
-      $("#estado").innerHTML = (v ? `<p class="eleg">Elegida: ${v.k}, ${esc(v.t)}. Se pondrá en la App en la siguiente revisión; puedes cambiarla mientras tanto.</p>` : "")
-        + (fuera.length ? `<p>${fuera.length === 1 ? "Has descartado la variante" : "Has descartado las variantes"} ${fuera.join(", ")}. <button type="button" class="bt" id="rec">Volver a mostrarlas</button></p>` : "");
-      $("#rej").innerHTML = visibles().map((x) => `<div class="tj${x.k === elegida ? " elegida" : ""}"><h2><span>${x.k}</span>${esc(x.t)}</h2><canvas data-k="${x.k}" title="Ver en grande"></canvas><p>${esc(x.d)}</p>
-        <div class="acc"><button type="button" class="bt${x.k === elegida ? " neg" : ""}" data-q="${x.k}">${x.k === elegida ? "Elegida" : "Me quedo con esta"}</button>${x.k !== "A" ? `<button type="button" class="bt" data-x="${x.k}">Descartar</button>` : ""}</div></div>`).join("");
+      const v = VARIANTES.find((x) => x.k === publicada);
+      $("#estado").innerHTML = `<p class="eleg">Publicada en la App: ${v.k}, ${esc(v.t)}. Es la tarjeta que se comparte al acabar el reto.</p>`
+        + (fuera.length ? `<p>${fuera.length === 1 ? "Has descartado la variante" : "Has descartado las variantes"} ${fuera.slice().sort().join(", ")}. <button type="button" class="bt" id="rec">Volver a mostrarlas</button></p>` : "");
+      $("#rej").innerHTML = visibles().map((x) => `<div class="tj${x.k === publicada ? " elegida" : ""}"><h2><span>${x.k}</span>${esc(x.t)}${x.nueva ? `<em>Nueva</em>` : ""}</h2><canvas data-k="${x.k}" title="Ver en grande"></canvas><p>${esc(x.d)}</p>
+        <div class="acc">${x.k !== publicada ? `<button type="button" class="bt" data-x="${x.k}">Descartar</button>` : ""}<button type="button" class="bt${gusta.includes(x.k) ? " neg" : ""}" data-g="${x.k}" aria-pressed="${gusta.includes(x.k)}">Me gusta</button><button type="button" class="bt${x.k === publicada ? " neg" : ""}" data-q="${x.k}">${x.k === publicada ? "Publicada" : "Publicar"}</button></div></div>`).join("");
       lienzos();
     }
     function abre(k) {
@@ -107,8 +108,9 @@
       if (c) return abre(c.dataset.k);
       if (!b) { if (e.target.id === "grc") abre(null); return; }
       if (b.dataset.ej) { ej = +b.dataset.ej; monta(); }
-      else if (b.dataset.q) { elegida = b.dataset.q; monta(); guarda(elegida); }
-      else if (b.dataset.x) { fuera = [...fuera, b.dataset.x]; if (elegida === b.dataset.x) elegida = null; monta(); guarda("descartada:" + b.dataset.x); }
+      else if (b.dataset.q) { if (b.dataset.q === publicada) return; publicada = b.dataset.q; monta(); guarda("publicada:" + publicada); }
+      else if (b.dataset.g) { const k = b.dataset.g, ya = gusta.includes(k); gusta = ya ? gusta.filter((y) => y !== k) : [...gusta, k]; monta(); guarda((ya ? "nogusta:" : "gusta:") + k); }
+      else if (b.dataset.x) { fuera = [...fuera, b.dataset.x]; gusta = gusta.filter((y) => y !== b.dataset.x); monta(); guarda("descartada:" + b.dataset.x); }
       else if (b.id === "rec") { fuera = []; monta(); guarda("recuperadas"); }
       else if (b.id === "cer") abre(null);
       else if (b.id === "ant") paso(-1);
@@ -120,11 +122,15 @@
     try {
       const r = await fetch(`${C.url}/rest/v1/${C.tablePrefix}ab?select=elegida&prueba=eq.${PRUEBA}&order=id.asc&limit=2000`, { headers: H });
       if (r.ok) {
-        for (const v of await r.json()) {
-          if (v.elegida.startsWith("descartada:")) { const k = v.elegida.slice(11); fuera = [...fuera.filter((x) => x !== k), k]; if (elegida === k) elegida = null; }
-          else if (v.elegida === "recuperadas") fuera = [];
-          else elegida = v.elegida;
+        const filas = await r.json();
+        for (const v of filas) {
+          const [que, k] = v.elegida.includes(":") ? v.elegida.split(":") : [v.elegida === "recuperadas" ? "recuperadas" : "gusta", v.elegida];
+          if (que === "descartada") { fuera = [...fuera.filter((x) => x !== k), k]; gusta = gusta.filter((x) => x !== k); }
+          else if (que === "recuperadas") fuera = [];
+          else if (que === "gusta") gusta = [...gusta.filter((x) => x !== k), k];
+          else if (que === "nogusta") gusta = gusta.filter((x) => x !== k);
         }
+        publicada = publicadaDe(filas); fuera = fuera.filter((k) => k !== publicada);
         monta();
       }
     } catch {}
