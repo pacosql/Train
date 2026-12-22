@@ -497,16 +497,22 @@ function citasAnteriores() {
   const dia = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const dm = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("es-ES", { day: "numeric", month: "long" });
   const grupos = [];
-  for (let f = dia(hoyISO(), -1), i = 0; f >= FRASE_DESDE && i < 90; f = dia(f, -1), i++) {
+  for (let f = dia(hoyISO(), -1), i = 0; f >= FRASE_DESDE && i < 3660; f = dia(f, -1), i++) {
     const fr = fraseDelDia(f), g = grupos[grupos.length - 1];
     if (g && g.fr[0] === fr[0]) g.de = f; else grupos.push({ fr, de: f, a: f });
   }
   const rotulo = (g) => { if (g.de === g.a) { const t = fechaBonita(g.a); return t.charAt(0).toUpperCase() + t.slice(1); }
     return g.de.slice(0, 7) === g.a.slice(0, 7) ? `Del ${+g.de.slice(8)} al ${dm(g.a)}` : `Del ${dm(g.de)} al ${dm(g.a)}`; };
-  $main.innerHTML = `<h2>Citas de días anteriores</h2>
-    <p class="sub">La frase del día de cada día pasado, de la más reciente a la más antigua.</p>
-    ${grupos.length ? grupos.map((g) => `<figure class="cita cita-lista"><span class="k">${esc(rotulo(g))}</span>
-      <blockquote>«${esc(sinPunto(g.fr[0]))}».</blockquote><figcaption>${refCita(g.fr[1], g.fr[2])}</figcaption></figure>`).join("") : `<p class="sub">Todavía no hay citas de días anteriores.</p>`}`;
+  const una = (g) => `<figure class="cita cita-lista"><span class="k">${esc(rotulo(g))}</span>
+      <blockquote>«${esc(sinPunto(g.fr[0]))}».</blockquote><figcaption>${refCita(g.fr[1], g.fr[2])}</figcaption></figure>`;
+  // De quince en quince: el resto solo aparece al pulsar «Ver más».
+  const TANDA = 15; let vistas = 0;
+  $main.innerHTML = `<h2>Citas de días anteriores</h2><div id="citas-ant"></div>
+    ${grupos.length ? "" : `<p class="sub">Todavía no hay citas de días anteriores.</p>`}
+    <button class="btn" id="citas-mas" style="width:100%;display:none">Ver más</button>`;
+  const $l = $main.querySelector("#citas-ant"), $mas = $main.querySelector("#citas-mas");
+  const mas = () => { $l.insertAdjacentHTML("beforeend", grupos.slice(vistas, vistas + TANDA).map(una).join("")); vistas += TANDA; $mas.style.display = vistas >= grupos.length ? "none" : ""; };
+  $mas.onclick = mas; mas();
 }
 
 // Racha: días seguidos con alguna respuesta, terminando hoy (o ayer, si hoy aún no ha jugado).
