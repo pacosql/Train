@@ -2343,11 +2343,7 @@ const ZONAS = [
   ["frase", "Frase del día", "La cita que cierra la portada de la App y cambia cada día.", "app/", ["citas", "Citas para votar"], (x, s) => /frase del día|\bcitas?\b/i.test(s)],
 ];
 // Enlaces propios de cada área (páginas sueltas de ortografia10/): { id: [[dirección, texto], …] }.
-<<<<<<< HEAD
-const ZONA_ENLACES = { reto: [["retos.html", "Los retos de los próximos diez días"]] };
-=======
-const ZONA_ENLACES = { reto: [["tarjeta/", "Tarjeta de compartir: 15 variantes"]] };
->>>>>>> 6f128b3235a642b8d487cce141ff323594bd7b68
+const ZONA_ENLACES = { reto: [["retos.html", "Los retos de los próximos diez días"], ["tarjeta/", "Tarjeta de compartir: 15 variantes"]] };
 const deJuegos = (x) => /^(Juegos|App: Jugar|Decisiones: Juegos)/.test(x.ap) || x.area === "juegos";
 // Lo de los juegos solo sale en «Jugar», aunque su texto nombre reglas o entrenamientos.
 const enZona = (x, [id, , , , , f]) => (x.zona ? [].concat(x.zona).includes(id) : id === "jugar" ? deJuegos(x) : !deJuegos(x) && f(x, `${x.ap || ""} ${x.t}`));
