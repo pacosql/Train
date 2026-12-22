@@ -40,10 +40,16 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 158, f: "2026-12-22", h: "19:56", ap: "Portada de la App", est: "revisa", zona: "portada",
+    n: 159, f: "2026-12-22", h: "19:56", ap: "Portada de la App", est: "revisa", zona: "portada",
     t: "Trece variaciones más de la portada, de la 18 a la 30, cuidando la cabecera, y el enlace de las citas más discreto",
     d: "La 18 es exactamente la portada de hoy con la frase del día arriba. De la 19 a la 25 cambia la cabecera y se conserva el marcador de cuatro casillas: una sola línea, marcador en caja, franja negra, cabecera de periódico, logo partido, saludo grande y líneas finas. De la 26 a la 30 se mezclan con lo que te gusta de la 04 y la 06. La cabecera de la variante publicada vale para toda la App. Además, «Ver citas de días anteriores» ya no va en negrita: es un enlace del mismo tamaño que el lema.",
     url: "./portada/",
+  },
+  {
+    n: 158, f: "2026-12-22", h: "19:54", ap: "App", est: "revisa", zona: "frase",
+    t: "Citas de días anteriores: solo la lista, de quince en quince con «Ver más»",
+    d: "Se ha quitado la línea de explicación de debajo del título. La pantalla enseña las quince últimas y, si hay más, un botón «Ver más» que añade otras quince. Hoy solo hay una, la de Cervantes, así que el botón no aparece todavía.",
+    url: "app/",
   },
   {
     n: 157, f: "2026-12-22", h: "19:51", ap: "Portada de la App", est: "revisa", zona: "portada",
@@ -78,7 +84,7 @@ export const SEGUIMIENTO = [
     nota: "Mientras no publiques nada en una red, su simulador enseña ejemplos para que no salga vacío. Desde aquí no se publica nada en ninguna cuenta real.",
   },
   {
-    n: 152, f: "2026-12-22", h: "13:10", ap: "Portada de la App", est: "revisa", zona: "frase",
+    n: 152, f: "2026-12-22", h: "13:10", ap: "Portada de la App", est: "revisado", zona: "frase",
     t: "Enlace «Ver citas de días anteriores» al final de la portada de la App",
     d: "Debajo del lema hay un enlace que abre la lista de las frases de los días pasados, de la más reciente a la más antigua. Como la frase sigue fija, hoy solo sale la de Cervantes («Del 8 al 21 de diciembre»); se llenará cuando se active el calendario.",
     url: "app/",
