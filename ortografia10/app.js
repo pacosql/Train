@@ -2560,7 +2560,7 @@ function ideas() {
     ${filtroIdeas === "rank" ? rank.map(tarjeta).join("") : filtroIdeas === "hoy" ? `<p class="sub">Ideas virales añadidas el 9 de diciembre, varias pensadas para España y América a la vez.</p>${rank.filter((i) => i.tanda === 2 && !i.v2).map(tarjeta).join("")}` : filtroIdeas === "v2" ? `<p class="sub">Versiones mejoradas de las ideas que marcaste con Sí. La original sigue en la lista.</p>${rank.filter((i) => i.v2).map(tarjeta).join("")}` : filtroIdeas === "nuevas" ? `<p class="sub">Ideas añadidas el 8 de diciembre (diseño viral y enganche), de más a menos potencial.</p>${rank.filter((i) => i.nuevo).map(tarjeta).join("")}` : CATS_IDEAS.filter((c) => c[0] === filtroIdeas).map(([k, e, nom, d]) => `<p class="sub">${esc(d)}</p>${rank.filter((i) => i.cat === k).map(tarjeta).join("")}`).join("")}`;
   $main.querySelectorAll("[data-fi]").forEach((b) => b.onclick = () => { filtroIdeas = b.dataset.fi; ideas(); });
   $main.querySelectorAll("[data-idea]").forEach((b) => b.onclick = () => { ideaAbierta = b.dataset.idea; ideas(); scrollTo(0, 0); });
-  enganchaVotos($main, () => setTimeout(() => { if (tab === "ideas" && !ideaAbierta) { const y = scrollY; ideas(); scrollTo(0, y); } }, 400));
+  enganchaVotos($main);
 }
 
 let ronda = null;
@@ -2752,7 +2752,7 @@ function panelJuego(id) {
   }); enganchaMigas();
   $main.querySelectorAll("[data-vv]").forEach((b) => b.onclick = () => { const c = document.getElementById("jv-" + b.dataset.vv); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); });
   $main.querySelectorAll("[data-app]").forEach((b) => b.onclick = async () => { b.disabled = true; await publicarEnApp(id, b.dataset.app); if (tab === "juegos" && !jAbierto && famAbierta === id) { const y = scrollY; panelJuego(id); scrollTo(0, y); } });
-  enganchaVotos($main, () => { if (tab === "juegos" && !jAbierto && famAbierta === id) { const y = scrollY; panelJuego(id); scrollTo(0, y); } });
+  enganchaVotos($main); // la versión votada no cambia de grupo hasta que se vuelve a abrir el panel
 }
 function abrirJuego(id) {
   { const vv = ls.get("jvistos", {}); if (!vv[id]) { vv[id] = Date.now(); ls.set("jvistos", vv); } }
@@ -2825,6 +2825,8 @@ const TXT = { 1: "Te gusta un poco", 2: "Te gusta algo", 3: "Te gusta", 4: "Te g
 function enganchaVotos(root, despues) {
   root.querySelectorAll("[data-vt]").forEach((cont) => cont.querySelectorAll("[data-voto]").forEach((b) => b.onclick = () => {
     const id = cont.dataset.vt; const nuevo = votar(id, b.dataset.voto);
+    // La tarjeta se queda donde está, marcada: las listas no se rehacen al votar para que la pantalla no se mueva.
+    const tj = cont.closest(".tarjeta"); if (tj) { tj.classList.toggle("like", nuevo > 0); tj.classList.toggle("dislike", nuevo === -1); }
     root.querySelectorAll(`[data-vt="${id}"]`).forEach((x) => { x.outerHTML = botonesVoto(id, nuevo, x.dataset.se === "1"); });
     enganchaVotos(root, despues);
     toast(nuevo > 0 ? `${nuevo}/5 · ${TXT[nuevo]}${b.dataset.voto === "up" ? " · puntúa de 1 a 5" : ""}` : nuevo === -1 ? "No: ya no te saldrá" : nuevo === -2 ? "Repetido: apuntado como parecido a otro, ya no te saldrá" : "Voto quitado");
@@ -2870,7 +2872,7 @@ function valorar() {
   if (vt) vt.onclick = () => { filtro = "todos"; valorar(); };
   enganchaFeedback($main, "valorando");
   enganchaVotos($main, (accion, nuevo) => {
-    if (!uno) return otra(350);
+    if (!uno) return; // en la lista completa no se rehace nada
     otra(accion === "down" ? 450 : 600);
   });
 }

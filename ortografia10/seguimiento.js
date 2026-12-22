@@ -40,10 +40,16 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 162, f: "2026-12-22", h: "20:06", ap: "Progreso", est: "revisa", zona: "progreso",
+    n: 163, f: "2026-12-22", h: "20:06", ap: "Progreso", est: "revisa", zona: "progreso",
     t: "La pantalla de hoy, limpia (23), y cinco variaciones con la gráfica (24 a 28); la gráfica se toca y enseña toda la historia",
     d: "La 23 es la 00 sin el bloque de explicaciones: casillas, nota por área y últimos retos. De la 24 a la 28 se añade la gráfica en distintos sitios. Toca cualquier gráfica para ver la nota desde el primer día, con la primera nota, la mejor y la de hoy; tócala otra vez para volver.",
     url: "./progreso/",
+  },
+  {
+    n: 162, f: "2026-12-22", h: "20:04", ap: "Portada", est: "revisa",
+    t: "Al descartar, la tarjeta se queda en su sitio, tachada, y la pantalla no se mueve",
+    d: "En todas las pantallas donde descartas o valoras, lo que marcas sigue donde estaba, tachado o atenuado, y deja de salir la próxima vez que entres. Si vuelves a pulsar «Descartada», se recupera. Vale para las variantes de la portada, del progreso, de la tarjeta de compartir y de cómo se tacha; para la prueba A/B, Redes sociales, Instagram, las citas, las ideas, las versiones de los juegos y las versiones del marcador.",
+    url: "./portada/",
   },
   {
     n: 161, f: "2026-12-22", h: "20:02", ap: "Por decidir", est: "revisa", dec: "pendiente", area: "general", zona: "progreso",
