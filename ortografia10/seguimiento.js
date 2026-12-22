@@ -40,10 +40,18 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 153, f: "2026-12-22", h: "13:12", ap: "Frase del día", est: "revisa", zona: "frase",
+    n: 154, f: "2026-12-22", h: "13:12", ap: "Frase del día", est: "revisa", zona: "frase",
     t: "Filtro «Ya han salido» en las citas para votar",
     d: "Junto a «Descartadas» hay un filtro con las citas que ya han salido en la App, y cada una lo dice en su tarjeta. Hoy solo está la de Cervantes, que es la frase fija; se irá llenando cuando se active el calendario.",
     url: "./?zona=frase",
+  },
+  {
+    n: 153, f: "2026-12-22", h: "13:11", ap: "Redes sociales", est: "revisa",
+    t: "Redes sociales rehecho: simuladores de Instagram, TikTok, YouTube, Facebook y LinkedIn, sugerencias y archivos para publicar",
+    d: "Tiene tres áreas. «Simuladores» imita cada aplicación (inicio, vídeos verticales, historias, perfil, canal) con lo que publiques. «Sugerencias» reúne las 196 ideas guardadas con «Descartar», «Me gusta» y «Publicar», y un recuadro para decir qué cambiarías. «Para publicar» da cada pieza en su medida exacta (imagen, vídeo o PDF) con su texto, para subirla tú a la cuenta real.",
+    url: "./redes/",
+    pasos: ["Entra en «Sugerencias» y pulsa «Publicar» en una idea: eliges en qué redes y formatos.", "Vuelve a «Simuladores» y mira cómo queda en cada red.", "En «Para publicar», descarga el archivo y copia el texto cuando quieras subirlo de verdad."],
+    nota: "Mientras no publiques nada en una red, su simulador enseña ejemplos para que no salga vacío. Desde aquí no se publica nada en ninguna cuenta real.",
   },
   {
     n: 152, f: "2026-12-22", h: "13:10", ap: "Portada de la App", est: "revisa", zona: "frase",
@@ -160,7 +168,7 @@ export const SEGUIMIENTO = [
     url: "./app/",
   },
   {
-    n: 133, f: "2026-12-22", h: "10:17", ap: "Portada", est: "revisa",
+    n: 133, f: "2026-12-22", h: "10:17", ap: "Portada", est: "revisado",
     t: "El menú de arriba tiene una entrada «Redes sociales»",
     d: "Está al final del menú, después de «Citas», y abre la sección de Instagram con las ideas de publicaciones, las cuentas de referencia y la firma.",
     url: "instagram/",
@@ -933,7 +941,7 @@ export const SEGUIMIENTO = [
     url: "./?juegos=",
   },
   {
-    n: 2, f: "2026-12-12", h: "09:11", ap: "Instagram", est: "revisa",
+    n: 2, f: "2026-12-12", h: "09:11", ap: "Instagram", est: "revisado",
     t: "Filtros que se combinan",
     d: "Ya puedes marcar a la vez varios apartados (Reels, Stories, Post, Imitar, Firma o «Todo») y varias series, por ejemplo Reels y Post de «Cómo se hizo».",
     url: "instagram/",

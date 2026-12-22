@@ -2384,8 +2384,8 @@ if (!document.querySelector(".tabs.zonas")) { const cab = document.querySelector
 { const nav = document.querySelector(".tabs:not(.zonas)");
   for (const [id, n] of [["valorar", "Ejercicios"], ["fichas", "Fichas"], ["nota", "Nota"], ["juegos", "Juegos"], ["ideas", "Ideas"], ["citas", "Citas"]]) if (nav && !nav.querySelector(`[data-tab="${id}"]`)) { const b = document.createElement("button"); b.dataset.tab = id; b.textContent = n; nav.appendChild(b); }
   const vb = nav && nav.querySelector('[data-tab="valorar"]'); if (vb) vb.textContent = "Ejercicios";
-  // «Redes sociales» no es una pestaña: lleva a la sección instagram/.
-  if (nav && !nav.querySelector("[data-ir]")) { const b = document.createElement("button"); b.dataset.ir = "instagram/"; b.textContent = "Redes sociales"; nav.appendChild(b); } }
+  // «Redes sociales» no es una pestaña: lleva a la sección redes/.
+  if (nav && !nav.querySelector("[data-ir]")) { const b = document.createElement("button"); b.dataset.ir = "redes/"; b.textContent = "Redes sociales"; nav.appendChild(b); } }
 document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => b.dataset.ir ? (location.href = b.dataset.ir) : irA(b.dataset.tab));
 function irA(t) {
   tab = t; ronda = null; if (t !== "ideas") ideaAbierta = null;
@@ -2441,7 +2441,7 @@ function decisionesHTML() {
 }
 // Accesos: todo lo que había sigue estando; solo cambia la forma de entrar.
 function accesosHTML() {
-  const fuera = [["app/", "App", "La definitiva, la que saldrá a producción. Solo se toca para publicar."], ["app2/", "App 2: retos", "Pruebas de retos entre jugadores por enlace."], ["instagram/", "Instagram", "Ideas de publicaciones para valorar, cuentas de referencia y firma."]];
+  const fuera = [["app/", "App", "La definitiva, la que saldrá a producción. Solo se toca para publicar."], ["app2/", "App 2: retos", "Pruebas de retos entre jugadores por enlace."], ["redes/", "Redes sociales", "Simuladores de Instagram, TikTok, YouTube, Facebook y LinkedIn, sugerencias y archivos para publicar."]];
   const dentro = [["juegos", "Juegos", "Todas las versiones de cada juego, para valorar y publicar en la App."], ["valorar", "Ejercicios", `Los ${TIPOS.length} tipos de ejercicio, para probar y valorar.`], ["ideas", "Ideas", "Ideas de lanzamiento y de diseño, con maquetas."], ["citas", "Citas", "Frases para elegir la frase del día."], ["fichas", "Fichas", "Las reglas, una a una."], ["nota", "Nota", "La nota por categorías."]];
   return `<section class="acc" aria-label="Entrar"><h2>Entrar</h2>
     <div class="acc-g">${fuera.map(([u, n, d], i) => `<a class="acc-c${i ? "" : " neg"}" href="${u}"><b>${n}</b><span>${d}</span></a>`).join("")}</div>
