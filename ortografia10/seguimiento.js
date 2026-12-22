@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 136, f: "2026-12-22", h: "10:31", ap: "App", est: "revisa",
+    t: "El hueco de «Rellena el hueco» ya deja espacio antes de la palabra siguiente",
+    d: "En frases como «Ya no se acordaba de ___ era su número de pasaporte», el hueco salía pegado a «era». Ahora hay un espacio a cada lado; si detrás va un punto o una coma, sigue pegado al hueco. Vale para el reto y para Entrenar, en la App y en la App 2.",
+    url: "./app/",
+  },
+  {
     n: 135, f: "2026-12-22", h: "10:28", ap: "App", est: "revisa",
     t: "En el reto del día pone «Puntuación» en vez de «Puntos»",
     d: "En la pantalla previa al reto, la línea empieza ahora por «Puntuación: 100 por acierto + 3 por cada segundo que sobre». El resto no cambia.",

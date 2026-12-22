@@ -218,7 +218,7 @@ const GEN = {
   },
   hueco(f) {
     const m = pick(f.man.hueco);
-    return { k: "op", enun: "Rellena el hueco", frase: esc(m.q).replace("___", '<b style="border-bottom:3px solid #000;padding:0 18px"> </b>'), ops: m.o, ok: m.a, lay: m.o.length === 2 ? "dos" : m.o.length === 3 ? "tres" : "", bien: m.q.replace("___", m.o[m.a]), explic: m.x || "" };
+    return { k: "op", enun: "Rellena el hueco", frase: esc(m.q).replace("___", '<b style="border-bottom:3px solid #000;padding:0 15px">&nbsp;</b>'), ops: m.o, ok: m.a, lay: m.o.length === 2 ? "dos" : m.o.length === 3 ? "tres" : "", bien: m.q.replace("___", m.o[m.a]), explic: m.x || "" };
   },
   eligeM(f) {
     const m = pick(f.man.eligeM);
