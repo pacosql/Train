@@ -887,7 +887,7 @@ function retoIntro() {
   pararReloj(); scrollTo(0, 0);
   const r = retoHecho(), fecha = hoyISO();
   $main.innerHTML = `<button class="volver" id="vol">Volver</button>
-    <h2>Reto del día</h2><p class="sub">${esc(mayus(fechaBonita(fecha)))}. ${RETO_N} preguntas, una de cada área, cronometradas. Es el mismo reto para todos los usuarios hoy: compara con Juan, Paco… y compártelo.</p>
+    <h2>Reto del día</h2><p class="sub">${esc(mayus(fechaBonita(fecha)))}. ${RETO_N} preguntas, una de cada área, cronometradas.${r ? "" : " Al terminar, podrás compartir el resultado."}</p>
     <p>Puntos: <b>100 por acierto</b> + <b>3 por cada segundo que sobre</b>. Solo cuenta el primer intento del día.</p>
     ${r ? `<div class="sube"><span>Ya lo has hecho hoy</span><b>${r.puntos} puntos (${r.aciertos}/${r.total})</b></div>` : ""}
     <button class="btn neg big" id="go">${r ? "Volver a jugar (no cuenta)" : "¡Empezar!"}</button>
@@ -980,7 +980,7 @@ async function pintarRanking(el, fecha) {
     for (const f of filas) if (!primero[f.usuario]) primero[f.usuario] = f;
     const mia = retoHecho(fecha); if (mia && !primero[U.id]) primero[U.id] = { usuario: U.id, ...mia };
     const l = Object.values(primero).sort((a, b) => b.puntos - a.puntos || a.segundos - b.segundos);
-    if (!l.length) { el.innerHTML = `<p class="sub">Aún nadie ha hecho el reto de hoy.</p>`; return; }
+    if (!l.length) { el.innerHTML = ""; return; }
     const nom = (id) => { const u = USERS.find((x) => x.id === id); return u ? u.nombre : "?"; };
     el.innerHTML = `<h3>Clasificación de hoy</h3><div class="rank">${l.map((f, i) => `<div class="${f.usuario === U.id ? "me" : ""}"><span>${i + 1}. ${esc(nom(f.usuario))}</span><span>${f.puntos} puntos (${f.aciertos}/${f.total})</span></div>`).join("")}</div>`;
   } catch { el.innerHTML = ""; }

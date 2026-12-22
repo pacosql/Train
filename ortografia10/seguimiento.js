@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 130, f: "2026-12-22", h: "09:53", ap: "App", est: "revisa",
+    t: "El reto del día se presenta con una frase más corta",
+    d: "En la pantalla previa al reto ya no sale «Es el mismo reto para todos los usuarios hoy…» ni «Aún nadie ha hecho el reto de hoy». En su lugar pone «Al terminar, podrás compartir el resultado».",
+    url: "./app/",
+  },
+  {
     n: 129, f: "2026-12-21", h: "17:18", ap: "Juegos", est: "revisa",
     t: "Los carteles de los juegos se cierran al tocarlos",
     d: "En Rompemuros, Tirachinas, Vuelo y La pluma que avanza, si tocas el cartel (el de inicio o el de fallo), se cierra en el momento y el juego sigue. Si no lo tocas, se quita solo cuando se vacía la barra, como antes.",
