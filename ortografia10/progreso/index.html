@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Variantes de la pantalla de progreso | Ortografía10</title>
+  <style>
+    @font-face { font-family: "P10"; src: url("../fonts/poppins-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+    @font-face { font-family: "P10"; src: url("../fonts/poppins-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 18px 16px 60px; background: #fff; color: #000; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; font-size: 17px; line-height: 1.45; }
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    header { border-bottom: 3px double #000; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .logo { font-family: "P10", sans-serif; font-weight: 800; font-size: 24px; line-height: 1.02; letter-spacing: -.02em; display: flex; flex-direction: column; color: #000; text-decoration: none; }
+    header a.v { color: #000; font-size: 15px; }
+    .ante { font-weight: 700; font-size: 15px; margin: 0; }
+    h1 { font-family: "P10", sans-serif; font-weight: 800; font-size: 32px; line-height: 1.1; margin: 4px 0 10px; }
+    p { margin: 0 0 12px; max-width: 46em; }
+    .bt { font: inherit; font-size: 15px; font-weight: 700; background: #fff; color: #000; border: 2px solid #000; padding: 8px 12px; cursor: pointer; text-decoration: none; display: inline-block; }
+    .bt.neg { background: #000; color: #fff; }
+    .fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
+    .fila b { font-size: 15px; margin-right: 4px; }
+    .eleg { border: 2px solid #000; padding: 10px 12px; font-weight: 700; margin: 14px 0; }
+    .build { font-size: 12px; margin-top: 40px; }
+    .rej { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 30px 20px; margin-top: 18px; }
+    .tj h2 { font-family: "P10", sans-serif; font-weight: 800; font-size: 19px; line-height: 1.15; margin: 0 0 6px; display: flex; gap: 8px; align-items: baseline; }
+    .tj h2 span { background: #000; color: #fff; padding: 1px 8px; }
+    .mini { display: block; position: relative; width: 100%; aspect-ratio: 390 / 700; border: 1px solid #000; overflow: hidden; padding: 0; background: #fff; cursor: zoom-in; }
+    .mini iframe { position: absolute; left: 0; top: 0; width: 390px; height: 700px; border: 0; transform-origin: 0 0; pointer-events: none; }
+    .tj p { font-size: 14px; margin: 8px 0; min-height: 4.2em; }
+    .tj .acc, #gr .acc { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tj .acc .bt, #gr .bt { font-size: 14px; padding: 7px 9px; }
+    .tj.pub .mini { outline: 6px solid #000; outline-offset: 3px; }
+    .tj .est { font-size: 14px; font-weight: 700; margin: 0 0 6px; min-height: 0; }
+    #gr { position: fixed; inset: 0; background: #fff; z-index: 5; display: none; flex-direction: column; }
+    #gr.on { display: flex; }
+    #gr .barra { border-top: 2px solid #000; padding: 7px 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+    #gr .barra b { font-size: 15px; }
+    #gr .marco { flex: 1; min-height: 0; display: flex; justify-content: center; }
+    #gr iframe { width: 100%; max-width: 430px; height: 100%; border: 0; border-left: 1px solid #000; border-right: 1px solid #000; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="../" aria-label="Ortografía10, ir a la portada"><span>Orto-</span><span>grafía</span><span>10</span></a>
+      <a class="v" href="../">Ir a la portada de diseño</a>
+    </header>
+    <p class="ante">Progreso</p>
+    <h1>Variantes de la pantalla de progreso</h1>
+    <p>La primera, A, es la pantalla que tiene hoy la App. Las demás van numeradas. Toca una para verla tal como se vería en el móvil y pulsa «Volver» para regresar aquí. En cada una puedes pulsar «Descartar», «Me gusta» o «Publicar». Al publicar una, pasa a ser la pantalla de progreso de la App.</p>
+    <div class="fila"><a class="bt" href="categorias.html">Elegir categorías</a></div>
+    <div id="estado"></div>
+    <div class="rej" id="rej"></div>
+    <p class="build">Versión __BUILD_ID__</p>
+  </div>
+  <div id="gr">
+    <div class="marco"><iframe id="grf" title="La pantalla de progreso tal como se vería"></iframe></div>
+    <div class="barra"><button type="button" class="bt neg" id="cer">Volver</button><button type="button" class="bt" id="ant">Anterior</button><b id="grt"></b><button type="button" class="bt" id="sig">Siguiente</button></div>
+    <div class="barra"><span class="acc" id="gracc"></span><button type="button" class="bt" id="dat"></button></div>
+  </div>
+
+  <script src="../config.js"></script>
+  <script src="../notas.js?v=__BUILD_ID__"></script>
+  <script type="module">
+    import { VARIANTES } from "../app/progreso.js?v=__BUILD_ID__";
+    const C = window.ORTOGRAFIA10_CONFIG, PRUEBA = "progreso";
+    const H = { apikey: C.anonKey, Authorization: "Bearer " + C.anonKey, "Content-Type": "application/json" };
+    let DISP = null; try { DISP = JSON.parse(localStorage.getItem("o10.dev")); } catch {}
+    if (!DISP) { DISP = Math.random().toString(36).slice(2, 10); try { localStorage.setItem("o10.dev", JSON.stringify(DISP)); } catch {} }
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const N = (k) => k.toUpperCase();
+    let publicada = "a", gustan = [], fuera = [], grande = null, mios = false;
+    const $ = (s) => document.querySelector(s);
+    const visibles = () => VARIANTES.filter((v) => !fuera.includes(v.k));
+    const url = (k, ej = true) => `../app/?progreso=${k}${ej ? "&ejemplo=1" : ""}&v=__BUILD_ID__`;
+    const guarda = (valor) => fetch(`${C.url}/rest/v1/${C.tablePrefix}ab`, { method: "POST", headers: { ...H, Prefer: "return=minimal" }, body: JSON.stringify({ prueba: PRUEBA, elegida: valor, dispositivo: DISP }) })
+      .then((r) => { if (!r.ok) throw 0; }).catch(() => { $("#estado").insertAdjacentHTML("afterbegin", '<p class="eleg">No se ha podido guardar. Comprueba la conexión y vuelve a pulsar.</p>'); });
+    window.O10_CONTEXTO = () => `variantes de la pantalla de progreso${grande ? `, viendo la ${N(grande)}` : ""}, publicada ${N(publicada)}${gustan.length ? `, me gustan ${gustan.map(N).join(", ")}` : ""}${fuera.length ? `, descartadas ${fuera.map(N).join(", ")}` : ""}`;
+    const botones = (x) => `${x.k !== "a" ? `<button type="button" class="bt" data-x="${x.k}">Descartar</button>` : ""}<button type="button" class="bt${gustan.includes(x.k) ? " neg" : ""}" data-g="${x.k}" aria-pressed="${gustan.includes(x.k)}">Me gusta</button><button type="button" class="bt${x.k === publicada ? " neg" : ""}" data-p="${x.k}">${x.k === publicada ? "Publicada" : "Publicar"}</button>`;
+
+    function escala() { document.querySelectorAll(".mini").forEach((m) => { m.firstElementChild.style.transform = `scale(${m.clientWidth / 390})`; }); }
+    function estado() {
+      const v = VARIANTES.find((x) => x.k === publicada);
+      $("#estado").innerHTML = `<p class="eleg">En la App ahora: ${N(v.k)}, ${esc(v.t)}.</p>`
+        + (fuera.length ? `<p>${fuera.length === 1 ? "Has descartado la variante" : "Has descartado las variantes"} ${fuera.map(N).join(", ")}. <button type="button" class="bt" id="rec">Volver a mostrarlas</button></p>` : "");
+    }
+    // La rejilla solo se rehace cuando cambia qué variantes se ven, para no recargar las miniaturas.
+    let pintadas = "";
+    function monta() {
+      estado();
+      const lista = visibles(), clave = lista.map((x) => x.k).join();
+      if (clave !== pintadas) {
+        pintadas = clave;
+        $("#rej").innerHTML = lista.map((x) => `<div class="tj" data-k="${x.k}"><h2><span>${N(x.k)}</span>${esc(x.t)}</h2><p class="est"></p><button type="button" class="mini" data-v="${x.k}" aria-label="Ver la variante ${N(x.k)} tal como se vería"><iframe src="${url(x.k)}" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></button><p>${esc(x.d)}</p><div class="acc"></div></div>`).join("");
+        escala();
+      }
+      for (const x of lista) { const t = $(`.tj[data-k="${x.k}"]`); t.classList.toggle("pub", x.k === publicada); t.querySelector(".est").textContent = x.k === publicada ? "Publicada en la App" : ""; t.querySelector(".acc").innerHTML = botones(x); }
+      if (grande) barra();
+    }
+    function barra() { const v = VARIANTES.find((x) => x.k === grande); $("#grt").textContent = `${N(v.k)}, ${v.t}`; $("#gracc").innerHTML = botones(v); $("#dat").textContent = mios ? "Ver con datos de ejemplo" : "Ver con mis datos"; }
+    function abre(k) {
+      grande = k; $("#gr").classList.toggle("on", !!k); document.body.style.overflow = k ? "hidden" : "";
+      if (!k) { $("#grf").removeAttribute("src"); return; }
+      barra(); $("#grf").src = url(k, !mios);
+    }
+    const paso = (n) => { const l = visibles(), i = l.findIndex((x) => x.k === grande); abre(l[(i + n + l.length) % l.length].k); };
+    document.body.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.v) abre(b.dataset.v);
+      else if (b.dataset.g) { const k = b.dataset.g, ya = gustan.includes(k); gustan = ya ? gustan.filter((x) => x !== k) : [...gustan, k]; monta(); guarda((ya ? "nogusta:" : "gusta:") + k); }
+      else if (b.dataset.p) { if (b.dataset.p === publicada) return; publicada = b.dataset.p; monta(); guarda("publicada:" + publicada); }
+      else if (b.dataset.x) { const k = b.dataset.x; fuera = [...fuera, k]; gustan = gustan.filter((x) => x !== k); const era = publicada === k; if (era) publicada = "a"; if (grande === k) abre(null); monta(); guarda("descartada:" + k).then(() => era && guarda("publicada:a")); }
+      else if (b.id === "rec") { fuera = []; monta(); guarda("recuperadas"); }
+      else if (b.id === "cer") abre(null);
+      else if (b.id === "ant") paso(-1);
+      else if (b.id === "sig") paso(1);
+      else if (b.id === "dat") { mios = !mios; abre(grande); }
+    });
+    addEventListener("resize", escala);
+    monta();
+    // Lo ya publicado, marcado y descartado se lee de la base de datos, en orden: vale lo último.
+    try {
+      const r = await fetch(`${C.url}/rest/v1/${C.tablePrefix}ab?select=elegida&prueba=eq.${PRUEBA}&order=id.asc&limit=2000`, { headers: H });
+      if (r.ok) {
+        const hay = (k) => VARIANTES.some((x) => x.k === k);
+        for (const { elegida: v } of await r.json()) {
+          const [q, k] = v.split(":");
+          if (q === "recuperadas") fuera = [];
+          else if (!hay(k)) continue;
+          else if (q === "descartada") { fuera = [...fuera.filter((x) => x !== k), k]; gustan = gustan.filter((x) => x !== k); }
+          else if (q === "gusta") gustan = [...gustan.filter((x) => x !== k), k];
+          else if (q === "nogusta") gustan = gustan.filter((x) => x !== k);
+          else if (q === "publicada") publicada = k;
+        }
+        monta();
+      }
+    } catch {}
+  </script>
+</body>
+</html>

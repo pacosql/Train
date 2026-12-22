@@ -21,6 +21,14 @@ const V = new URL(import.meta.url).searchParams.get("v") || "0";
 const S = await import("../silabas.js?v=" + V);
 const { CATS, catDe } = await import("../nota.js?v=" + V);
 const { abrirReel, videosDe, compartirVideo } = await import("./reels.js?v=" + V);
+const PG = await import("./progreso.js?v=" + V);
+// Variantes de «Tu progreso» (app/progreso.js). ?progreso=<k> abre esa variante sin
+// publicarla; con &ejemplo=1 usa datos inventados y no hace falta entrar con un usuario
+// (así las enseña la página de diseño ortografia10/progreso/).
+const PROG_VER = (() => { try { const v = (new URLSearchParams(location.search).get("progreso") || "").toLowerCase(); return PG.VARIANTES.some((x) => x.k === v) ? v : null; } catch { return null; } })();
+// ?progreso=publicada&ejemplo=1 enseña, con datos inventados, la que esté publicada.
+const EJEMPLO = (() => { try { const q = new URLSearchParams(location.search); return !!q.get("progreso") && q.get("ejemplo") === "1"; } catch { return false; } })();
+let EJ_RETOS = null;
 
 const CFG = window.ORTOGRAFIA10_CONFIG;
 const $main = document.getElementById("main");
@@ -450,7 +458,8 @@ addEventListener("online", ponerAlDia);
 setInterval(ponerAlDia, 10 * 60 * 1000);
 
 // ------------------------------------------------------------ pantalla: menú
-function retoHecho(fecha = hoyISO()) { return (ls.get("retos." + U.id, {}))[fecha] || null; }
+const misRetos = () => EJ_RETOS || ls.get("retos." + U.id, {});
+function retoHecho(fecha = hoyISO()) { return misRetos()[fecha] || null; }
 // Frase del día: homenaje a quienes usan bien el español. Una por día, igual para todos.
 const FRASES = [
   ["Despacito y buena letra: el hacer las cosas bien importa más que el hacerlas.", "Antonio Machado", "«Proverbios y cantares», en *Nuevas canciones*"],
@@ -548,7 +557,7 @@ const REMATE = { r1: ["Y eso quita puntos.", "Dicen mucho de ti.", "Dice mucho d
 const REJILLA = ["g", "h", "i", "j", ...Object.keys(PALABRA_MSJ), ...Object.keys(REMATE)];
 function marcadorRejilla(v, ej) {
   const r = retoHecho(), d = { ...marcadorDatos(), ...(ej || {}) };
-  const nRetos = Object.keys(ls.get("retos." + U.id, {})).length;
+  const nRetos = Object.keys(misRetos()).length;
   const num = (x) => (Number.isInteger(x) ? String(x) : f2(x));
   let ev = evolucion(14);
   if (ej && ev.filter((x) => x != null).length < 2) ev = [6.9, 6.9, 7, 7, 7.1, 7.1, 7.1, 7.08, 7.08, 7.2, 7.4, 7.5, 7.58, 7.58];
@@ -663,7 +672,7 @@ function versionesMarcador() {
 function scorecard(enlace = true, actual = false) {
   if (!actual && marcadorElegido() !== "a") return marcadorPinta(marcadorElegido(), marcadorDatos()) + (enlace ? enlacesMarcador() : "");
   const { global } = notas(), r = retoHecho(), ra = racha();
-  const nRetos = Object.keys(ls.get("retos." + U.id, {})).length;
+  const nRetos = Object.keys(misRetos()).length;
   const notaReto = r ? (10 * r.aciertos) / r.total : null;
   const num = (x) => (Number.isInteger(x) ? String(x) : f2(x));
   // Faltas en 2 folios (4 caras, unas 600 palabras) con tus últimas 100 respuestas: (1 − aciertos) × 6 por cada 100 palabras.
@@ -784,12 +793,52 @@ function abPortada(v) {
 }
 
 // ------------------------------------------------------------ pantalla: progreso
+// La variante publicada y las áreas que se enseñan se eligen en ortografia10/progreso/
+// y se guardan en ortografia10_ab: prueba «progreso» (publicada:<k>) y «progreso-cats»
+// (ids separados por comas, o «todas»). Vale lo último apuntado.
+let PROG = ls.get("progreso", { v: "a", cats: null });
+async function cargarProgreso() {
+  try {
+    const [p, c] = await Promise.all([leer("ab", "select=elegida&prueba=eq.progreso&elegida=like.publicada*&order=id.desc&limit=1"), leer("ab", "select=elegida&prueba=eq.progreso-cats&order=id.desc&limit=1")]);
+    const v = p[0] ? p[0].elegida.slice(10) : "a", ids = c[0] && c[0].elegida !== "todas" ? c[0].elegida.split(",").filter((x) => AREA[x]) : null;
+    const n = { v: PG.VARIANTES.some((x) => x.k === v) ? v : "a", cats: ids && ids.length ? ids : null };
+    const cambio = JSON.stringify(n) !== JSON.stringify(PROG);
+    PROG = n; ls.set("progreso", n);
+    return cambio;
+  } catch { return false; }
+}
+const areasVisibles = (filas) => filas.filter((a) => !PROG.cats || PROG.cats.includes(a.id));
+const faltasFolio = (lista) => { const rec = lista.slice(-100); return rec.length >= 10 ? Math.round((1 - rec.filter((x) => x.acierto).length / rec.length) * 6 * 600 / 100) : null; };
+// Todo lo que necesitan las variantes de app/progreso.js, calculado con las respuestas del usuario.
+function datosProgreso() {
+  const finDia = (k) => { const t = new Date(); t.setHours(23, 59, 59, 999); t.setDate(t.getDate() - k); return t; };
+  const hace30 = finDia(30).toISOString(), ahora = notas(), ev = evolucion(30), retos = misRetos();
+  const prev = RESP; RESP = prev.filter((x) => x.created_at && x.created_at <= hace30);
+  let antes, faltasAntes; try { antes = notas(); faltasAntes = faltasFolio(RESP); } finally { RESP = prev; }
+  const porDia = {};
+  for (const r of RESP) if (r.created_at) { const x = (porDia[diaDe(r.created_at)] ||= { n: 0, ok: 0 }); x.n++; if (r.acierto) x.ok++; }
+  const dias = [];
+  for (let k = 34; k >= 0; k--) { const iso = diaDe(finDia(k)); dias.push({ iso, n: 0, ok: 0, ...porDia[iso], reto: retos[iso] ? { aciertos: retos[iso].aciertos, total: retos[iso].total } : null }); }
+  const sem = dias.slice(-7), hace7 = ev[ev.length - 8];
+  return {
+    nombre: U.nombre, global: ahora.global, globalAntes: antes.global, dif7: ahora.global != null && hace7 != null ? ahora.global - hace7 : null, ev,
+    areas: areasVisibles(ahora.filas).map((a) => ({ id: a.id, nom: a.nom, nota: a.nota, n: a.n, antes: antes.filas.find((x) => x.id === a.id).nota })),
+    dias, racha: racha(), faltas: faltasFolio(RESP), faltasAntes,
+    retos: Object.values(retos).sort((a, b) => (a.fecha < b.fecha ? 1 : -1)).slice(0, 10), nRetos: Object.keys(retos).length,
+    total: RESP.length, semana: { n: sem.reduce((s, x) => s + x.n, 0), ok: sem.reduce((s, x) => s + x.ok, 0), dias: sem.filter((x) => x.n).length },
+  };
+}
 function progreso() {
   pararReloj(); scrollTo(0, 0);
+  const v = PROG_VER || PROG.v;
+  if (v !== "a") {
+    if (!document.getElementById("pg-css")) { const st = document.createElement("style"); st.id = "pg-css"; st.textContent = PG.CSS; document.head.appendChild(st); }
+    $main.innerHTML = PG.pinta(v, datosProgreso());
+  } else {
   const { filas } = notas();
-  const ord = [...filas].sort((a, b) => (b.n > 0) - (a.n > 0) || (a.nota ?? 0) - (b.nota ?? 0));
-  const retos = Object.values(ls.get("retos." + U.id, {})).sort((a, b) => (a.fecha < b.fecha ? 1 : -1)).slice(0, 10);
-  $main.innerHTML = `<h2>Tu progreso</h2>
+  const ord = [...areasVisibles(filas)].sort((a, b) => (b.n > 0) - (a.n > 0) || (a.nota ?? 0) - (b.nota ?? 0));
+  const retos = Object.values(misRetos()).sort((a, b) => (a.fecha < b.fecha ? 1 : -1)).slice(0, 10);
+  $main.innerHTML = `<h2 data-pgv="a">Tu progreso</h2>
     ${scorecard(false)}
     <dl class="def">
       <dt>Reto del día</dt><dd>Tus aciertos en el reto de hoy, sobre 10, y cuántos retos has completado.</dd>
@@ -803,9 +852,13 @@ function progreso() {
     <div class="tabla">${ord.map((a) => `<button class="fila-a" data-area="${a.id}"><span class="n">${esc(a.nom)}</span><span class="v">${a.n ? f2(a.nota) : "—"}</span><span class="bar"><i style="width:${(a.nota ?? 0) * 10}%"></i></span></button>`).join("")}</div>
     <h3>Tus últimos retos</h3>
     ${retos.length ? `<div class="tabla">${retos.map((x) => `<div class="fila-a"><span class="n">${esc(fechaBonita(x.fecha))}</span><span class="v">${x.aciertos} / ${x.total}</span></div>`).join("")}</div>` : `<p class="sub">Aún no has hecho ningún reto del día.</p>`}`;
-
+  }
+  if (EJEMPLO) return; // maqueta con datos inventados: los botones no hacen nada
   $main.querySelectorAll("[data-area]").forEach((b) => b.onclick = () => practicar({ area: b.dataset.area }));
+  $main.querySelectorAll("[data-pg]").forEach((b) => b.onclick = () => practicar());
   $main.querySelectorAll(".sc-a").forEach((x) => x.onclick = (e) => { e.preventDefault(); ({ jugar: retoIntro, compartir: () => resultadoReto(retoHecho()) })[x.dataset.sc](); });
+  // Si Paco ha publicado otra variante u otras áreas mientras tanto, se repinta.
+  cargarProgreso().then((c) => { if (c && $main.querySelector("[data-pgv]")) progreso(); });
 }
 
 // ------------------------------------------------------------ pintar una pregunta (devuelve {ok, elegido})
@@ -1258,11 +1311,18 @@ document.querySelector("header .logo").onclick = (e) => {
   const f = alSalir; alSalir = null; if (f) f();
   sesion = null; ctxJuego = null;
   if (SIM) return retoIntro();
+  if (EJEMPLO) return progreso();
   if (U) menu(); else usuarios();
 };
 
 // ------------------------------------------------------------ arranque
 try {
+  if (EJEMPLO) { // maqueta de «Tu progreso» con datos inventados: no carga ejercicios ni usuario
+    const ej = PG.ejemplo(AREAS.map((a) => a.id)); U = { id: "ejemplo", nombre: "Paco" }; RESP = ej.resp; EJ_RETOS = ej.retos;
+    pintarYo(); $yo.querySelector("#cambiar").onclick = null; progreso();
+    cargarProgreso().then((c) => { if (c) progreso(); }); // por las áreas elegidas
+    throw "ejemplo";
+  }
   await cargarDatos();
   cargarGustos();
   vaciarCola();
@@ -1271,10 +1331,12 @@ try {
   // Enlace ?reiniciar=<id de usuario>: borra de este dispositivo el reto de hoy de ese usuario (la fila de Supabase se borra aparte).
   if (U && q.get("reiniciar") === U.id) { const t = ls.get("retos." + U.id, {}); delete t[hoyISO()]; ls.set("retos." + U.id, t); history.replaceState(null, "", location.pathname + "?ir=reto"); q.delete("reiniciar"); q.set("ir", "reto"); }
   if (SIM) { U = U || { id: "simulacion", nombre: "Tu nombre" }; retoIntro(); }
-  else if (U) { await cargarRespuestas(); await cargarRetos(); menu(); if (q.get("ir") === "reto") retoIntro(); if (q.get("ir") === "marcador") versionesMarcador(); if (q.get("ir") === "jugar") juegosApp(); } else usuarios();
+  else if (U) { await cargarRespuestas(); await cargarRetos(); menu(); if (q.get("ir") === "reto") retoIntro(); if (q.get("ir") === "marcador") versionesMarcador(); if (q.get("ir") === "jugar") juegosApp(); if (PROG_VER || q.get("ir") === "progreso") progreso(); cargarProgreso(); } else usuarios();
   if (!SIM) cargarUsuarios();
 } catch (e) {
+  if (e !== "ejemplo") {
   console.error(e);
   $main.innerHTML = `<p>No se ha podido cargar la app. ${esc(e.message)}</p>`;
+  }
 }
 window.__o10app = { FICHAS, AREAS, generar, preguntasReto, notas, verReel, ctx, get RESP() { return RESP; } };

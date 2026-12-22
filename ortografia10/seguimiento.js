@@ -39,6 +39,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 143, f: "2026-12-22", h: "10:51", ap: "Progreso", est: "revisa", zona: "progreso",
+    t: "Nueve variantes de la pantalla de progreso, con «Descartar», «Me gusta» y «Publicar», y página para elegir categorías",
+    d: "El área «Progreso» queda con dos botones. En «Variantes de la pantalla de progreso», toca una para verla como en el móvil y pulsa «Volver»; la que publiques pasa a ser la pantalla de progreso de la App. En «Elegir categorías» decides qué categorías se enseñan.",
+    url: "./progreso/",
+  },
+  {
     n: 142, f: "2026-12-22", h: "10:40", ap: "App", est: "revisa", zona: "reto",
     t: "En «¿Cuál está mal escrita?», la palabra con la falta queda tachada",
     d: "Al responder, la palabra mal escrita sigue en verde, pero tachada y con la forma correcta debajo («munizipal» tachada, «municipal»). Vale para el reto del día y para Entrenar. La explicación ya no repite «Se escribe…». En la simulación de los próximos retos hay además un botón «Pregunta anterior».",
