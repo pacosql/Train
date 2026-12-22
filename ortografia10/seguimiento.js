@@ -40,12 +40,18 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 152, f: "2026-12-22", h: "13:11", ap: "Redes sociales", est: "revisa",
+    n: 153, f: "2026-12-22", h: "13:11", ap: "Redes sociales", est: "revisa",
     t: "Redes sociales rehecho: simuladores de Instagram, TikTok, YouTube, Facebook y LinkedIn, sugerencias y archivos para publicar",
     d: "Tiene tres áreas. «Simuladores» imita cada aplicación (inicio, vídeos verticales, historias, perfil, canal) con lo que publiques. «Sugerencias» reúne las 196 ideas guardadas con «Descartar», «Me gusta» y «Publicar», y un recuadro para decir qué cambiarías. «Para publicar» da cada pieza en su medida exacta (imagen, vídeo o PDF) con su texto, para subirla tú a la cuenta real.",
     url: "./redes/",
     pasos: ["Entra en «Sugerencias» y pulsa «Publicar» en una idea: eliges en qué redes y formatos.", "Vuelve a «Simuladores» y mira cómo queda en cada red.", "En «Para publicar», descarga el archivo y copia el texto cuando quieras subirlo de verdad."],
     nota: "Mientras no publiques nada en una red, su simulador enseña ejemplos para que no salga vacío. Desde aquí no se publica nada en ninguna cuenta real.",
+  },
+  {
+    n: 152, f: "2026-12-22", h: "13:10", ap: "Portada de la App", est: "revisa", zona: "frase",
+    t: "Enlace «Ver citas de días anteriores» al final de la portada de la App",
+    d: "Debajo del lema hay un enlace que abre la lista de las frases de los días pasados, de la más reciente a la más antigua. Como la frase sigue fija, hoy solo sale la de Cervantes («Del 8 al 21 de diciembre»); se llenará cuando se active el calendario.",
+    url: "app/",
   },
   {
     n: 151, f: "2026-12-22", h: "12:38", ap: "Portada de la App", est: "revisa", zona: "portada",
