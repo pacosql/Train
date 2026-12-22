@@ -28,7 +28,7 @@ export const CATS = [
   ["PUN", "", "Puntuación", "Comas, ¿? ¡!, dos puntos y punto y coma"],
   ["JS", "", "Juntas o separadas", "a ver / haber, sino / si no, también / tan bien…"],
   ["HOM", "", "Homófonos", "hay / ahí / ay, hecho / echo, vaya / valla…"],
-  ["ADU", "", "Las que más se escriben mal", "Palabras de uso frecuente con falta típica"],
+  ["ADU", "", "Errores comunes", "Palabras de uso frecuente con falta típica"],
 ];
 const CAT = Object.fromEntries(CATS.map((c) => [c[0], c]));
 
