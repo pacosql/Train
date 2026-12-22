@@ -703,7 +703,7 @@ function menu() {
   $main.dataset.dia = hoyISO();
   const item = (ir, t, d, cls = "") => `<button class="mi ${cls}" data-ir="${ir}"><b>${t}</b><small>${d}</small></button>`;
   const it = {
-    reto: r ? { t: "Volver a jugar el reto del día", d: `Has sacado ${r.aciertos} de ${r.total}. Diez preguntas cronometradas. El mismo para todos.` } : { t: "Reto del día", d: "Diez preguntas cronometradas. El mismo para todos." },
+    reto: { t: "Reto del día", d: "Diez preguntas cronometradas. El mismo para todos." },
     practicar: { t: "Entrenar", d: "Método adaptativo. Preguntas y explicaciones." },
     juegos: { t: "Jugar", d: "Juegos de habilidad para practicar la ortografía." },
     reels: { t: "Vídeos cortos", d: "Para aprender sin esfuerzo, en un rato de descanso." },
@@ -717,13 +717,17 @@ function menu() {
   const lema = `<p class="lema"><b>Ortografía10</b> rinde homenaje a quienes escriben bien en español.</p>`;
   // La portada publicada se elige en ortografia10/portada/ (prueba «portadas» de ortografia10_ab).
   const pv = PT.VARIANTES.find((x) => x.k === (PORT_VER || PORT)) || PT.VARIANTES[0];
+  // Con el reto de hoy hecho, el menú no ofrece «Volver a jugar el reto del día» (Paco, 2026-12-22):
+  // queda el enlace «Volver a jugar» del marcador. La variante «d» enseña arriba el resultado.
+  const abv = AB_PORTADA || pv.ab || null;
   if (PT.tiene(pv.k)) {
     if (!document.getElementById("pt-css")) { const st = document.createElement("style"); st.id = "pt-css"; st.textContent = PT.CSS; document.head.appendChild(st); }
     $main.innerHTML = PT.pinta(pv.k, { sc: scorecard(), r, d: marcadorDatos(), it, cita, lema, fecha: fechaBonita(hoyISO()), hoyN: deHoy().n });
   } else $main.innerHTML = `
     ${scorecard()}
     <nav class="mnu">
-      ${Object.entries(it).map(([k, x]) => item(k, x.t, x.d)).join("")}
+      ${r && abv === "d" ? item("compartir", `Has sacado ${r.aciertos} de ${r.total} en el reto de hoy`, "Ver el resultado y compartirlo.") : ""}
+      ${Object.entries(it).filter(([k]) => k !== "reto" || !r).map(([k, x]) => item(k, x.t, x.d)).join("")}
     </nav>
     ${cita}
     ${lema}`;
@@ -732,7 +736,7 @@ function menu() {
   $main.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ({ reto: retoIntro, compartir: () => resultadoReto(r), practicar: () => practicar(), juegos: () => juegosApp(), fichas: () => fichas(), reels })[b.dataset.ir]());
   $main.querySelectorAll(".sc-a").forEach((a) => a.onclick = (e) => { e.preventDefault(); ({ jugar: retoIntro, compartir: () => resultadoReto(r), progreso, versiones: versionesMarcador })[a.dataset.sc](); });
   }
-  abPortada(AB_PORTADA || pv.ab || null);
+  abPortada(abv);
   if (AB_AMIGOS) import("../ab/clasificacion/amigos.js").then((m) => { if ($main.querySelector(".mnu")) m.pinta($main, AB_AMIGOS, { nota: notas().global }); });
 }
 // Prueba A/B «clasificacion» (maqueta de la clasificación de amigos, con datos de

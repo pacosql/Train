@@ -27,7 +27,7 @@ export const VARIANTES = [
   { k: "04", t: "Botones en rejilla", d: "Tres cifras arriba y las secciones como botones grandes: el reto a lo ancho y las otras cuatro de dos en dos." },
   { k: "05", t: "Solo lo esencial", d: "Lo mínimo: la nota enorme, un botón negro para el reto y las demás secciones en dos líneas." },
   { k: "06", t: "La frase primero", d: "La frase del día abre la portada en letra grande. Después, las secciones y, al final, el marcador." },
-  { k: "07", t: "Índice numerado", d: "Las secciones numeradas del 1 al 5, como el índice de un periódico, con las cifras en una fila arriba." },
+  { k: "07", t: "Índice numerado", d: "Las secciones numeradas, como el índice de un periódico, con las cifras en una fila arriba." },
   { k: "08", t: "Cabecera en negro", d: "Un bloque negro con la nota y el botón del reto. Debajo, las cifras y las demás secciones." },
   { k: "09", t: "Hoy toca", d: "El plan del día en tres pasos, con lo que ya has hecho hoy: el reto, entrenar y un vídeo corto." },
 ];
@@ -39,6 +39,10 @@ const tend = (d) => (d.dif == null ? (d.nota == null ? "Juega para tener nota." 
 const mi = (ir, x, extra = "", cls = "mi") => `<button class="${cls}" data-ir="${ir}">${extra}<span class="pt-tx"><b>${x.t}</b><small>${x.d}</small></span></button>`;
 const prog = (t = "Ver tu progreso") => `<a href="#" class="sc-a" data-sc="progreso">${t}</a>`;
 const comp = (p) => (p.r ? `<a href="#" class="sc-a" data-sc="compartir">Compartir el reto de hoy</a>` : "");
+// Con el reto de hoy hecho no se ofrece «Volver a jugar» en el menú (Paco, 2026-12-22): las listas
+// quitan esa entrada y los botones grandes pasan a enseñar el resultado, que lleva a compartirlo.
+const rb = (p) => (p.r ? { ir: "compartir", t: `Has sacado ${p.r.aciertos} de ${p.r.total} en el reto de hoy`, d: "Ver el resultado y compartirlo." } : { ir: "reto", ...p.it.reto });
+const lista = (p) => (p.r ? resto : ["reto", ...resto]);
 const pie = (p) => `${p.cita}${p.lema}`;
 // Fila de cifras: la nota, las faltas en dos folios, los gazapos en diez mensajes y, si se pide, la racha.
 function tira(p, { nota = true, racha = false } = {}) {
@@ -49,14 +53,14 @@ function tira(p, { nota = true, racha = false } = {}) {
   if (racha) c.push([d.racha === 1 ? "Día seguido" : "Días seguidos", n(d.racha)]);
   return `<section class="pt-tira" style="--n:${c.length}">${c.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join("")}</section>`;
 }
-const enlaces = (p) => `<p class="pt-enl">${prog()}${comp(p)}</p>`;
+const enlaces = (p, c = true) => `<p class="pt-enl">${prog()}${c ? comp(p) : ""}</p>`;
 const resto = ["practicar", "juegos", "reels", "fichas"];
 
 const PINTA = {
   "03": (p) => `
     <p class="pt-fecha">${mayus(p.fecha)}</p>
     <nav class="mnu pt-plana">
-      <button class="pt-lead" data-ir="reto"><span class="pt-k">Reto del día</span><b>${p.r ? `Has sacado ${p.r.aciertos} de ${p.r.total}` : "Diez preguntas cronometradas"}</b><small>${p.r ? "Puedes volver a jugarlo. El mismo para todos." : "El mismo para todos. Jugar ahora."}</small></button>
+      <button class="pt-lead" data-ir="${p.r ? "compartir" : "reto"}"><span class="pt-k">Reto del día</span><b>${p.r ? `Has sacado ${p.r.aciertos} de ${p.r.total}` : "Diez preguntas cronometradas"}</b><small>${p.r ? "Ver el resultado y compartirlo." : "El mismo para todos. Jugar ahora."}</small></button>
       <div class="pt-cols">
         <div class="pt-sec">${resto.map((k) => mi(k, p.it[k])).join("")}</div>
         <aside class="pt-lat">
@@ -65,15 +69,15 @@ const PINTA = {
           <div><b>${n(p.d.fx)}</b><span>${p.d.fx === 1 ? "Falta" : "Faltas"} en dos folios de examen</span></div>
           <div><b>${n(p.d.fm)}</b><span>${p.d.fm === 1 ? "Gazapo" : "Gazapos"} en diez mensajes</span></div>
           <div><b>${n(p.d.racha)}</b><span>${p.d.racha === 1 ? "Día seguido" : "Días seguidos"}</span></div>
-          <p>${prog()}</p>${p.r ? `<p>${comp(p)}</p>` : ""}
+          <p>${prog()}</p>
         </aside>
       </div>
     </nav>
     ${pie(p)}`,
   "04": (p) => `
-    ${tira(p)}${enlaces(p)}
+    ${tira(p)}${enlaces(p, false)}
     <nav class="mnu pt-rej">
-      ${mi("reto", p.it.reto, "", "pt-bot pt-neg")}
+      ${mi(rb(p).ir, rb(p), "", "pt-bot pt-neg")}
       ${resto.map((k) => mi(k, p.it[k], "", "pt-bot")).join("")}
     </nav>
     ${pie(p)}`,
@@ -84,19 +88,18 @@ const PINTA = {
       <small>${tend(p.d)} ${prog()}</small>
     </section>
     <nav class="mnu pt-min">
-      <button class="pt-bot pt-neg" data-ir="reto"><span class="pt-tx"><b>${p.it.reto.t}</b><small>${p.it.reto.d}</small></span></button>
-      ${p.r ? `<p class="pt-enl">${comp(p)}</p>` : ""}
+      ${mi(rb(p).ir, rb(p), "", "pt-bot pt-neg")}
       <div class="pt-otros">${resto.map((k) => `<button data-ir="${k}">${p.it[k].t}</button>`).join("")}</div>
     </nav>
     ${pie(p)}`,
   "06": (p) => `
     <div class="pt-cita-g">${p.cita}</div>
-    <nav class="mnu">${mi("reto", p.it.reto)}${resto.map((k) => mi(k, p.it[k])).join("")}</nav>
+    <nav class="mnu">${lista(p).map((k) => mi(k, p.it[k])).join("")}</nav>
     ${p.sc}
     ${p.lema}`,
   "07": (p) => `
     ${tira(p)}${enlaces(p)}
-    <nav class="mnu pt-num">${["reto", ...resto].map((k, i) => mi(k, p.it[k], `<i>${i + 1}</i>`)).join("")}</nav>
+    <nav class="mnu pt-num">${lista(p).map((k, i) => mi(k, p.it[k], `<i>${i + 1}</i>`)).join("")}</nav>
     ${pie(p)}`,
   "08": (p) => `
     <section class="pt-negro">
@@ -105,8 +108,8 @@ const PINTA = {
       <small>${tend(p.d)}</small>
     </section>
     <nav class="mnu pt-tras">
-      <button class="pt-bl" data-ir="reto"><b>${p.it.reto.t}</b><small>${p.it.reto.d}</small></button>
-      ${tira(p, { nota: false, racha: true })}${enlaces(p)}
+      <button class="pt-bl" data-ir="${rb(p).ir}"><b>${rb(p).t}</b><small>${rb(p).d}</small></button>
+      ${tira(p, { nota: false, racha: true })}${enlaces(p, false)}
       <div class="pt-lista">${resto.map((k) => mi(k, p.it[k])).join("")}</div>
     </nav>
     ${pie(p)}`,
@@ -116,13 +119,13 @@ const PINTA = {
     <span class="pt-k">${mayus(p.fecha)}</span>
     <h2 class="pt-h">Hoy toca</h2>
     <nav class="mnu pt-plan">
-      ${paso(1, "reto", "Reto del día", "Diez preguntas cronometradas. El mismo para todos.", p.r ? `${p.r.aciertos} de ${p.r.total}` : "Pendiente")}
+      ${paso(1, p.r ? "compartir" : "reto", "Reto del día", p.r ? "Hecho. Ver el resultado y compartirlo." : "Diez preguntas cronometradas. El mismo para todos.", p.r ? `${p.r.aciertos} de ${p.r.total}` : "Pendiente")}
       ${paso(2, "practicar", "Entrenar", "Diez preguntas a tu nivel, con su explicación.", p.hoyN ? `${p.hoyN} ${p.hoyN === 1 ? "pregunta" : "preguntas"} hoy` : "Pendiente")}
       ${paso(3, "reels", "Un vídeo corto", "Para aprender sin esfuerzo, en un rato de descanso.", "Cuando quieras")}
       <span class="pt-k pt-ad">Además</span>
       <div class="pt-dos">${mi("juegos", p.it.juegos, "", "pt-bot")}${mi("fichas", p.it.fichas, "", "pt-bot")}</div>
     </nav>
-    ${tira(p, { racha: true })}${enlaces(p)}
+    ${tira(p, { racha: true })}${enlaces(p, false)}
     ${pie(p)}`;
   },
 };
