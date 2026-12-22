@@ -40,6 +40,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 162, f: "2026-12-22", h: "20:06", ap: "Progreso", est: "revisa", zona: "progreso",
+    t: "La pantalla de hoy, limpia (23), y cinco variaciones con la gráfica (24 a 28); la gráfica se toca y enseña toda la historia",
+    d: "La 23 es la 00 sin el bloque de explicaciones: casillas, nota por área y últimos retos. De la 24 a la 28 se añade la gráfica en distintos sitios. Toca cualquier gráfica para ver la nota desde el primer día, con la primera nota, la mejor y la de hoy; tócala otra vez para volver.",
+    url: "./progreso/",
+  },
+  {
     n: 161, f: "2026-12-22", h: "20:02", ap: "Por decidir", est: "revisa", dec: "pendiente", area: "general", zona: "progreso",
     t: "Las trece categorías: qué cabe en cada una, qué falta y qué añadiría",
     d: "«Las que más se escriben mal» se llama ya «Errores comunes». La página explica qué reglas hay dentro de cada categoría, qué tipos de falta no caben hoy en ninguna y mi propuesta: partir «Otras letras» en dos con nombre propio y añadir «Números y abreviaturas».",
@@ -132,7 +138,7 @@ export const SEGUIMIENTO = [
     url: "./progreso/",
   },
   {
-    n: 146, f: "2026-12-22", h: "10:57", ap: "Progreso", est: "revisa", zona: "progreso",
+    n: 146, f: "2026-12-22", h: "10:57", ap: "Progreso", est: "revisado", zona: "progreso",
     t: "Siete variantes más de la pantalla de progreso, de la 10 a la 16",
     d: "Parten de las que te gustan (01, 06, 07 y 08): nota y barras, barras con el antes, dos folios, diez de diez, el ritmo, tres cifras y lo que más has mejorado. Las miniaturas ya no enseñan la barra de desplazamiento.",
     url: "./progreso/",

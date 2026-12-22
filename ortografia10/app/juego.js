@@ -889,12 +889,28 @@ function datosProgreso() {
   for (let k = 34; k >= 0; k--) { const iso = diaDe(finDia(k)); dias.push({ iso, n: 0, ok: 0, ...porDia[iso], reto: retos[iso] ? { aciertos: retos[iso].aciertos, total: retos[iso].total } : null }); }
   const sem = dias.slice(-7), hace7 = ev[ev.length - 8];
   return {
-    nombre: U.nombre, global: ahora.global, globalAntes: antes.global, dif7: ahora.global != null && hace7 != null ? ahora.global - hace7 : null, ev,
+    marcador: scorecard(false), nombre: U.nombre, global: ahora.global, globalAntes: antes.global, dif7: ahora.global != null && hace7 != null ? ahora.global - hace7 : null, ev,
     areas: areasVisibles(ahora.filas).map((a) => ({ id: a.id, nom: a.nom, nota: a.nota, n: a.n, antes: antes.filas.find((x) => x.id === a.id).nota })),
     dias, racha: racha(), faltas: faltasFolio(RESP), faltasAntes, gazapos: gz(faltasFolio(RESP)), gazaposAntes: gz(faltasAntes),
     retos: Object.values(retos).sort((a, b) => (a.fecha < b.fecha ? 1 : -1)).slice(0, 10), nRetos: Object.keys(retos).length,
     total: RESP.length, semana: { n: sem.reduce((s, x) => s + x.n, 0), ok: sem.reduce((s, x) => s + x.ok, 0), dias: sem.filter((x) => x.n).length },
   };
+}
+// La nota global al final de cada día, desde la primera respuesta hasta hoy (una sola pasada).
+function historia() {
+  const rs = RESP.filter((r) => r.created_at).sort((a, b) => (a.created_at < b.created_at ? -1 : 1));
+  if (!rs.length) return [];
+  const colas = {}, out = [], hoy = hoyISO();
+  const global = () => { const f = Object.values(colas).filter((h) => h.length).map((h) => ({ n: h.length, nota: (10 * h.filter(Boolean).length) / h.length })); const firmes = f.filter((x) => x.n >= MIN), base = firmes.length ? firmes : f; return base.length ? base.reduce((s, x) => s + x.nota, 0) / base.length : null; };
+  const d = new Date(diaDe(rs[0].created_at) + "T12:00:00"); let i = 0;
+  for (let k = 0; k < 4000; k++) {
+    const iso = diaDe(d);
+    while (i < rs.length && diaDe(rs[i].created_at) <= iso) { const h = (colas[rs[i].area] ||= []); h.push(!!rs[i].acierto); if (h.length > ULTIMAS) h.shift(); i++; }
+    out.push({ iso, nota: global() });
+    if (iso >= hoy) break;
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
 }
 function progreso() {
   pararReloj(); scrollTo(0, 0);
@@ -921,6 +937,10 @@ function progreso() {
     <h3>Tus últimos retos</h3>
     ${retos.length ? `<div class="tabla">${retos.map((x) => `<div class="fila-a"><span class="n">${esc(fechaBonita(x.fecha))}</span><span class="v">${x.aciertos} / ${x.total}</span></div>`).join("")}</div>` : `<p class="sub">Aún no has hecho ningún reto del día.</p>`}`;
   }
+  // La gráfica se toca: pasa a toda la historia del usuario y, al tocarla otra vez, vuelve.
+  const tocarGraf = (g) => { g.onclick = () => { const antes = g.outerHTML, t = document.createElement("template"); t.innerHTML = PG.historiaHTML(historia()); const n = t.content.firstElementChild; g.replaceWith(n);
+    n.onclick = () => { const v = document.createElement("template"); v.innerHTML = antes; const o = v.content.firstElementChild; n.replaceWith(o); tocarGraf(o); }; }; };
+  $main.querySelectorAll('[data-pg-hist="1"]').forEach(tocarGraf);
   if (EJEMPLO) return; // maqueta con datos inventados: los botones no hacen nada
   $main.querySelectorAll("[data-area]").forEach((b) => b.onclick = () => practicar({ area: b.dataset.area }));
   $main.querySelectorAll("[data-pg]").forEach((b) => b.onclick = () => practicar());
