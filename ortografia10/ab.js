@@ -42,17 +42,8 @@ export const PRUEBAS = [
       { k: "D", t: "Botón pequeño «Compartir» pegado a la nota", url: "app/?ab=c&comp=3" },
     ],
   },
-  {
-    id: "portada", n: 2, f: "2026-12-12", nota: 2,
-    t: "Portada de la App: dónde va el progreso y cómo se ordena",
-    d: "Pedida en las notas de voz 2 y 3. A es la portada de hoy, con tus datos: desde tu nota 13 ya no tiene los enlaces de debajo del marcador y «Ver tu progreso» va debajo de la nota (era la opción B, que por eso ya no sale). C y D reorganizan la portada y quitan la doble raya de arriba del marcador.",
-    alto: 760,
-    v: [
-      { k: "A", t: "Como está ahora", url: "app/" },
-      { k: "C", t: "La nota manda: arriba y en grande, con su progreso", url: "app/?ab=c" },
-      { k: "D", t: "Primero jugar: el reto arriba y las cifras en una fila", url: "app/?ab=d" },
-    ],
-  },
+  // La prueba 2, «portada» (C: la nota manda; D: primero jugar), pasó el 2026-12-22 a las variantes
+  // de la portada (ortografia10/portada/, 01 y 02), con «Descartar», «Me gusta» y «Publicar».
   {
     id: "nombre", n: 1, f: "2026-12-12", aplicada: "B",
     t: "Nombre de esta sección",

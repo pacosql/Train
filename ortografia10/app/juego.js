@@ -22,12 +22,17 @@ const S = await import("../silabas.js?v=" + V);
 const { CATS, catDe } = await import("../nota.js?v=" + V);
 const { abrirReel, videosDe, compartirVideo } = await import("./reels.js?v=" + V);
 const PG = await import("./progreso.js?v=" + V);
+const PT = await import("./portada.js?v=" + V);
 // Variantes de «Tu progreso» (app/progreso.js). ?progreso=<k> abre esa variante sin
 // publicarla; con &ejemplo=1 usa datos inventados y no hace falta entrar con un usuario
 // (así las enseña la página de diseño ortografia10/progreso/).
 const PROG_VER = (() => { try { const v = (new URLSearchParams(location.search).get("progreso") || "").toLowerCase(); return PG.VARIANTES.some((x) => x.k === v) ? v : null; } catch { return null; } })();
 // ?progreso=publicada&ejemplo=1 enseña, con datos inventados, la que esté publicada.
-const EJEMPLO = (() => { try { const q = new URLSearchParams(location.search); return !!q.get("progreso") && q.get("ejemplo") === "1"; } catch { return false; } })();
+const EJEMPLO = (() => { try { const q = new URLSearchParams(location.search); return !!(q.get("progreso") || q.get("portada")) && q.get("ejemplo") === "1"; } catch { return false; } })();
+// Variantes de la portada (app/portada.js). ?portada=<k> la enseña sin publicarla; con
+// &ejemplo=1, con datos inventados y botones inertes (página de diseño ortografia10/portada/).
+const PORT_VER = (() => { try { const v = (new URLSearchParams(location.search).get("portada") || "").toLowerCase(); return PT.VARIANTES.some((x) => x.k === v) ? v : null; } catch { return null; } })();
+const EJ_PORT = EJEMPLO && (() => { try { return !!new URLSearchParams(location.search).get("portada"); } catch { return false; } })();
 let EJ_RETOS = null;
 
 const CFG = window.ORTOGRAFIA10_CONFIG;
@@ -697,24 +702,37 @@ function menu() {
   const r = retoHecho(), [fr, autor, obra] = fraseDelDia();
   $main.dataset.dia = hoyISO();
   const item = (ir, t, d, cls = "") => `<button class="mi ${cls}" data-ir="${ir}"><b>${t}</b><small>${d}</small></button>`;
-  $main.innerHTML = `
-    ${scorecard()}
-    <nav class="mnu">
-      ${r ? item("reto", "Volver a jugar el reto del día", `Has sacado ${r.aciertos} de ${r.total}. Diez preguntas cronometradas. El mismo para todos.`) : item("reto", "Reto del día", "Diez preguntas cronometradas. El mismo para todos.")}
-      ${item("practicar", "Entrenar", "Método adaptativo. Preguntas y explicaciones.")}
-      ${item("juegos", "Jugar", "Juegos de habilidad para practicar la ortografía.")}
-      ${item("reels", "Vídeos cortos", "Para aprender sin esfuerzo, en un rato de descanso.")}
-      ${item("fichas", "Reglas", `${Object.keys(FICHAS).length} reglas con ejemplos y trucos.`)}
-    </nav>
-    <figure class="cita">
+  const it = {
+    reto: r ? { t: "Volver a jugar el reto del día", d: `Has sacado ${r.aciertos} de ${r.total}. Diez preguntas cronometradas. El mismo para todos.` } : { t: "Reto del día", d: "Diez preguntas cronometradas. El mismo para todos." },
+    practicar: { t: "Entrenar", d: "Método adaptativo. Preguntas y explicaciones." },
+    juegos: { t: "Jugar", d: "Juegos de habilidad para practicar la ortografía." },
+    reels: { t: "Vídeos cortos", d: "Para aprender sin esfuerzo, en un rato de descanso." },
+    fichas: { t: "Reglas", d: `${Object.keys(FICHAS).length} reglas con ejemplos y trucos.` },
+  };
+  const cita = `<figure class="cita">
       <span class="k">Frase del día</span>
       <blockquote>«${esc(sinPunto(fr))}».</blockquote>
       <figcaption>${refCita(autor, obra)}</figcaption>
-    </figure>
-    <p class="lema"><b>Ortografía10</b> rinde homenaje a quienes escriben bien en español.</p>`;
+    </figure>`;
+  const lema = `<p class="lema"><b>Ortografía10</b> rinde homenaje a quienes escriben bien en español.</p>`;
+  // La portada publicada se elige en ortografia10/portada/ (prueba «portadas» de ortografia10_ab).
+  const pv = PT.VARIANTES.find((x) => x.k === (PORT_VER || PORT)) || PT.VARIANTES[0];
+  if (PT.tiene(pv.k)) {
+    if (!document.getElementById("pt-css")) { const st = document.createElement("style"); st.id = "pt-css"; st.textContent = PT.CSS; document.head.appendChild(st); }
+    $main.innerHTML = PT.pinta(pv.k, { sc: scorecard(), r, d: marcadorDatos(), it, cita, lema, fecha: fechaBonita(hoyISO()), hoyN: deHoy().n });
+  } else $main.innerHTML = `
+    ${scorecard()}
+    <nav class="mnu">
+      ${Object.entries(it).map(([k, x]) => item(k, x.t, x.d)).join("")}
+    </nav>
+    ${cita}
+    ${lema}`;
+  if (EJEMPLO) $main.querySelectorAll("[data-ir], .sc-a").forEach((b) => b.onclick = (e) => e.preventDefault()); // maqueta: los botones no hacen nada
+  else {
   $main.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ({ reto: retoIntro, compartir: () => resultadoReto(r), practicar: () => practicar(), juegos: () => juegosApp(), fichas: () => fichas(), reels })[b.dataset.ir]());
   $main.querySelectorAll(".sc-a").forEach((a) => a.onclick = (e) => { e.preventDefault(); ({ jugar: retoIntro, compartir: () => resultadoReto(r), progreso, versiones: versionesMarcador })[a.dataset.sc](); });
-  abPortada(AB_PORTADA);
+  }
+  abPortada(AB_PORTADA || pv.ab || null);
   if (AB_AMIGOS) import("../ab/clasificacion/amigos.js").then((m) => { if ($main.querySelector(".mnu")) m.pinta($main, AB_AMIGOS, { nota: notas().global }); });
 }
 // Prueba A/B «clasificacion» (maqueta de la clasificación de amigos, con datos de
@@ -757,7 +775,11 @@ function abPortada(v) {
       .ab-d.score .sc b { font-size: 21px; }
       .ab-d.score .sc .k { font-size: 12px !important; }
       .ab-d.score .spark { display: none; }
-      .ab-d-ver { margin: 8px 0 18px !important; }`;
+      .ab-d-ver { margin: 8px 0 18px !important; }
+      html.grande .ab-c.score, html.grande .ab-d.score { grid-template-columns: minmax(0, 1fr) !important; }
+      html.grande .ab-c.score .sc, html.grande .ab-d.score .sc { border-right: 0 !important; border-bottom: 1px solid #000 !important; padding: 12px 0 !important; }
+      html.grande .ab-c.score .sc:last-child, html.grande .ab-d.score .sc:last-child { border-bottom: 0 !important; }
+      html.grande .ab-c.score .sc.ab-nota b { font-size: 44px; }`;
     document.head.appendChild(st);
   }
   const sc = $main.querySelector(".score"), celdas = sc ? [...sc.querySelectorAll(".sc")] : [], prog = $main.querySelector('.ver-prog [data-sc="progreso"]');
@@ -797,6 +819,15 @@ function abPortada(v) {
 // y se guardan en ortografia10_ab: prueba «progreso» (publicada:<k>) y «progreso-cats»
 // (ids separados por comas, o «todas»). Vale lo último apuntado.
 let PROG = ls.get("progreso", { v: "a", cats: null });
+let PORT = ls.get("portada", "a");
+async function cargarPortada() {
+  try {
+    const p = await leer("ab", "select=elegida&prueba=eq.portadas&elegida=like.publicada*&order=id.desc&limit=1");
+    const v = p[0] ? p[0].elegida.slice(10) : "a", n = PT.VARIANTES.some((x) => x.k === v) ? v : "a", cambio = n !== PORT;
+    PORT = n; ls.set("portada", n);
+    return cambio;
+  } catch { return false; }
+}
 async function cargarProgreso() {
   try {
     const [p, c] = await Promise.all([leer("ab", "select=elegida&prueba=eq.progreso&elegida=like.publicada*&order=id.desc&limit=1"), leer("ab", "select=elegida&prueba=eq.progreso-cats&order=id.desc&limit=1")]);
@@ -1340,7 +1371,7 @@ document.querySelector("header .logo").onclick = (e) => {
   const f = alSalir; alSalir = null; if (f) f();
   sesion = null; ctxJuego = null;
   if (SIM) return retoIntro();
-  if (EJEMPLO) return progreso();
+  if (EJEMPLO) return EJ_PORT ? menu() : progreso();
   if (U) menu(); else usuarios();
 };
 
@@ -1348,7 +1379,10 @@ document.querySelector("header .logo").onclick = (e) => {
 try {
   if (EJEMPLO) { // maqueta de «Tu progreso» con datos inventados: no carga ejercicios ni usuario
     const ej = PG.ejemplo(AREAS.map((a) => a.id)); U = { id: "ejemplo", nombre: "Paco" }; RESP = ej.resp; EJ_RETOS = ej.retos;
-    pintarYo(); $yo.querySelector("#cambiar").onclick = null; progreso();
+    if (EJ_PORT) { try { await cargarDatos(); } catch {} }
+    pintarYo(); $yo.querySelector("#cambiar").onclick = null;
+    if (EJ_PORT) { menu(); cargarPortada().then((c) => { if (c) menu(); }); throw "ejemplo"; }
+    progreso();
     cargarProgreso().then((c) => { if (c) progreso(); }); // por las áreas elegidas
     throw "ejemplo";
   }
@@ -1360,7 +1394,7 @@ try {
   // Enlace ?reiniciar=<id de usuario>: borra de este dispositivo el reto de hoy de ese usuario (la fila de Supabase se borra aparte).
   if (U && q.get("reiniciar") === U.id) { const t = ls.get("retos." + U.id, {}); delete t[hoyISO()]; ls.set("retos." + U.id, t); history.replaceState(null, "", location.pathname + "?ir=reto"); q.delete("reiniciar"); q.set("ir", "reto"); }
   if (SIM) { U = U || { id: "simulacion", nombre: "Tu nombre" }; retoIntro(); }
-  else if (U) { await cargarRespuestas(); await cargarRetos(); menu(); if (q.get("ir") === "reto") retoIntro(); if (q.get("ir") === "marcador") versionesMarcador(); if (q.get("ir") === "jugar") juegosApp(); if (PROG_VER || q.get("ir") === "progreso") progreso(); cargarProgreso(); } else usuarios();
+  else if (U) { await cargarRespuestas(); await cargarRetos(); menu(); if (q.get("ir") === "reto") retoIntro(); if (q.get("ir") === "marcador") versionesMarcador(); if (q.get("ir") === "jugar") juegosApp(); if (PROG_VER || q.get("ir") === "progreso") progreso(); cargarProgreso(); cargarPortada().then((c) => { if (c && $main.querySelector(".mnu")) menu(); }); } else usuarios();
   if (!SIM) cargarUsuarios();
 } catch (e) {
   if (e !== "ejemplo") {

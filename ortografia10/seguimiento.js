@@ -17,7 +17,8 @@
 //   d   detalle breve de qué mirar (con punto final)
 //   url enlace relativo a ortografia10/ para ir a revisarlo
 //   zona (opcional) área de la App a la que pertenece, para la fila de arriba
-//       del menú: "reto", "progreso", "jugar", "entrenar", "videos", "reglas"
+//       del menú: "portada", "reto", "progreso", "jugar", "entrenar", "videos",
+//       "reglas"
 //       o "frase" (o una lista con varias). Si falta, se deduce de ap y t.
 //   pasos (opcional) lista numerada que se pinta debajo del detalle
 //   nota  (opcional) párrafo final, debajo de los pasos
@@ -38,6 +39,12 @@
 //                     Sin él, la tarjeta sale en «Decidido, por hacer».
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
+  {
+    n: 147, f: "2026-12-22", h: "11:08", ap: "Portada de la App", est: "revisa", zona: "portada",
+    t: "Área «Portada» en el menú de arriba, con nueve variantes de la portada de la App",
+    d: "«Portada» es ahora la primera área de la fila de arriba. Dentro están las variantes de la portada de la App, el menú principal: la A es la de hoy y las demás van numeradas del 01 al 09. Toca una para verla como en el móvil. Cada una tiene «Descartar», «Me gusta» y «Publicar». Al publicar una, pasa a ser la portada de la App. La 01 y la 02 son las antiguas C y D de la prueba A/B de la portada, que ya no hace falta.",
+    url: "./portada/",
+  },
   {
     n: 146, f: "2026-12-22", h: "10:57", ap: "Progreso", est: "revisa", zona: "progreso",
     t: "Siete variantes más de la pantalla de progreso, de la 10 a la 16",
