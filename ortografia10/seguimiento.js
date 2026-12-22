@@ -40,10 +40,16 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 162, f: "2026-12-22", h: "20:05", ap: "Redes sociales", est: "revisa",
-    t: "Los simuladores salen vacíos mientras no publiques nada",
-    d: "Ya no enseñan publicaciones de ejemplo. Cada red muestra la cuenta recién creada, sin nada, hasta que pulses «Publicar» en una sugerencia. Vale para Instagram, TikTok, YouTube, Facebook y LinkedIn.",
+    n: 163, f: "2026-12-22", h: "20:05", ap: "Redes sociales", est: "revisa",
+    t: "Los simuladores salen vacíos y los llenas tú al publicar cada sugerencia",
+    d: "Ya no hay publicaciones de ejemplo: cada red muestra la cuenta recién creada hasta que publiques algo. En «Sugerencias», el botón «Publicar» abre la lista de redes y formatos que admite esa idea (Instagram como reel, TikTok como vídeo, YouTube como Short…), sin nada marcado: marcas los que quieras y solo eso aparece en los simuladores.",
     url: "./redes/",
+  },
+  {
+    n: 162, f: "2026-12-22", h: "20:04", ap: "Portada", est: "revisa",
+    t: "Al descartar, la tarjeta se queda en su sitio, tachada, y la pantalla no se mueve",
+    d: "En todas las pantallas donde descartas o valoras, lo que marcas sigue donde estaba, tachado o atenuado, y deja de salir la próxima vez que entres. Si vuelves a pulsar «Descartada», se recupera. Vale para las variantes de la portada, del progreso, de la tarjeta de compartir y de cómo se tacha; para la prueba A/B, Redes sociales, Instagram, las citas, las ideas, las versiones de los juegos y las versiones del marcador.",
+    url: "./portada/",
   },
   {
     n: 161, f: "2026-12-22", h: "20:02", ap: "Por decidir", est: "revisa", dec: "pendiente", area: "general", zona: "progreso",

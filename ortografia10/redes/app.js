@@ -89,23 +89,25 @@ function tarjeta(idea) {
         <textarea id="n-${idea.id}" data-nota rows="2" placeholder="Escribe aquí lo que quieres y lo que no. Se guarda solo.">${esc(E.nota[idea.id] || "")}</textarea>
       </div>
     </div>
-    ${abierta ? `<div class="elegir"><b>¿En qué simuladores la publico?</b>
-      ${ds.map((d) => `<label><input type="checkbox" value="${d}" ${!pubs.length || pubs.includes(d) ? "checked" : ""}> ${nomDestino(d)} <small>${nFormato(idea, d)}</small></label>`).join("")}
-      <div class="pie"><button class="voto on" data-confirma>Publicar en los marcados</button><button class="voto" data-cancela>Cancelar</button></div></div>`
+    ${abierta ? `<div class="elegir"><b>¿Dónde la publico?</b><span>Marca la red y el formato. Puedes marcar varios.</span>
+      ${Object.keys(REDES).filter((r) => ds.some((d) => DESTINOS[d].red === r)).map((r) => `<div class="el-red"><em>${REDES[r].n}</em>${ds.filter((d) => DESTINOS[d].red === r).map((d) => `<label><input type="checkbox" value="${d}" ${pubs.includes(d) ? "checked" : ""}> ${DESTINOS[d].n} <small>${nFormato(idea, d)}</small></label>`).join("")}</div>`).join("")}
+      <div class="pie"><button class="voto on" data-confirma>Publicar</button><button class="voto" data-cancela>Cancelar</button></div></div>`
     : `<div class="pie"><button class="voto ${E.descarta[idea.id] ? "on" : ""}" data-acc="descarta">${E.descarta[idea.id] ? "Descartada" : "Descartar"}</button><button class="voto ${E.gusta[idea.id] ? "on" : ""}" data-acc="gusta">Me gusta</button><button class="voto ${pubs.length ? "on" : ""}" data-acc="publica">${pubs.length ? "Publicada" : "Publicar"}</button></div>`}
   </article>`;
 }
+// Las sugerencias que se marcan en esta visita siguen en la lista, marcadas, para no mover la pantalla; salen de ella al cambiar de filtro o al volver a entrar.
+const fijas = new Set();
 function listaSug() {
   const conPub = new Set(Object.keys(E.pub).map((k) => k.split("|")[0]));
   const base = IDEAS.filter((x) => (!F.tipo || x.tipo === F.tipo) && (!F.serie || x.serie === F.serie));
   const por = { sin: base.filter((x) => !E.gusta[x.id] && !E.descarta[x.id] && !conPub.has(x.id)), gusta: base.filter((x) => E.gusta[x.id]), pub: base.filter((x) => conPub.has(x.id)), desc: base.filter((x) => E.descarta[x.id]), todas: base };
-  return { por, lista: [...por[F.estado]].sort((a, b) => b.v - a.v) };
+  return { por, lista: base.filter((x) => por[F.estado].includes(x) || fijas.has(x.id)).sort((a, b) => b.v - a.v) };
 }
 function sugerencias() {
   const { por, lista } = listaSug();
   const est = [["sin", "Por decidir"], ["gusta", "Me gustan"], ["pub", "Publicadas"], ["desc", "Descartadas"], ["todas", "Todas"]];
   $main.innerHTML = `${cabecera()}
-    <p class="sub">Todas las ideas guardadas. «Descartar» la aparta, «Me gusta» la guarda para más adelante y «Publicar» la manda a los simuladores que elijas. En «Qué cambiarías» me dices lo que quieres y lo que no.</p>
+    <p class="sub">Todas las ideas guardadas. «Descartar» la aparta, «Me gusta» la guarda para más adelante y con «Publicar» eliges la red y el formato (Instagram como reel, TikTok como vídeo…) y aparece en ese simulador. En «Qué cambiarías» me dices lo que quieres y lo que no.</p>
     <div class="pegado">
       <div class="filtros">${est.map(([k, n]) => `<button class="${F.estado === k ? "on" : ""}" data-f="estado" data-v="${k}">${n} (${por[k].length})</button>`).join("")}</div>
       <div class="filtros fino">${TIPOS.map(([k, n]) => `<button class="${F.tipo === k ? "on" : ""}" data-f="tipo" data-v="${k}">${n}</button>`).join("")}</div>
@@ -206,7 +208,7 @@ $main.addEventListener("click", async (ev) => {
   if ((e = b("[data-red]"))) { red = e.dataset.red; prefs.set("redes.red", red); pintar(); return; }
   if ((e = b("[data-ver]"))) return verEnSim(e.dataset.ver);
   if ((e = b("[data-sim]"))) return irASim(e.dataset.sim);
-  if ((e = b("[data-f]"))) { F[e.dataset.f] = e.dataset.v; F.n = 24; return pintar(); }
+  if ((e = b("[data-f]"))) { F[e.dataset.f] = e.dataset.v; F.n = 24; fijas.clear(); return pintar(); }
   if ((e = b("[data-mas]"))) { F.n += 24; return pintar(); }
   const art = b(".idea");
   if (art) {
@@ -216,15 +218,15 @@ $main.addEventListener("click", async (ev) => {
     if ((e = b("[data-acc]"))) {
       const a = e.dataset.acc;
       if (a === "publica") { abiertas.add(id); return repintarTarjeta(id); }
-      anotar(id, a, null, E[a][id] ? "0" : "1");
+      fijas.add(id); anotar(id, a, null, E[a][id] ? "0" : "1");
       if (a === "descarta" && E.descarta[id]) for (const d of destinosPub(id)) anotar(id, "publica", d, "0");
       repintarTarjeta(id);
-      if (F.estado === "sin" && (E.gusta[id] || E.descarta[id])) { const el = $main.querySelector(`.idea[data-id="${CSS.escape(id)}"]`); el.classList.add("fuera"); setTimeout(() => { if (area === "sugerencias") pintar(); }, 500); }
       return;
     }
     if (b("[data-cancela]")) { abiertas.delete(id); return repintarTarjeta(id); }
     if (b("[data-confirma]")) {
       const marcados = [...art.querySelectorAll(".elegir input:checked")].map((i) => i.value), antes = destinosPub(id);
+      if (!marcados.length && !antes.length) return toast("Marca al menos una red y un formato");
       for (const d of marcados) if (!antes.includes(d)) anotar(id, "publica", d, "1");
       for (const d of antes) if (!marcados.includes(d)) anotar(id, "publica", d, "0");
       abiertas.delete(id); repintarTarjeta(id);

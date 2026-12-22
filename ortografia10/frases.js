@@ -145,7 +145,7 @@ export function pintarFrases($main, ctx, op = {}) {
   const q = (s, f) => $main.querySelectorAll(s).forEach(f);
   q("[data-vista]", (b) => b.onclick = () => { vista = b.dataset.vista; repinta(); });
   q("[data-fc]", (b) => b.onclick = () => { filtro = b.dataset.fc; repinta(); });
-  if (vista === "votar") enganchaVotos($main, () => setTimeout(() => { if (ctx.activa() && vista === "votar") repinta(true); }, 400));
+  if (vista === "votar") enganchaVotos($main); // la cita votada se queda en su sitio; cambia de lista al volver a entrar
   q("[data-antes]", (b) => b.onclick = () => { const f = b.dataset.antes; if (f > hoy) { cambiar(f, suma(f, -1)); repinta(true); } });
   q("[data-despues]", (b) => b.onclick = () => { const f = b.dataset.despues; cambiar(f, suma(f, 1)); repinta(true); });
   q("[data-quitar]", (b) => b.onclick = () => { poner(b.dataset.quitar, ""); toast("Quitada: vuelve a «Elegidas sin día»"); repinta(true); });
