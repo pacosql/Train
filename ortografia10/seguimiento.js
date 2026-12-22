@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 135, f: "2026-12-22", h: "10:28", ap: "App", est: "revisa",
+    t: "En el reto del día pone «Puntuación» en vez de «Puntos»",
+    d: "En la pantalla previa al reto, la línea empieza ahora por «Puntuación: 100 por acierto + 3 por cada segundo que sobre». El resto no cambia.",
+    url: "./app/?ir=reto",
+  },
+  {
     n: 134, f: "2026-12-22", h: "10:19", ap: "App", est: "revisa",
     t: "«Versión», al pie de la App, enlaza a la parte de diseño",
     d: "Al tocar «Versión xxxxxxx», abajo del todo en cualquier pantalla de la App, se vuelve a esta portada de diseño.",
