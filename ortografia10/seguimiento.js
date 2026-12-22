@@ -40,6 +40,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 158, f: "2026-12-22", h: "19:56", ap: "Portada de la App", est: "revisa", zona: "portada",
+    t: "Trece variaciones más de la portada, de la 18 a la 30, cuidando la cabecera, y el enlace de las citas más discreto",
+    d: "La 18 es exactamente la portada de hoy con la frase del día arriba. De la 19 a la 25 cambia la cabecera y se conserva el marcador de cuatro casillas: una sola línea, marcador en caja, franja negra, cabecera de periódico, logo partido, saludo grande y líneas finas. De la 26 a la 30 se mezclan con lo que te gusta de la 04 y la 06. La cabecera de la variante publicada vale para toda la App. Además, «Ver citas de días anteriores» ya no va en negrita: es un enlace del mismo tamaño que el lema.",
+    url: "./portada/",
+  },
+  {
     n: 157, f: "2026-12-22", h: "19:51", ap: "Portada de la App", est: "revisa", zona: "portada",
     t: "Ocho variaciones más de la portada, de la 10 a la 17, a partir de la 04",
     d: "Todas llevan arriba las tres cifras en una fila (tu nota, faltas en dos folios y gazapos en diez mensajes), que es lo que te ha gustado de la 04. Cambia lo demás: con la lista de siempre, botones sin texto, cifras en negro, cifras grandes, seis botones iguales, botones a lo ancho, una cuarta cifra con los días seguidos y una frase bajo cada cifra.",

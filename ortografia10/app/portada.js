@@ -39,6 +39,22 @@ export const VARIANTES = [
   { k: "15", t: "Botones a lo ancho", d: "Las tres cifras y, debajo, un botón por sección a todo lo ancho." },
   { k: "16", t: "Cuatro cifras", d: "Como la 04, con una cuarta cifra: los días seguidos." },
   { k: "17", t: "Cifras con remate", d: "Como la 04, con una frase bajo cada cifra: si sube la nota, si las faltas quitan puntos y qué dicen de ti los gazapos." },
+  // Tanda del 2026-12-22 por la noche. Paco: le gusta el marcador de cuatro casillas de la publicada, pero no
+  // la cabecera (la doble línea bajo «Ortografía10», el hueco y otra línea). `cab` cambia la cabecera (CSS
+  // body[data-cab]); las que no tienen función en PINTA llevan el cuerpo de la A.
+  { k: "18", t: "La de hoy con la frase arriba", d: "Exactamente la portada de hoy, con la frase del día arriba del todo." },
+  { k: "19", cab: "una", t: "Una sola línea", d: "La de hoy sin la doble línea ni el hueco: el nombre y, justo debajo, la línea del marcador." },
+  { k: "20", cab: "caja", t: "Marcador en caja", d: "La cabecera sin líneas y el marcador cerrado en un recuadro, como una ficha." },
+  { k: "21", cab: "negra", t: "Franja negra", d: "El nombre y el saludo en una franja negra a todo lo ancho; el marcador sale de ella sin más líneas." },
+  { k: "22", cab: "diario", t: "Cabecera de periódico", d: "El nombre grande y centrado; debajo, una línea con la fecha y el saludo, y el marcador pegado." },
+  { k: "23", cab: "partido", t: "Logo partido", d: "El logo en tres líneas («Orto-», «grafía», «10») a la izquierda y una sola línea antes del marcador." },
+  { k: "24", cab: "saludo", t: "Saludo grande", d: "El nombre de la App en pequeño y un «Hola, Paco» grande con la fecha antes del marcador." },
+  { k: "25", cab: "fina", t: "Líneas finas", d: "Todas las líneas de un solo grosor, fino: cabecera, marcador y menú." },
+  { k: "26", cab: "caja", t: "Caja y botones", d: "El marcador en caja de la 20 con los botones en rejilla de la 04." },
+  { k: "27", cab: "una", t: "Frase, cifras y botones", d: "La frase del día arriba, las tres cifras y los botones en rejilla: lo que te gusta de la 04 y la 06." },
+  { k: "28", cab: "diario", t: "Periódico con tres cifras", d: "La cabecera de periódico de la 22 con las tres cifras y los botones de la 04." },
+  { k: "29", cab: "mneg", t: "Marcador en negro", d: "La de hoy con una sola línea y el marcador de cuatro casillas en negro, con las cifras en blanco." },
+  { k: "30", cab: "partido", t: "Logo partido y frase arriba", d: "El logo en tres líneas, la frase del día arriba y, debajo, el marcador y el menú de hoy." },
 ];
 
 const f2 = (x) => (x == null ? "—" : x.toFixed(2).replace(".", ","));
@@ -71,7 +87,17 @@ const rej = (p, { cls = "", neg = true } = {}) => `<nav class="mnu pt-rej ${cls}
 const enlaces = (p, c = true) => `<p class="pt-enl">${prog()}${c ? comp(p) : ""}</p>`;
 const resto = ["practicar", "juegos", "reels", "fichas"];
 
+// El cuerpo de la portada de hoy (A): el marcador elegido y la lista de secciones.
+const base = (p) => `${p.sc}<nav class="mnu">${lista(p).map((k) => mi(k, p.it[k])).join("")}</nav>`;
+const citaA = (p) => `<div class="pt-cita-a">${p.cita}</div>`;
+
 const PINTA = {
+  "18": (p) => `${citaA(p)}${base(p)}${p.lema}`,
+  "24": (p) => `<button class="pt-hola" data-yo>Hola, <u>${p.nombre}</u></button><p class="pt-fecha2">${mayus(p.fecha)}</p>${base(p)}${pie(p)}`,
+  "26": (p) => `${p.sc}${rej(p)}${pie(p)}`,
+  "27": (p) => `${citaA(p)}${tira(p)}${enlaces(p, false)}${rej(p)}${p.lema}`,
+  "28": (p) => `${tira(p)}${enlaces(p, false)}${rej(p)}${pie(p)}`,
+  "30": (p) => `${citaA(p)}${base(p)}${p.lema}`,
   "03": (p) => `
     <p class="pt-fecha">${mayus(p.fecha)}</p>
     <nav class="mnu pt-plana">
@@ -259,6 +285,55 @@ export const CSS = `
 .pt-ad { margin: 16px 0 8px; }
 .pt-dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .pt-plan ~ .pt-tira { margin-top: 22px; }
+.pt-cita-a .cita { border-top: 0; padding-top: 0; }
+.pt-cita-a + .score { margin-top: 16px; }
+.pt-cita-a + .pt-tira { margin-top: 16px; }
+.score + .mnu.pt-rej { margin-top: 10px; }
+.pt-hola { display: block; background: none; border: 0; padding: 0; margin: 10px 0 0; text-align: left; color: #000; font-family: var(--disp); font-weight: 800; font-size: 44px; line-height: 1.05; letter-spacing: -.02em; cursor: pointer; }
+.pt-hola u { text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.pt-fecha2 { font-size: 14px; margin: 6px 0 14px; }
+
+/* Cabeceras (campo cab de la variante). Con el marcador arriba del todo, no hay hueco entre cabecera y marcador. */
+body[data-cab] main:has(> .score:first-child) { padding-top: 0; }
+body[data-cab] main > .score:first-child { margin-top: 0 !important; }
+body[data-cab="una"] header, body[data-cab="caja"] header, body[data-cab="mneg"] header, body[data-cab="saludo"] header { border-bottom: 0 !important; }
+body[data-cab="una"] main:not(:has(> .score:first-child)), body[data-cab="caja"] main:not(:has(> .score:first-child)), body[data-cab="mneg"] main:not(:has(> .score:first-child)), body[data-cab="saludo"] main:not(:has(> .pt-hola)) { border-top: 2px solid #000; }
+body[data-cab="negra"] main > .score:first-child, body[data-cab="diario"] main > .score:first-child, body[data-cab="partido"] main > .score:first-child, body[data-cab="fina"] main > .score:first-child { border-top: 0 !important; }
+
+body[data-cab="caja"] .score { border: 2px solid #000 !important; }
+body[data-cab="caja"] main > .score:first-child { margin-top: 2px !important; }
+body[data-cab="caja"] .score .sc:nth-child(odd) { padding-left: 12px; }
+body[data-cab="caja"] .score .sc:nth-child(even) { padding-right: 12px; }
+
+body[data-cab="mneg"] .score { filter: invert(1); background: #fff; border: 0 !important; padding: 2px 14px; }
+body[data-cab="mneg"] main > .score:first-child { margin-top: 2px !important; }
+
+body[data-cab="negra"] header { background: #000; color: #fff; border-bottom: 0 !important; margin: 0 -16px; padding: 12px 16px !important; }
+body[data-cab="negra"] header .logo, body[data-cab="negra"] header .yo, body[data-cab="negra"] header .yo button { color: #fff !important; }
+body[data-cab="negra"] { padding-top: 0; }
+
+body[data-cab="diario"] header { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch !important; gap: 0 !important; padding: 8px 0 0 !important; border-bottom: 2px solid #000 !important; }
+body[data-cab="diario"] header .logo { grid-column: 1 / -1; justify-self: center; font-size: 36px !important; padding-bottom: 10px; }
+body[data-cab="diario"] header::before { content: attr(data-fecha); order: 1; font-size: 13px; border-top: 1px solid #000; padding: 6px 0; }
+body[data-cab="diario"] header #yo { order: 2; border-top: 1px solid #000; padding: 6px 0; }
+body[data-cab="diario"] header .yo { font-size: 13px !important; }
+body[data-cab="diario"] main:has(> .pt-tira:first-child) { padding-top: 0; }
+body[data-cab="diario"] main > .pt-tira:first-child { margin-top: 0; border-top: 0; }
+
+body[data-cab="partido"] header { align-items: flex-end !important; border-bottom: 2px solid #000 !important; padding: 6px 0 10px !important; }
+body[data-cab="partido"] header .logo { flex-direction: column !important; font-size: 32px !important; line-height: .98; }
+body[data-cab="partido"] header .logo i { display: inline; }
+body[data-cab="partido"] main:has(> .pt-cita-a:first-child) { padding-top: 14px; }
+
+body[data-cab="saludo"] header .logo { font-size: 16px !important; }
+body[data-cab="saludo"] header:has(+ main > .pt-hola) #yo { display: none; }
+body[data-cab="saludo"] main:has(> .pt-hola) { padding-top: 0; }
+
+body[data-cab="fina"] header { border-bottom: 1px solid #000 !important; }
+body[data-cab="fina"] .score { border-bottom: 1px solid #000 !important; }
+html.grande .pt-hola { font-size: 34px; }
+html.grande body[data-cab="negra"] header { margin: 0 -12.8px; padding: 12px 12.8px !important; }
+html.grande body[data-cab="diario"] header .logo { font-size: 28px !important; }
 html.grande .pt-nota > b { font-size: 64px; }
 html.grande .pt-negro > b { font-size: 54px; }
 html.grande .pt-tira b { font-size: 22px; }

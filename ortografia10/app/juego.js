@@ -741,9 +741,12 @@ function menu() {
   // Con el reto de hoy hecho, el menú no ofrece «Volver a jugar el reto del día» (Paco, 2026-12-22):
   // queda el enlace «Volver a jugar» del marcador. La variante «d» enseña arriba el resultado.
   const abv = AB_PORTADA || pv.ab || null;
+  // Algunas variantes cambian también la cabecera (campo cab): vale para toda la App mientras esté esa portada.
+  if (pv.cab) document.body.dataset.cab = pv.cab; else delete document.body.dataset.cab;
+  document.querySelector("header").dataset.fecha = mayus(fechaBonita(hoyISO()));
+  if (PT.tiene(pv.k) || pv.cab) { if (!document.getElementById("pt-css")) { const st = document.createElement("style"); st.id = "pt-css"; st.textContent = PT.CSS; document.head.appendChild(st); } }
   if (PT.tiene(pv.k)) {
-    if (!document.getElementById("pt-css")) { const st = document.createElement("style"); st.id = "pt-css"; st.textContent = PT.CSS; document.head.appendChild(st); }
-    $main.innerHTML = PT.pinta(pv.k, { sc: scorecard(), r, d: marcadorDatos(), it, cita, lema, fecha: fechaBonita(hoyISO()), hoyN: deHoy().n });
+    $main.innerHTML = PT.pinta(pv.k, { sc: scorecard(), r, d: marcadorDatos(), it, cita, lema, fecha: fechaBonita(hoyISO()), hoyN: deHoy().n, nombre: esc(U.nombre) });
   } else $main.innerHTML = `
     ${scorecard()}
     <nav class="mnu">
@@ -752,6 +755,7 @@ function menu() {
     </nav>
     ${cita}
     ${lema}`;
+  $main.querySelectorAll("[data-yo]").forEach((b) => b.onclick = () => { if (!EJEMPLO) $yo.querySelector("#cambiar")?.click(); });
   if (EJEMPLO) $main.querySelectorAll("[data-ir], .sc-a").forEach((b) => b.onclick = (e) => e.preventDefault()); // maqueta: los botones no hacen nada
   else {
   $main.querySelectorAll("[data-citas]").forEach((x) => x.onclick = (e) => { e.preventDefault(); e.stopPropagation(); citasAnteriores(); });
