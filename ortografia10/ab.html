@@ -77,28 +77,41 @@
       const A = p.v.find((x) => x.k === "A");
       let par = null, visto = "A";
       const fuera = () => FUERA[p.id] || [];
+      // Lo que se descarta en esta visita sigue a la vista, marcado, para no mover la pantalla: deja de salir al volver a entrar.
+      const aqui = new Set();
       const cosa = (v) => v.img ? `<img src="${esc(v.img)}" alt="Opción ${v.k}">` : `<iframe src="${esc(v.url)}" title="Opción ${v.k}" style="height:${p.alto || 560}px"></iframe>`;
-      const marco = (v, oculto) => `<div class="marco${oculto ? " oculto" : ""}" data-k="${v.k}"><h3>${v.k}<span>${esc(v.t)}</span></h3>${cosa(v)}<div class="acc"><button type="button" class="bt q${ELEG[p.id] === v.k ? " neg" : ""}" data-q="${v.k}">${ELEG[p.id] === v.k ? `Elegida: ${v.k}` : `Me quedo con ${v.k}`}</button>${v.k !== "A" ? `<button type="button" class="bt q" data-x="${v.k}">Descartar ${v.k}</button>` : ""}</div></div>`;
+      const marco = (v, oculto) => `<div class="marco${oculto ? " oculto" : ""}" data-k="${v.k}"><h3>${v.k}<span>${esc(v.t)}</span></h3>${cosa(v)}<div class="acc"><button type="button" class="bt q${ELEG[p.id] === v.k ? " neg" : ""}" data-q="${v.k}">${ELEG[p.id] === v.k ? `Elegida: ${v.k}` : `Me quedo con ${v.k}`}</button>${v.k !== "A" ? `<button type="button" class="bt q${fuera().includes(v.k) ? " neg" : ""}" data-x="${v.k}" aria-pressed="${fuera().includes(v.k)}">${fuera().includes(v.k) ? `Descartada ${v.k}` : `Descartar ${v.k}`}</button>` : ""}</div></div>`;
       function pinta() {
-        const otras = p.v.filter((x) => x.k !== "A" && !fuera().includes(x.k));
+        const otras = p.v.filter((x) => x.k !== "A" && (!fuera().includes(x.k) || aqui.has(x.k)));
         if (!otras.some((x) => x.k === par)) { par = otras.length ? otras[0].k : null; if (visto !== "A") visto = par || "A"; }
         const B = otras.find((x) => x.k === par);
         window.O10_CONTEXTO = () => `prueba A/B «${p.id}», comparando A con ${par || "nada"}${fuera().length ? `, descartadas ${fuera().join(", ")}` : ""}`;
         cont.innerHTML = `<p><a class="bt" href="ab.html">Todas las pruebas</a></p><h2>${esc(p.t)}</h2><p>${esc(p.d || "")}</p>
-          <div class="pares">${otras.map((x) => `<button type="button" class="bt${x.k === par ? " neg" : ""}" data-par="${x.k}">A y ${x.k}</button>`).join("")}</div>
+          <div class="pares">${otras.map((x) => `<button type="button" class="bt${x.k === par ? " neg" : ""}" data-par="${x.k}"${fuera().includes(x.k) ? ' style="text-decoration:line-through"' : ""}>A y ${x.k}</button>`).join("")}</div>
           ${B ? `<div class="cual"><button type="button" class="bt${visto === "A" ? " neg" : ""}" data-ver="A">Ver A</button><button type="button" class="bt${visto !== "A" ? " neg" : ""}" data-ver="${par}">Ver ${par}</button></div>` : ""}
           <div class="marcos">${marco(A, B && visto !== "A")}${B ? marco(B, visto === "A") : ""}</div>
-          ${fuera().length ? `<p class="eleg fino">${fuera().length === 1 ? "Has descartado la opción" : "Has descartado las opciones"} ${fuera().join(", ")}. <button type="button" class="bt" data-rec="1">Volver a mostrarlas</button></p>` : ""}
+          ${fuera().length ? `<p class="eleg fino">${fuera().length === 1 ? "Has descartado la opción" : "Has descartado las opciones"} ${fuera().join(", ")}. La próxima vez que entres ya no estarán. <button type="button" class="bt" data-rec="1">Volver a mostrarlas</button></p>` : ""}
           ${ELEG[p.id] ? `<p class="eleg">Elegida: ${esc(nombre(p, ELEG[p.id]))}. ${p.aplicada === ELEG[p.id] ? "Ya está aplicada." : "Se aplica en la siguiente revisión de tus notas; puedes cambiarla mientras tanto."}</p>` : ""}`;
       }
-      const guarda = (valor) => post("ab", { prueba: p.id, elegida: valor, dispositivo: DISP }).then((r) => { if (!r.ok) throw 0; }).catch(() => alert("No se ha podido guardar. Comprueba la conexión y vuelve a pulsar."));
+      let cola = Promise.resolve();
+      const guarda = (valor) => cola = cola.then(() => post("ab", { prueba: p.id, elegida: valor, dispositivo: DISP })).then((r) => { if (!r.ok) throw 0; }).catch(() => alert("No se ha podido guardar. Comprueba la conexión y vuelve a pulsar."));
       cont.onclick = (e) => {
         const b = e.target.closest("button"); if (!b) return;
         if (b.dataset.par) { par = b.dataset.par; visto = par; pinta(); }
         else if (b.dataset.ver) { visto = b.dataset.ver; pinta(); }
-        else if (b.dataset.q) { ELEG[p.id] = b.dataset.q; pinta(); guarda(b.dataset.q); }
-        else if (b.dataset.x) { FUERA[p.id] = [...fuera(), b.dataset.x]; if (ELEG[p.id] === b.dataset.x) delete ELEG[p.id]; visto = "A"; pinta(); guarda("descartada:" + b.dataset.x); }
-        else if (b.dataset.rec) { FUERA[p.id] = []; pinta(); guarda("recuperadas"); }
+        else if (b.dataset.q) { if (fuera().includes(b.dataset.q)) { FUERA[p.id] = fuera().filter((x) => x !== b.dataset.q); guarda("recuperadas"); for (const x of fuera()) guarda("descartada:" + x); } ELEG[p.id] = b.dataset.q; pinta(); guarda(b.dataset.q); }
+        else if (b.dataset.x) {
+          const k = b.dataset.x, era = ELEG[p.id] === k;
+          // Deshacer: en la base de datos solo existe «recuperadas», así que se recuperan todas y se vuelven a apuntar las demás. La elección va detrás porque es lo último que vale.
+          if (fuera().includes(k)) { FUERA[p.id] = fuera().filter((x) => x !== k); guarda("recuperadas"); for (const x of fuera()) guarda("descartada:" + x); }
+          else { aqui.add(k); FUERA[p.id] = [...fuera(), k]; if (ELEG[p.id] === k) delete ELEG[p.id]; guarda("descartada:" + k); }
+          if (era) return pinta();
+          // Solo cambian el botón y la pestaña de esa opción: la pantalla no se rehace ni se mueve.
+          const f = fuera().includes(k);
+          cont.querySelectorAll(`[data-x="${k}"]`).forEach((x) => { x.classList.toggle("neg", f); x.setAttribute("aria-pressed", f); x.textContent = `${f ? "Descartada" : "Descartar"} ${k}`; });
+          cont.querySelectorAll(`[data-par="${k}"]`).forEach((x) => { x.style.textDecoration = f ? "line-through" : ""; });
+        }
+        else if (b.dataset.rec) { FUERA[p.id] = []; aqui.clear(); pinta(); guarda("recuperadas"); }
       };
       pinta();
     }

@@ -106,11 +106,13 @@ function tarjeta(idea) {
     : `<div class="pie"><button class="voto ${E.descarta[idea.id] ? "on" : ""}" data-acc="descarta">${E.descarta[idea.id] ? "Descartada" : "Descartar"}</button><button class="voto ${E.gusta[idea.id] ? "on" : ""}" data-acc="gusta">Me gusta</button><button class="voto ${pubs.length ? "on" : ""}" data-acc="publica">${pubs.length ? "Publicada" : "Publicar"}</button></div>`}
   </article>`;
 }
+// Las sugerencias que se marcan en esta visita siguen en la lista, marcadas, para no mover la pantalla; salen de ella al cambiar de filtro o al volver a entrar.
+const fijas = new Set();
 function listaSug() {
   const conPub = new Set(Object.keys(E.pub).map((k) => k.split("|")[0]));
   const base = IDEAS.filter((x) => (!F.tipo || x.tipo === F.tipo) && (!F.serie || x.serie === F.serie));
   const por = { sin: base.filter((x) => !E.gusta[x.id] && !E.descarta[x.id] && !conPub.has(x.id)), gusta: base.filter((x) => E.gusta[x.id]), pub: base.filter((x) => conPub.has(x.id)), desc: base.filter((x) => E.descarta[x.id]), todas: base };
-  return { por, lista: [...por[F.estado]].sort((a, b) => b.v - a.v) };
+  return { por, lista: base.filter((x) => por[F.estado].includes(x) || fijas.has(x.id)).sort((a, b) => b.v - a.v) };
 }
 function sugerencias() {
   const { por, lista } = listaSug();
@@ -217,7 +219,7 @@ $main.addEventListener("click", async (ev) => {
   if ((e = b("[data-red]"))) { red = e.dataset.red; prefs.set("redes.red", red); pintar(); return; }
   if ((e = b("[data-ver]"))) return verEnSim(e.dataset.ver);
   if ((e = b("[data-sim]"))) return irASim(e.dataset.sim);
-  if ((e = b("[data-f]"))) { F[e.dataset.f] = e.dataset.v; F.n = 24; return pintar(); }
+  if ((e = b("[data-f]"))) { F[e.dataset.f] = e.dataset.v; F.n = 24; fijas.clear(); return pintar(); }
   if ((e = b("[data-mas]"))) { F.n += 24; return pintar(); }
   const art = b(".idea");
   if (art) {
@@ -227,10 +229,9 @@ $main.addEventListener("click", async (ev) => {
     if ((e = b("[data-acc]"))) {
       const a = e.dataset.acc;
       if (a === "publica") { abiertas.add(id); return repintarTarjeta(id); }
-      anotar(id, a, null, E[a][id] ? "0" : "1");
+      fijas.add(id); anotar(id, a, null, E[a][id] ? "0" : "1");
       if (a === "descarta" && E.descarta[id]) for (const d of destinosPub(id)) anotar(id, "publica", d, "0");
       repintarTarjeta(id);
-      if (F.estado === "sin" && (E.gusta[id] || E.descarta[id])) { const el = $main.querySelector(`.idea[data-id="${CSS.escape(id)}"]`); el.classList.add("fuera"); setTimeout(() => { if (area === "sugerencias") pintar(); }, 500); }
       return;
     }
     if (b("[data-cancela]")) { abiertas.delete(id); return repintarTarjeta(id); }

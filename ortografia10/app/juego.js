@@ -697,7 +697,9 @@ function versionesMarcador() {
   $main.querySelectorAll("[data-sc]").forEach((a) => a.onclick = (e) => e.preventDefault());
 
   $main.querySelectorAll("[data-usar]").forEach((a) => a.onclick = (e) => { e.preventDefault(); ls.set("marcador", a.dataset.usar); menu(); });
-  $main.querySelectorAll("[data-fuera]").forEach((a) => a.onclick = (e) => { e.preventDefault(); const y = scrollY; ls.set("marcador.descartadas", [...fuera, a.dataset.fuera]); versionesMarcador(); scrollTo(0, y); });
+  $main.querySelectorAll("[data-fuera]").forEach((a) => a.onclick = (e) => { e.preventDefault(); // la caja se queda en su sitio, marcada; deja de salir la próxima vez que se abra esta pantalla
+    const id = a.dataset.fuera, l = ls.get("marcador.descartadas", []), ya = l.includes(id);
+    ls.set("marcador.descartadas", ya ? l.filter((x) => x !== id) : [...l, id]); a.textContent = ya ? "Descartar" : "Descartada"; a.closest(".mk-caja").classList.toggle("mk-desc", !ya); });
   const rec = $main.querySelector("#mk-rec"); if (rec) rec.onclick = (e) => { e.preventDefault(); ls.set("marcador.descartadas", []); versionesMarcador(); };
 }
 function scorecard(enlace = true, actual = false) {

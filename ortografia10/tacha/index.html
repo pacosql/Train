@@ -27,6 +27,8 @@
     .tj h2 span { background: #000; color: #fff; padding: 1px 8px; }
     .tj > p { font-size: 14px; margin: 10px 0; min-height: 5.6em; }
     .tj .acc { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .tj.desc h2, .tj.desc > p { text-decoration: line-through; }
+    .tj.desc .pant { opacity: .3; }
     .tj.elegida .pant { outline: 6px solid #000; outline-offset: 3px; }
     h2.sec { font-family: var(--disp); font-weight: 800; font-size: 22px; line-height: 1.15; margin: 26px 0 8px; }
     .build { font-size: 12px; margin-top: 40px; }
@@ -57,7 +59,7 @@
     </header>
     <p class="ante">Reto del día</p>
     <h1>Cómo se corrige la palabra mal escrita: variantes</h1>
-    <p>Cada recuadro es una pregunta del reto que se puede jugar: toca una respuesta y verás la transición, al acertar y al fallar. «Ver acierto» y «Ver fallo» la repiten sin tener que tocar. «Descartar» quita la variante de la lista. «Me gusta» la marca para la siguiente tanda. «Publicar» la convierte en la de la App: desde ese momento es como se corrige en el reto del día y en Entrenar.</p>
+    <p>Cada recuadro es una pregunta del reto que se puede jugar: toca una respuesta y verás la transición, al acertar y al fallar. «Ver acierto» y «Ver fallo» la repiten sin tener que tocar. «Descartar» la tacha y deja de salir la próxima vez que entres. «Me gusta» la marca para la siguiente tanda. «Publicar» la convierte en la de la App: desde ese momento es como se corrige en el reto del día y en Entrenar.</p>
     <div class="fila"><b>Tipo de pregunta</b>
       <button type="button" class="bt" data-tipo="op">¿Cuál está mal escrita?</button>
       <button type="button" class="bt" data-tipo="frase">Falta en una frase</button>
@@ -76,6 +78,7 @@
     <div id="estadof"></div>
     <div id="estado"></div>
     <div class="rej" id="rej"></div>
+    <div id="descs"></div>
     <p class="build">Versión __BUILD_ID__</p>
   </div>
 
@@ -98,8 +101,11 @@
     ];
     let ej = 0, tipo = "op", publicada = "A", fk = "S", fpub = "S", gusta = [], fuera = [];
     const $ = (s) => document.querySelector(s);
-    const visibles = () => VARIANTES.filter((v) => !fuera.includes(v.k));
-    const guarda = (valor) => fetch(`${C.url}/rest/v1/${C.tablePrefix}ab`, { method: "POST", headers: { ...H, Prefer: "return=minimal" }, body: JSON.stringify({ prueba: PRUEBA, elegida: valor, dispositivo: DISP }) })
+    // Lo que se descarta en esta visita sigue a la vista, tachado, para no mover la pantalla: deja de salir al volver a entrar.
+    const aqui = new Set();
+    const visibles = () => VARIANTES.filter((v) => !fuera.includes(v.k) || aqui.has(v.k));
+    let cola = Promise.resolve();
+    const guarda = (valor) => cola = cola.then(() => fetch(`${C.url}/rest/v1/${C.tablePrefix}ab`, { method: "POST", headers: { ...H, Prefer: "return=minimal" }, body: JSON.stringify({ prueba: PRUEBA, elegida: valor, dispositivo: DISP }) }))
       .then((r) => { if (!r.ok) throw 0; }).catch(() => alert("No se ha podido guardar. Comprueba la conexión y vuelve a pulsar."));
     window.O10_CONTEXTO = () => `variantes de cómo se corrige la palabra mal escrita, pregunta «${tipo}», ejemplo «${EJ[ej].mal}», publicada ${publicada}, fallo «${fk}» (publicado «${fpub}»)${gusta.length ? `, me gustan ${gusta.join(", ")}` : ""}${fuera.length ? `, descartadas ${fuera.join(", ")}` : ""}`;
 
@@ -139,19 +145,28 @@
       const otra = [...p.querySelectorAll(tipo === "op" ? ".op" : ".tok")].find((x) => x !== buena);
       setTimeout(() => responde(p, acierto ? buena : otra), 350);
     }
+    const acciones = (x) => `${x.k !== publicada ? `<button type="button" class="bt${fuera.includes(x.k) ? " neg" : ""}" data-x="${x.k}" aria-pressed="${fuera.includes(x.k)}">${fuera.includes(x.k) ? "Descartada" : "Descartar"}</button>` : ""}<button type="button" class="bt${gusta.includes(x.k) ? " neg" : ""}" data-g="${x.k}" aria-pressed="${gusta.includes(x.k)}">Me gusta</button><button type="button" class="bt${x.k === publicada ? " neg" : ""}" data-q="${x.k}">${x.k === publicada ? "Publicada" : "Publicar"}</button>`;
+    const descs = () => { $("#descs").innerHTML = (fuera.length ? `<p>${fuera.length === 1 ? "Has descartado la variante" : "Has descartado las variantes"} ${fuera.slice().sort().join(", ")}. Siguen aquí, tachadas, para que no pierdas el sitio; la próxima vez que entres ya no estarán. <button type="button" class="bt" id="rec">Volver a mostrarlas</button></p>` : ""); };
+    // «Me gusta» y «Descartar» solo cambian los botones de su tarjeta: la rejilla no se rehace y la pantalla no se mueve.
+    function refresca() {
+      descs();
+      for (const x of visibles()) { const t = document.querySelector(`[data-tj="${x.k}"]`); if (!t) continue; t.classList.toggle("desc", fuera.includes(x.k)); t.querySelector("[data-acc]").innerHTML = acciones(x); }
+    }
+    // Deshace un descarte: en la base de datos solo existe «recuperadas», así que se recuperan todas y se vuelven a apuntar las demás.
+    function recupera(k) { fuera = fuera.filter((x) => x !== k); guarda("recuperadas"); for (const x of fuera) guarda("descartada:" + x); }
     function monta() {
+      descs();
       document.querySelectorAll("[data-ej]").forEach((b) => b.classList.toggle("neg", +b.dataset.ej === ej));
       document.querySelectorAll("[data-tipo]").forEach((b) => b.classList.toggle("neg", b.dataset.tipo === tipo));
       const fv = FALLOS.find((x) => x.k === fk), fp = FALLOS.find((x) => x.k === fpub);
       $("#fallos").innerHTML = FALLOS.map((x) => `<button type="button" class="bt${x.k === fk ? " neg" : ""}" data-fk="${x.k}">${esc(x.t)}</button>`).join("");
       $("#estadof").innerHTML = `<p>${esc(fv.d)}</p><p class="eleg">Publicada en la App: ${esc(fp.t)}. ${fk === fpub ? "" : `<button type="button" class="bt" id="fpub">Publicar «${esc(fv.t)}»</button>`}</p>`;
       const v = VARIANTES.find((x) => x.k === publicada);
-      $("#estado").innerHTML = `<p class="eleg">Publicada en la App: ${v.k}, ${esc(v.t)}. Así se corrige ahora la palabra mal escrita.</p>`
-        + (fuera.length ? `<p>${fuera.length === 1 ? "Has descartado la variante" : "Has descartado las variantes"} ${fuera.slice().sort().join(", ")}. <button type="button" class="bt" id="rec">Volver a mostrarlas</button></p>` : "");
-      $("#rej").innerHTML = visibles().map((x) => `<div class="tj${x.k === publicada ? " elegida" : ""}"><h2><span>${x.k}</span>${esc(x.t)}</h2><div class="pant q-reto" data-k="${x.k}"></div>
+      $("#estado").innerHTML = `<p class="eleg">Publicada en la App: ${v.k}, ${esc(v.t)}. Así se corrige ahora la palabra mal escrita.</p>`;
+      $("#rej").innerHTML = visibles().map((x) => `<div class="tj${x.k === publicada ? " elegida" : ""}${fuera.includes(x.k) ? " desc" : ""}" data-tj="${x.k}"><h2><span>${x.k}</span>${esc(x.t)}</h2><div class="pant q-reto" data-k="${x.k}"></div>
         <div class="acc"><button type="button" class="bt" data-va="${x.k}">Ver acierto</button><button type="button" class="bt" data-vf="${x.k}">Ver fallo</button></div>
         <p>${esc(x.d)}</p>
-        <div class="acc">${x.k !== publicada ? `<button type="button" class="bt" data-x="${x.k}">Descartar</button>` : ""}<button type="button" class="bt${gusta.includes(x.k) ? " neg" : ""}" data-g="${x.k}" aria-pressed="${gusta.includes(x.k)}">Me gusta</button><button type="button" class="bt${x.k === publicada ? " neg" : ""}" data-q="${x.k}">${x.k === publicada ? "Publicada" : "Publicar"}</button></div></div>`).join("");
+        <div class="acc" data-acc="${x.k}">${acciones(x)}</div></div>`).join("");
       document.querySelectorAll(".pant").forEach(pregunta);
     }
     const pant = (k) => document.querySelector(`.pant[data-k="${k}"]`);
@@ -166,10 +181,10 @@
       else if (b.dataset.va) ver(pant(b.dataset.va), true);
       else if (b.dataset.vf) ver(pant(b.dataset.vf), false);
       else if (b.id === "todas") document.querySelectorAll(".pant").forEach((x) => ver(x, true));
-      else if (b.dataset.q) { if (b.dataset.q === publicada) return; publicada = b.dataset.q; monta(); guarda("publicada:" + publicada); }
-      else if (b.dataset.g) { const k = b.dataset.g, ya = gusta.includes(k); gusta = ya ? gusta.filter((y) => y !== k) : [...gusta, k]; monta(); guarda((ya ? "nogusta:" : "gusta:") + k); }
-      else if (b.dataset.x) { fuera = [...fuera, b.dataset.x]; gusta = gusta.filter((y) => y !== b.dataset.x); monta(); guarda("descartada:" + b.dataset.x); }
-      else if (b.id === "rec") { fuera = []; monta(); guarda("recuperadas"); }
+      else if (b.dataset.q) { if (b.dataset.q === publicada) return; if (fuera.includes(b.dataset.q)) recupera(b.dataset.q); publicada = b.dataset.q; monta(); guarda("publicada:" + publicada); }
+      else if (b.dataset.g) { const k = b.dataset.g, ya = gusta.includes(k); if (fuera.includes(k)) recupera(k); gusta = ya ? gusta.filter((y) => y !== k) : [...gusta, k]; refresca(); guarda((ya ? "nogusta:" : "gusta:") + k); }
+      else if (b.dataset.x) { const k = b.dataset.x; if (fuera.includes(k)) recupera(k); else { aqui.add(k); fuera = [...fuera, k]; gusta = gusta.filter((y) => y !== k); guarda("descartada:" + k); } refresca(); }
+      else if (b.id === "rec") { fuera = []; aqui.clear(); monta(); guarda("recuperadas"); }
     });
     monta();
     // Lo ya elegido y descartado se lee de la base de datos, en orden: vale lo último.

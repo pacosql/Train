@@ -211,6 +211,7 @@ const LEGAL = `<details class="legal"><summary>Antes de publicar: once normas pa
   <p>Esto es una guía práctica, no un asesoramiento jurídico. Antes de un sorteo importante o de una campaña de pago conviene consultarlo con un abogado.</p>
 </details>`;
 
+const fijas = new Set();
 function pintar() {
   const v = votos(), secs = Object.entries(SECC).filter(([k]) => tabs.has(k)).map(([, s]) => s);
   const de = (l) => ({ sin: l.filter((i) => !v[i.id]), nuevas: l.filter((i) => i.t2), si: l.filter((i) => v[i.id] > 0), no: l.filter((i) => v[i.id] < 0), todas: l });
@@ -218,7 +219,7 @@ function pintar() {
   const g = de(secs.flatMap((s) => s.lista));
   if (!filtro || !g[filtro] || (filtro === "nuevas" && !g.nuevas.length)) filtro = g.sin.length ? "sin" : "si";
   const total = de(TODAS), todo = tabs.size === Object.keys(SECC).length;
-  const lista = g[filtro].filter((i) => !series.size || series.has(i.serie)).sort((a, b) => b.v - a.v);
+  const lista = g.todas.filter((i) => g[filtro].includes(i) || fijas.has(i.id)).filter((i) => !series.size || series.has(i.serie)).sort((a, b) => b.v - a.v);
   const y = scrollY;
   $main.innerHTML = `
     <h1>Instagram</h1>
@@ -245,14 +246,13 @@ $main.addEventListener("click", (e) => {
     else tabs.add(k);
     ls.set("igtabs", [...tabs]); pintar(); return;
   }
-  if (b && b.dataset.f) { filtro = b.dataset.f; pintar(); return; }
+  if (b && b.dataset.f) { filtro = b.dataset.f; fijas.clear(); pintar(); return; }
   if (b && b.dataset.s != null) { const k = b.dataset.s; if (!k) series.clear(); else if (series.has(k)) series.delete(k); else series.add(k); pintar(); return; }
   if (b && b.dataset.voto) {
     const art = b.closest(".idea"), id = art.dataset.id, nuevo = votar(id, +b.dataset.voto);
     art.querySelectorAll(".voto").forEach((x) => x.classList.toggle("on", +x.dataset.voto === nuevo));
     toast(nuevo > 0 ? "Guardada en «Me gustan»" : nuevo < 0 ? "Guardada en «No me gustan»" : "Voto quitado");
-    const sale = (filtro === "sin" && nuevo) || (filtro === "si" && nuevo <= 0) || (filtro === "no" && nuevo >= 0);
-    if (sale) { art.classList.add("fuera"); setTimeout(pintar, 450); } else setTimeout(pintar, 450);
+    art.classList.toggle("nog", nuevo < 0); fijas.add(id); // sigue en la lista, marcada, hasta cambiar de filtro o volver a entrar: la pantalla no se rehace
     return;
   }
   if (b && b.dataset.video) { const id = maq.dataset.maq; if (b.dataset.video === "1") { pos[id] = 0; reproducir(id); } else parar(id); return; }

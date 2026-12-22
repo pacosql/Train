@@ -40,6 +40,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 160, f: "2026-12-22", h: "20:04", ap: "Portada", est: "revisa",
+    t: "Al descartar, la tarjeta se queda en su sitio, tachada, y la pantalla no se mueve",
+    d: "En todas las pantallas donde descartas o valoras, lo que marcas sigue donde estaba, tachado o atenuado, y deja de salir la próxima vez que entres. Si vuelves a pulsar «Descartada», se recupera. Vale para las variantes de la portada, del progreso, de la tarjeta de compartir y de cómo se tacha; para la prueba A/B, Redes sociales, Instagram, las citas, las ideas, las versiones de los juegos y las versiones del marcador.",
+    url: "./portada/",
+  },
+  {
     n: 159, f: "2026-12-22", h: "19:56", ap: "Portada de la App", est: "revisa", zona: "portada",
     t: "Trece variaciones más de la portada, de la 18 a la 30, cuidando la cabecera, y el enlace de las citas más discreto",
     d: "La 18 es exactamente la portada de hoy con la frase del día arriba. De la 19 a la 25 cambia la cabecera y se conserva el marcador de cuatro casillas: una sola línea, marcador en caja, franja negra, cabecera de periódico, logo partido, saludo grande y líneas finas. De la 26 a la 30 se mezclan con lo que te gusta de la 04 y la 06. La cabecera de la variante publicada vale para toda la App. Además, «Ver citas de días anteriores» ya no va en negrita: es un enlace del mismo tamaño que el lema.",
