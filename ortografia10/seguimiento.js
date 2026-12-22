@@ -40,6 +40,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 152, f: "2026-12-22", h: "13:10", ap: "Portada de la App", est: "revisa", zona: "frase",
+    t: "Enlace «Ver citas de días anteriores» al final de la portada de la App",
+    d: "Debajo del lema hay un enlace que abre la lista de las frases de los días pasados, de la más reciente a la más antigua. Como la frase sigue fija, hoy solo sale la de Cervantes («Del 8 al 21 de diciembre»); se llenará cuando se active el calendario.",
+    url: "app/",
+  },
+  {
     n: 151, f: "2026-12-22", h: "12:38", ap: "Portada de la App", est: "revisa", zona: "portada",
     t: "Con el reto de hoy hecho, el menú ya no ofrece «Volver a jugar el reto del día»",
     d: "La entrada que quedaba encima de «Entrenar» desaparece cuando ya has hecho el reto; el menú empieza en «Entrenar». El enlace «Volver a jugar» del marcador se queda. Con el reto sin hacer, «Reto del día» sigue saliendo. En las variantes de la portada pasa lo mismo: las listas quitan la entrada y los botones grandes del reto enseñan el resultado («Has sacado 7 de 10 en el reto de hoy») y llevan a verlo y compartirlo.",

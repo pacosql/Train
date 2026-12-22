@@ -489,6 +489,26 @@ const FRASE_FIJA = ["El que lee mucho y anda mucho ve mucho y sabe mucho.", "Mig
 const refCita = (autor, obra) => `${esc(autor)}, ${esc(obra).replace(/\*([^*]+)\*/g, "<i>$1</i>")}`;
 function fraseDelDia(fecha = hoyISO()) { if (FRASE_FIJA) return FRASE_FIJA; const r = semilla("ortografia10-frase-" + fecha); return FRASES[Math.floor(r() * FRASES.length)]; }
 
+// «Ver citas de días anteriores» (Paco, 2026-12-22): la frase de cada día pasado, de ayer hacia atrás.
+// Los días seguidos con la misma frase se juntan en una sola entrada («Del 8 al 21 de diciembre»).
+const FRASE_DESDE = "2026-12-08"; // primer día con frase del día en la portada
+function citasAnteriores() {
+  sesion = null; pararReloj(); scrollTo(0, 0);
+  const dia = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const dm = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("es-ES", { day: "numeric", month: "long" });
+  const grupos = [];
+  for (let f = dia(hoyISO(), -1), i = 0; f >= FRASE_DESDE && i < 90; f = dia(f, -1), i++) {
+    const fr = fraseDelDia(f), g = grupos[grupos.length - 1];
+    if (g && g.fr[0] === fr[0]) g.de = f; else grupos.push({ fr, de: f, a: f });
+  }
+  const rotulo = (g) => { if (g.de === g.a) { const t = fechaBonita(g.a); return t.charAt(0).toUpperCase() + t.slice(1); }
+    return g.de.slice(0, 7) === g.a.slice(0, 7) ? `Del ${+g.de.slice(8)} al ${dm(g.a)}` : `Del ${dm(g.de)} al ${dm(g.a)}`; };
+  $main.innerHTML = `<h2>Citas de días anteriores</h2>
+    <p class="sub">La frase del día de cada día pasado, de la más reciente a la más antigua.</p>
+    ${grupos.length ? grupos.map((g) => `<figure class="cita cita-lista"><span class="k">${esc(rotulo(g))}</span>
+      <blockquote>«${esc(sinPunto(g.fr[0]))}».</blockquote><figcaption>${refCita(g.fr[1], g.fr[2])}</figcaption></figure>`).join("") : `<p class="sub">Todavía no hay citas de días anteriores.</p>`}`;
+}
+
 // Racha: días seguidos con alguna respuesta, terminando hoy (o ayer, si hoy aún no ha jugado).
 const diaDe = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 function racha() {
@@ -714,7 +734,8 @@ function menu() {
       <blockquote>«${esc(sinPunto(fr))}».</blockquote>
       <figcaption>${refCita(autor, obra)}</figcaption>
     </figure>`;
-  const lema = `<p class="lema"><b>Ortografía10</b> rinde homenaje a quienes escriben bien en español.</p>`;
+  const lema = `<p class="lema"><b>Ortografía10</b> rinde homenaje a quienes escriben bien en español.</p>
+    <p class="cita-ant"><a href="#" data-citas>Ver citas de días anteriores</a></p>`;
   // La portada publicada se elige en ortografia10/portada/ (prueba «portadas» de ortografia10_ab).
   const pv = PT.VARIANTES.find((x) => x.k === (PORT_VER || PORT)) || PT.VARIANTES[0];
   // Con el reto de hoy hecho, el menú no ofrece «Volver a jugar el reto del día» (Paco, 2026-12-22):
@@ -733,6 +754,7 @@ function menu() {
     ${lema}`;
   if (EJEMPLO) $main.querySelectorAll("[data-ir], .sc-a").forEach((b) => b.onclick = (e) => e.preventDefault()); // maqueta: los botones no hacen nada
   else {
+  $main.querySelectorAll("[data-citas]").forEach((x) => x.onclick = (e) => { e.preventDefault(); e.stopPropagation(); citasAnteriores(); });
   $main.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ({ reto: retoIntro, compartir: () => resultadoReto(r), practicar: () => practicar(), juegos: () => juegosApp(), fichas: () => fichas(), reels })[b.dataset.ir]());
   $main.querySelectorAll(".sc-a").forEach((a) => a.onclick = (e) => { e.preventDefault(); ({ jugar: retoIntro, compartir: () => resultadoReto(r), progreso, versiones: versionesMarcador })[a.dataset.sc](); });
   }
