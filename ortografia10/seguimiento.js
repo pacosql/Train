@@ -39,13 +39,19 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 147, f: "2026-12-22", h: "11:04", ap: "Progreso", est: "revisa", zona: "progreso",
+    t: "Seis variaciones de «La nota en grande» (17 a 22) con las áreas como en la pantalla de hoy y la invitación a entrenar cada una",
+    d: "Cada área lleva su nota y su barra, y anima a entrenarla de una forma distinta: «Entrenar» subrayado, un botón, una frase según la nota o el recuadro «Hoy te conviene entrenar». La pantalla de hoy pasa a llevar el número 00.",
+    url: "./progreso/",
+  },
+  {
     n: 146, f: "2026-12-22", h: "10:57", ap: "Progreso", est: "revisa", zona: "progreso",
     t: "Siete variantes más de la pantalla de progreso, de la 10 a la 16",
     d: "Parten de las que te gustan (01, 06, 07 y 08): nota y barras, barras con el antes, dos folios, diez de diez, el ritmo, tres cifras y lo que más has mejorado. Las miniaturas ya no enseñan la barra de desplazamiento.",
     url: "./progreso/",
   },
   {
-    n: 145, f: "2026-12-22", h: "10:53", ap: "Reto del día", est: "revisa", zona: "reto",
+    n: 145, f: "2026-12-22", h: "10:53", ap: "Reto del día", est: "revisado", zona: "reto",
     t: "Doce variantes de cómo se corrige la palabra mal escrita, para elegir",
     d: "Cada variante es una pregunta que se puede jugar: toca una respuesta y verás cómo se tacha y cómo aparece la forma correcta, al acertar y al fallar. Se puede cambiar el tipo de pregunta (cuatro opciones, frase o cartel) y la palabra de ejemplo. Cada una tiene «Descartar», «Me gusta» y «Publicar». Al pulsar «Publicar», así se corrige en la App, en el reto del día y en Entrenar. La A es como estaba.",
     url: "tacha/",

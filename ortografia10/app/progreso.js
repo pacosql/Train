@@ -30,6 +30,12 @@ export const VARIANTES = [
   { k: "14", t: "El ritmo", d: "La gráfica con la línea del siguiente nivel y los días que tardarías en alcanzarlo al ritmo actual." },
   { k: "15", t: "Tres cifras", d: "Nota, faltas en un examen y gazapos en los mensajes: cada una, hace un mes y hoy." },
   { k: "16", t: "Lo que más has mejorado", d: "Las áreas ordenadas por lo que han subido o bajado en un mes, con barras a un lado y a otro." },
+  { k: "17", t: "La nota en grande, con todas las áreas", d: "La 01 y, debajo de la gráfica, todas las áreas con su nota y su barra, como en la pantalla de hoy. Cada una lleva «Entrenar» subrayado." },
+  { k: "18", t: "La nota en grande, mejor y peor con barras", d: "La 01, con «Lo que debes repasar» primero y un botón «Entrenar» en cada área, y las barras de la pantalla de hoy." },
+  { k: "19", t: "La nota en grande, con el cambio del mes", d: "Como la 17, de mejor a peor, con lo que ha subido o bajado cada área en un mes y un botón «Entrenar» en cada una." },
+  { k: "20", t: "La nota en grande, con tres cifras", d: "Como la 17, con una franja de faltas, gazapos y racha, y un recuadro «Hoy te conviene entrenar» con su botón." },
+  { k: "21", t: "La nota y la gráfica, a la par", d: "La nota a la izquierda y la gráfica a la derecha. Cada área anima a entrenarla con una frase según su nota." },
+  { k: "22", t: "La nota en grande, áreas en dos columnas", d: "Como la 17, con el recuadro «Hoy te conviene entrenar» y las áreas en dos columnas." },
 ];
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -74,7 +80,42 @@ function folio(fx, peq = false) {
 const dosCifras = (antes, hoy) => `<div class="pg-dos"><div><span>Hace un mes</span><b>${antes}</b></div><div class="on"><span>Hoy</span><b>${hoy}</b></div></div>`;
 const fraseMes = (d) => { const g = d.global != null && d.globalAntes != null ? d.global - d.globalAntes : null; return g == null ? "Hace un mes aún no tenías nota." : Math.abs(g) < 0.05 ? "Tu nota es la misma que hace un mes." : `Tu nota ${g > 0 ? "ha subido" : "ha bajado"} ${f2(Math.abs(g))} ${f2(Math.abs(g)) === "1,00" ? "punto" : "puntos"} en un mes.`; };
 
+// Fila de área como en la pantalla de hoy: nombre, nota y una barra fina debajo.
+// «inc» es cómo invita a entrenarla: "enlace" (la palabra subrayada), "boton"
+// (un recuadro junto a la nota) o "frase" (una frase según la nota).
+const fraseArea = (x) => (x == null ? "Aún sin nota: pruébala" : x < 5 ? "Es la que más te baja: entrénala" : x < 7 ? "Entrénala y sube tu nota" : x < 9 ? "Un repaso y la dejas en sobresaliente" : x < 10 ? "Casi perfecta: remátala" : "Perfecta: mantenla");
+const filaBarra = (a, inc = "", extra = "") => `<button class="pg-fila pg-fb" data-area="${a.id}"><span class="pg-n">${esc(a.nom)}${extra}${inc === "enlace" ? `<small><u>Entrenar</u></small>` : inc === "frase" ? `<small><u>${fraseArea(a.nota)}</u></small>` : ""}</span><span class="pg-v">${nota(a.nota)}${inc === "boton" ? `<em>Entrenar</em>` : ""}</span><span class="pg-fb-b"><i style="width:${(a.nota ?? 0) * 10}%"></i></span></button>`;
+const peorPrimero = (d) => [...d.areas].sort((a, b) => (b.n > 0) - (a.n > 0) || (a.nota ?? 0) - (b.nota ?? 0)); // el orden de la pantalla de hoy
+const cabeza01 = (d) => `<p class="pg-k">Tu nota a día de hoy</p>
+      <div class="pg-enorme">${nota(d.global)}<span> / 10</span></div>
+      <p class="pg-lead">${tendencia(d.dif7)}</p>
+      ${grafica(d.ev, "Tu nota en los últimos 30 días")}`;
+const areasHoy = (lista, inc, extra) => `<h3>Nota por área</h3><div class="pg-tabla">${lista.map((a) => filaBarra(a, inc, extra ? extra(a) : "")).join("")}</div>`;
+// Recuadro que propone el área que más conviene entrenar hoy.
+const hoyToca = (d) => { const p = peores(d)[0]; return p ? `<div class="pg-toca-c"><span>Hoy te conviene entrenar</span><b>${esc(p.nom)}</b><span>Tu nota en esta área es ${nota(p.nota)}, la más baja.</span>${entrenar(p)}</div>` : entrenar(null); };
+
 const PINTA = {
+  "17": (d) => `${cabeza01(d)}${areasHoy(peorPrimero(d), "enlace")}${entrenar(peores(d)[0])}`,
+  "18": (d) => {
+    const m = mejores(d).slice(0, 3), p = peores(d).filter((a) => !m.includes(a)).slice(0, 3);
+    return `${cabeza01(d)}
+      ${p.length ? `<h3>Lo que debes repasar</h3><div class="pg-tabla">${p.map((a) => filaBarra(a, "boton")).join("")}</div>` : ""}
+      ${m.length ? `<h3>Lo que mejor llevas</h3><div class="pg-tabla">${m.map((a) => filaBarra(a)).join("")}</div>` : ""}
+      ${entrenar(p[0])}`;
+  },
+  "19": (d) => {
+    const cambio = (a) => { const x = a.nota == null || a.antes == null ? null : a.nota - a.antes; return x == null ? "" : `<small>${Math.abs(x) < 0.05 ? "Igual que hace un mes" : `${x > 0 ? "Sube" : "Baja"} ${f2(Math.abs(x))} en un mes`}</small>`; };
+    return `${cabeza01(d)}${areasHoy([...d.areas].sort((a, b) => (b.nota ?? -1) - (a.nota ?? -1)), "boton", cambio)}${entrenar(peores(d)[0])}`;
+  },
+  "20": (d) => `${cabeza01(d)}
+      <div class="pg-tres"><div><b>${d.faltas ?? "—"}</b><span>${d.faltas === 1 ? "falta" : "faltas"} en un examen de dos folios</span></div><div><b>${d.gazapos ?? "—"}</b><span>${d.gazapos === 1 ? "gazapo" : "gazapos"} en diez mensajes de texto</span></div><div><b>${d.racha}</b><span>${d.racha === 1 ? "día seguido" : "días seguidos"}</span></div></div>
+      ${hoyToca(d)}
+      ${areasHoy(peorPrimero(d), "enlace")}`,
+  "21": (d) => `<div class="pg-par"><div><p class="pg-k">Tu nota a día de hoy</p><div class="pg-enorme">${nota(d.global)}</div><p class="pg-p">${tendencia(d.dif7)}</p></div>${grafica(d.ev, "Últimos 30 días")}</div>
+      ${areasHoy(peorPrimero(d), "frase")}${entrenar(peores(d)[0])}`,
+  "22": (d) => `${cabeza01(d)}
+      ${hoyToca(d)}
+      <h3>Nota por área</h3><div class="pg-tabla pg-col2">${peorPrimero(d).map((a) => filaBarra(a, "enlace")).join("")}</div>`,
   "10": (d) => `<p class="pg-k">Tu nota a día de hoy</p>
       <div class="pg-enorme">${nota(d.global)}<span> / 10</span></div>
       <p class="pg-lead">${tendencia(d.dif7)}</p>
@@ -312,6 +353,25 @@ export const CSS = `
 .pg-cifras > div:nth-child(n+3) { border-bottom: 0; }
 .pg-cifras span { font-size: 13px; font-weight: 600; line-height: 1.25; }
 .pg-cifras b { font-family: var(--disp); font-weight: 800; font-size: 28px; line-height: 1.1; }
+.pg-fb { padding-bottom: 8px; }
+.pg-fb-b { grid-column: 1 / -1; height: 4px; display: block; }
+.pg-fb-b i { display: block; height: 100%; background: #000; }
+.pg-n small { display: block; font-weight: 400; font-size: 13px; }
+.pg-n small u { font-weight: 700; text-underline-offset: 3px; }
+.pg-v em { font: 700 13px/1 inherit; font-family: inherit; font-style: normal; border: 2px solid #000; padding: 6px 8px; margin-left: 10px; display: inline-block; vertical-align: 2px; }
+.pg-toca-c { border: 2px solid #000; padding: 14px 14px 16px; margin: 22px 0 0; display: flex; flex-direction: column; gap: 4px; }
+.pg-toca-c > span { font-size: 14px; font-weight: 600; }
+.pg-toca-c > b { font-family: var(--disp); font-weight: 800; font-size: 30px; line-height: 1.1; }
+.pg-toca-c .pg-bt { margin-top: 12px; }
+.pg-par { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: end; border-bottom: 2px solid #000; padding: 8px 0 10px; }
+.pg-par .pg-enorme { font-size: 60px; }
+.pg-par .pg-p { margin: 2px 0 0; max-width: 9em; }
+.pg-par .pg-graf svg text { font-size: 15px; }
+.pg-col2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; }
+.pg-col2 .pg-fila { font-size: 14px; align-items: end; }
+html.grande .pg-v em { font-size: 11px; padding: 4px 5px; margin-left: 6px; }
+html.grande .pg-col2 { grid-template-columns: minmax(0, 1fr); }
+html.grande .pg-par { grid-template-columns: minmax(0, 1fr); }
 .pg-v small { font-family: inherit; font-weight: 400; font-size: 13px; }
 .pg-folios { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 6px 0 12px; }
 .pg-folios p { margin: 0 0 6px; font-size: 14px; line-height: 1.25; font-weight: 600; }
