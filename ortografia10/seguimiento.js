@@ -39,6 +39,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 137, f: "2026-12-22", h: "10:31", ap: "App", est: "revisa",
+    t: "El hueco de «Rellena el hueco» ya deja espacio antes de la palabra siguiente",
+    d: "En frases como «Ya no se acordaba de ___ era su número de pasaporte», el hueco salía pegado a «era». Ahora hay un espacio a cada lado; si detrás va un punto o una coma, sigue pegado al hueco. Vale para el reto y para Entrenar, en la App y en la App 2.",
+    url: "./app/",
+  },
+  {
     n: 136, f: "2026-12-22", h: "10:31", ap: "Portada", est: "revisa",
     t: "Fila nueva encima del menú con las áreas de la App",
     d: "Reto del día, Progreso, Jugar, Entrenar, Vídeos cortos, Reglas y Frase del día. Cada una abre su pantalla de diseño: qué es hoy en la App, botón para abrirla, y lo que hay por decidir, por revisar y ya decidido sobre ella.",
