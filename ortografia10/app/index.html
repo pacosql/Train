@@ -316,6 +316,7 @@
     :root { --mute: #000; --line: #000; --soft: #fff; }
     .build-id, .reel-c small, .tile.neg small { color: inherit !important; }
     .build-id { font-size: 11px; }
+    .build-id a { display: inline-block; padding: 10px 14px; text-decoration: none; }
     .bar, .prog { border: 1px solid #000; background: #fff !important; }
     .area .v.prov { font-style: italic; }
     p.sub, .score small, .mi small, .lema, .cita figcaption i { color: #000 !important; }
@@ -490,7 +491,7 @@
       <div id="yo"></div>
     </header>
     <main id="main"><p class="sub">Cargando…</p></main>
-    <div class="build-id">Versión __BUILD_ID__</div>
+    <div class="build-id"><a href="../" aria-label="Versión __BUILD_ID__, ir a la parte de diseño">Versión __BUILD_ID__</a></div>
   </div>
   <script src="../config.js"></script>
   <script type="module" src="juego.js?v=__BUILD_ID__"></script>

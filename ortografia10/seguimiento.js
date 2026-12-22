@@ -36,6 +36,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 134, f: "2026-12-22", h: "10:19", ap: "App", est: "revisa",
+    t: "«Versión», al pie de la App, enlaza a la parte de diseño",
+    d: "Al tocar «Versión xxxxxxx», abajo del todo en cualquier pantalla de la App, se vuelve a esta portada de diseño.",
+    url: "./app/",
+  },
+  {
     n: 133, f: "2026-12-22", h: "10:17", ap: "Portada", est: "revisa",
     t: "El menú de arriba tiene una entrada «Redes sociales»",
     d: "Está al final del menú, después de «Citas», y abre la sección de Instagram con las ideas de publicaciones, las cuentas de referencia y la firma.",
