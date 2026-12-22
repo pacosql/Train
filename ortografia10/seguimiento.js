@@ -40,6 +40,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 156, f: "2026-12-22", h: "19:48", ap: "Portada de la App", est: "revisa", zona: "portada",
+    t: "El hueco encima de «Entrenar» es ya igual que el de las demás entradas del menú",
+    d: "Entre la línea del marcador y «Entrenar» había 36 píxeles y entre las demás entradas, 14. Ahora hay 14 en todas. También queda así en las variantes 01 y 02 de la portada.",
+    url: "./app/",
+  },
+  {
     n: 155, f: "2026-12-22", h: "13:30", ap: "Frase del día", est: "revisa", zona: "frase",
     t: "Citas: solo dos estados, «Validada en más de una fuente» o «No ha sido posible validarla»",
     d: "Se han buscado una a una las 99 que estaban como «Localizada». Quedan 130 validadas en más de una fuente y nueve que no ha sido posible validar: están aparte, en el filtro «No validadas», con el motivo, y no se pueden votar ni publicar. Las dos nuevas de esa lista son la de Grijelmo («Nada podrá medir el poder que oculta una palabra») y la de Borges sobre la duda, que solo tiene una fuente.",

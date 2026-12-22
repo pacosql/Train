@@ -345,6 +345,8 @@
     .mi.hecho { opacity: .4; }
     .cita blockquote { font-style: normal; }
     .score + .mnu { border-top: 0; }
+    /* Portada: el hueco entre el marcador y la primera entrada del menú es el mismo que entre las entradas (Paco, 2026-12-22). */
+    .score:has(+ .mnu) { margin-bottom: 0 !important; }
     .area { border-bottom: 0 !important; padding: 8px 0 4px; }
     /* Scorecard v4 (2026-12-08): cuatro celdas iguales, mismos tamaños */
     .score { display: grid !important; grid-template-columns: 1fr 1fr !important; border-top: 2px solid #000; border-bottom: 2px solid #000; margin: 14px 0 22px; }
