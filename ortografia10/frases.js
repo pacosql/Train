@@ -46,6 +46,12 @@ const diaLargo = (s) => deISO(s).toLocaleDateString("es-ES", { weekday: "long", 
 const COMPROBADA = { texto: "<b>Comprobada.</b> Cotejada con el texto completo de la obra.", web: "<b>Comprobada.</b> Contrastada en varias fuentes.", obra: "<b>Localizada.</b> Es un pasaje conocido de la obra que se cita; falta cotejarla con el texto." };
 const POR_ID = Object.fromEntries(CITAS.map((c) => [c.id, c]));
 
+// Citas que ya han salido en la App. Hoy solo la frase fija (FRASE_FIJA de app/juego.js, desde el 8 de
+// diciembre). Cuando la App lea el calendario, poner en PLAN_DESDE la fecha de activación: desde ese día
+// cuentan también las citas del calendario hasta hoy.
+const FIJA = CITAS.find((c) => c.t.startsWith("El que lee mucho y anda mucho")), FIJA_DESDE = "2026-12-08";
+const PLAN_DESDE = null;
+
 let vista = null, filtro = null, PLAN = null, cargando = false, arrastrada = null;
 
 export function pintarFrases($main, ctx, op = {}) {
@@ -74,6 +80,11 @@ export function pintarFrases($main, ctx, op = {}) {
   const cambiar = (a, b) => { if (a === b) return; const ca = PLAN[a] || "", cb = PLAN[b] || ""; poner(a, cb); poner(b, ca); };
   const diaDe = (id) => Object.keys(PLAN).filter((f) => f >= hoy && PLAN[f] === id).sort()[0] || null;
   const sinDia = () => si.filter((c) => !diaDe(c.id));
+  // id → texto de cuándo salió
+  const salio = {};
+  if (PLAN_DESDE) for (const f of Object.keys(PLAN).sort()) if (f >= PLAN_DESDE && f <= hoy && POR_ID[PLAN[f]]) salio[PLAN[f]] = `Salió el ${diaLargo(f)}.`;
+  if (FIJA) salio[FIJA.id] = `Es la frase fija de la App desde el ${deISO(FIJA_DESDE).toLocaleDateString("es-ES", { day: "numeric", month: "long" })}.`;
+  const salidas = CITAS.filter((c) => salio[c.id]);
 
   const ref = (c) => `${esc(c.autor)}, ${esc(c.obra).replace(/\*([^*]+)\*/g, "<i>$1</i>")}`;
   const cita = (c) => `<p class="fz-cita">«${esc(sinPunto(c.t))}».</p><p class="fz-ref">${ref(c)}</p>`;
@@ -82,16 +93,17 @@ export function pintarFrases($main, ctx, op = {}) {
   // ---------------------------------------------------------- vista: votar
   function votar() {
     if (!filtro) filtro = sin.length ? "sin" : "si";
-    const listas = { sin, si, no, todas: CITAS, ret: RETIRADAS };
+    const listas = { sin, si, no, sal: salidas, todas: CITAS, ret: RETIRADAS };
     const lista = listas[filtro];
     const tarjeta = (c) => { const d = voto(c) > 0 ? diaDe(c.id) : null;
       return `<div class="tarjeta ${voto(c) > 0 ? "like" : voto(c) === -1 ? "dislike" : ""}">${cita(c)}
         <p class="fz-ver">${COMPROBADA[c.c]}${c.d ? " " + cursiva(c.d) : ""}</p>
         <div class="pie">${botonesVoto("cita:" + c.id, voto(c))}</div>
+        ${salio[c.id] ? `<p class="fz-prog">Ya ha salido. ${salio[c.id]}</p>` : ""}
         ${voto(c) > 0 ? `<p class="fz-prog">${d ? `Sale el ${diaLargo(d)}.` : "Elegida, todavía sin día."}</p>` : ""}</div>`; };
     const retirada = (c) => `<div class="fz-ret">${cita(c)}<p class="fz-ver" style="margin:0"><b>Retirada.</b> ${cursiva(c.no)}</p></div>`;
     return `<p class="sub">Di Sí o No a cada una. Las de Sí pasan al calendario. Llevas ${si.length} elegidas y ${no.length} descartadas de ${CITAS.length}. Cada una dice cómo se ha comprobado; las ${RETIRADAS.length} que no se han podido confirmar están en «Retiradas», con el motivo.</p>
-      <div class="filtros">${[["sin", "Sin valorar", sin], ["si", "Elegidas", si], ["no", "Descartadas", no], ["todas", "Todas", CITAS], ["ret", "Retiradas", RETIRADAS]].map(([k, n, l]) => `<button data-fc="${k}" class="${filtro === k ? "on" : ""}">${n} (${l.length})</button>`).join("")}</div>
+      <div class="filtros">${[["sin", "Sin valorar", sin], ["si", "Elegidas", si], ["no", "Descartadas", no], ["sal", "Ya han salido", salidas], ["todas", "Todas", CITAS], ["ret", "Retiradas", RETIRADAS]].map(([k, n, l]) => `<button data-fc="${k}" class="${filtro === k ? "on" : ""}">${n} (${l.length})</button>`).join("")}</div>
       ${lista.length ? lista.map(filtro === "ret" ? retirada : tarjeta).join("") : `<p class="sub">${filtro === "sin" ? "Ya las has valorado todas." : "Ninguna todavía."}</p>`}`;
   }
 
