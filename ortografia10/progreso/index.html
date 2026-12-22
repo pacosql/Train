@@ -48,7 +48,7 @@
     </header>
     <p class="ante">Progreso</p>
     <h1>Variantes de la pantalla de progreso</h1>
-    <p>La primera, A, es la pantalla que tiene hoy la App. Las demás van numeradas. Toca una para verla tal como se vería en el móvil y pulsa «Volver» para regresar aquí. En cada una puedes pulsar «Descartar», «Me gusta» o «Publicar». Al publicar una, pasa a ser la pantalla de progreso de la App.</p>
+    <p>La primera, 00, es la pantalla que tiene hoy la App. Las demás siguen numeradas. Toca una para verla tal como se vería en el móvil y pulsa «Volver» para regresar aquí. En cada una puedes pulsar «Descartar», «Me gusta» o «Publicar». Al publicar una, pasa a ser la pantalla de progreso de la App.</p>
     <div class="fila"><a class="bt" href="categorias.html">Elegir categorías</a></div>
     <div id="estado"></div>
     <div class="rej" id="rej"></div>
@@ -69,7 +69,7 @@
     let DISP = null; try { DISP = JSON.parse(localStorage.getItem("o10.dev")); } catch {}
     if (!DISP) { DISP = Math.random().toString(36).slice(2, 10); try { localStorage.setItem("o10.dev", JSON.stringify(DISP)); } catch {} }
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-    const N = (k) => k.toUpperCase();
+    const N = (k) => (k === "a" ? "00" : k); // la de hoy se guarda como «a» y se enseña como 00
     let publicada = "a", gustan = [], fuera = [], grande = null, mios = false;
     const $ = (s) => document.querySelector(s);
     const visibles = () => VARIANTES.filter((v) => !fuera.includes(v.k));

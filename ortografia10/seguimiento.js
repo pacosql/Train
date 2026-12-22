@@ -40,10 +40,16 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 147, f: "2026-12-22", h: "11:08", ap: "Portada de la App", est: "revisa", zona: "portada",
+    n: 148, f: "2026-12-22", h: "11:08", ap: "Portada de la App", est: "revisa", zona: "portada",
     t: "Área «Portada» en el menú de arriba, con nueve variantes de la portada de la App",
     d: "«Portada» es ahora la primera área de la fila de arriba. Dentro están las variantes de la portada de la App, el menú principal: la A es la de hoy y las demás van numeradas del 01 al 09. Toca una para verla como en el móvil. Cada una tiene «Descartar», «Me gusta» y «Publicar». Al publicar una, pasa a ser la portada de la App. La 01 y la 02 son las antiguas C y D de la prueba A/B de la portada, que ya no hace falta.",
     url: "./portada/",
+  },
+  {
+    n: 147, f: "2026-12-22", h: "11:04", ap: "Progreso", est: "revisa", zona: "progreso",
+    t: "Seis variaciones de «La nota en grande» (17 a 22) con las áreas como en la pantalla de hoy y la invitación a entrenar cada una",
+    d: "Cada área lleva su nota y su barra, y anima a entrenarla de una forma distinta: «Entrenar» subrayado, un botón, una frase según la nota o el recuadro «Hoy te conviene entrenar». La pantalla de hoy pasa a llevar el número 00.",
+    url: "./progreso/",
   },
   {
     n: 146, f: "2026-12-22", h: "10:57", ap: "Progreso", est: "revisa", zona: "progreso",
@@ -52,7 +58,7 @@ export const SEGUIMIENTO = [
     url: "./progreso/",
   },
   {
-    n: 145, f: "2026-12-22", h: "10:53", ap: "Reto del día", est: "revisa", zona: "reto",
+    n: 145, f: "2026-12-22", h: "10:53", ap: "Reto del día", est: "revisado", zona: "reto",
     t: "Doce variantes de cómo se corrige la palabra mal escrita, para elegir",
     d: "Cada variante es una pregunta que se puede jugar: toca una respuesta y verás cómo se tacha y cómo aparece la forma correcta, al acertar y al fallar. Se puede cambiar el tipo de pregunta (cuatro opciones, frase o cartel) y la palabra de ejemplo. Cada una tiene «Descartar», «Me gusta» y «Publicar». Al pulsar «Publicar», así se corrige en la App, en el reto del día y en Entrenar. La A es como estaba.",
     url: "tacha/",
