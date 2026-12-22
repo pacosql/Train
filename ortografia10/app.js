@@ -2331,8 +2331,10 @@ let tab = "jugar";
 // Si el móvil aún tiene un index.html viejo en caché, añadir la pestaña que falte.
 { const nav = document.querySelector(".tabs");
   for (const [id, n] of [["valorar", "Ejercicios"], ["fichas", "Fichas"], ["nota", "Nota"], ["juegos", "Juegos"], ["ideas", "Ideas"], ["citas", "Citas"]]) if (nav && !nav.querySelector(`[data-tab="${id}"]`)) { const b = document.createElement("button"); b.dataset.tab = id; b.textContent = n; nav.appendChild(b); }
-  const vb = nav && nav.querySelector('[data-tab="valorar"]'); if (vb) vb.textContent = "Ejercicios"; }
-document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => irA(b.dataset.tab));
+  const vb = nav && nav.querySelector('[data-tab="valorar"]'); if (vb) vb.textContent = "Ejercicios";
+  // «Redes sociales» no es una pestaña: lleva a la sección instagram/.
+  if (nav && !nav.querySelector("[data-ir]")) { const b = document.createElement("button"); b.dataset.ir = "instagram/"; b.textContent = "Redes sociales"; nav.appendChild(b); } }
+document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => b.dataset.ir ? (location.href = b.dataset.ir) : irA(b.dataset.tab));
 function irA(t) {
   tab = t; ronda = null; if (t !== "ideas") ideaAbierta = null;
   document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
