@@ -2335,7 +2335,7 @@ let tab = "jugar";
 // cuando no llevan el campo zona.
 const ZONAS = [
   ["reto", "Reto del día", "Diez preguntas cronometradas, las mismas para todos ese día. Al acabar se ve el resultado y se puede compartir.", "app/?ir=reto", null, (x, s) => !/^App 2/.test(x.ap) && /\bretos?\b/i.test(s)],
-  ["progreso", "Progreso", "El marcador de la portada con la nota global y, al tocarlo, la nota por áreas y la evolución de los últimos días.", "app/", ["nota", "Nota por categorías"], (x, s) => /progreso|marcador|nota global|evolución/i.test(s)],
+  ["progreso", "Progreso", "El marcador de la portada con la nota global y, al tocarlo, la nota por áreas y la evolución de los últimos días.", "app/?ir=progreso", null, (x, s) => /progreso|marcador|nota global|evolución/i.test(s)],
   ["jugar", "Jugar", "Los juegos de habilidad publicados en la App. Aquí se deciden cuáles entran y con qué versión.", "app/?ir=jugar", ["juegos", "Versiones de los juegos"], (x, s) => /^(Juegos|App: Jugar|Decisiones: Juegos)/.test(x.ap) || x.area === "juegos"],
   ["entrenar", "Entrenar", "Práctica adaptativa: preguntas según el nivel de cada uno, con la explicación de la regla al fallar.", "app/", ["valorar", "Tipos de ejercicio"], (x, s) => /entrenar|entrenamiento|practicar|práctica|adaptativ|ejercicio/i.test(s)],
   ["videos", "Vídeos cortos", "Vídeos breves por regla, para ver uno detrás de otro deslizando hacia arriba.", "app/", null, (x, s) => /vídeo/i.test(s)],
@@ -2343,13 +2343,13 @@ const ZONAS = [
   ["frase", "Frase del día", "La cita que cierra la portada de la App y cambia cada día.", "app/", ["citas", "Citas para votar"], (x, s) => /frase del día|\bcitas?\b/i.test(s)],
 ];
 // Enlaces propios de cada área (páginas sueltas de ortografia10/): { id: [[dirección, texto], …] }.
-const ZONA_ENLACES = { reto: [["retos.html", "Los retos de los próximos diez días"], ["tarjeta/", "Tarjeta de compartir: variantes"], ["tacha/", "Cómo se corrige la palabra mal escrita: variantes"]] };
+const ZONA_ENLACES = { progreso: [["progreso/categorias.html", "Elegir categorías"], ["progreso/", "Variantes de la pantalla de progreso"]], reto: [["retos.html", "Los retos de los próximos diez días"], ["tarjeta/", "Tarjeta de compartir: variantes"], ["tacha/", "Cómo se corrige la palabra mal escrita: variantes"]] };
 const deJuegos = (x) => /^(Juegos|App: Jugar|Decisiones: Juegos)/.test(x.ap) || x.area === "juegos";
 // Lo de los juegos solo sale en «Jugar», aunque su texto nombre reglas o entrenamientos.
 const enZona = (x, [id, , , , , f]) => (x.zona ? [].concat(x.zona).includes(id) : id === "jugar" ? deJuegos(x) : !deJuegos(x) && f(x, `${x.ap || ""} ${x.t}`));
 // Áreas que Paco quiere limpias: solo la descripción, el botón de la App y sus
 // enlaces propios, sin «Notas de voz», «Prueba A/B» ni las listas de seguimiento.
-const ZONA_LIMPIA = new Set(["reto"]);
+const ZONA_LIMPIA = new Set(["reto", "progreso"]);
 function zona(id) {
   const z = ZONAS.find((y) => y[0] === id) || ZONAS[0], [, nombre, desc, url, rel] = z;
   const mias = segValidas().filter((x) => enZona(x, z)).sort(segOrden);

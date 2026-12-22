@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Elegir categorías del progreso | Ortografía10</title>
+  <style>
+    @font-face { font-family: "P10"; src: url("../fonts/poppins-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+    @font-face { font-family: "P10"; src: url("../fonts/poppins-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 18px 16px 60px; background: #fff; color: #000; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; font-size: 17px; line-height: 1.45; }
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    header { border-bottom: 3px double #000; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .logo { font-family: "P10", sans-serif; font-weight: 800; font-size: 24px; line-height: 1.02; letter-spacing: -.02em; display: flex; flex-direction: column; color: #000; text-decoration: none; }
+    header a.v { color: #000; font-size: 15px; }
+    .ante { font-weight: 700; font-size: 15px; margin: 0; }
+    h1 { font-family: "P10", sans-serif; font-weight: 800; font-size: 32px; line-height: 1.1; margin: 4px 0 10px; }
+    p { margin: 0 0 12px; max-width: 46em; }
+    .bt { font: inherit; font-size: 15px; font-weight: 700; background: #fff; color: #000; border: 2px solid #000; padding: 8px 12px; cursor: pointer; text-decoration: none; display: inline-block; }
+    .bt.neg { background: #000; color: #fff; }
+    .fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
+    .fila b { font-size: 15px; margin-right: 4px; }
+    .eleg { border: 2px solid #000; padding: 10px 12px; font-weight: 700; margin: 14px 0; }
+    .build { font-size: 12px; margin-top: 40px; }
+    .dos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    @media (min-width: 900px) { .dos { grid-template-columns: minmax(0, 1fr) 392px; align-items: start; } }
+    .cats { border-top: 2px solid #000; }
+    .cat { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; border-bottom: 1px solid #000; padding: 10px 0; }
+    .cat b { font-size: 17px; }
+    .cat small { font-size: 14px; grid-column: 1; }
+    .cat .bt { grid-row: 1 / span 2; grid-column: 2; min-width: 6.4em; text-align: center; }
+    .cat.no b, .cat.no small { text-decoration: line-through; }
+    h2 { font-family: "P10", sans-serif; font-weight: 800; font-size: 19px; margin: 0 0 8px; }
+    .marco { border: 1px solid #000; height: 700px; }
+    .marco iframe { width: 100%; height: 100%; border: 0; display: block; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="../" aria-label="Ortografía10, ir a la portada"><span>Orto-</span><span>grafía</span><span>10</span></a>
+      <a class="v" href="../">Ir a la portada de diseño</a>
+    </header>
+    <p class="ante">Progreso</p>
+    <h1>Elegir categorías</h1>
+    <p>Estas son las trece categorías en las que la App reparte la nota. Marca las que quieres que el usuario vea en la pantalla de progreso y pulsa «Publicar en la App». Las que ocultes siguen contando en la nota global y se siguen preguntando; solo dejan de enseñarse en el progreso.</p>
+    <div class="fila"><a class="bt" href="./">Variantes de la pantalla de progreso</a></div>
+    <div class="dos">
+      <div>
+        <div id="estado"></div>
+        <div class="fila"><button type="button" class="bt" id="todas">Marcar todas</button><button type="button" class="bt neg" id="pub">Publicar en la App</button></div>
+        <div class="cats" id="cats"></div>
+      </div>
+      <div>
+        <h2>Así se ve ahora en la App</h2>
+        <div class="marco"><iframe id="vista" title="La pantalla de progreso de la App, con datos de ejemplo"></iframe></div>
+      </div>
+    </div>
+    <p class="build">Versión __BUILD_ID__</p>
+  </div>
+
+  <script src="../config.js"></script>
+  <script src="../notas.js?v=__BUILD_ID__"></script>
+  <script type="module">
+    import { CATS } from "../nota.js?v=__BUILD_ID__";
+    const C = window.ORTOGRAFIA10_CONFIG, PRUEBA = "progreso-cats";
+    const H = { apikey: C.anonKey, Authorization: "Bearer " + C.anonKey, "Content-Type": "application/json" };
+    let DISP = null; try { DISP = JSON.parse(localStorage.getItem("o10.dev")); } catch {}
+    if (!DISP) { DISP = Math.random().toString(36).slice(2, 10); try { localStorage.setItem("o10.dev", JSON.stringify(DISP)); } catch {} }
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const $ = (s) => document.querySelector(s), TODAS = CATS.map((c) => c[0]);
+    let publicadas = [...TODAS], marcadas = [...TODAS], aviso = "";
+    const igual = () => publicadas.length === marcadas.length && publicadas.every((x) => marcadas.includes(x));
+    window.O10_CONTEXTO = () => `elegir categorías del progreso; marcadas ${marcadas.length} de ${TODAS.length}`;
+    const vista = () => { $("#vista").src = `../app/?progreso=publicada&ejemplo=1&t=${Date.now()}`; };
+    function monta() {
+      const n = publicadas.length;
+      $("#estado").innerHTML = `<p class="eleg">${aviso || (n === TODAS.length ? "En la App ahora se ven las trece categorías." : `En la App ahora ${n === 1 ? "se ve 1 categoría" : `se ven ${n} categorías`} de 13.`)}${igual() ? "" : " Tienes cambios sin publicar."}</p>`;
+      $("#cats").innerHTML = CATS.map(([id, , nom, des]) => { const on = marcadas.includes(id); return `<div class="cat${on ? "" : " no"}"><b>${esc(nom)}</b><small>${esc(des)}</small><button type="button" class="bt${on ? " neg" : ""}" data-c="${id}" aria-pressed="${on}">${on ? "Se ve" : "Oculta"}</button></div>`; }).join("");
+      $("#pub").disabled = igual(); $("#pub").style.opacity = igual() ? ".35" : "1";
+    }
+    document.body.addEventListener("click", async (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      aviso = "";
+      if (b.dataset.c) { const id = b.dataset.c; marcadas = marcadas.includes(id) ? marcadas.filter((x) => x !== id) : TODAS.filter((x) => x === id || marcadas.includes(x)); monta(); }
+      else if (b.id === "todas") { marcadas = [...TODAS]; monta(); }
+      else if (b.id === "pub") {
+        if (!marcadas.length) { aviso = "Marca al menos una categoría."; return monta(); }
+        try {
+          const r = await fetch(`${C.url}/rest/v1/${C.tablePrefix}ab`, { method: "POST", headers: { ...H, Prefer: "return=minimal" }, body: JSON.stringify({ prueba: PRUEBA, elegida: marcadas.length === TODAS.length ? "todas" : marcadas.join(","), dispositivo: DISP }) });
+          if (!r.ok) throw 0;
+          publicadas = [...marcadas]; monta(); vista();
+        } catch { aviso = "No se ha podido guardar. Comprueba la conexión y vuelve a pulsar."; monta(); }
+      }
+    });
+    // La vista previa baja sola hasta la primera área, que es lo que cambia aquí.
+    $("#vista").addEventListener("load", () => setTimeout(() => { try { const d = $("#vista").contentDocument, x = d.querySelector("[data-area]"); if (x) d.defaultView.scrollTo(0, Math.max(0, x.getBoundingClientRect().top + d.defaultView.scrollY - 120)); } catch {} }, 900));
+    monta(); vista();
+    try {
+      const r = await fetch(`${C.url}/rest/v1/${C.tablePrefix}ab?select=elegida&prueba=eq.${PRUEBA}&order=id.desc&limit=1`, { headers: H });
+      const [f] = r.ok ? await r.json() : [];
+      if (f && f.elegida !== "todas") { const ids = f.elegida.split(",").filter((x) => TODAS.includes(x)); if (ids.length) { publicadas = ids; marcadas = [...ids]; monta(); } }
+    } catch {}
+  </script>
+</body>
+</html>

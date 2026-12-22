@@ -39,10 +39,16 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 144, f: "2026-12-22", h: "10:53", ap: "Reto del día", est: "revisa", zona: "reto",
+    n: 145, f: "2026-12-22", h: "10:53", ap: "Reto del día", est: "revisa", zona: "reto",
     t: "Doce variantes de cómo se corrige la palabra mal escrita, para elegir",
     d: "Cada variante es una pregunta que se puede jugar: toca una respuesta y verás cómo se tacha y cómo aparece la forma correcta, al acertar y al fallar. Se puede cambiar el tipo de pregunta (cuatro opciones, frase o cartel) y la palabra de ejemplo. Cada una tiene «Descartar», «Me gusta» y «Publicar». Al pulsar «Publicar», así se corrige en la App, en el reto del día y en Entrenar. La A es como estaba.",
     url: "tacha/",
+  },
+  {
+    n: 144, f: "2026-12-22", h: "10:51", ap: "Progreso", est: "revisa", zona: "progreso",
+    t: "Nueve variantes de la pantalla de progreso, con «Descartar», «Me gusta» y «Publicar», y página para elegir categorías",
+    d: "El área «Progreso» queda con dos botones. En «Variantes de la pantalla de progreso», toca una para verla como en el móvil y pulsa «Volver»; la que publiques pasa a ser la pantalla de progreso de la App. En «Elegir categorías» decides qué categorías se enseñan.",
+    url: "./progreso/",
   },
   {
     n: 143, f: "2026-12-22", h: "10:45", ap: "Portada", est: "revisa", zona: "reto",
