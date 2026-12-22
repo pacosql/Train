@@ -22,6 +22,7 @@ const SHELL = [
   "./nota.js",
   "./ideas.js",
   "./ideas2.js",
+  "./frases.js",
   "./citas.js",
   "./citas2.js",
   "./juegos.js",

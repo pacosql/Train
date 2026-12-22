@@ -1,7 +1,7 @@
 // Ortografía 10 — pestaña «Citas»: frases de grandes autores del español para
 // elegir cuáles saldrán como «Frase del día» en la app (ortografia10/app/).
 // Cada cita se vota Sí/No (ortografia10_votos, tipo = "cita:<id>").
-// Formato: [texto, autor, obra, nueva]. Si la autoría no está documentada, obra = "atribuida". Solo citas literales con su obra. En la obra,
+// Formato: [texto, autor, obra, nueva]. Solo citas literales con su obra; las «atribuidas» sin obra no entran (ver REV abajo). En la obra,
 // *cursiva* para libros y obras completas, «comillas» para poemas y artículos.
 
 const h = (s) => { let x = 5381; for (const c of s) x = ((x * 33) ^ c.charCodeAt(0)) >>> 0; return x.toString(36); };
@@ -103,5 +103,57 @@ const LISTA = [
   ["Cuando creíamos que teníamos todas las respuestas, de pronto, cambiaron todas las preguntas.", "Mario Benedetti", "atribuida", 1],
 ];
 
+// ------------------------------------------------------------ revisión de autenticidad (2026-12-22)
+// Paco pidió comprobar que cada cita es real. Clave = comienzo del texto de la lista.
+//   c: "texto" = cotejada con el texto completo de la obra (descargado y buscado);
+//      "web"   = contrastada en varias fuentes de la red;
+//      sin c   = localizada en la obra que se cita (pasaje conocido), sin cotejo nuevo.
+//   d: dónde está exactamente o qué se comprobó.   t / obra: texto u obra corregidos
+//   (el id sigue siendo el del texto antiguo, para no perder los votos).
+//   no: motivo por el que se RETIRA (no se vota ni se programa).
+const REV = [
+  ["En un lugar de la Mancha", { c: "texto", d: "Primera parte, capítulo I." }],
+  ["La pluma es lengua del alma", { c: "texto", d: "Segunda parte, capítulo XVI." }],
+  ["El que lee mucho y anda mucho", { c: "texto", d: "Segunda parte, capítulo XXV." }],
+  ["La libertad, Sancho", { c: "texto", d: "Segunda parte, capítulo LVIII." }],
+  ["Cada uno es artífice", { c: "texto", d: "Segunda parte, capítulo LXVI." }],
+  ["La diligencia es madre", { c: "texto", d: "Primera parte, capítulo XLVI." }],
+  ["No es un hombre más que otro", { c: "texto", d: "Primera parte, capítulo XVIII." }],
+  ["Llaneza, muchacho", { c: "texto", d: "Segunda parte, capítulo XXVI." }],
+  ["Donde una puerta se cierra", { c: "texto", d: "Primera parte, capítulo XXI." }],
+  ["Jubilemos la ortografía", { c: "texto", d: "Cotejada con el texto del discurso en el Centro Virtual Cervantes." }],
+  ["Simplifiquemos la gramática", { c: "texto", d: "Cotejada con el texto del discurso en el Centro Virtual Cervantes." }],
+  ["Nadie ha de leer", { c: "texto", t: "Nadie ha de leer lagrima donde diga lágrima ni confundirá revólver con revolver.", d: "Cotejada con el texto del discurso en el Centro Virtual Cervantes. Estaba copiada al revés («lágrima donde diga lagrima»); corregida." }],
+  ["Silencio antes de nacer", { c: "texto", d: "Cotejada con el texto completo del libro." }],
+  ["La poesía no quiere adeptos", { c: "web", t: "La poesía no quiere adeptos, sino amantes.", obra: "conferencia «Imaginación, inspiración, evasión» (1928)", d: "Circulaba como «quiere amantes» y sin obra. La frase es del final de esa conferencia y dice «sino amantes»; corregida." }],
+  ["El que no inventa, no vive", { c: "web", obra: "discurso del Premio Cervantes (Alcalá de Henares, 2011)", d: "Estaba atribuida a su discurso de ingreso en la RAE; es del discurso del Premio Cervantes («San Juan dijo: “el que no ama está muerto”, y yo me atrevo a decir: “el que no inventa, no vive”»)." }],
+  ["Limpia, fija y da esplendor", { c: "web", obra: "lema de la institución (1715)", d: "El lema se eligió en 1715, no en 1713 (año de fundación), según la propia RAE." }],
+  ["No habrá ser humano completo", { c: "web", obra: "«Defensa del lenguaje», en *El defensor*", d: "Va precedida de «El hombre se posee en la medida que posee su lengua»." }],
+  ["La duda es uno de los nombres", { c: "web", obra: "declaración recogida en *Borges verbal* (1999)", d: "No es de una obra escrita: es una declaración oral recogida en ese libro (p. 140). Una sola fuente." }],
+  ["Donde haya un árbol que plantar", { c: "web", obra: "«El placer de servir» (1919)", d: "Publicado con su firma en la revista *Atlántida* en 1919." }],
+  ["Que otros se jacten", { c: "web", obra: "«Un lector», en *Elogio de la sombra*" }],
+  ["El tiempo es la sustancia", { c: "web" }], ["He cometido el peor de los pecados", { c: "web", obra: "«El remordimiento», en *La moneda de hierro*" }],
+  ["Caminante, no hay camino", { c: "web", obra: "«Proverbios y cantares», XXIX, en *Campos de Castilla*" }],
+  ["Todo pasa y todo queda", { c: "web", obra: "«Proverbios y cantares», XLIV, en *Campos de Castilla*" }],
+  ["Despacito y buena letra", { c: "web", obra: "«Proverbios y cantares», en *Nuevas canciones*" }],
+  ["Hoy es siempre todavía", { c: "web", obra: "«Proverbios y cantares», en *Nuevas canciones*" }],
+  ["Se miente más de la cuenta", { c: "web", obra: "«Proverbios y cantares», en *Nuevas canciones*" }],
+  ["Para dialogar, preguntad primero", { c: "web", obra: "«Proverbios y cantares», en *Nuevas canciones*" }],
+  ["Puedo escribir los versos", { c: "web" }], ["Quiero hacer contigo", { c: "web" }],
+  ["No hay medicina que cure", { c: "web" }], ["La vida no es la que uno vivió", { c: "web" }], ["El mundo era tan reciente", { c: "web" }],
+  // Retiradas
+  ["Podrán cortar todas las flores", { no: "Apócrifa. No aparece en ninguna obra de Neruda; su biógrafo Mark Eisner la da por falsa atribución." }],
+  ["Uno no es lo que es por lo que escribe", { no: "Sin fuente. Solo aparece en páginas de frases; no está en ninguna obra ni entrevista localizada de Borges (parece una deformación de «Un lector»)." }],
+  ["Las palabras nunca alcanzan", { no: "Sin fuente. Se atribuye a Cortázar en páginas de frases, pero nadie da obra ni capítulo y no aparece en *Rayuela*." }],
+  ["Cuando creíamos que teníamos todas las respuestas", { no: "No es de una obra de Benedetti. Se le atribuye de segunda mano; circula también como pintada anónima." }],
+  ["El lenguaje nos ayuda a capturar el mundo", { no: "Sin fuente. No se ha encontrado en ningún texto ni entrevista de Lázaro Carreter." }],
+  ["La vida es tan corta y el oficio de vivir", { no: "Sin confirmar. Las páginas de frases la dan como de *Sobre héroes y tumbas*, pero ninguna indica el pasaje. Se puede recuperar si se localiza en el libro." }],
+  ["Venceréis, pero no convenceréis", { no: "Literalidad no documentada. El discurso no se grabó; la frase procede de la recreación que escribió Luis Portillo en 1941, que no estuvo allí. Lo documentado es «vencer no es convencer»." }],
+];
+const rev = (t) => (REV.find(([k]) => t.startsWith(k)) || [, {}])[1];
+
 // nueva = tanda del 8 de diciembre; hoy = tanda del 9 de diciembre (citas2.js, con mayoría de autores de América).
-export const CITAS = [...LISTA, ...LISTA2].map(([t, autor, obra, nueva]) => ({ id: h(t), t, autor, obra, nueva: nueva === 1, hoy: nueva === 2 }));
+// TODAS incluye las retiradas (campo no); CITAS, solo las que se pueden votar y programar.
+export const TODAS = [...LISTA, ...LISTA2].map(([t, autor, obra, nueva]) => { const r = rev(t); return { id: h(t), t: r.t || t, autor, obra: r.obra || obra, nueva: nueva === 1, hoy: nueva === 2, c: r.c || "obra", d: r.d || "", no: r.no || "" }; });
+export const CITAS = TODAS.filter((c) => !c.no);
+export const RETIRADAS = TODAS.filter((c) => c.no);

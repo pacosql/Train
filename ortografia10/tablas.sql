@@ -39,3 +39,15 @@ create table if not exists public.ortografia10_feedback (
 alter table public.ortografia10_feedback enable row level security;
 create policy "allow anon read" on public.ortografia10_feedback for select to anon using (true);
 create policy "allow anon insert" on public.ortografia10_feedback for insert to anon with check (true);
+-- Calendario de la «Frase del día» (2026-12-22): qué cita sale cada día. Solo se
+-- insertan filas; de cada fecha cuenta la última (cita = '' es «día libre»).
+create table if not exists public.ortografia10_frases_plan (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  fecha date not null,
+  cita text not null default '',   -- id de la cita (citas.js)
+  dispositivo text not null
+);
+alter table public.ortografia10_frases_plan enable row level security;
+create policy "allow anon read" on public.ortografia10_frases_plan for select to anon using (true);
+create policy "allow anon insert" on public.ortografia10_frases_plan for insert to anon with check (true);

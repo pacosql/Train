@@ -13,7 +13,7 @@
 import { quitarTildes, silabear, analizar, explicarTilde, marcarTonica } from "./silabas.js";
 import { catDe, registrarNota, sembrarNota, pintarNota } from "./nota.js?v=__BUILD_ID__";
 import { IDEAS, CATS_IDEAS } from "./ideas.js?v=__BUILD_ID__";
-import { CITAS } from "./citas.js?v=__BUILD_ID__";
+import { pintarFrases } from "./frases.js?v=__BUILD_ID__";
 import { JUEGOS, FAMILIAS, familiaDe, fechaJuego, jugar, prepararJuegos, sonidoActivo } from "./juegos.js?v=__BUILD_ID__";
 import { tipos2 } from "./ejercicios2.js?v=__BUILD_ID__";
 import { CAPTURAS } from "./capturas/lista.js?v=__BUILD_ID__";
@@ -88,7 +88,8 @@ async function vaciarCola() {
       const { tabla, fila } = c[0];
       const r = await fetch(`${CFG.url}/rest/v1/${T(tabla)}`, { method: "POST", headers: { ...H, Prefer: "return=minimal" }, body: JSON.stringify(fila) });
       if (!r.ok) break;
-      c.shift(); ls.set("cola", c);
+      // Releer la cola: mientras se enviaba puede haber entrado otra fila, y con la copia vieja se perdería.
+      c = ls.get("cola", []); c.shift(); ls.set("cola", c);
     }
   } catch {} finally { vaciando = false; }
 }
@@ -2351,6 +2352,7 @@ const enZona = (x, [id, , , , , f]) => (x.zona ? [].concat(x.zona).includes(id) 
 // enlaces propios, sin «Notas de voz», «Prueba A/B» ni las listas de seguimiento.
 const ZONA_LIMPIA = new Set(["reto"]);
 function zona(id) {
+  if (id === "frase") return pintarFrases($main, ctxFrases(), { suelta: false });
   const z = ZONAS.find((y) => y[0] === id) || ZONAS[0], [, nombre, desc, url, rel] = z;
   const mias = segValidas().filter((x) => enZona(x, z)).sort(segOrden);
   const porDecidir = mias.filter((x) => esDecision(x) && x.dec !== "decidido"), decidido = mias.filter((x) => x.dec === "decidido");
@@ -2806,28 +2808,11 @@ function resultadoJuego(j, r) {
   enganchaVotos($main);
 }
 
-// ------------------------------------------------------------ citas para la «Frase del día»
-// Sí/No a cada cita; las de Sí son las candidatas a salir en la app.
-let filtroCitas = null;
-function citas() {
-  const v = votos(), voto = (c) => v["cita:" + c.id] || 0;
-  const sin = CITAS.filter((c) => !voto(c)), si = CITAS.filter((c) => voto(c) > 0), no = CITAS.filter((c) => voto(c) === -1);
-  const nuevas = CITAS.filter((c) => c.nueva), hoy = CITAS.filter((c) => c.hoy);
-  if (!filtroCitas) filtroCitas = hoy.some((c) => !voto(c)) ? "hoy" : nuevas.some((c) => !voto(c)) ? "nuevas" : sin.length ? "sin" : "si";
-  const lista = { sin, hoy, nuevas, si, no, todas: CITAS }[filtroCitas];
-  const tarjeta = (c) => `<div class="tarjeta ${voto(c) > 0 ? "like" : voto(c) === -1 ? "dislike" : ""}">
-      <p style="font-family:Georgia,serif;font-size:19px;line-height:1.35;margin:0 0 8px">«${esc(sinPunto(c.t))}».</p>
-      <div class="orig">${esc(c.autor)}${c.obra === "atribuida" ? " (atribuida)" : ", " + esc(c.obra).replace(/\*([^*]+)\*/g, "<i>$1</i>")}${c.nueva || c.hoy ? " <small>nueva</small>" : ""}</div>
-      <div class="pie">${botonesVoto("cita:" + c.id, voto(c))}</div></div>`;
-  $main.innerHTML = `
-    <h2>Citas</h2>
-    <p class="sub">Frases de quienes mejor han escrito en español, para elegir las que saldrán como «Frase del día» en la app. Di Sí o No a cada una. Llevas ${si.length} elegidas y ${no.length} descartadas de ${CITAS.length}.</p>
-    <div class="filtros">${[["hoy", "Nuevas del 9 de diciembre", hoy], ["sin", "Sin valorar", sin], ["nuevas", "Nuevas del 8", nuevas], ["si", "Elegidas", si], ["no", "Descartadas", no], ["todas", "Todas", CITAS]].map(([k, n, l]) => `<button data-fc="${k}" class="${filtroCitas === k ? "on" : ""}">${n} (${l.length})</button>`).join("")}</div>
-    ${lista.length ? lista.map(tarjeta).join("") : `<p class="sub">${filtroCitas === "sin" ? "Ya las has valorado todas." : "Ninguna todavía."}</p>`}`;
-  $main.querySelectorAll("[data-fc]").forEach((b) => b.onclick = () => { filtroCitas = b.dataset.fc; citas(); });
-  enganchaVotos($main, () => setTimeout(() => { if (tab === "citas") { const y = scrollY; citas(); scrollTo(0, y); } }, 400));
-}
-
+// ------------------------------------------------------------ citas y calendario de la «Frase del día» (frases.js)
+// La pestaña «Citas» y el área «Frase del día» pintan lo mismo: votar las
+// citas y, en el área, decidir qué día sale cada una.
+const ctxFrases = () => ({ esc, sinPunto, votos, botonesVoto, enganchaVotos, CFG, H, T, DISP, encolar, ls, toast, activa: () => tab === "citas" || tab === "z-frase" });
+function citas() { pintarFrases($main, ctxFrases(), { vista: "votar", suelta: true }); }
 function botonesVoto(id, v, siempreEstrellas = false) {
   return `<span class="votos" data-vt="${id}"${siempreEstrellas ? ' data-se="1"' : ""}>
     <button class="voto ${v > 0 ? "on" : ""}" data-voto="up" aria-label="Me gusta">Sí</button><button class="voto ${v === -1 ? "on" : ""}" data-voto="down" aria-label="No me gusta">No</button>${TIPO[id] ? `<button class="voto similar ${v === -2 ? "on" : ""}" data-voto="similar">Ya he visto uno similar</button>` : ""}
@@ -2954,6 +2939,7 @@ $main.innerHTML = `<p class="sub">Cargando ejercicios…</p>`;
 cargar().then(() => {
   sembrarNota();
   inicio();
+  try { const q = new URLSearchParams(location.search); if (q.has("zona") && ZONAS.some((z) => z[0] === q.get("zona"))) { const z = q.get("zona"); history.replaceState(null, "", location.pathname); irA("z-" + z); } } catch {}
   try { const q = new URLSearchParams(location.search); if (q.has("juegos")) { const f = q.get("juegos"); history.replaceState(null, "", location.pathname); irA("juegos"); if (FAMILIAS.some((x) => x.id === f)) { famAbierta = f; juegosVista(); } } } catch {}
   vaciarCola();
   cargarFeedback().then(() => { if (tab === "valorar" && !ronda && !escribiendo()) { const y = scrollY; valorar(); scrollTo(0, y); } });
