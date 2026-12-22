@@ -16,6 +16,9 @@
 //   t   qué se ha hecho, en una línea (sin punto final)
 //   d   detalle breve de qué mirar (con punto final)
 //   url enlace relativo a ortografia10/ para ir a revisarlo
+//   zona (opcional) área de la App a la que pertenece, para la fila de arriba
+//       del menú: "reto", "progreso", "jugar", "entrenar", "videos", "reglas"
+//       o "frase" (o una lista con varias). Si falta, se deduce de ap y t.
 //   pasos (opcional) lista numerada que se pinta debajo del detalle
 //   nota  (opcional) párrafo final, debajo de los pasos
 //
@@ -36,10 +39,22 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 136, f: "2026-12-22", h: "10:33", ap: "Reto del día", est: "revisa",
+    n: 138, f: "2026-12-22", h: "10:33", ap: "Reto del día", est: "revisa", zona: "reto",
     t: "Los retos de los próximos diez días, para revisarlos antes de que salgan",
     d: "Página nueva con el reto de cada uno de los próximos diez días. «Jugar» abre una simulación idéntica a como saldrá en la App, con su reloj, sin que cuente ni se guarde. «Ver las preguntas» enseña las diez con la respuesta correcta y la explicación.",
     url: "./retos.html",
+  },
+  {
+    n: 137, f: "2026-12-22", h: "10:31", ap: "App", est: "revisa",
+    t: "El hueco de «Rellena el hueco» ya deja espacio antes de la palabra siguiente",
+    d: "En frases como «Ya no se acordaba de ___ era su número de pasaporte», el hueco salía pegado a «era». Ahora hay un espacio a cada lado; si detrás va un punto o una coma, sigue pegado al hueco. Vale para el reto y para Entrenar, en la App y en la App 2.",
+    url: "./app/",
+  },
+  {
+    n: 136, f: "2026-12-22", h: "10:31", ap: "Portada", est: "revisa",
+    t: "Fila nueva encima del menú con las áreas de la App",
+    d: "Reto del día, Progreso, Jugar, Entrenar, Vídeos cortos, Reglas y Frase del día. Cada una abre su pantalla de diseño: qué es hoy en la App, botón para abrirla, y lo que hay por decidir, por revisar y ya decidido sobre ella.",
+    url: "./",
   },
   {
     n: 135, f: "2026-12-22", h: "10:28", ap: "App", est: "revisa",

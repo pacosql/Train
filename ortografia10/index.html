@@ -435,6 +435,16 @@
     .area-f { font-size: 12px; margin-top: 3px; }
     .area-f a { color: #000; }
     .area .seg-v { padding: 0 14px 12px; }
+    /* Dos filas de menú: arriba, las áreas de la App (para diseñarlas una a una); debajo, el menú de desarrollo. */
+    /* Dos filas de menú: arriba, las áreas de la App (para diseñarlas una a una); debajo, el menú de desarrollo.
+       El hueco de arriba es para el botón fijo de las notas de voz, que no tape el menú. */
+    header { flex-wrap: wrap; padding-top: 40px; }
+    .tabs.zonas { flex: 0 0 100%; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid var(--ink); }
+    @media (max-width: 560px) { .tabs.zonas { justify-content: flex-start; } }
+    .zona-app { margin: 0 0 18px; font-size: 15px; }
+    .zona .area { margin-bottom: 14px; }
+    .zona .area-k { font-family: "P10", var(--sans); font-weight: 800; font-size: 18px; padding: 12px 14px 0; }
+    .zona details.zrev summary { cursor: pointer; font-weight: 700; font-size: 14px; padding: 12px 14px; }
     .acc-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
     .acc-c { display: block; text-align: left; border: 2px solid #000; background: #fff; color: #000; padding: 12px 14px; text-decoration: none; font-family: var(--sans); cursor: pointer; }
     .acc-c b { display: block; font-family: "P10", var(--sans); font-weight: 800; font-size: 18px; line-height: 1.15; }
@@ -452,8 +462,17 @@
 <body>
   <div class="wrap">
     <header>
+      <nav class="tabs zonas" aria-label="Áreas de la App">
+        <button data-tab="z-reto">Reto del día</button>
+        <button data-tab="z-progreso">Progreso</button>
+        <button data-tab="z-jugar">Jugar</button>
+        <button data-tab="z-entrenar">Entrenar</button>
+        <button data-tab="z-videos">Vídeos cortos</button>
+        <button data-tab="z-reglas">Reglas</button>
+        <button data-tab="z-frase">Frase del día</button>
+      </nav>
       <a class="logo" href="./" aria-label="Ortografía10, ir a la portada"><span class="a">Orto-</span><span class="b">grafía</span><span class="c">10</span></a>
-      <nav class="tabs">
+      <nav class="tabs" aria-label="Desarrollo">
         <button data-tab="jugar" class="on">Inicio</button>
         <button data-tab="valorar">Ejercicios</button>
         <button data-tab="fichas">Fichas</button>
