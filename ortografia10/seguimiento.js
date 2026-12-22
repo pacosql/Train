@@ -39,10 +39,16 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 138, f: "2026-12-22", h: "10:33", ap: "Reto del día", est: "revisa", zona: "reto",
+    n: 139, f: "2026-12-22", h: "10:33", ap: "Reto del día", est: "revisa", zona: "reto",
     t: "Los retos de los próximos diez días, para revisarlos antes de que salgan",
     d: "Página nueva con el reto de cada uno de los próximos diez días. «Jugar» abre una simulación idéntica a como saldrá en la App, con su reloj, sin que cuente ni se guarde. «Ver las preguntas» enseña las diez con la respuesta correcta y la explicación.",
     url: "./retos.html",
+  },
+  {
+    n: 138, f: "2026-12-22", h: "10:33", ap: "Por decidir", est: "revisa", dec: "pendiente", area: "viralidad", zona: "reto",
+    t: "Qué diseño lleva la tarjeta de compartir del reto del día",
+    d: "Hay 15 variantes numeradas, además de la actual (A), pintadas con un resultado flojo, uno normal y uno perfecto. Toca una para verla en grande, pulsa «Me quedo con esta» en la que prefieras y descarta las demás. La tarjeta de la App no cambia hasta que elijas.",
+    url: "tarjeta/",
   },
   {
     n: 137, f: "2026-12-22", h: "10:31", ap: "App", est: "revisa",
