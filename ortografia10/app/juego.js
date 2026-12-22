@@ -809,6 +809,7 @@ async function cargarProgreso() {
 }
 const areasVisibles = (filas) => filas.filter((a) => !PROG.cats || PROG.cats.includes(a.id));
 const faltasFolio = (lista) => { const rec = lista.slice(-100); return rec.length >= 10 ? Math.round((1 - rec.filter((x) => x.acierto).length / rec.length) * 6 * 600 / 100) : null; };
+const gz = (fx) => (fx == null ? null : Math.round(fx / 2)); // diez mensajes de 30 palabras: la mitad que los dos folios, como en el marcador
 // Todo lo que necesitan las variantes de app/progreso.js, calculado con las respuestas del usuario.
 function datosProgreso() {
   const finDia = (k) => { const t = new Date(); t.setHours(23, 59, 59, 999); t.setDate(t.getDate() - k); return t; };
@@ -823,7 +824,7 @@ function datosProgreso() {
   return {
     nombre: U.nombre, global: ahora.global, globalAntes: antes.global, dif7: ahora.global != null && hace7 != null ? ahora.global - hace7 : null, ev,
     areas: areasVisibles(ahora.filas).map((a) => ({ id: a.id, nom: a.nom, nota: a.nota, n: a.n, antes: antes.filas.find((x) => x.id === a.id).nota })),
-    dias, racha: racha(), faltas: faltasFolio(RESP), faltasAntes,
+    dias, racha: racha(), faltas: faltasFolio(RESP), faltasAntes, gazapos: gz(faltasFolio(RESP)), gazaposAntes: gz(faltasAntes),
     retos: Object.values(retos).sort((a, b) => (a.fecha < b.fecha ? 1 : -1)).slice(0, 10), nRetos: Object.keys(retos).length,
     total: RESP.length, semana: { n: sem.reduce((s, x) => s + x.n, 0), ok: sem.reduce((s, x) => s + x.ok, 0), dias: sem.filter((x) => x.n).length },
   };

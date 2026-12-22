@@ -92,7 +92,7 @@
       const lista = visibles(), clave = lista.map((x) => x.k).join();
       if (clave !== pintadas) {
         pintadas = clave;
-        $("#rej").innerHTML = lista.map((x) => `<div class="tj" data-k="${x.k}"><h2><span>${N(x.k)}</span>${esc(x.t)}</h2><p class="est"></p><button type="button" class="mini" data-v="${x.k}" aria-label="Ver la variante ${N(x.k)} tal como se vería"><iframe src="${url(x.k)}" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></button><p>${esc(x.d)}</p><div class="acc"></div></div>`).join("");
+        $("#rej").innerHTML = lista.map((x) => `<div class="tj" data-k="${x.k}"><h2><span>${N(x.k)}</span>${esc(x.t)}</h2><p class="est"></p><button type="button" class="mini" data-v="${x.k}" aria-label="Ver la variante ${N(x.k)} tal como se vería"><iframe src="${url(x.k)}" loading="lazy" scrolling="no" tabindex="-1" aria-hidden="true"></iframe></button><p>${esc(x.d)}</p><div class="acc"></div></div>`).join("");
         escala();
       }
       for (const x of lista) { const t = $(`.tj[data-k="${x.k}"]`); t.classList.toggle("pub", x.k === publicada); t.querySelector(".est").textContent = x.k === publicada ? "Publicada en la App" : ""; t.querySelector(".acc").innerHTML = botones(x); }

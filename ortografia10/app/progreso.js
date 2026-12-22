@@ -23,6 +23,13 @@ export const VARIANTES = [
   { k: "07", t: "Barras", d: "Todas las áreas de un vistazo, ordenadas de mejor a peor, con la marca del aprobado." },
   { k: "08", t: "El folio", d: "Las faltas que cometerías hoy en un examen, dibujadas sobre el folio, y las de hace un mes." },
   { k: "09", t: "La crónica", d: "Tu semana contada como una noticia de periódico, con titular y cifras." },
+  { k: "10", t: "Nota y barras", d: "La cifra enorme y la gráfica de la 01 y, debajo, todas las áreas en barras como en la 07." },
+  { k: "11", t: "Barras con el antes", d: "Una barra por área con tu nota de hoy y una marca donde estabas hace un mes." },
+  { k: "12", t: "Dos folios", d: "El folio de hace un mes junto al de hoy, para ver de un vistazo las faltas que te has quitado." },
+  { k: "13", t: "Diez de diez", d: "Cada área, con diez cuadros: los negros son las preguntas que aciertas de cada diez." },
+  { k: "14", t: "El ritmo", d: "La gráfica con la línea del siguiente nivel y los días que tardarías en alcanzarlo al ritmo actual." },
+  { k: "15", t: "Tres cifras", d: "Nota, faltas en un examen y gazapos en los mensajes: cada una, hace un mes y hoy." },
+  { k: "16", t: "Lo que más has mejorado", d: "Las áreas ordenadas por lo que han subido o bajado en un mes, con barras a un lado y a otro." },
 ];
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -42,20 +49,86 @@ const entrenar = (a) => (a ? `<button class="btn neg big pg-bt" data-area="${a.i
 const ultimosRetos = (d, n = 5) => (d.retos.length ? `<div class="pg-tabla">${d.retos.slice(0, n).map((x) => `<div class="pg-fila"><span class="pg-n">${esc(fechaDia(x.fecha))}</span><span class="pg-v">${x.aciertos} / ${x.total}</span></div>`).join("")}</div>` : `<p>Aún no has hecho ningún reto del día.</p>`);
 
 // Gráfica de línea de la nota global (los días sin nota no se pintan).
-function grafica(vals, pie) {
+function grafica(vals, pie, obj = null) {
   const pts = vals.map((v, i) => [i, v]).filter(([, v]) => v != null);
   if (pts.length < 2) return "";
   const W = 340, H = 150, iz = 30, ab = 18, n = vals.length - 1;
-  const lo = Math.max(0, Math.floor(Math.min(...pts.map((p) => p[1])) - 0.5)), hi = Math.min(10, Math.ceil(Math.max(...pts.map((p) => p[1])) + 0.5));
+  const lo = Math.max(0, Math.floor(Math.min(...pts.map((p) => p[1])) - 0.5)), hi = Math.min(10, Math.ceil(Math.max(obj ? obj[0] : 0, ...pts.map((p) => p[1])) + 0.5));
   const X = (i) => iz + (i / n) * (W - iz - 8), Y = (v) => 8 + (1 - (v - lo) / Math.max(1, hi - lo)) * (H - ab - 8);
   let ejes = "";
   for (let g = lo; g <= hi; g++) ejes += `<line x1="${iz}" x2="${W}" y1="${Y(g).toFixed(1)}" y2="${Y(g).toFixed(1)}" stroke="#000" stroke-width="${g === lo ? 1.5 : 0.5}" stroke-dasharray="${g === lo ? "" : "1 4"}"/><text x="${iz - 6}" y="${(Y(g) + 4).toFixed(1)}" text-anchor="end" font-size="11">${g}</text>`;
   const linea = pts.map(([i, v], k) => `${k ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join("");
   const [li, lv] = pts[pts.length - 1];
+  if (obj) ejes += `<line x1="${iz}" x2="${W}" y1="${Y(obj[0]).toFixed(1)}" y2="${Y(obj[0]).toFixed(1)}" stroke="#000" stroke-width="2" stroke-dasharray="7 4"/><text x="${iz + 4}" y="${(Y(obj[0]) - 5).toFixed(1)}" font-size="12" font-weight="700">${esc(obj[1])}</text>`;
   return `<figure class="pg-graf"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(pie)}">${ejes}<path d="${linea}" fill="none" stroke="#000" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(li).toFixed(1)}" cy="${Y(lv).toFixed(1)}" r="4.5" fill="#000"/></svg><figcaption>${esc(pie)}</figcaption></figure>`;
 }
 
+const barras = (d, marca = "aprobado") => [...d.areas].sort((a, b) => (b.nota ?? -1) - (a.nota ?? -1)).map((a) => `<button class="pg-b" data-area="${a.id}"><span class="pg-n">${esc(a.nom)}</span><span class="pg-v">${marca === "antes" && a.antes != null && a.nota != null ? `<small>de ${nota(a.antes)} a </small>` : ""}${nota(a.nota)}</span><span class="pg-b-r"><i style="width:${(a.nota ?? 0) * 10}%"></i>${marca === "aprobado" ? "<u></u>" : a.antes != null ? `<u style="left:${a.antes * 10}%"></u>` : ""}</span></button>`).join("");
+// El folio: 600 palabras dibujadas como rayas; las faltas, como bloques negros.
+function folio(fx, peq = false) {
+  let s = 20261222 + (fx ?? 0); const r = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const n = peq ? 120 : 150, pos = new Set(); while (pos.size < Math.min(fx ?? 0, n)) pos.add(Math.floor(r() * n));
+  const e = peq ? 0.5 : 1;
+  return `<div class="pg-folio${peq ? " peq" : ""}" role="img" aria-label="Un folio con ${pl(fx ?? 0, "falta marcada", "faltas marcadas")} en negro">${Array.from({ length: n }, (_, i) => `<i class="${pos.has(i) ? "f" : ""}" style="width:${Math.round((pos.has(i) ? 22 : 10 + Math.floor(r() * 22)) * e)}px"></i>`).join("")}</div>`;
+}
+const dosCifras = (antes, hoy) => `<div class="pg-dos"><div><span>Hace un mes</span><b>${antes}</b></div><div class="on"><span>Hoy</span><b>${hoy}</b></div></div>`;
+const fraseMes = (d) => { const g = d.global != null && d.globalAntes != null ? d.global - d.globalAntes : null; return g == null ? "Hace un mes aún no tenías nota." : Math.abs(g) < 0.05 ? "Tu nota es la misma que hace un mes." : `Tu nota ${g > 0 ? "ha subido" : "ha bajado"} ${f2(Math.abs(g))} ${f2(Math.abs(g)) === "1,00" ? "punto" : "puntos"} en un mes.`; };
+
 const PINTA = {
+  "10": (d) => `<p class="pg-k">Tu nota a día de hoy</p>
+      <div class="pg-enorme">${nota(d.global)}<span> / 10</span></div>
+      <p class="pg-lead">${tendencia(d.dif7)}</p>
+      ${grafica(d.ev, "Tu nota en los últimos 30 días")}
+      <h3>Nota por área</h3>
+      <div class="pg-barras">${barras(d)}</div>
+      <p class="pg-p">La marca señala el 5, el aprobado. Toca un área para entrenarla.</p>`,
+  "11": (d) => `${dosCifras(nota(d.globalAntes), nota(d.global))}
+      <p class="pg-lead">${fraseMes(d)}</p>
+      <h3>Área por área</h3>
+      <div class="pg-barras">${barras(d, "antes")}</div>
+      <p class="pg-p">La barra negra es tu nota de hoy; la marca, la de hace un mes. Toca un área para entrenarla.</p>`,
+  "12": (d) => {
+    const p = peores(d).slice(0, 3), a = d.faltasAntes, h = d.faltas, dif = a != null && h != null ? a - h : null;
+    return `<p class="pg-k">En un examen de dos folios</p>
+      <div class="pg-folios"><div><p><b>${a ?? "—"}</b> ${a === 1 ? "falta" : "faltas"}<br>hace un mes</p>${folio(a, true)}</div><div><p><b>${h ?? "—"}</b> ${h === 1 ? "falta" : "faltas"}<br>hoy</p>${folio(h, true)}</div></div>
+      <p class="pg-lead">${h == null ? "Juega para calcularlo." : `${dif == null ? "" : dif === 0 ? "Cometes las mismas faltas que hace un mes. " : `Cometes ${pl(Math.abs(dif), "falta", "faltas")} ${dif > 0 ? "menos" : "más"} que hace un mes. `}${h > 2 ? "Las de hoy aún quitan puntos." : "Con dos o menos no restan."}`}</p>
+      <p class="pg-p">Cada raya es una palabra del examen. Los bloques negros son las faltas.</p>
+      ${p.length ? `<h3>Dónde se te escapan</h3><div class="pg-tabla">${p.map((x) => filaArea(x)).join("")}</div>` : ""}
+      ${entrenar(p[0])}`;
+  },
+  "13": (d) => `<div class="pg-cab"><span class="pg-k">Tu nota a día de hoy</span><b>${nota(d.global)}<span> / 10</span></b></div>
+      ${[...d.areas].sort((a, b) => (a.nota ?? 99) - (b.nota ?? 99)).map((a) => { const n = a.nota == null ? null : Math.round(a.nota); return `<button class="pg-diez" data-area="${a.id}"><span class="pg-n">${esc(a.nom)}</span><span class="pg-diez-t">${n == null ? "Sin nota" : `${n} de 10`}</span><span class="pg-diez-c">${Array.from({ length: 10 }, (_, i) => `<i class="${n != null && i < n ? "on" : ""}"></i>`).join("")}</span></button>`; }).join("")}
+      <p class="pg-p">De cada diez preguntas de un área, los cuadros negros son las que aciertas. Arriba, las que más te cuestan. Toca un área para entrenarla.</p>`,
+  "14": (d) => {
+    const g = d.global ?? 0; let i = 0; NIVELES.forEach((x, k) => { if (g >= x[0]) i = k; });
+    const sig = NIVELES[i + 1], peor = peores(d)[0], ini = d.ev[d.ev.length - 15];
+    const ritmo = d.global != null && ini != null ? (d.global - ini) / 14 : null; // puntos al día en las dos últimas semanas
+    const dias = sig && ritmo > 0.004 ? Math.ceil((sig[0] - g) / ritmo) : null;
+    return `<p class="pg-k">Tu nota a día de hoy</p>
+      <div class="pg-enorme">${nota(d.global)}<span> / 10</span></div>
+      <p class="pg-lead">Estás en el nivel «${NIVELES[i][1]}». ${!sig ? "Es el más alto." : dias == null ? `En las dos últimas semanas tu nota no ha subido: entrena para llegar a «${sig[1]}».` : dias > 365 ? `A este ritmo, «${sig[1]}» queda lejos: entrena un poco más cada día.` : `A este ritmo, llegas a «${sig[1]}» en ${dias === 1 ? "un día" : `unos ${dias} días`}.`}</p>
+      ${grafica(d.ev, sig ? "Tu nota en los últimos 30 días y la línea del siguiente nivel" : "Tu nota en los últimos 30 días", sig ? [sig[0], `${sig[1]}: ${String(sig[0]).replace(".", ",")}`] : null)}
+      ${peor ? `<h3>Lo que más te sube la nota ahora</h3><div class="pg-tabla">${filaArea(peor)}</div>` : ""}
+      ${entrenar(peor)}`;
+  },
+  "15": (d) => {
+    const v = (x) => x ?? "—", fila = (t, a, h, pie) => `<p class="pg-k">${t}</p>${dosCifras(a, h)}<p class="pg-p pg-tres-p">${pie}</p>`;
+    const cmp = (a, h, uno, varios) => (a == null || h == null ? "Aún no hay datos de hace un mes." : a === h ? "Igual que hace un mes." : `${pl(Math.abs(a - h), uno, varios)} ${h < a ? "menos" : "más"} que hace un mes.`);
+    return `${fila("Tu nota, sobre 10", nota(d.globalAntes), nota(d.global), fraseMes(d))}
+      ${fila("Faltas en un examen de dos folios", v(d.faltasAntes), v(d.faltas), cmp(d.faltasAntes, d.faltas, "falta", "faltas"))}
+      ${fila("Gazapos en diez mensajes de texto", v(d.gazaposAntes), v(d.gazapos), cmp(d.gazaposAntes, d.gazapos, "gazapo", "gazapos"))}
+      ${entrenar(peores(d)[0])}`;
+  },
+  "16": (d) => {
+    const con = conNota(d).filter((a) => a.antes != null).map((a) => ({ ...a, dif: a.nota - a.antes })).sort((a, b) => b.dif - a.dif);
+    const max = Math.max(0.5, ...con.map((a) => Math.abs(a.dif)));
+    const txt = (x) => (Math.abs(x) < 0.05 ? "Igual" : `${x > 0 ? "Sube" : "Baja"} ${f2(Math.abs(x))}`);
+    return `${dosCifras(nota(d.globalAntes), nota(d.global))}
+      <p class="pg-lead">${fraseMes(d)}</p>
+      <h3>Lo que más has mejorado</h3>
+      ${con.length ? con.map((a) => `<button class="pg-mej" data-area="${a.id}"><span class="pg-n">${esc(a.nom)}</span><span class="pg-v">${txt(a.dif)}</span><span class="pg-mej-r"><i style="${a.dif >= 0 ? "left:50%" : "right:50%"};width:${(50 * Math.abs(a.dif)) / max}%"></i></span></button>`).join("") : `<p>Hace un mes aún no tenías nota en ninguna área.</p>`}
+      <p class="pg-p">Las barras hacia la derecha son áreas que suben; hacia la izquierda, las que bajan. Toca un área para entrenarla.</p>`;
+  },
   "01": (d) => {
     const m = mejores(d).slice(0, 3), p = peores(d).filter((a) => !m.includes(a)).slice(0, 3);
     return `<p class="pg-k">Tu nota a día de hoy</p>
@@ -116,22 +189,15 @@ const PINTA = {
       ${ord.map((a) => `<button class="pg-ant" data-area="${a.id}"><span>${esc(a.nom)}</span><span>${nota(a.antes)}</span><b>${nota(a.nota)}</b><span>${txt(dif(a))}</span></button>`).join("")}
       <p class="pg-p">Toca un área para entrenarla.</p>`;
   },
-  "07": (d) => {
-    const ord = [...d.areas].sort((a, b) => (b.nota ?? -1) - (a.nota ?? -1));
-    return `<div class="pg-cab"><span class="pg-k">Tu nota a día de hoy</span><b>${nota(d.global)}<span> / 10</span></b></div>
-      <div class="pg-barras">${ord.map((a) => `<button class="pg-b" data-area="${a.id}"><span class="pg-n">${esc(a.nom)}</span><span class="pg-v">${nota(a.nota)}</span><span class="pg-b-r"><i style="width:${(a.nota ?? 0) * 10}%"></i><u></u></span></button>`).join("")}</div>
-      <p class="pg-p">La marca señala el 5, el aprobado. Toca un área para entrenarla.</p>`;
-  },
+  "07": (d) => `<div class="pg-cab"><span class="pg-k">Tu nota a día de hoy</span><b>${nota(d.global)}<span> / 10</span></b></div>
+      <div class="pg-barras">${barras(d)}</div>
+      <p class="pg-p">La marca señala el 5, el aprobado. Toca un área para entrenarla.</p>`,
   "08": (d) => {
-    // El folio: 600 palabras dibujadas como rayas; las faltas, como bloques negros.
-    let s = 20261222; const r = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648);
-    const fx = d.faltas ?? 0, pos = new Set(); while (pos.size < Math.min(fx, 150)) pos.add(Math.floor(r() * 150));
-    const pal = Array.from({ length: 150 }, (_, i) => `<i class="${pos.has(i) ? "f" : ""}" style="width:${pos.has(i) ? 22 : 10 + Math.floor(r() * 22)}px"></i>`).join("");
     const p = peores(d).slice(0, 3);
     return `<p class="pg-k">En un examen de dos folios, hoy cometerías</p>
       <div class="pg-enorme">${d.faltas == null ? "—" : d.faltas}<span> ${d.faltas === 1 ? "falta" : "faltas"}</span></div>
       <p class="pg-lead">${d.faltas == null ? "Juega para calcularlo." : `${d.faltasAntes == null ? "" : d.faltasAntes === d.faltas ? "Las mismas que hace un mes. " : `Hace un mes cometías ${d.faltasAntes}. `}${d.faltas > 2 ? "Y eso quita puntos." : "Con dos o menos no restan."}`}</p>
-      <div class="pg-folio" role="img" aria-label="Un folio con las faltas marcadas en negro">${pal}</div>
+      ${folio(d.faltas)}
       <p class="pg-p">Cada raya es una palabra del examen. Los bloques negros son tus faltas.</p>
       ${p.length ? `<h3>Dónde se te escapan</h3><div class="pg-tabla">${p.map((a) => filaArea(a)).join("")}</div>` : ""}
       ${entrenar(p[0])}`;
@@ -246,6 +312,23 @@ export const CSS = `
 .pg-cifras > div:nth-child(n+3) { border-bottom: 0; }
 .pg-cifras span { font-size: 13px; font-weight: 600; line-height: 1.25; }
 .pg-cifras b { font-family: var(--disp); font-weight: 800; font-size: 28px; line-height: 1.1; }
+.pg-v small { font-family: inherit; font-weight: 400; font-size: 13px; }
+.pg-folios { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 6px 0 12px; }
+.pg-folios p { margin: 0 0 6px; font-size: 14px; line-height: 1.25; font-weight: 600; }
+.pg-folios p b { font-family: var(--disp); font-weight: 800; font-size: 40px; line-height: 1; }
+.pg-folio.peq { padding: 10px 8px; gap: 6px 4px; border-width: 1px; }
+.pg-folio.peq i.f { height: 9px; }
+.pg-folios > div:last-child .pg-folio { border-width: 3px; }
+.pg-diez { display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; align-items: baseline; width: 100%; background: none; color: #000; border: 0; border-bottom: 1px solid #000; padding: 10px 0 12px; text-align: left; font: inherit; font-size: 15px; }
+.pg-diez-t { font-family: var(--disp); font-weight: 800; }
+.pg-diez-c { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+.pg-diez-c i { display: block; height: 16px; border: 1px solid #000; }
+.pg-diez-c i.on { background: #000; }
+.pg-tres-p { margin: -6px 0 18px; font-size: 15px; font-weight: 600; }
+.pg-15 .pg-dos { margin: 4px 0 12px; }
+.pg-mej { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; align-items: baseline; width: 100%; background: none; color: #000; border: 0; padding: 9px 0 3px; text-align: left; font: inherit; font-size: 15px; }
+.pg-mej-r { grid-column: 1 / -1; position: relative; height: 12px; display: block; border-left: 0; background: linear-gradient(#000, #000) center / 2px 100% no-repeat; margin: 2px 0; padding: 3px 0; box-sizing: content-box; }
+.pg-mej-r i { position: absolute; top: 3px; bottom: 3px; background: #000; }
 html.grande .pg-bol-c, html.grande .pg-bol-f { grid-template-columns: 1fr auto; }
 html.grande .pg-bol-c > :nth-child(3) { display: none; }
 html.grande .pg-bol-f > :nth-child(3) { grid-column: 1; grid-row: 2; font-size: 13px; }
