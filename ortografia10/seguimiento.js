@@ -39,7 +39,12 @@
 //                     Sin él, la tarjeta sale en «Decidido, por hacer».
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
-  { f: "2026-12-22", ap: "Frase del día", zona: "frase", est: "revisa", t: "Frase del día: citas para votar, calendario de publicación y citas comprobadas", d: "El área tiene dos vistas. En «Citas para votar», cada cita dice cómo se ha comprobado; siete se han retirado por falsas o sin fuente y están en «Retiradas» con el motivo. En «Calendario de publicación» se ve qué cita sale cada día y se pueden mover (arrastrando o con los botones), cambiar o quitar. Todavía no cambia la App.", url: "./?zona=frase" },
+  {
+    n: 150, f: "2026-12-22", h: "11:13", ap: "Frase del día", est: "revisa", zona: "frase",
+    t: "Frase del día: citas para votar, calendario de publicación y citas comprobadas",
+    d: "El área tiene dos vistas. En «Citas para votar», cada cita dice cómo se ha comprobado; siete se han retirado por falsas o sin fuente y están en «Retiradas» con el motivo. En «Calendario de publicación» se ve qué cita sale cada día y se pueden mover (arrastrando o con los botones), cambiar o quitar. Todavía no cambia la App.",
+    url: "./?zona=frase",
+  },
   {
     n: 149, f: "2026-12-22", h: "11:10", ap: "App", est: "revisa", zona: ["reto", "entrenar"],
     t: "Al fallar, el rojo ya no cae sobre una palabra bien escrita",
