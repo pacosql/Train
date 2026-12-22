@@ -66,6 +66,7 @@ reglas para no interferir con las demás:
 | 💬 Interview Coach | [`interview/`](./interview) | `/Train/interview/` | `interview_` |
 | 🟠 Canonical Prep | [`canonical/`](./canonical) (contenido en `canonical/tools/content/`, build: `python3 canonical/tools/build.py`) | `/Train/canonical/` | `canonical_` |
 | 🔷 Severalnines Prep | [`severalnines/`](./severalnines) (contenido en `severalnines/tools/content/`, build: `python3 severalnines/tools/build.py` y `python3 severalnines/tools/gym.py`) | `/Train/severalnines/` | `severalnines_` |
+| 🇬🇧 London | [`london/`](./london) (contenido en `london/tools/content/` y `london/tools/stories.txt`, build: `python3 london/tools/build.py`) | `/Train/london/` | `london_` |
 | 📡 Radar de negocios | [`radar/`](./radar) (rutina diaria: [`radar/RUTINA.md`](./radar/RUTINA.md)) | `/Train/radar/` | `radar_` |
 
 ## Añadir una app nueva

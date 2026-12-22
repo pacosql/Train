@@ -126,7 +126,7 @@ Al crear una app nueva `<app>/`:
 | 📡 Radar de negocios | `radar/` (rutina diaria: [`radar/RUTINA.md`](./radar/RUTINA.md)) | `radar_` |
 | 🟠 Canonical Prep | `canonical/` (contenido: `canonical/tools/content/*.txt` → `python3 canonical/tools/build.py`) | `canonical_` |
 | 🔷 Severalnines Prep (onboarding de Paco para Severalnines) | `severalnines/` (contenido: `severalnines/tools/content/*.txt` → `python3 severalnines/tools/build.py` y `gym.py`; para ver flojeras: consulta `severalnines_answers`) | `severalnines_` |
-
+| 🇬🇧 London (guía del viaje a Londres de Paco y Marga, 27–31 dic 2026, todo en inglés) | `london/` (contenido: `london/tools/content/*.txt`, `stories.txt`, `plan.json` → `python3 london/tools/build.py`) | `london_` |
 | 🧊 Forward Cube (documentos privados de la sociedad de Paco) | `forwardcube/` (cuando diga «procesa»: [`forwardcube/RUTINA.md`](./forwardcube/RUTINA.md); login, RLS solo para el dueño, bucket privado `forwardcube-docs`) | `forwardcube_` |
 (Actualiza esta tabla al añadir una app nueva.)
 
