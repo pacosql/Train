@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reglas nuevas | Ortografía10</title>
+  <link rel="stylesheet" href="../temas/tema.css?v=__BUILD_ID__">
+  <style>
+    .rn-cat { margin: 2.2em 0 .4em; border-bottom: 2px solid currentColor; padding-bottom: .2em; }
+    details.rn { border-bottom: 1px solid #bbb; padding: .7em 0; }
+    details.rn summary { cursor: pointer; font-weight: 700; }
+    details.rn summary small { font-weight: 400; display: block; opacity: .7; margin-top: .15em; }
+    .rn-p { margin: 1em 0; padding-left: .9em; border-left: 3px solid currentColor; }
+    .rn-p p { margin: .2em 0; }
+    .rn-p .ok { font-weight: 700; text-decoration: underline; }
+    .rn-p .x { opacity: .75; font-size: .92em; }
+    .rn-f { display: flex; flex-wrap: wrap; gap: .5em; margin: 1em 0; }
+    .rn-f button { font: inherit; padding: .45em .8em; border: 1px solid currentColor; background: none; color: inherit; cursor: pointer; }
+    .rn-f button.on { background: #111; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="../" aria-label="Ortografía10, ir a la portada"><span>Orto-</span><span>grafía</span><span>10</span></a>
+      <a class="volver" href="../">Volver al seguimiento</a>
+    </header>
+    <p class="ante">Contenido nuevo</p>
+    <h1>Reglas nuevas</h1>
+    <p class="entrada" id="resumen">Cargando las reglas…</p>
+    <p>Son las reglas que la guía de aprendizaje daba por escribir. Todavía no salen en la App publicada ni cambian el reto del día. Toca una regla para leer su ficha y sus preguntas; la respuesta correcta va subrayada.</p>
+    <div class="rn-f" id="filtros"></div>
+    <div id="lista"></div>
+    <p class="pie" style="margin-top:3em;opacity:.6">Versión __BUILD_ID__</p>
+  </div>
+  <script>
+  const CATS = { ACE: "Acentuación", DIA: "Tilde diacrítica", BV: "B y V", RQ: "R y RR, C, K y Q", CSZ: "C, S y Z", LLY: "LL e Y",
+    HOM: "Palabras que suenan igual", ADU: "Errores comunes", JS: "Juntas o separadas", MAY: "Mayúsculas", PUN: "Puntuación",
+    NUM: "Números y abreviaturas", VER: "Verbos difíciles", USO: "Se dice así" };
+  const TIPO = { hueco: "Completa la frase", elige: "Elige", frase: "¿Cuál está bien escrita?", caza: "Caza la falta" };
+  const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  let D, nivel = "Todos";
+
+  function pregunta(m) {
+    let h = "<div class='rn-p'>";
+    if (m.t === "caza") {
+      h += "<p>" + esc(TIPO.caza) + ": " + esc(m.q || m.f || "") + "</p>";
+      h += m.mal ? "<p>La falta es «" + esc(m.mal) + "»; se escribe <span class='ok'>" + esc(m.bien) + "</span>.</p>"
+                 : "<p><span class='ok'>No tiene ninguna falta</span>.</p>";
+    } else {
+      h += "<p>" + esc(m.q) + "</p><p>" + m.o.map((o, i) => i === m.a ? "<span class='ok'>" + esc(o) + "</span>" : esc(o)).join(" · ") + "</p>";
+    }
+    return h + "<p class='x'>" + esc(m.x || "") + "</p></div>";
+  }
+
+  function pinta() {
+    const porCat = {};
+    for (const id in D.C) {
+      const me = D.META[id];
+      if (nivel !== "Todos" && me.nivel !== nivel) continue;
+      (porCat[me.cat] = porCat[me.cat] || []).push(id);
+    }
+    let h = "";
+    for (const cat in CATS) {
+      if (!porCat[cat]) continue;
+      h += "<h2 class='rn-cat'>" + esc(CATS[cat]) + "</h2>";
+      for (const id of porCat[cat]) {
+        const c = D.C[id], me = D.META[id], ps = D.M.filter(m => m.c === id);
+        h += "<details class='rn'><summary>" + esc(c[0]) + "<small>" + esc(me.nivel) + " · " + ps.length + " preguntas</small></summary>";
+        h += "<p>" + esc(c[1]) + "</p><p><b>Truco.</b> " + esc(c[2]) + "</p>";
+        if (c[3].length) h += "<p><b>Ejemplos:</b> " + c[3].map(esc).join("; ") + ".</p>";
+        for (const x of c[4]) h += "<p><b>Ojo.</b> " + esc(x) + "</p>";
+        h += ps.map(pregunta).join("") + "</details>";
+      }
+    }
+    document.getElementById("lista").innerHTML = h;
+    document.getElementById("filtros").innerHTML = ["Todos", "Básico", "Medio", "Avanzado"].map(n =>
+      "<button class='" + (n === nivel ? "on" : "") + "' data-n='" + n + "'>" + n + "</button>").join("");
+  }
+
+  document.getElementById("filtros").addEventListener("click", e => {
+    const n = e.target.dataset && e.target.dataset.n; if (n) { nivel = n; pinta(); }
+  });
+  fetch("../datos_nuevas.json?v=__BUILD_ID__").then(r => r.json()).then(d => {
+    D = d;
+    document.getElementById("resumen").textContent = Object.keys(D.C).length + " reglas con " + D.M.length +
+      " preguntas, escritas según la Ortografía de la lengua española (RAE y ASALE, 2010).";
+    pinta();
+  });
+  </script>
+</body>
+</html>

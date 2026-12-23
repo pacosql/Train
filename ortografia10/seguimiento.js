@@ -40,6 +40,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 172, f: "2026-12-23", h: "11:48", ap: "Reglas", est: "revisa", zona: "reglas",
+    t: "Reglas nuevas: 66 reglas con 853 preguntas, escritas y listas para leer (todavía no salen en la App)",
+    d: "Son las que la guía de aprendizaje daba por escribir: acentuación, puntuación, números y abreviaturas, mayúsculas, juntas o separadas y el bloque «El buen uso». Toca una regla para ver su ficha y sus preguntas, con la respuesta correcta subrayada. Arriba se filtra por nivel.",
+    url: "reglas_nuevas/",
+  },
+  {
     n: 171, f: "2026-12-23", h: "11:36", ap: "App", est: "revisa", zona: ["entrenar", "videos", "reglas", "progreso"],
     t: "Versión nueva de la App según la guía: Entrenar, Vídeos cortos, Índice y progreso por niveles (en diseño; la App publicada no cambia)",
     d: "Entrenar entra directo a la pregunta que toca y, al fallar, enseña la regla en corto. Vídeos cortos empieza a pasar vídeos sin menús. Índice ordena las reglas por bloques y categorías, y aparte las habilidades, y desde todo se puede entrenar. Tu progreso da una nota por nivel (Básico, Medio y Avanzado), dice qué reglas faltan en cada uno y ofrece la prueba de nivel. En «Tipos de ejercicio» se prueba y se valora cada mecánica.",
