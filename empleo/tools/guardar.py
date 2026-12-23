@@ -252,7 +252,7 @@ def insertar(*paths):
             sd = sueldo_oferta([l["url"] for l in r["enlaces"]], r.get("empresa"), c.get("descripcion") or "")
             if sd:
                 r.update(sd)
-    emps = {e["nombre"].lower(): e for e in api("GET", "empleo_empresas?select=nombre,empleados,confianza,confianza_nota,actividad,actividad2")}
+    emps = {e["nombre"].lower(): e for e in api("GET", "empleo_empresas?select=nombre,empleados,confianza,confianza_nota,actividad,actividad2,top,data_ai")}
     for r in nuevas:
         e = emps.get((r.get("empresa") or "").lower()) or {}
         r["empleados"] = r.get("empleados") or e.get("empleados")
@@ -260,6 +260,10 @@ def insertar(*paths):
         r["confianza_nota"] = r.get("confianza_nota") or e.get("confianza_nota")
         r["actividad"] = r.get("actividad") or e.get("actividad")
         r["actividad2"] = r.get("actividad2") or e.get("actividad2")
+        if e:  # la empresa ya está vigilada: su marca ⭐ Top / Data & AI manda sobre la de la candidata
+            r["empresa_top"] = bool(e.get("top"))
+            if e.get("data_ai") is not None:
+                r["empresa_data_ai"] = bool(e["data_ai"])
     keys = set(COLS) | {"encontrado_en", "verificada_en", "decision", "activa"}
     nuevas = [{k: r.get(k) for k in keys} for r in nuevas]
     for r in nuevas:
