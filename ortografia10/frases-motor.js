@@ -60,7 +60,7 @@ export const ORDEN_CATS = ["pruebas", "navidad", "anonuevo", "reyes", "carnaval"
 
 export const LUGARES = {
   es: "España", "es/madrid": "Madrid", "es/sevilla": "Sevilla", "es/granada": "Granada", "es/murcia": "Región de Murcia", "es/murcia/jumilla": "Jumilla",
-  ar: "Argentina", co: "Colombia", cu: "Cuba", ec: "Ecuador", mx: "México", ni: "Nicaragua", pe: "Perú", cl: "Chile",
+  ar: "Argentina", cl: "Chile", co: "Colombia", cu: "Cuba", ec: "Ecuador", gt: "Guatemala", mx: "México", ni: "Nicaragua", pa: "Panamá", pe: "Perú", uy: "Uruguay", ve: "Venezuela",
 };
 export const nombreLugar = (l) => LUGARES[l] || l;
 
@@ -102,6 +102,7 @@ export function secuencia(frases, desde, hasta, op = {}) {
   for (let f = origen; f <= hasta; f = suma(f, 1)) {
     const n = dias("2026-01-01", f);
     let r = null, nivel = -1;
+    const toca = n % CADA_PRUEBAS === 0 ? "pruebas" : n % CADA_MES === 1 ? "mes" : ""; // qué frases de peso 1 tocan hoy
     if (porId[plan[f]]) { r = { c: porId[plan[f]], motivo: "Puesta por ti en el calendario", local: false }; nivel = 9; }
     const cand = [];
     for (const c of frases) { if (c.lugar && !delLugar(c, lugar)) continue; const e = encaje(c, f, op); if (e) cand.push({ c, ...e }); }
@@ -109,7 +110,6 @@ export function secuencia(frases, desde, hasta, op = {}) {
       const comunes = cand.filter((x) => !x.c.lugar);
       for (const peso of [3, 2]) { if (r) break; const x = fresca(comunes.filter((y) => y.peso === peso), f, ultima); if (x) { r = { c: x.c, motivo: x.motivo, local: false }; nivel = peso; } }
       if (!r) { // mes, estación o «En pruebas»: no todos los días
-        const toca = n % CADA_PRUEBAS === 0 ? "pruebas" : n % CADA_MES === 1 ? "mes" : "";
         const x = toca && fresca(comunes.filter((y) => y.peso === 1 && (y.motivo === "En pruebas") === (toca === "pruebas")), f, ultima);
         if (x) { r = { c: x.c, motivo: x.motivo, local: false }; nivel = 1; }
       }
@@ -118,7 +118,9 @@ export function secuencia(frases, desde, hasta, op = {}) {
     if (r) ultima[r.c.id] = f;
     // Frase del lugar: sustituye a la común si encaja ese día igual o mejor; sin fecha, solo los domingos.
     if (lugar && nivel < 9) {
-      let l = cand.filter((x) => x.c.lugar && x.peso >= Math.max(nivel, 0) && (x.peso > 0 || deISO(f).getDay() === 0));
+      // Las de peso 1 (mes, estación, «En pruebas») siguen el mismo turno que las comunes; fuera de su turno cuentan como sin fecha.
+      const turno = (x) => (x.peso !== 1 || (toca && (x.motivo === "En pruebas") === (toca === "pruebas")) ? x : { ...x, peso: 0, motivo: "" });
+      let l = cand.filter((x) => x.c.lugar).map(turno).filter((x) => x.peso >= Math.max(nivel, 0) && (x.peso > 0 || deISO(f).getDay() === 0));
       if (l.length) {
         const hondo = (x) => x.c.lugar.split("/").length, h = Math.max(...l.map(hondo)); l = l.filter((x) => hondo(x) === h);
         const p = Math.max(...l.map((x) => x.peso)), x = fresca(l.filter((y) => y.peso === p), f, ultimaLocal);

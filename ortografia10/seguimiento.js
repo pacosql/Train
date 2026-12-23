@@ -40,6 +40,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 168, f: "2026-12-23", h: "09:54", ap: "Frase del día", est: "revisa", zona: "frase",
+    t: "Frases: país y años de cada autor, filtro por país, leyenda de categorías y 841 frases validadas",
+    d: "Cada tarjeta dice quién es el autor, sus años y su país; los refranes dicen que no tienen autor y, si se recogen en un país concreto, cuál. Hay filtro «País» y una leyenda que explica cada dato. Nuevas: 44 citas del Quijote y 31 de Martín Fierro cotejadas en dos ediciones, refranes de Chile y casi 200 refranes más. Todos los autores son de España o de América: Benedetti era uruguayo.",
+    url: "./?zona=frase",
+  },
+  {
     n: 167, f: "2026-12-23", h: "09:44", ap: "Frase del día", est: "revisa", zona: "frase",
     t: "Frases: nota del 1 al 5, categorías, motor que elige según fecha y lugar, y 458 refranes nuevos",
     d: "Cada frase se valora del 1 al 5 (1 y 2 es no; 3, 4 y 5 es sí). Hay filtros por tipo y por categoría: Navidad, Reyes, Semana Santa, meses, lugar y «En pruebas», entre otras. La vista «Motor» simula qué frase saldría cada día para casi todo el mundo y para una persona de un lugar concreto. Hay 589 frases validadas; faltan para las mil las curiosidades y los dichos de cada lugar.",

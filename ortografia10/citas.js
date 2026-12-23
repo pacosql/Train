@@ -4,7 +4,7 @@
 // Formato: [texto, autor, obra, nueva]. Solo citas literales con su obra; las «atribuidas» sin obra no entran (ver REV abajo). En la obra,
 // *cursiva* para libros y obras completas, «comillas» para poemas y artículos.
 
-import { REFRANES, FUENTES } from "./refranes.js?v=__BUILD_ID__";
+import { REFRANES, FUENTES, DICHOS, COTEJADAS } from "./refranes.js?v=__BUILD_ID__";
 const h = (s) => { let x = 5381; for (const c of s) x = ((x * 33) ^ c.charCodeAt(0)) >>> 0; return x.toString(36); };
 
 import { LISTA2 } from "./citas2.js";
@@ -182,8 +182,27 @@ const ETIQ = [
 ];
 // Citas de autor añadidas con la carga del 23 de diciembre (validadas en más de una fuente).
 const LISTA3 = [
-  ["Los hermanos sean unidos, porque esa es la ley primera.", "José Hernández", "*La vuelta de Martín Fierro*"],
 ];
+// País y años de cada autor. Todos son de España o de América; se indica el país con el que se le identifica.
+const A = (pais, vida, nota = "") => ({ pais, vida, nota });
+export const AUTORES = {
+  "Jorge Manrique": A("es", "h. 1440-1479"), "Antonio de Nebrija": A("es", "1444-1522"), "Juan de Valdés": A("es", "h. 1509-1541"), "Garcilaso de la Vega": A("es", "h. 1501-1536"),
+  "Fray Luis de León": A("es", "1527-1591"), "Santa Teresa de Jesús": A("es", "1515-1582"), "San Juan de la Cruz": A("es", "1542-1591"), "Miguel de Cervantes": A("es", "1547-1616"),
+  "Lope de Vega": A("es", "1562-1635"), "Luis de Góngora": A("es", "1561-1627"), "Francisco de Quevedo": A("es", "1580-1645"), "Baltasar Gracián": A("es", "1601-1658"),
+  "Pedro Calderón de la Barca": A("es", "1600-1681"), "Sor Juana Inés de la Cruz": A("mx", "h. 1648-1695"), "José de Espronceda": A("es", "1808-1842"), "Mariano José de Larra": A("es", "1809-1837"),
+  "José Zorrilla": A("es", "1817-1893"), "Gustavo Adolfo Bécquer": A("es", "1836-1870"), "Rubén Darío": A("ni", "1867-1916"), "José Ortega y Gasset": A("es", "1883-1955"),
+  "Miguel de Unamuno": A("es", "1864-1936"), "Ramón del Valle-Inclán": A("es", "1866-1936"), "Antonio Machado": A("es", "1875-1939"), "Juan Ramón Jiménez": A("es", "1881-1958"),
+  "Pedro Salinas": A("es", "1891-1951"), "Federico García Lorca": A("es", "1898-1936"), "Rafael Alberti": A("es", "1902-1999"), "Dámaso Alonso": A("es", "1898-1990"),
+  "Miguel Hernández": A("es", "1910-1942"), "Gabriel Celaya": A("es", "1911-1991"), "Blas de Otero": A("es", "1916-1979"), "Jaime Gil de Biedma": A("es", "1929-1990"),
+  "César Vallejo": A("pe", "1892-1938"), "Pablo Neruda": A("cl", "1904-1973"), "Jorge Luis Borges": A("ar", "1899-1986"), "Julio Cortázar": A("ar", "1914-1984", "nació en Bruselas, de padres argentinos"),
+  "Juan Rulfo": A("mx", "1917-1986"), "Augusto Monterroso": A("gt", "1921-2003", "nació en Honduras"), "Gabriel García Márquez": A("co", "1927-2014"), "Real Academia Española": A("es", "fundada en 1713"),
+  "Carlos Ruiz Zafón": A("es", "1964-2020"), "Mario Vargas Llosa": A("pe", "1936-2025"), "Ana María Matute": A("es", "1925-2014"), "Mario Benedetti": A("uy", "1920-2009", "nació en Paso de los Toros; el apellido es de origen italiano"),
+  "Quino": A("ar", "1932-2020"), "Andrés Bello": A("ve", "1781-1865"), "José Martí": A("cu", "1853-1895"), "Amado Nervo": A("mx", "1870-1919"), "Gabriela Mistral": A("cl", "1889-1957"),
+  "Alfonsina Storni": A("ar", "1892-1938", "nació en Suiza y creció en Argentina"), "Octavio Paz": A("mx", "1914-1998"), "Jaime Sabines": A("mx", "1926-1999"), "Rosario Castellanos": A("mx", "1925-1974"),
+  "José Emilio Pacheco": A("mx", "1939-2014"), "Alejandra Pizarnik": A("ar", "1936-1972"), "Eduardo Galeano": A("uy", "1940-2015"), "Ernesto Sabato": A("ar", "1911-2011"), "Horacio Quiroga": A("uy", "1878-1937"),
+  "Nicanor Parra": A("cl", "1914-2018"), "Violeta Parra": A("cl", "1917-1967"), "Isabel Allende": A("cl", "1942", "nació en Lima, de padres chilenos"), "Roberto Bolaño": A("cl", "1953-2003"), "Rubén Blades": A("pa", "1948"),
+  "Álex Grijelmo": A("es", "1956"), "Fernando Lázaro Carreter": A("es", "1923-2004"), "José Hernández": A("ar", "1834-1886"),
+};
 const etiq = (t) => (ETIQ.find(([k]) => t.startsWith(k)) || [, ""])[1];
 const partir = (s) => { const cats = [], lug = []; for (const x of s.split(" ").filter(Boolean)) (x.startsWith("lugar:") ? lug.push(x.slice(6)) : cats.push(x)); return { cats, lugar: lug[0] || "" }; };
 const clave = (t) => new Set(t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zñ ]/g, " ").split(" ").filter((w) => w.length > 3));
@@ -192,10 +211,15 @@ const parecidas = (a, b) => { let n = 0; for (const w of a) if (b.has(w)) n++; r
 // nueva = tanda del 8 de diciembre; hoy = tanda del 9 de diciembre (citas2.js, con mayoría de autores de América).
 // TODAS incluye las no validadas (campo no); CITAS, solo las validadas, que se pueden votar y programar.
 // tipo: "cita" (de autor), "refran" o "curiosidad". cats: categorías (época del año, tema). lugar: "es/murcia/jumilla", "ec"…
-const DE_AUTOR = [...LISTA, ...LISTA2, ...LISTA3].map(([t, autor, obra, nueva]) => { const r = rev(t); return { id: h(t), t: r.t || t, autor, obra: r.obra || obra, nueva: nueva === 1, hoy: nueva === 2, c: r.c || "obra", d: r.d || "", no: r.no || "", tipo: "cita", ...partir(etiq(t)) }; });
+// pais: país del autor ("" en los refranes). lugar: para quién es «de su tierra»; en las citas de autores de América, su país.
+const autorDe = (autor, p) => { const a = AUTORES[autor] || { pais: "" }; return { pais: a.pais, lugar: p.lugar || (a.pais && a.pais !== "es" ? a.pais : "") }; };
+const DE_AUTOR = [...LISTA, ...LISTA2, ...LISTA3].map(([t, autor, obra, nueva]) => { const r = rev(t), p = partir(etiq(t)); return { id: h(t), t: r.t || t, autor, obra: r.obra || obra, nueva: nueva === 1, hoy: nueva === 2, c: r.c || "obra", d: r.d || "", no: r.no || "", tipo: "cita", cats: p.cats, ...autorDe(autor, p) }; });
 const clavesAutor = DE_AUTOR.map((c) => clave(c.t));
-const DE_REFRAN = REFRANES.filter(([t]) => { const k = clave(t); return !clavesAutor.some((x) => parecidas(k, x)); })
-  .map(([t, cats, f]) => ({ id: h(t), t, autor: "Refrán", obra: "", nueva: false, hoy: false, c: "refranero", d: "Recogido en " + [...f].slice(0, 3).map((x) => FUENTES[x]).join("; ") + ".", no: "", tipo: "refran", ...partir(cats) }));
-export const TODAS = [...DE_AUTOR, ...DE_REFRAN];
+const nueva = (t) => { const k = clave(t); if (clavesAutor.some((x) => parecidas(k, x))) return false; clavesAutor.push(k); return true; };
+const DE_COTEJO = COTEJADAS.filter(([t]) => nueva(t)).map(([t, autor, obra, cats, d]) => { const p = partir(cats); return { id: h(t), t, autor, obra, nueva: false, hoy: false, c: "texto", d, no: "", tipo: "cita", cats: p.cats, ...autorDe(autor, p) }; });
+const DE_REFRAN = REFRANES.filter(([t]) => nueva(t))
+  .map(([t, cats, f]) => ({ id: h(t), t, autor: "Refrán", obra: "", nueva: false, hoy: false, c: "refranero", d: "Recogido en " + [...f].slice(0, 3).map((x) => FUENTES[x]).join("; ") + ".", no: "", tipo: "refran", pais: "", ...partir(cats) }));
+const DE_DICHO = DICHOS.filter(([t]) => nueva(t)).map(([t, cats, d]) => ({ id: h(t), t, autor: "Refrán", obra: "", nueva: false, hoy: false, c: "web", d, no: "", tipo: "refran", pais: "", ...partir(cats) }));
+export const TODAS = [...DE_AUTOR, ...DE_COTEJO, ...DE_REFRAN, ...DE_DICHO];
 export const CITAS = TODAS.filter((c) => !c.no);
 export const RETIRADAS = TODAS.filter((c) => c.no);

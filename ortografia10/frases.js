@@ -8,7 +8,7 @@
 // insertan filas: de cada fecha cuenta la ÚLTIMA; cita = "" es «día libre»).
 // La App todavía NO lo lee (sigue FRASE_FIJA en app/juego.js) hasta que Paco
 // diga que se active.
-import { CITAS, RETIRADAS } from "./citas.js?v=__BUILD_ID__";
+import { CITAS, RETIRADAS, AUTORES } from "./citas.js?v=__BUILD_ID__";
 import { CATS, ORDEN_CATS, LUGARES, nombreLugar, secuencia, encaje, CADA_PRUEBAS, CADA_MES } from "./frases-motor.js?v=__BUILD_ID__";
 
 const CSS = `
@@ -44,6 +44,10 @@ const CSS = `
   .fz-sel label { font-size: 13px; font-weight: 700; display: flex; flex-direction: column; gap: 3px; }
   .fz-sel select, .fz-sel input { border: 1.5px solid #000; background: #fff; color: #000; padding: 7px 8px; font: inherit; font-size: 14px; max-width: 100%; }
   .fz-cats { font-size: 13px; margin: 0 0 8px; }
+  .fz-ley { font-size: 14px; margin: 0 0 16px; border: 1.5px solid #000; padding: 10px 12px; }
+  .fz-ley summary { font-weight: 700; cursor: pointer; }
+  .fz-ley dt { font-weight: 700; margin-top: 8px; }
+  .fz-ley dd { margin: 0; }
   .fz-mas { width: 100%; border: 2px solid #000; background: #fff; color: #000; padding: 12px; font: inherit; font-weight: 700; cursor: pointer; margin-top: 6px; }
   .fz-reglas { font-size: 14px; margin: 0 0 16px; padding-left: 20px; }
   .fz-reglas li { margin-bottom: 4px; }
@@ -66,7 +70,7 @@ const FIJA = CITAS.find((c) => c.t.startsWith("El que lee mucho y anda mucho")),
 const PLAN_DESDE = null;
 
 let vista = null, filtro = null, PLAN = null, cargando = false, arrastrada = null;
-let fTipo = "", fCat = "", cuantas = 20, mLugar = "es/murcia/jumilla", mDesde = null, mPruebas = true, mTodas = true;
+let fTipo = "", fCat = "", fPais = "", cuantas = 20, mLugar = "es/murcia/jumilla", mDesde = null, mPruebas = true, mTodas = true;
 const TIPOS = { cita: "Citas de autor", refran: "Refranes", curiosidad: "Curiosidades" };
 
 export function pintarFrases($main, ctx, op = {}) {
@@ -104,7 +108,20 @@ export function pintarFrases($main, ctx, op = {}) {
   const salidas = CITAS.filter((c) => salio[c.id]);
 
   const ref = (c) => (c.obra ? `${esc(c.autor)}, ${esc(c.obra).replace(/\*([^*]+)\*/g, "<i>$1</i>")}` : esc(c.autor));
-  const catsDe = (c) => [...c.cats.map((k) => CATS[k] && CATS[k].n).filter(Boolean), ...(c.lugar ? [nombreLugar(c.lugar)] : [])];
+  const catsDe = (c) => c.cats.map((k) => CATS[k] && CATS[k].n).filter(Boolean);
+  // Ficha: de quién es y de dónde. En los refranes no hay autor: se dice la tradición o el país donde se recoge.
+  const ficha = (c) => { const a = AUTORES[c.autor];
+    if (c.tipo === "cita") return a ? `<b>Autor.</b> ${esc(c.autor)} (${esc(a.vida)}). <b>País.</b> ${esc(nombreLugar(a.pais))}${a.nota ? " (" + esc(a.nota) + ")" : ""}.` : `<b>Autor.</b> ${esc(c.autor)}.`;
+    if (c.tipo === "refran") return c.lugar ? `<b>Refrán.</b> Sin autor. <b>Lugar.</b> ${esc(nombreLugar(c.lugar))}.` : `<b>Refrán.</b> Sin autor ni país: es de tradición común del español.`;
+    return `<b>Curiosidad.</b> Sin autor.${c.lugar ? ` <b>Lugar.</b> ${esc(nombreLugar(c.lugar))}.` : ""}`; };
+  const LEYENDA = [["Tipo", "Cita de autor (con su país y sus años), refrán (sin autor) o curiosidad de la lengua."],
+    ["País", "El del autor. Los refranes no tienen país, salvo los recogidos en uno concreto, que llevan «Lugar»."],
+    ["Lugar", "Para quién es «de su tierra». El motor se la enseña a quien es de allí; a los demás, no."],
+    ["Fiestas", "Navidad, Año Nuevo, Reyes, Carnaval, San Valentín, Día del Padre, Día de la Poesía, Semana Santa, Día del Libro, Día de la Madre, San Juan, vuelta a clase y Todos los Santos. Solo salen en sus días."],
+    ["Meses y estaciones", "Refranes del tiempo y del campo. Solo salen en su mes o estación."],
+    ["En pruebas", "Frases sobre empezar, equivocarse e ir poco a poco. Salen mientras la App esté en pruebas."],
+    ["Lengua y escritura", "Hablan de las palabras, de leer o de escribir. Pueden salir cualquier día."],
+    ["Sin categoría", "Valen para cualquier día y para todo el mundo."]];
   const botones5 = (c) => `<div class="fz-nota5" data-n5="${c.id}">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" class="${nota(c) === n ? "on" : ""}" aria-label="${n} de 5">${n}</button>`).join("")}<span>${nota(c) ? (nota(c) >= 3 ? "Sí" : "No") : ""}</span></div>`;
   const cita = (c) => `<p class="fz-cita">«${esc(sinPunto(c.t))}».</p><p class="fz-ref">${ref(c)}</p>`;
   const cursiva = (s) => esc(s).replace(/\*([^*]+)\*/g, "<i>$1</i>");
@@ -112,18 +129,20 @@ export function pintarFrases($main, ctx, op = {}) {
   // ---------------------------------------------------------- vista: votar
   function votar() {
     if (!filtro) filtro = sin.length ? "sin" : "si";
-    const pasa = (c) => (!fTipo || c.tipo === fTipo) && (!fCat || (fCat === "lugar" ? !!c.lugar : fCat.startsWith("lugar:") ? c.lugar === fCat.slice(6) : c.cats.includes(fCat)));
+    const pasa = (c) => (!fTipo || c.tipo === fTipo) && (!fPais || (fPais === "-" ? !c.pais && !c.lugar : c.pais === fPais || c.lugar === fPais)) && (!fCat || (fCat === "lugar" ? !!c.lugar : fCat.startsWith("lugar:") ? c.lugar === fCat.slice(6) : c.cats.includes(fCat)));
     const listas = { sin, si, no, sal: salidas, todas: CITAS, ret: RETIRADAS };
     const lista = filtro === "ret" ? listas.ret : listas[filtro].filter(pasa);
     const tarjeta = (c) => { const d = voto(c) > 0 ? diaDe(c.id) : null, cs = catsDe(c);
       return `<div class="tarjeta ${voto(c) > 0 ? "like" : voto(c) === -1 ? "dislike" : ""}">${cita(c)}
-        ${cs.length ? `<p class="fz-cats"><b>Categorías.</b> ${esc(cs.join(", "))}.</p>` : ""}
+        <p class="fz-cats">${ficha(c)}</p>
+        <p class="fz-cats"><b>Categorías.</b> ${cs.length ? esc(cs.join(", ")) + "." : "Ninguna: vale para cualquier día."}</p>
         <p class="fz-ver">${VALIDADA}${c.d ? " " + cursiva(c.d) : ""}</p>
         <div class="pie">${botones5(c)}</div>
         ${salio[c.id] ? `<p class="fz-prog">Ya ha salido. ${salio[c.id]}</p>` : ""}
         ${voto(c) > 0 && d ? `<p class="fz-prog">Sale el ${diaLargo(d)}.</p>` : ""}</div>`; };
     const retirada = (c) => `<div class="fz-ret">${cita(c)}<p class="fz-ver" style="margin:0"><b>No ha sido posible validarla.</b> ${cursiva(c.no)}</p></div>`;
     const cuenta = (f) => CITAS.filter(f).length;
+    const paises = [...new Set(CITAS.flatMap((c) => [c.pais, c.lugar.split("/")[0]]).filter(Boolean))].sort((a, b) => (a === "es" ? -1 : b === "es" ? 1 : nombreLugar(a).localeCompare(nombreLugar(b), "es")));
     const lugares = [...new Set(CITAS.map((c) => c.lugar).filter(Boolean))].sort();
     const opc = (val, txt, n) => `<option value="${val}" ${fCat === val ? "selected" : ""}>${esc(txt)} (${n})</option>`;
     return `<p class="sub">Pon a cada una una nota del 1 al 5. Con 1 o 2 es no; con 3, 4 o 5 es sí, y cuanto más alta, antes la elige el motor. Llevas ${si.length} de sí y ${no.length} de no, de ${CITAS.length}. Todas están validadas en más de una fuente; las ${RETIRADAS.length} que no ha sido posible validar están aparte, en «No validadas», y no se publican.</p>
@@ -131,8 +150,10 @@ export function pintarFrases($main, ctx, op = {}) {
       ${filtro === "ret" ? "" : `<div class="fz-sel">
         <label>Tipo<select data-ftipo><option value="">Todos (${CITAS.length})</option>${Object.entries(TIPOS).map(([k, n]) => `<option value="${k}" ${fTipo === k ? "selected" : ""}>${n} (${cuenta((c) => c.tipo === k)})</option>`).join("")}</select></label>
         <label>Categoría<select data-fcat><option value="">Todas</option>${ORDEN_CATS.map((k) => opc(k, CATS[k].n, cuenta((c) => c.cats.includes(k)))).join("")}${opc("lugar", "De un lugar, cualquiera", cuenta((c) => c.lugar))}${lugares.map((l) => opc("lugar:" + l, "Lugar: " + nombreLugar(l), cuenta((c) => c.lugar === l))).join("")}</select></label>
-      </div>`}
-      ${lista.length ? lista.slice(0, cuantas).map(filtro === "ret" ? retirada : tarjeta).join("") + (lista.length > cuantas ? `<button class="fz-mas" data-mas>Ver más (quedan ${lista.length - cuantas})</button>` : "") : `<p class="sub">${filtro === "sin" && !fTipo && !fCat ? "Ya las has valorado todas." : "Ninguna con estos filtros."}</p>`}`;
+        <label>País<select data-fpais><option value="">Todos</option>${paises.map((k) => `<option value="${k}" ${fPais === k ? "selected" : ""}>${esc(nombreLugar(k))} (${cuenta((c) => c.pais === k || c.lugar === k)})</option>`).join("")}<option value="-" ${fPais === "-" ? "selected" : ""}>Sin país (${cuenta((c) => !c.pais && !c.lugar)})</option></select></label>
+      </div>
+      <details class="fz-ley"><summary>Leyenda: qué significa cada dato</summary><dl>${LEYENDA.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl></details>`}
+      ${lista.length ? lista.slice(0, cuantas).map(filtro === "ret" ? retirada : tarjeta).join("") + (lista.length > cuantas ? `<button class="fz-mas" data-mas>Ver más (quedan ${lista.length - cuantas})</button>` : "") : `<p class="sub">${filtro === "sin" && !fTipo && !fCat && !fPais ? "Ya las has valorado todas." : "Ninguna con estos filtros."}</p>`}`;
   }
 
   // ---------------------------------------------------------- vista: motor
@@ -202,6 +223,7 @@ export function pintarFrases($main, ctx, op = {}) {
   q("[data-vista]", (b) => b.onclick = () => { vista = b.dataset.vista; repinta(); });
   q("[data-fc]", (b) => b.onclick = () => { filtro = b.dataset.fc; cuantas = 20; repinta(); });
   q("[data-ftipo]", (x) => x.onchange = () => { fTipo = x.value; cuantas = 20; repinta(true); });
+  q("[data-fpais]", (x) => x.onchange = () => { fPais = x.value; cuantas = 20; repinta(true); });
   q("[data-fcat]", (x) => x.onchange = () => { fCat = x.value; cuantas = 20; repinta(true); });
   q("[data-mas]", (b) => b.onclick = () => { cuantas += 20; repinta(true); });
   q("[data-mdesde]", (x) => x.onchange = () => { if (x.value) { mDesde = x.value; repinta(true); } });
