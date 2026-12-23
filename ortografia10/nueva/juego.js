@@ -18,7 +18,10 @@
 //   esdrújula, sílaba fuerte, separa en sílabas, diptongo o hiato, comas y
 //   mayúsculas); y salen más cuantas más estrellas tienen.
 const V = new URL(import.meta.url).searchParams.get("v") || "0";
-const S = await import("../silabas.js?v=" + V);
+const S0 = await import("../silabas.js?v=" + V);
+// Sin flechas ni palabras en mayúsculas en los textos que se leen (normas de estilo). Solo cambia lo que se enseña, no las preguntas.
+const limpia = (t) => String(t ?? "").replace(/\?\s*→\s*/g, "? Entonces, ").replace(/\s*→\s*(?=(no )?lleva tilde|hiato|diptongo|triptongo|aguda|llana|esdrújula|sobresdrújula)/g, ": ").replace(/\s*←\s*/g, " de ").replace(/\s*→\s*/g, " y ").replace(/\bSIEMPRE\b/g, "siempre").replace(/\bNO(?= terminan)/g, "no");
+const S = { ...S0, explicarTilde: (w) => limpia(S0.explicarTilde(w)) };
 const { CATS, catDe } = await import("../nota.js?v=" + V);
 const { abrirReel, videosDe, compartirVideo } = await import("./reels.js?v=" + V);
 const PG = await import("./progreso.js?v=" + V);
@@ -156,6 +159,8 @@ async function cargarDatos() {
     FICHAS[id] = f;
     if (AREA[f.area] && !G.META[id]) AREA[f.area].fichas.push(f);
   }
+  for (const f of Object.values(FICHAS)) { f.titulo = limpia(f.titulo); f.regla = limpia(f.regla); f.truco = limpia(f.truco); f.exc = f.exc.map(limpia); f.ej = f.ej.map(limpia); }
+  for (const m of D.M) if (m.x) m.x = limpia(m.x);
   prepararGuia();
   POOL_ACE = D.P.map((p, i) => i).filter((i) => D.P[i][4].startsWith("ACE.") && D.P[i][5] === 1 && !/\s/.test(D.P[i][0]) && !/mente$/.test(D.P[i][0]));
 }
@@ -232,7 +237,7 @@ const GEN = {
       const pos = w.toLowerCase().indexOf(g[0].grupo); if (pos < 0) continue;
       const ops = ["Diptongo", "Hiato", "Triptongo"], cl = g[0].clase;
       const sil = S.silabear(w).join("-");
-      return { k: "op", enun: `«${g[0].grupo}» en esta palabra es…`, palabra: `${esc(w.slice(0, pos))}<mark>${esc(w.slice(pos, pos + g[0].grupo.length))}</mark>${esc(w.slice(pos + g[0].grupo.length))}`, ops, ok: ops.indexOf(cl[0].toUpperCase() + cl.slice(1)), lay: "tres", bien: `${sil}: ${cl}`, explic: cl === "hiato" ? `${sil}: las dos vocales van en sílabas distintas → hiato.` : `${sil}: las vocales van en la misma sílaba → ${cl}.` };
+      return { k: "op", enun: `«${g[0].grupo}» en esta palabra es…`, palabra: `${esc(w.slice(0, pos))}<mark>${esc(w.slice(pos, pos + g[0].grupo.length))}</mark>${esc(w.slice(pos + g[0].grupo.length))}`, ops, ok: ops.indexOf(cl[0].toUpperCase() + cl.slice(1)), lay: "tres", bien: `${sil}: ${cl}`, explic: cl === "hiato" ? `${sil}: las dos vocales van en sílabas distintas: hiato.` : `${sil}: las vocales van en la misma sílaba: ${cl}.` };
     }
     return null;
   },
