@@ -123,7 +123,8 @@ export function pintarFrases($main, ctx, op = {}) {
     ["Lengua y escritura", "Hablan de las palabras, de leer o de escribir. Pueden salir cualquier día."],
     ["Sin categoría", "Valen para cualquier día y para todo el mundo."]];
   const botones5 = (c) => `<div class="fz-nota5" data-n5="${c.id}">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" class="${nota(c) === n ? "on" : ""}" aria-label="${n} de 5">${n}</button>`).join("")}<span>${nota(c) ? (nota(c) >= 3 ? "Sí" : "No") : ""}</span></div>`;
-  const cita = (c) => `<p class="fz-cita">«${esc(sinPunto(c.t))}».</p><p class="fz-ref">${ref(c)}</p>`;
+  // Las curiosidades no son palabras de nadie: van sin comillas.
+  const cita = (c) => (c.tipo === "curiosidad" ? `<p class="fz-cita">${esc(c.t)}</p><p class="fz-ref">${ref(c)}</p>` : `<p class="fz-cita">«${esc(sinPunto(c.t))}».</p><p class="fz-ref">${ref(c)}</p>`);
   const cursiva = (s) => esc(s).replace(/\*([^*]+)\*/g, "<i>$1</i>");
 
   // ---------------------------------------------------------- vista: votar

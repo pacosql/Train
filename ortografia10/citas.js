@@ -4,7 +4,7 @@
 // Formato: [texto, autor, obra, nueva]. Solo citas literales con su obra; las «atribuidas» sin obra no entran (ver REV abajo). En la obra,
 // *cursiva* para libros y obras completas, «comillas» para poemas y artículos.
 
-import { REFRANES, FUENTES, DICHOS, COTEJADAS } from "./refranes.js?v=__BUILD_ID__";
+import { REFRANES, FUENTES, DICHOS, COTEJADAS, CURIOSIDADES } from "./refranes.js?v=__BUILD_ID__";
 const h = (s) => { let x = 5381; for (const c of s) x = ((x * 33) ^ c.charCodeAt(0)) >>> 0; return x.toString(36); };
 
 import { LISTA2 } from "./citas2.js";
@@ -220,6 +220,7 @@ const DE_COTEJO = COTEJADAS.filter(([t]) => nueva(t)).map(([t, autor, obra, cats
 const DE_REFRAN = REFRANES.filter(([t]) => nueva(t))
   .map(([t, cats, f]) => ({ id: h(t), t, autor: "Refrán", obra: "", nueva: false, hoy: false, c: "refranero", d: "Recogido en " + [...f].slice(0, 3).map((x) => FUENTES[x]).join("; ") + ".", no: "", tipo: "refran", pais: "", ...partir(cats) }));
 const DE_DICHO = DICHOS.filter(([t]) => nueva(t)).map(([t, cats, d]) => ({ id: h(t), t, autor: "Refrán", obra: "", nueva: false, hoy: false, c: "web", d, no: "", tipo: "refran", pais: "", ...partir(cats) }));
-export const TODAS = [...DE_AUTOR, ...DE_COTEJO, ...DE_REFRAN, ...DE_DICHO];
+const DE_CURIOSIDAD = CURIOSIDADES.map(([t, cats, d]) => ({ id: h(t), t, autor: "Curiosidad de la lengua", obra: "", nueva: false, hoy: false, c: "web", d, no: "", tipo: "curiosidad", pais: "", ...partir(cats) }));
+export const TODAS = [...DE_AUTOR, ...DE_COTEJO, ...DE_REFRAN, ...DE_DICHO, ...DE_CURIOSIDAD];
 export const CITAS = TODAS.filter((c) => !c.no);
 export const RETIRADAS = TODAS.filter((c) => c.no);

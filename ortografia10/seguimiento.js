@@ -41,8 +41,8 @@
 export const SEGUIMIENTO = [
   {
     n: 168, f: "2026-12-23", h: "09:54", ap: "Frase del día", est: "revisa", zona: "frase",
-    t: "Frases: país y años de cada autor, filtro por país, leyenda de categorías y 841 frases validadas",
-    d: "Cada tarjeta dice quién es el autor, sus años y su país; los refranes dicen que no tienen autor y, si se recogen en un país concreto, cuál. Hay filtro «País» y una leyenda que explica cada dato. Nuevas: 44 citas del Quijote y 31 de Martín Fierro cotejadas en dos ediciones, refranes de Chile y casi 200 refranes más. Todos los autores son de España o de América: Benedetti era uruguayo.",
+    t: "Frases: mil validadas, con país y años de cada autor, filtro por país, leyenda y curiosidades",
+    d: "Cada tarjeta dice quién es el autor, sus años y su país; los refranes dicen que no tienen autor y, si se recogen en un país concreto, cuál. Hay filtro «País» y una leyenda que explica cada dato. Ya son mil: 203 citas de autor, 785 refranes y doce curiosidades de la lengua. Nuevas: 44 citas del Quijote y 31 de Martín Fierro cotejadas en dos ediciones, refranes de Chile y más de 300 refranes. Todos los autores son de España o de América: Benedetti era uruguayo.",
     url: "./?zona=frase",
   },
   {
