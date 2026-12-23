@@ -121,6 +121,8 @@ const pal = (i) => ({ i, w: D.P[i][0], alts: D.P[i][1] || [], g: D.P[i][2], op: 
 
 async function cargarDatos() {
   D = await (await fetch("../datos.json?v=" + V)).json();
+  // Las reglas nuevas de la guía viven aparte (datos_nuevas.json) para no cambiar el reto del día ni la App publicada.
+  try { const N = await (await fetch("../datos_nuevas.json?v=" + V)).json(); Object.assign(G.META, N.META || {}); Object.assign(D.C, N.C); D.M.push(...N.M); for (const [k, v] of Object.entries(N.META || {})) G.REQ[k] = v.hab || []; } catch {}
   const porComp = {};
   D.P.forEach((p, i) => { (porComp[p[4]] = porComp[p[4]] || []).push(i); });
   const man = {};
@@ -149,9 +151,10 @@ async function cargarDatos() {
     }
     for (const t of ["hueco", "eligeM", "frase"]) if ((f.man[t] || []).length) f.formatos.push(t);
     if ((f.man.caza || []).length) f.formatos.push("caza", "cartel");
+    f.fReto = f.formatos.slice(); // el reto del día usa solo los formatos de siempre, para que sea el mismo que en la App publicada
     if (f.frs.length >= 3) { if (!f.formatos.includes("hueco")) f.formatos.push("hueco"); if (!f.formatos.includes("caza")) f.formatos.push("caza"); }
     FICHAS[id] = f;
-    if (AREA[f.area]) AREA[f.area].fichas.push(f);
+    if (AREA[f.area] && !G.META[id]) AREA[f.area].fichas.push(f);
   }
   prepararGuia();
   POOL_ACE = D.P.map((p, i) => i).filter((i) => D.P[i][4].startsWith("ACE.") && D.P[i][5] === 1 && !/\s/.test(D.P[i][0]) && !/mente$/.test(D.P[i][0]));
@@ -303,7 +306,7 @@ const GEN = {
 };
 function generar(fid, { formato = null, uniforme = false } = {}) {
   const f = FICHAS[fid];
-  const fmts = formato && f.formatos.includes(formato) ? [formato] : f.formatos;
+  const base = f.fReto || f.formatos, fmts = formato && base.includes(formato) ? [formato] : base;
   for (let k = 0; k < 6; k++) {
     const fmt = uniforme ? pick(fmts) : pesado(fmts, pesoFormato);
     const q = GEN[fmt](f);
@@ -972,7 +975,7 @@ function historia() {
 function tresNiveles(E, abierto = null) {
   const act = nivelActual(E);
   return `<div class="tabla nivs">${G.NIVELES.map((n) => {
-    const nota = notaNivel(E, n), f = faltanDe(E, n), tot = Object.values(REGLAS).filter((r) => r.niv === n).length, hecho = (nota ?? 0) >= G.PASA - 1e-9;
+    const nota = notaNivel(E, n), f = faltanDe(E, n), tot = Object.values(REGLAS).filter((r) => r.niv === n && G.CAT[r.cat].peso > 0).length, hecho = (nota ?? 0) >= G.PASA - 1e-9;
     return `<button class="fila-a niv ${n === act ? "act" : ""}" data-nivel="${n}" aria-expanded="${abierto === n}"><span class="n">${n}${n === act ? ", tu nivel" : ""}</span><span class="v">${f1(nota)}</span><span class="bar"><i style="width:${(nota ?? 0) * 10}%"></i><u style="left:${G.PASA * 10}%"></u></span>
       <small>${(nota ?? 0) >= G.COMPLETO - 1e-9 ? "Completado" : hecho ? `Superado. Te ${f.length === 1 ? "queda una regla" : `quedan ${f.length} reglas`} para completarlo` : f.length === tot ? `${tot} reglas por delante` : `Te ${f.length === 1 ? "queda una regla" : `quedan ${f.length} reglas`} de ${tot}`}</small></button>
       ${abierto === n ? `<div class="idx-rs">${f.length ? f.sort((a, b) => E.st[b.id].e - E.st[a.id].e || a.dif - b.dif).map((r) => `<button class="idx-r" data-f="${r.id}"><span class="n">${esc(FICHAS[r.id].titulo)}</span>${casillas(E.st[r.id].e)}<small>Te falta ${G.ESC_FALTA[E.st[r.id].e]}</small></button>`).join("") : `<p class="sub">No te queda ninguna regla en este nivel.</p>`}</div>` : ""}`;
@@ -1302,16 +1305,17 @@ function prepararGuia() {
     if (G.ES_HAB[f.id]) continue;
     if (f.area === "ACE" && f.pals.length >= 4) { f.formatos.push("tilde"); if (CLASIFICABLES.has(f.id)) f.formatos.push("pasos"); }
     const fmts = f.formatos.filter((x) => x !== "clase");
-    if (fmts.length) REGLAS[f.id] = { id: f.id, cat: G.catDe(f.id), dif: f.curso, niv: G.nivelDe(f.curso), formatos: fmts };
+    if (fmts.length) REGLAS[f.id] = { id: f.id, cat: G.catDe(f.id), dif: f.curso, niv: nivF(f), formatos: fmts };
   }
   for (const [h, [fmt, fid]] of Object.entries(G.HAB_EJ)) if (!FICHAS[fid]) HABF[fid] = { id: fid, titulo: G.HABN[h].n, area: "ACE", formatos: [fmt], pals: [], man: {}, frs: [] };
 }
+const nivF = (f) => (G.META[f.id] && G.META[f.id].nivel) || G.nivelDe(f.curso);
 const fichaDe = (id) => FICHAS[id] || HABF[id];
 let EST = null;
 function estado() { if (!EST || EST.de !== RESP || EST.n !== RESP.length) { EST = G.calcular(REGLAS, RESP, { historia: true }); EST.de = RESP; EST.n = RESP.length; } return EST; }
 const notaNivel = (E, niv) => G.notaDe(REGLAS, E.st, niv);
 function nivelActual(E = estado()) { for (const n of G.NIVELES) if ((notaNivel(E, n) ?? 0) < G.PASA - 1e-9) return n; return "Avanzado"; }
-const faltanDe = (E, niv) => Object.values(REGLAS).filter((r) => r.niv === niv && E.st[r.id].e < 4);
+const faltanDe = (E, niv) => Object.values(REGLAS).filter((r) => r.niv === niv && G.CAT[r.cat].peso > 0 && E.st[r.id].e < 4);
 const esProvisional = (E) => !E.prueba && E.total < 40;
 // El camino recomendado: primero el nivel, luego lo más fácil y, a igualdad, lo que más pesa en la nota.
 let ORDEN = null;
@@ -1526,16 +1530,16 @@ function indice(o = {}) {
     cuerpo = chips([["Todos", "Todos los niveles"], ...G.NIVELES.map((n) => [n, n])], iNiv, "data-niv") + G.BLOQUES.map((b) => {
       const cats = G.CATS.filter((c) => c[0] === b).map(([, id, nom]) => {
         const rs = ordenCamino().map((x) => REGLAS[x]).filter((r) => r.cat === id && (iNiv === "Todos" || r.niv === iNiv));
-        const teoria = Object.values(FICHAS).filter((f) => !REGLAS[f.id] && !G.ES_HAB[f.id] && G.catDe(f.id) === id && (iNiv === "Todos" || G.nivelDe(f.curso) === iNiv));
+        const teoria = Object.values(FICHAS).filter((f) => !REGLAS[f.id] && !G.ES_HAB[f.id] && G.catDe(f.id) === id && (iNiv === "Todos" || nivF(f) === iNiv));
         const titulos = new Set(Object.values(FICHAS).map((f) => f.titulo));
-        const nuevas = G.POR_ESCRIBIR.filter((n) => n[0] === id && (iNiv === "Todos" || n[2] === iNiv) && !titulos.has(n[1]));
+        const nuevas = Object.keys(G.META).length ? [] : G.POR_ESCRIBIR.filter((n) => n[0] === id && (iNiv === "Todos" || n[2] === iNiv) && !titulos.has(n[1]));
         if (!rs.length && !nuevas.length && !teoria.length) return "";
         const hechas = rs.filter((r) => E.st[r.id].e >= 4).length, nota = rs.length ? G.notaDe(REGLAS, E.st, iNiv === "Todos" ? null : iNiv, id) : null;
         const ab = iAbiertas.has(id);
         return `<div class="idx-cat ${ab ? "ab" : ""}"><button class="idx-c" data-cat="${id}" aria-expanded="${ab}"><span class="n">${esc(nom)}</span><span class="v">${rs.length ? f1(nota) : ""}</span><small>${rs.length ? `${hechas} de ${rs.length} ${rs.length === 1 ? "regla completa" : "reglas completas"}` : "Reglas por escribir"}</small></button>
           ${ab ? `<div class="idx-rs">${rs.length ? `<button class="btn idx-ent" data-entcat="${id}">Entrenar ${esc(nom)}</button>` : ""}
             ${rs.map((r) => `<button class="idx-r" data-f="${r.id}"><span class="n">${esc(FICHAS[r.id].titulo)}</span>${casillas(E.st[r.id].e)}<small>${tagNiv(r.niv)} ${esc(G.ESC[E.st[r.id].e])}${E.st[r.id].rev ? ", por repasar" : ""}</small></button>`).join("")}
-            ${teoria.map((f) => `<button class="idx-r" data-f="${f.id}"><span class="n">${esc(f.titulo)}</span><small>${tagNiv(G.nivelDe(f.curso))} Solo la regla, sin ejercicios todavía</small></button>`).join("")}
+            ${teoria.map((f) => `<button class="idx-r" data-f="${f.id}"><span class="n">${esc(f.titulo)}</span><small>${tagNiv(nivF(f))} Solo la regla, sin ejercicios todavía</small></button>`).join("")}
             ${nuevas.map((n) => `<div class="idx-r pe"><span class="n">${esc(n[1])}</span><small>${tagNiv(n[2])} Por escribir</small></div>`).join("")}</div>` : ""}</div>`;
       }).join("");
       return cats ? `<h3 class="idx-b">${esc(b)}</h3>${cats}` : "";
@@ -1566,7 +1570,7 @@ function ficha(id) {
   const habs = (G.REQ[id] || []).filter((x) => G.HABN[x]);
   const escalera = s ? `<p class="lab">Tu escalón</p><ol class="escalera">${G.ESC.slice(1).map((n, i) => `<li class="${i + 1 <= s.e ? "on" : ""} ${i + 1 === s.e + 1 ? "sig" : ""}"><b>${i + 1}</b><span>${esc(n)}</span></li>`).join("")}</ol>
     <p>${s.e >= 5 ? "Dominada." : s.e === 4 ? (s.rev ? "Por repasar: la última vez la fallaste." : "Completa. Volverá en los repasos para confirmar que no se olvida.") : `Te falta ${G.ESC_FALTA[s.e]}.`}${s.n ? ` Llevas ${s.ok} de ${s.n} bien.` : ""}</p>` : "";
-  $main.innerHTML = `<div class="ficha-d"><div class="etq"><span><a href="#" id="acat">${esc(cat ? cat.n : "")}</a>, nivel ${G.nivelDe(f.curso)}</span></div>${cuerpoRegla(f)}
+  $main.innerHTML = `<div class="ficha-d"><div class="etq"><span><a href="#" id="acat">${esc(cat ? cat.n : "")}</a>, nivel ${nivF(f)}</span></div>${cuerpoRegla(f)}
     ${escalera}
     ${habs.length ? `<p class="lab">Habilidades que necesita</p><div class="chips">${habs.map((x) => `<button class="chip" data-hab="${x}">${esc(G.HABN[x].n)}</button>`).join("")}</div>` : ""}</div>
     ${r ? `<button class="btn neg big" id="prac" style="margin-top:8px">Entrenar esta regla</button>` : `<p class="sub" style="margin-top:10px">Esta regla aún no tiene ejercicios propios.</p>`}
