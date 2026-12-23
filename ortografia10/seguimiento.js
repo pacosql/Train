@@ -40,6 +40,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 171, f: "2026-12-23", h: "11:36", ap: "App", est: "revisa", zona: ["entrenar", "videos", "reglas", "progreso"],
+    t: "Versión nueva de la App según la guía: Entrenar, Vídeos cortos, Índice y progreso por niveles (en diseño; la App publicada no cambia)",
+    d: "Entrenar entra directo a la pregunta que toca y, al fallar, enseña la regla en corto. Vídeos cortos empieza a pasar vídeos sin menús. Índice ordena las reglas por bloques y categorías, y aparte las habilidades, y desde todo se puede entrenar. Tu progreso da una nota por nivel (Básico, Medio y Avanzado), dice qué reglas faltan en cada uno y ofrece la prueba de nivel. En «Tipos de ejercicio» se prueba y se valora cada mecánica.",
+    url: "nueva/",
+  },
+  {
     n: 170, f: "2026-12-23", h: "11:30", ap: "Frase del día", est: "revisa", zona: "frase",
     t: "Frases: 18 citas de autor nuevas de mucho impacto, 14 de ellas con un 5",
     d: "Con «Sin valorar», tipo «Citas de autor» e impacto «5» vuelven a salir frases: Manrique, Lope, Quevedo, sor Juana, Larra, Campoamor, Bécquer, Machado, Miguel Hernández, Huidobro, Quino y Galeano. Cada una dice con qué dos fuentes se ha comprobado.",
