@@ -40,6 +40,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 167, f: "2026-12-23", h: "09:44", ap: "Frase del día", est: "revisa", zona: "frase",
+    t: "Frases: nota del 1 al 5, categorías, motor que elige según fecha y lugar, y 458 refranes nuevos",
+    d: "Cada frase se valora del 1 al 5 (1 y 2 es no; 3, 4 y 5 es sí). Hay filtros por tipo y por categoría: Navidad, Reyes, Semana Santa, meses, lugar y «En pruebas», entre otras. La vista «Motor» simula qué frase saldría cada día para casi todo el mundo y para una persona de un lugar concreto. Hay 589 frases validadas; faltan para las mil las curiosidades y los dichos de cada lugar.",
+    url: "./?zona=frase",
+  },
+  {
     n: 166, f: "2026-12-22", h: "20:11", ap: "Progreso", est: "revisa", zona: "progreso",
     t: "Índice por estado en las variantes de progreso: Me gusta, Por clasificar, Descartadas y Publicadas anteriormente",
     d: "Encima de las miniaturas hay cinco botones con su recuento, iguales que los de la página de la portada. Al entrar ves las que no has descartado; pulsa un apartado para ver solo esas.",
@@ -106,7 +112,7 @@ export const SEGUIMIENTO = [
     url: "./app/",
   },
   {
-    n: 155, f: "2026-12-22", h: "13:30", ap: "Frase del día", est: "revisa", zona: "frase",
+    n: 155, f: "2026-12-22", h: "13:30", ap: "Frase del día", est: "revisado", zona: "frase",
     t: "Citas: solo dos estados, «Validada en más de una fuente» o «No ha sido posible validarla»",
     d: "Se han buscado una a una las 99 que estaban como «Localizada». Quedan 130 validadas en más de una fuente y nueve que no ha sido posible validar: están aparte, en el filtro «No validadas», con el motivo, y no se pueden votar ni publicar. Las dos nuevas de esa lista son la de Grijelmo («Nada podrá medir el poder que oculta una palabra») y la de Borges sobre la duda, que solo tiene una fuente.",
     url: "./?zona=frase",

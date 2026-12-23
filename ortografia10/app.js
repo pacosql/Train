@@ -2813,7 +2813,7 @@ function resultadoJuego(j, r) {
 // ------------------------------------------------------------ citas y calendario de la «Frase del día» (frases.js)
 // La pestaña «Citas» y el área «Frase del día» pintan lo mismo: votar las
 // citas y, en el área, decidir qué día sale cada una.
-const ctxFrases = () => ({ esc, sinPunto, votos, botonesVoto, enganchaVotos, CFG, H, T, DISP, encolar, ls, toast, activa: () => tab === "citas" || tab === "z-frase" });
+const ctxFrases = () => ({ esc, sinPunto, votos, votar, botonesVoto, enganchaVotos, CFG, H, T, DISP, encolar, ls, toast, activa: () => tab === "citas" || tab === "z-frase" });
 function citas() { pintarFrases($main, ctxFrases(), { vista: "votar", suelta: true }); }
 function botonesVoto(id, v, siempreEstrellas = false) {
   return `<span class="votos" data-vt="${id}"${siempreEstrellas ? ' data-se="1"' : ""}>

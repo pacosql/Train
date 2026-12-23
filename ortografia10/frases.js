@@ -1,6 +1,7 @@
 // Ortografía10 — área «Frase del día» de la portada de desarrollo.
-// Dos vistas: «Citas para votar» (Sí/No a cada cita, con su comprobación de
-// autenticidad) y «Calendario de publicación» (qué cita sale cada día; se
+// Tres vistas: «Frases para valorar» (del 1 al 5: 1 y 2 es no; 3, 4 y 5 es sí; con
+// filtros por tipo y categoría), «Motor» (simulador de qué frase saldría cada día
+// según la fecha y el lugar) y «Calendario de publicación» (qué cita sale cada día; se
 // pueden mover de un día a otro, cambiar o quitar).
 //
 // El calendario vive en Supabase, tabla ortografia10_frases_plan (solo se
@@ -8,6 +9,7 @@
 // La App todavía NO lo lee (sigue FRASE_FIJA en app/juego.js) hasta que Paco
 // diga que se active.
 import { CITAS, RETIRADAS } from "./citas.js?v=__BUILD_ID__";
+import { CATS, ORDEN_CATS, LUGARES, nombreLugar, secuencia, encaje, CADA_PRUEBAS, CADA_MES } from "./frases-motor.js?v=__BUILD_ID__";
 
 const CSS = `
   .fz-vistas { display: flex; gap: 10px; margin: 0 0 18px; }
@@ -34,6 +36,17 @@ const CSS = `
   .fd-b button:disabled { opacity: .35; cursor: default; }
   .fz-acc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
   .fz-h3 { font-family: "P10", var(--sans); font-weight: 800; font-size: 20px; margin: 26px 0 8px; }
+  .fz-nota5 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .fz-nota5 button { width: 44px; height: 44px; border: 2px solid #000; background: #fff; color: #000; font-family: "P10", var(--sans); font-weight: 800; font-size: 18px; cursor: pointer; }
+  .fz-nota5 button.on { background: #000; color: #fff; }
+  .fz-nota5 span { font-size: 13px; font-weight: 700; margin-left: 6px; }
+  .fz-sel { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+  .fz-sel label { font-size: 13px; font-weight: 700; display: flex; flex-direction: column; gap: 3px; }
+  .fz-sel select, .fz-sel input { border: 1.5px solid #000; background: #fff; color: #000; padding: 7px 8px; font: inherit; font-size: 14px; max-width: 100%; }
+  .fz-cats { font-size: 13px; margin: 0 0 8px; }
+  .fz-mas { width: 100%; border: 2px solid #000; background: #fff; color: #000; padding: 12px; font: inherit; font-weight: 700; cursor: pointer; margin-top: 6px; }
+  .fz-reglas { font-size: 14px; margin: 0 0 16px; padding-left: 20px; }
+  .fz-reglas li { margin-bottom: 4px; }
   @media (max-width: 560px) { .fd { grid-template-columns: 1fr; } .fd-b { grid-column: 1; } .fz-vistas button { font-size: 15px; } }
 `;
 
@@ -53,15 +66,19 @@ const FIJA = CITAS.find((c) => c.t.startsWith("El que lee mucho y anda mucho")),
 const PLAN_DESDE = null;
 
 let vista = null, filtro = null, PLAN = null, cargando = false, arrastrada = null;
+let fTipo = "", fCat = "", cuantas = 20, mLugar = "es/murcia/jumilla", mDesde = null, mPruebas = true, mTodas = true;
+const TIPOS = { cita: "Citas de autor", refran: "Refranes", curiosidad: "Curiosidades" };
 
 export function pintarFrases($main, ctx, op = {}) {
-  const { esc, sinPunto, votos, botonesVoto, enganchaVotos, CFG, H, T, DISP, encolar, ls, toast } = ctx;
+  const { esc, sinPunto, votos, votar: votarVoto, CFG, H, T, DISP, encolar, ls, toast } = ctx;
   if (!document.getElementById("fz-css")) { const st = document.createElement("style"); st.id = "fz-css"; st.textContent = CSS; document.head.appendChild(st); }
   if (op.vista) vista = op.vista;
   const repinta = (guardaScroll) => { const y = scrollY; pintarFrases($main, ctx); if (guardaScroll) scrollTo(0, y); };
 
   // ---------------------------------------------------------- datos
-  const v = votos(), voto = (c) => v["cita:" + c.id] || 0;
+  // Nota del 1 al 5. Los votos antiguos de Sí y No valen 3 y 1.
+  const v = votos(), nota = (c) => { const x = v["cita:" + c.id] || 0; return x === -1 ? 1 : x > 0 ? Math.min(5, x) : 0; };
+  const voto = (c) => (nota(c) >= 3 ? 1 : nota(c) ? -1 : 0);
   const sin = CITAS.filter((c) => !voto(c)), si = CITAS.filter((c) => voto(c) > 0), no = CITAS.filter((c) => voto(c) === -1);
   if (!vista) vista = "votar";
   if (PLAN === null) PLAN = ls.get("fplan", {});
@@ -86,25 +103,64 @@ export function pintarFrases($main, ctx, op = {}) {
   if (FIJA) salio[FIJA.id] = `Es la frase fija de la App desde el ${deISO(FIJA_DESDE).toLocaleDateString("es-ES", { day: "numeric", month: "long" })}.`;
   const salidas = CITAS.filter((c) => salio[c.id]);
 
-  const ref = (c) => `${esc(c.autor)}, ${esc(c.obra).replace(/\*([^*]+)\*/g, "<i>$1</i>")}`;
+  const ref = (c) => (c.obra ? `${esc(c.autor)}, ${esc(c.obra).replace(/\*([^*]+)\*/g, "<i>$1</i>")}` : esc(c.autor));
+  const catsDe = (c) => [...c.cats.map((k) => CATS[k] && CATS[k].n).filter(Boolean), ...(c.lugar ? [nombreLugar(c.lugar)] : [])];
+  const botones5 = (c) => `<div class="fz-nota5" data-n5="${c.id}">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" class="${nota(c) === n ? "on" : ""}" aria-label="${n} de 5">${n}</button>`).join("")}<span>${nota(c) ? (nota(c) >= 3 ? "Sí" : "No") : ""}</span></div>`;
   const cita = (c) => `<p class="fz-cita">«${esc(sinPunto(c.t))}».</p><p class="fz-ref">${ref(c)}</p>`;
   const cursiva = (s) => esc(s).replace(/\*([^*]+)\*/g, "<i>$1</i>");
 
   // ---------------------------------------------------------- vista: votar
   function votar() {
     if (!filtro) filtro = sin.length ? "sin" : "si";
+    const pasa = (c) => (!fTipo || c.tipo === fTipo) && (!fCat || (fCat === "lugar" ? !!c.lugar : fCat.startsWith("lugar:") ? c.lugar === fCat.slice(6) : c.cats.includes(fCat)));
     const listas = { sin, si, no, sal: salidas, todas: CITAS, ret: RETIRADAS };
-    const lista = listas[filtro];
-    const tarjeta = (c) => { const d = voto(c) > 0 ? diaDe(c.id) : null;
+    const lista = filtro === "ret" ? listas.ret : listas[filtro].filter(pasa);
+    const tarjeta = (c) => { const d = voto(c) > 0 ? diaDe(c.id) : null, cs = catsDe(c);
       return `<div class="tarjeta ${voto(c) > 0 ? "like" : voto(c) === -1 ? "dislike" : ""}">${cita(c)}
+        ${cs.length ? `<p class="fz-cats"><b>Categorías.</b> ${esc(cs.join(", "))}.</p>` : ""}
         <p class="fz-ver">${VALIDADA}${c.d ? " " + cursiva(c.d) : ""}</p>
-        <div class="pie">${botonesVoto("cita:" + c.id, voto(c))}</div>
+        <div class="pie">${botones5(c)}</div>
         ${salio[c.id] ? `<p class="fz-prog">Ya ha salido. ${salio[c.id]}</p>` : ""}
-        ${voto(c) > 0 ? `<p class="fz-prog">${d ? `Sale el ${diaLargo(d)}.` : "Elegida, todavía sin día."}</p>` : ""}</div>`; };
+        ${voto(c) > 0 && d ? `<p class="fz-prog">Sale el ${diaLargo(d)}.</p>` : ""}</div>`; };
     const retirada = (c) => `<div class="fz-ret">${cita(c)}<p class="fz-ver" style="margin:0"><b>No ha sido posible validarla.</b> ${cursiva(c.no)}</p></div>`;
-    return `<p class="sub">Di Sí o No a cada una. Las de Sí pasan al calendario. Llevas ${si.length} elegidas y ${no.length} descartadas de ${CITAS.length}. Todas las de esta lista están validadas en más de una fuente. Las ${RETIRADAS.length} que no ha sido posible validar están aparte, en «No validadas», con el motivo, y no se publican.</p>
-      <div class="filtros">${[["sin", "Sin valorar", sin], ["si", "Elegidas", si], ["no", "Descartadas", no], ["sal", "Ya han salido", salidas], ["todas", "Todas", CITAS], ["ret", "No validadas", RETIRADAS]].map(([k, n, l]) => `<button data-fc="${k}" class="${filtro === k ? "on" : ""}">${n} (${l.length})</button>`).join("")}</div>
-      ${lista.length ? lista.map(filtro === "ret" ? retirada : tarjeta).join("") : `<p class="sub">${filtro === "sin" ? "Ya las has valorado todas." : "Ninguna todavía."}</p>`}`;
+    const cuenta = (f) => CITAS.filter(f).length;
+    const lugares = [...new Set(CITAS.map((c) => c.lugar).filter(Boolean))].sort();
+    const opc = (val, txt, n) => `<option value="${val}" ${fCat === val ? "selected" : ""}>${esc(txt)} (${n})</option>`;
+    return `<p class="sub">Pon a cada una una nota del 1 al 5. Con 1 o 2 es no; con 3, 4 o 5 es sí, y cuanto más alta, antes la elige el motor. Llevas ${si.length} de sí y ${no.length} de no, de ${CITAS.length}. Todas están validadas en más de una fuente; las ${RETIRADAS.length} que no ha sido posible validar están aparte, en «No validadas», y no se publican.</p>
+      <div class="filtros">${[["sin", "Sin valorar", sin], ["si", "Sí (3, 4 y 5)", si], ["no", "No (1 y 2)", no], ["sal", "Ya han salido", salidas], ["todas", "Todas", CITAS], ["ret", "No validadas", RETIRADAS]].map(([k, n, l]) => `<button data-fc="${k}" class="${filtro === k ? "on" : ""}">${n} (${l.length})</button>`).join("")}</div>
+      ${filtro === "ret" ? "" : `<div class="fz-sel">
+        <label>Tipo<select data-ftipo><option value="">Todos (${CITAS.length})</option>${Object.entries(TIPOS).map(([k, n]) => `<option value="${k}" ${fTipo === k ? "selected" : ""}>${n} (${cuenta((c) => c.tipo === k)})</option>`).join("")}</select></label>
+        <label>Categoría<select data-fcat><option value="">Todas</option>${ORDEN_CATS.map((k) => opc(k, CATS[k].n, cuenta((c) => c.cats.includes(k)))).join("")}${opc("lugar", "De un lugar, cualquiera", cuenta((c) => c.lugar))}${lugares.map((l) => opc("lugar:" + l, "Lugar: " + nombreLugar(l), cuenta((c) => c.lugar === l))).join("")}</select></label>
+      </div>`}
+      ${lista.length ? lista.slice(0, cuantas).map(filtro === "ret" ? retirada : tarjeta).join("") + (lista.length > cuantas ? `<button class="fz-mas" data-mas>Ver más (quedan ${lista.length - cuantas})</button>` : "") : `<p class="sub">${filtro === "sin" && !fTipo && !fCat ? "Ya las has valorado todas." : "Ninguna con estos filtros."}</p>`}`;
+  }
+
+  // ---------------------------------------------------------- vista: motor
+  function motor() {
+    if (!mDesde) mDesde = hoy;
+    const base = CITAS.filter((c) => (mTodas ? voto(c) >= 0 : voto(c) > 0)).map((c) => ({ ...c, nota: nota(c) || 3 }));
+    const hasta = suma(mDesde, 13), op = { plan: PLAN, pruebas: mPruebas, origen: hoy };
+    const comun = secuencia(base, mDesde, hasta, op), local = mLugar ? secuencia(base, mDesde, hasta, { ...op, lugar: mLugar }) : comun;
+    const una = (r, quien) => (r ? `${quien ? `<p class="fz-cats"><b>${esc(quien)}</b></p>` : ""}${cita(r.c)}<p class="fz-ver">${r.motivo ? `<b>Por qué sale.</b> ${esc(r.motivo)}.` : "Frase sin fecha, para cualquier día."}</p>` : `<p class="fd-libre">Ninguna frase puede salir este día.</p>`);
+    const fila = (f) => { const a = comun[f], b = local[f], [sem, resto] = diaLargo(f).split(", "), distinta = mLugar && a && b && a.c.id !== b.c.id;
+      return `<div class="fd"><div class="fd-dia"><b>${esc(mayus(sem))}</b><span>${esc(resto)}</span></div>
+        <div class="fd-c">${una(a, distinta ? "Casi todo el mundo" : "")}${distinta ? una(b, "En " + nombreLugar(mLugar)) : ""}</div></div>`; };
+    const dd = []; for (let f = mDesde; f <= hasta; f = suma(f, 1)) dd.push(f);
+    const conLugar = new Set(CITAS.map((c) => c.lugar).filter(Boolean));
+    return `<p class="fz-nota">Esto es un simulador. La App sigue con la frase fija de Cervantes hasta que digas que se active el motor.</p>
+      <ol class="fz-reglas">
+        <li>Lo que pongas a mano en el calendario manda.</li>
+        <li>Solo entran las frases con nota 3, 4 o 5. Entre iguales sale antes la de mejor nota. Ninguna se repite hasta que salgan las demás, y si se acaban las de una fiesta, sale una normal.</li>
+        <li>Casi todo el mundo ve la misma. Alguien ve otra solo si hay una de su lugar que encaja ese día igual o mejor: Navidad en Jumilla gana a Navidad a secas. Una frase de un lugar sin fecha sale solo los domingos.</li>
+        <li>Una fiesta gana a un mes. Las del mes o la estación salen un día de cada ${CADA_MES === 4 ? "cuatro" : CADA_MES}, y las de «En pruebas», un día de cada ${CADA_PRUEBAS === 3 ? "tres" : CADA_PRUEBAS} mientras la App esté en pruebas.</li>
+      </ol>
+      <div class="fz-sel">
+        <label>Desde el día<input type="date" data-mdesde value="${mDesde}"></label>
+        <label>La persona es de<select data-mlugar><option value="">Sin lugar conocido</option>${Object.entries(LUGARES).map(([k, n]) => `<option value="${k}" ${mLugar === k ? "selected" : ""}>${esc(n)}${conLugar.has(k) ? "" : " (aún sin frases propias)"}</option>`).join("")}</select></label>
+        <label>La App está en pruebas<select data-mpruebas><option value="1" ${mPruebas ? "selected" : ""}>Sí</option><option value="0" ${mPruebas ? "" : "selected"}>No</option></select></label>
+        <label>Frases que cuentan<select data-mtodas><option value="1" ${mTodas ? "selected" : ""}>Las de sí y las que aún no has valorado</option><option value="0" ${mTodas ? "" : "selected"}>Solo las de sí (${si.length})</option></select></label>
+      </div>
+      ${dd.map(fila).join("")}`;
   }
 
   // ---------------------------------------------------------- vista: calendario
@@ -124,11 +180,11 @@ export function pintarFrases($main, ctx, op = {}) {
           : libres.length ? `<select data-elegir="${f}" aria-label="Poner una cita"><option value="">Poner una elegida…</option>${libres.map((x) => `<option value="${x.id}">${esc(corto(x))}</option>`).join("")}</select>` : `<span class="fz-ver" style="margin:0">No quedan elegidas sin día.</span>`}</div>
       </div>`; };
     return `<p class="fz-nota">Este calendario todavía no cambia la App: ahí sigue la frase fija de Cervantes hasta que digas que se active.</p>
-      <p class="sub">Qué cita sale cada día. Para mover una, arrástrala a otro día o usa sus botones; si el día de destino tiene otra, se intercambian. Lo que cambies se guarda solo.</p>
+      <p class="sub">Aquí fijas a mano la frase de un día; manda sobre el motor. Para mover una, arrástrala a otro día o usa sus botones; si el día de destino tiene otra, se intercambian. Lo que cambies se guarda solo.</p>
       ${libres.length ? `<div class="fz-acc"><button data-rellenar>${libres.length === 1 ? "Poner la elegida sin día en el primer día libre" : `Repartir las ${libres.length} elegidas sin día en los días libres`}</button></div>` : ""}
       ${dias.map(fila).join("")}
       <h3 class="fz-h3">Elegidas sin día (${libres.length})</h3>
-      ${libres.length ? libres.map((c) => `<div class="tarjeta">${cita(c)}<div class="fz-acc" style="margin:0"><button data-primero="${c.id}">Poner en el primer día libre</button></div></div>`).join("") : `<p class="sub">Todas las elegidas tienen día. Para tener más, vota en «Citas para votar».</p>`}`;
+      ${libres.length ? libres.map((c) => `<div class="tarjeta">${cita(c)}<div class="fz-acc" style="margin:0"><button data-primero="${c.id}">Poner en el primer día libre</button></div></div>`).join("") : `<p class="sub">Todas las elegidas tienen día. Para tener más, valora en «Frases para valorar».</p>`}`;
   }
 
   // ---------------------------------------------------------- pantalla
@@ -136,16 +192,30 @@ export function pintarFrases($main, ctx, op = {}) {
   const prog = Object.keys(PLAN).filter((f) => f >= hoy && POR_ID[PLAN[f]]).length;
   $main.innerHTML = `<section class="zona">
     <h2>Frase del día</h2>
-    <p class="zona-app"><b>En la App hoy.</b> La cita que cierra la portada de la App. Aquí se votan las citas y se decide qué día sale cada una.</p>
+    <p class="zona-app"><b>En la App hoy.</b> La frase que cierra la portada de la App. Aquí se valoran las frases, se ve cuál elegiría el motor cada día y se decide a mano la de un día concreto.</p>
     ${suelta ? "" : `<div class="ir-fila"><a class="btn neg big ir-app" href="app/">Abrir la App</a></div>`}
-    <div class="fz-vistas"><button data-vista="votar" class="${vista === "votar" ? "on" : ""}">Citas para votar<small>${sin.length} sin valorar</small></button><button data-vista="plan" class="${vista === "plan" ? "on" : ""}">Calendario de publicación<small>${prog} con día</small></button></div>
-    ${vista === "plan" ? plan() : votar()}
+    <div class="fz-vistas"><button data-vista="votar" class="${vista === "votar" ? "on" : ""}">Frases para valorar<small>${sin.length} sin valorar</small></button><button data-vista="motor" class="${vista === "motor" ? "on" : ""}">Motor<small>qué sale cada día</small></button><button data-vista="plan" class="${vista === "plan" ? "on" : ""}">Calendario<small>${prog} con día</small></button></div>
+    ${vista === "plan" ? plan() : vista === "motor" ? motor() : votar()}
   </section>`;
 
   const q = (s, f) => $main.querySelectorAll(s).forEach(f);
   q("[data-vista]", (b) => b.onclick = () => { vista = b.dataset.vista; repinta(); });
-  q("[data-fc]", (b) => b.onclick = () => { filtro = b.dataset.fc; repinta(); });
-  if (vista === "votar") enganchaVotos($main); // la cita votada se queda en su sitio; cambia de lista al volver a entrar
+  q("[data-fc]", (b) => b.onclick = () => { filtro = b.dataset.fc; cuantas = 20; repinta(); });
+  q("[data-ftipo]", (x) => x.onchange = () => { fTipo = x.value; cuantas = 20; repinta(true); });
+  q("[data-fcat]", (x) => x.onchange = () => { fCat = x.value; cuantas = 20; repinta(true); });
+  q("[data-mas]", (b) => b.onclick = () => { cuantas += 20; repinta(true); });
+  q("[data-mdesde]", (x) => x.onchange = () => { if (x.value) { mDesde = x.value; repinta(true); } });
+  q("[data-mlugar]", (x) => x.onchange = () => { mLugar = x.value; repinta(true); });
+  q("[data-mpruebas]", (x) => x.onchange = () => { mPruebas = x.value === "1"; repinta(true); });
+  q("[data-mtodas]", (x) => x.onchange = () => { mTodas = x.value === "1"; repinta(true); });
+  // Nota del 1 al 5: la frase valorada se queda en su sitio; cambia de lista al volver a entrar. Pulsar la misma nota la quita.
+  q("[data-n5]", (cont) => cont.querySelectorAll("[data-n]").forEach((b) => b.onclick = () => {
+    const id = "cita:" + cont.dataset.n5, n = +b.dataset.n, quita = b.classList.contains("on"), nuevo = votarVoto(id, quita ? "0" : String(n));
+    cont.querySelectorAll("[data-n]").forEach((x) => x.classList.toggle("on", !quita && +x.dataset.n === n));
+    cont.querySelector("span").textContent = quita ? "" : n >= 3 ? "Sí" : "No";
+    const tj = cont.closest(".tarjeta"); if (tj) { tj.classList.toggle("like", !quita && n >= 3); tj.classList.toggle("dislike", !quita && n < 3); }
+    toast(quita ? "Nota quitada" : n >= 3 ? `${n} de 5: sí` : `${n} de 5: no`); void nuevo;
+  }));
   q("[data-antes]", (b) => b.onclick = () => { const f = b.dataset.antes; if (f > hoy) { cambiar(f, suma(f, -1)); repinta(true); } });
   q("[data-despues]", (b) => b.onclick = () => { const f = b.dataset.despues; cambiar(f, suma(f, 1)); repinta(true); });
   q("[data-quitar]", (b) => b.onclick = () => { poner(b.dataset.quitar, ""); toast("Quitada: vuelve a «Elegidas sin día»"); repinta(true); });

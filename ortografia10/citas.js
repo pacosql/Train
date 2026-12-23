@@ -4,6 +4,7 @@
 // Formato: [texto, autor, obra, nueva]. Solo citas literales con su obra; las «atribuidas» sin obra no entran (ver REV abajo). En la obra,
 // *cursiva* para libros y obras completas, «comillas» para poemas y artículos.
 
+import { REFRANES, FUENTES } from "./refranes.js?v=__BUILD_ID__";
 const h = (s) => { let x = 5381; for (const c of s) x = ((x * 33) ^ c.charCodeAt(0)) >>> 0; return x.toString(36); };
 
 import { LISTA2 } from "./citas2.js";
@@ -162,8 +163,39 @@ const REV = [
 ];
 const rev = (t) => (REV.find(([k]) => t.startsWith(k)) || [, {}])[1];
 
+// Categorías de las citas de autor (prefijo del texto → categorías de CATS, en frases-motor.js).
+// «pruebas» = sirve para dar a entender que la App está en pruebas (empezar, equivocarse, ir despacio).
+const ETIQ = [
+  ["Caminante, no hay camino", "pruebas"], ["Despacito y buena letra", "pruebas cole lengua"], ["Hoy es siempre todavía", "pruebas anonuevo"],
+  ["Todo pasa y todo queda", "pruebas"], ["No te quedes inmóvil", "pruebas"], ["El que no inventa", "pruebas"], ["Donde una puerta se cierra", "pruebas"],
+  ["¿Para qué sirve la utopía?", "pruebas"], ["Saber meter la cabeza", "pruebas"], ["La diligencia es madre", "pruebas cole"], ["Cada uno es artífice", "pruebas"],
+  ["Para dialogar, preguntad primero", "pruebas lengua"], ["Lo bueno, si breve", "lengua"], ["La vida te da sorpresas", "pruebas"], ["Lo urgente no deja tiempo", "pruebas"],
+  ["En cuestiones de cultura", "cole libro"], ["Ser culto es el único modo", "cole libro"],
+  ["El que lee mucho", "libro"], ["De los diversos instrumentos", "libro"], ["Cada libro, cada tomo", "libro"], ["Aprendí a leer", "libro cole"], ["Seríamos peores", "libro"], ["Que otros se jacten", "libro"], ["En un lugar de la Mancha", "libro"],
+  ["La pluma es lengua", "lengua"], ["Siempre la lengua", "lengua"], ["El estilo que tengo", "lengua"], ["Limpia, fija", "lengua"], ["Jubilemos la ortografía", "lengua"], ["Nadie ha de leer", "lengua"], ["Simplifiquemos la gramática", "lengua"],
+  ["La claridad es la cortesía", "lengua"], ["Juzgo importante", "lengua"], ["La palabra es el hombre", "lengua"], ["Cuando una sociedad se corrompe", "lengua"], ["No adjetives", "lengua"], ["La sangre de mi espíritu", "lengua"], ["No habrá ser humano completo", "lengua"], ["¡Intelijencia", "lengua"], ["Todo lo que usted quiera", "lengua"], ["Escribir en Madrid", "lengua lugar:es/madrid"],
+  ["Podrá no haber poetas", "poesia"], ["¿Qué es poesía?", "poesia amor"], ["La poesía es un arma", "poesia"], ["La poesía no quiere adeptos", "poesia"], ["Durante medio siglo", "poesia"], ["No le toques ya más", "poesia"], ["Puedo escribir los versos", "poesia amor"],
+  ["Esto es amor", "amor"], ["Polvo serán", "amor"], ["Por una mirada", "amor"], ["Volverán las oscuras golondrinas", "amor primavera"], ["¿No es verdad, ángel de amor", "amor"], ["Para vivir no quiero", "amor"], ["Es tan corto el amor", "amor"],
+  ["Me gustas cuando callas", "amor"], ["Quiero hacer contigo", "amor primavera"], ["Te amo como se aman", "amor"], ["Como si se pudiese elegir", "amor"], ["Toco tu boca", "amor"], ["Mi táctica es mirarte", "amor"], ["Los amorosos callan", "amor"], ["Yo no lo sé de cierto", "amor"], ["Andábamos sin buscarnos", "amor"], ["Escrito está en mi alma", "amor"], ["Tristes guerras", "amor"],
+  ["¡Dios mío, qué solos", "santos"], ["Nuestras vidas son los ríos", "santos"], ["Y yo me iré", "santos"], ["Ándeme yo caliente", "invierno"], ["Cultivo una rosa blanca", "m1 m7"], ["¡Vida, nada me debes!", "anonuevo"], ["Gracias a la vida", "anonuevo"],
+  ["Madrid es una ciudad", "lugar:es/madrid"], ["Vine a Comala", "lugar:mx"], ["Me moriré en París", "santos"], ["Yo soy un hombre sincero", "lugar:cu"], ["Si pequeña es la Patria", "lugar:ni"], ["Los hermanos sean unidos", "lugar:ar"],
+];
+// Citas de autor añadidas con la carga del 23 de diciembre (validadas en más de una fuente).
+const LISTA3 = [
+  ["Los hermanos sean unidos, porque esa es la ley primera.", "José Hernández", "*La vuelta de Martín Fierro*"],
+];
+const etiq = (t) => (ETIQ.find(([k]) => t.startsWith(k)) || [, ""])[1];
+const partir = (s) => { const cats = [], lug = []; for (const x of s.split(" ").filter(Boolean)) (x.startsWith("lugar:") ? lug.push(x.slice(6)) : cats.push(x)); return { cats, lugar: lug[0] || "" }; };
+const clave = (t) => new Set(t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zñ ]/g, " ").split(" ").filter((w) => w.length > 3));
+const parecidas = (a, b) => { let n = 0; for (const w of a) if (b.has(w)) n++; return n / Math.max(1, a.size + b.size - n) >= 0.6; };
+
 // nueva = tanda del 8 de diciembre; hoy = tanda del 9 de diciembre (citas2.js, con mayoría de autores de América).
 // TODAS incluye las no validadas (campo no); CITAS, solo las validadas, que se pueden votar y programar.
-export const TODAS = [...LISTA, ...LISTA2].map(([t, autor, obra, nueva]) => { const r = rev(t); return { id: h(t), t: r.t || t, autor, obra: r.obra || obra, nueva: nueva === 1, hoy: nueva === 2, c: r.c || "obra", d: r.d || "", no: r.no || "" }; });
+// tipo: "cita" (de autor), "refran" o "curiosidad". cats: categorías (época del año, tema). lugar: "es/murcia/jumilla", "ec"…
+const DE_AUTOR = [...LISTA, ...LISTA2, ...LISTA3].map(([t, autor, obra, nueva]) => { const r = rev(t); return { id: h(t), t: r.t || t, autor, obra: r.obra || obra, nueva: nueva === 1, hoy: nueva === 2, c: r.c || "obra", d: r.d || "", no: r.no || "", tipo: "cita", ...partir(etiq(t)) }; });
+const clavesAutor = DE_AUTOR.map((c) => clave(c.t));
+const DE_REFRAN = REFRANES.filter(([t]) => { const k = clave(t); return !clavesAutor.some((x) => parecidas(k, x)); })
+  .map(([t, cats, f]) => ({ id: h(t), t, autor: "Refrán", obra: "", nueva: false, hoy: false, c: "refranero", d: "Recogido en " + [...f].slice(0, 3).map((x) => FUENTES[x]).join("; ") + ".", no: "", tipo: "refran", ...partir(cats) }));
+export const TODAS = [...DE_AUTOR, ...DE_REFRAN];
 export const CITAS = TODAS.filter((c) => !c.no);
 export const RETIRADAS = TODAS.filter((c) => c.no);
