@@ -42,7 +42,7 @@ export const SEGUIMIENTO = [
   {
     n: 172, f: "2026-12-23", h: "11:48", ap: "Reglas", est: "revisa", zona: "reglas",
     t: "Reglas nuevas: 66 reglas con 853 preguntas, escritas y listas para leer (todavía no salen en la App)",
-    d: "Son las que la guía de aprendizaje daba por escribir: acentuación, puntuación, números y abreviaturas, mayúsculas, juntas o separadas y el bloque «El buen uso». Toca una regla para ver su ficha y sus preguntas, con la respuesta correcta subrayada. Arriba se filtra por nivel.",
+    d: "Son las que la guía de aprendizaje daba como pendientes de escribir: acentuación, puntuación, números y abreviaturas, mayúsculas, juntas o separadas y el bloque «El buen uso». Toca una regla para ver su ficha y sus preguntas, con la respuesta correcta en negrita. Arriba se filtra por nivel.",
     url: "reglas_nuevas/",
   },
   {
