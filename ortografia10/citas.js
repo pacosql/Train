@@ -114,6 +114,24 @@ const LISTA = [
 //   (el id sigue siendo el del texto antiguo, para no perder los votos).
 //   c: cómo se validó ("texto" = además cotejada con el texto completo; "web" = varias fuentes).
 const REV = [
+  ["Cualquiera tiempo pasa", { c: "web", d: "Cotejada con la edición del Proyecto Gutenberg y con el texto que publica la Universidad de Valencia. En el original, con la grafía de la época: «qualquiera tiempo passado»." }],
+  ["Un soneto me manda hac", { c: "web", d: "Está en los materiales de métrica de la Junta de Castilla y León y en *El Litoral*, que lo sitúa en *La niña de plata*." }],
+  ["Ayer se fue; mañana no", { c: "web", d: "Está en los materiales de la Consejería de Educación de Murcia y en los de la Junta de Castilla y León." }],
+  ["Retirado en la paz de ", { c: "web", d: "Texto de Wikisource (*El Parnaso español*, 1648) y estudio de la revista *La Perinola*, de la Universidad de Navarra." }],
+  ["Yo no estudio para esc", { c: "web", d: "La citan así la revista *FEM* y la edición sonora de la *Respuesta*. Conviene cotejarla con una edición crítica." }],
+  ["Vuelva usted mañana —n", { c: "web", d: "Cotejada con dos ediciones del Proyecto Gutenberg: *Fígaro (Artículos selectos)* y *Obras completas de Fígaro*." }],
+  ["Y es que en el mundo t", { c: "web", d: "Cotejada con dos ediciones de las *Doloras* de archive.org. Casi todo el mundo la cita mal: el poema dice «nada hay», no «nada es»." }],
+  ["Los suspiros son aire ", { c: "web", d: "Cotejada con dos ediciones del Proyecto Gutenberg: *Obras escogidas* y *Legends, Tales and Poems*." }],
+  ["¡Cuántas veces el geni", { c: "web", d: "Cotejada con dos ediciones del Proyecto Gutenberg y con *Las cien mejores poesías de la lengua castellana*, de Menéndez Pelayo." }],
+  ["De diez cabezas, nueve", { c: "web", d: "Cotejada con las *Poesías completas* del Proyecto Gutenberg; la cita también la *Revista de Estudios Taurinos*, de la Universidad de Sevilla." }],
+  ["El ojo que ves no es o", { c: "web", d: "Es el primero de la serie dedicada a Ortega y Gasset; lo recogen la edición bilingüe de Armand F. Baker y la *Antología poética*." }],
+  ["Mi infancia son recuer", { c: "web", d: "Cotejada con dos ediciones del Proyecto Gutenberg: *Poesías completas* y *Páginas escogidas*." }],
+  ["Tanto dolor se agrupa ", { c: "web", d: "Está en varias copias universitarias del poema (Universidad Masaryk) y en su manual de textos." }],
+  ["Margarita, está linda ", { c: "web", d: "Cotejada con *Poema del otoño y otros poemas*, del Proyecto Gutenberg, y con el texto del Sistema Nacional de Bibliotecas de Costa Rica." }],
+  ["El adjetivo, cuando no", { c: "web", d: "Texto del poema en la Facultad de Ingeniería de la UNAM y en la Universidad del Sur de California." }],
+  ["¡Resulta que si uno no", { c: "web", d: "La recogen *Latin Times* y, con «luego» y «quien» en lugar de «después» y «el que», *Forbes Colombia* y *Prensa Libre*." }],
+  ["Somos lo que hacemos p", { c: "web", d: "La recogen *Vozpópuli* y la antología *Amares*, de Siglo XXI." }],
+  ["Las cosas tienen vida ", { c: "web", d: "Primer capítulo de la novela: texto de la Universidad Masaryk y artículo de la *Revista de la Universidad de México* (1971)." }],
   ["La O es la I", { c: "web", d: "Está en la selección de greguerías de escritores.org y en las veinte que publicó *El Debate* en 2023." }], ["La leche es el agua", { c: "web", d: "Está en la selección de greguerías de escritores.org y en las veinte que publicó *El Debate* en 2023." }], ["El agua se suelta", { c: "web", d: "Está en la selección de greguerías de escritores.org y en las veinte que publicó *El Debate* en 2023." }],
   ["En un lugar de la Mancha", { c: "texto", d: "Primera parte, capítulo I." }],
   ["La pluma es lengua del alma", { c: "texto", d: "Segunda parte, capítulo XVI." }],
@@ -168,6 +186,7 @@ const rev = (t) => (REV.find(([k]) => t.startsWith(k)) || [, {}])[1];
 // Categorías de las citas de autor (prefijo del texto → categorías de CATS, en frases-motor.js).
 // «pruebas» = sirve para dar a entender que la App está en pruebas (empezar, equivocarse, ir despacio).
 const ETIQ = [
+  ["Un soneto me manda hac", "lengua poesia"], ["Retirado en la paz de ", "libro"], ["Yo no estudio para esc", "cole"], ["Los suspiros son aire ", "amor"], ["Mi infancia son recuer", "lugar:es/sevilla"], ["El adjetivo, cuando no", "lengua poesia"], ["Somos lo que hacemos p", "pruebas"],
   ["La O es la I", "lengua"],
   ["Caminante, no hay camino", "pruebas"], ["Despacito y buena letra", "pruebas cole lengua"], ["Hoy es siempre todavía", "pruebas anonuevo"],
   ["Todo pasa y todo queda", "pruebas"], ["No te quedes inmóvil", "pruebas"], ["El que no inventa", "pruebas"], ["Donde una puerta se cierra", "pruebas"],
@@ -188,9 +207,29 @@ const LISTA3 = [
   ["La O es la I después de beber.", "Ramón Gómez de la Serna", "*Greguerías*"],
   ["La leche es el agua vestida de novia.", "Ramón Gómez de la Serna", "*Greguerías*"],
   ["El agua se suelta el pelo en las cascadas.", "Ramón Gómez de la Serna", "*Greguerías*"],
+  // Tanda del 23-12-2026 (tarde): citas de autor de mucho impacto.
+  ["Cualquiera tiempo pasado fue mejor.", "Jorge Manrique", "*Coplas por la muerte de su padre*"],
+  ["Un soneto me manda hacer Violante, que en mi vida me he visto en tanto aprieto.", "Lope de Vega", "*La niña de plata*"],
+  ["Ayer se fue; mañana no ha llegado; hoy se está yendo sin parar un punto.", "Francisco de Quevedo", "soneto «¡Ah de la vida!»"],
+  ["Retirado en la paz de estos desiertos, con pocos, pero doctos libros juntos, vivo en conversación con los difuntos y escucho con mis ojos a los muertos.", "Francisco de Quevedo", "soneto «Desde la Torre»"],
+  ["Yo no estudio para escribir, ni menos para enseñar, sino solo por ver si con estudiar ignoro menos.", "Sor Juana Inés de la Cruz", "*Respuesta a sor Filotea de la Cruz*"],
+  ["Vuelva usted mañana —nos respondió la criada—, porque el señor no se ha levantado todavía.", "Mariano José de Larra", "artículo «Vuelva usted mañana»"],
+  ["Y es que en el mundo traidor nada hay verdad ni mentira: todo es según el color del cristal con que se mira.", "Ramón de Campoamor", "«Las dos linternas», *Doloras*"],
+  ["Los suspiros son aire y van al aire. Las lágrimas son agua y van al mar. Dime, mujer: cuando el amor se olvida, ¿sabes tú adónde va?", "Gustavo Adolfo Bécquer", "*Rimas*, XXXVIII"],
+  ["¡Cuántas veces el genio así duerme en el fondo del alma, y una voz, como Lázaro, espera que le diga: «Levántate y anda»!", "Gustavo Adolfo Bécquer", "*Rimas*, VII"],
+  ["De diez cabezas, nueve embisten y una piensa.", "Antonio Machado", "«Proverbios y cantares», *Campos de Castilla*"],
+  ["El ojo que ves no es ojo porque tú lo veas; es ojo porque te ve.", "Antonio Machado", "«Proverbios y cantares», *Nuevas canciones*"],
+  ["Mi infancia son recuerdos de un patio de Sevilla, y un huerto claro donde madura el limonero.", "Antonio Machado", "«Retrato», *Campos de Castilla*"],
+  ["Tanto dolor se agrupa en mi costado que, por doler, me duele hasta el aliento.", "Miguel Hernández", "«Elegía», *El rayo que no cesa*"],
+  ["Margarita, está linda la mar, y el viento lleva esencia sutil de azahar.", "Rubén Darío", "«A Margarita Debayle»"],
+  ["El adjetivo, cuando no da vida, mata.", "Vicente Huidobro", "«Arte poética», *El espejo de agua*"],
+  ["¡Resulta que si uno no se apura a cambiar el mundo, después es el mundo el que lo cambia a uno!", "Quino", "*Mafalda*"],
+  ["Somos lo que hacemos para cambiar lo que somos.", "Eduardo Galeano", "*El libro de los abrazos*"],
+  ["Las cosas tienen vida propia —pregonaba el gitano con áspero acento—, todo es cuestión de despertarles el ánima.", "Gabriel García Márquez", "*Cien años de soledad*"],
 ];
 // Impacto de las citas de autor añadidas desde el 23-12-2026 (las anteriores están en impacto.js). Toda cita nueva lleva el suyo aquí.
-const IMP_NUEVAS = [["La O es la I", "5g"], ["La leche es el agua", "4g"], ["El agua se suelta", "4g"]];
+const IMP_NUEVAS = [["La O es la I", "5g"], ["La leche es el agua", "4g"], ["El agua se suelta", "4g"],
+  ["Cualquiera tiempo pasa", "5"], ["Un soneto me manda hac", "5g"], ["Ayer se fue; mañana no", "5"], ["Retirado en la paz de ", "5"], ["Yo no estudio para esc", "5"], ["Vuelva usted mañana —n", "5g"], ["Y es que en el mundo t", "5"], ["Los suspiros son aire ", "5"], ["¡Cuántas veces el geni", "4"], ["De diez cabezas, nueve", "5g"], ["El ojo que ves no es o", "5"], ["Mi infancia son recuer", "4"], ["Tanto dolor se agrupa ", "5"], ["Margarita, está linda ", "4"], ["El adjetivo, cuando no", "5"], ["¡Resulta que si uno no", "5g"], ["Somos lo que hacemos p", "5"], ["Las cosas tienen vida ", "4"]];
 // País y años de cada autor. Todos son de España o de América; se indica el país con el que se le identifica.
 const A = (pais, vida, nota = "") => ({ pais, vida, nota });
 export const AUTORES = {
@@ -209,7 +248,7 @@ export const AUTORES = {
   "Alfonsina Storni": A("ar", "1892-1938", "nació en Suiza y creció en Argentina"), "Octavio Paz": A("mx", "1914-1998"), "Jaime Sabines": A("mx", "1926-1999"), "Rosario Castellanos": A("mx", "1925-1974"),
   "José Emilio Pacheco": A("mx", "1939-2014"), "Alejandra Pizarnik": A("ar", "1936-1972"), "Eduardo Galeano": A("uy", "1940-2015"), "Ernesto Sabato": A("ar", "1911-2011"), "Horacio Quiroga": A("uy", "1878-1937"),
   "Nicanor Parra": A("cl", "1914-2018"), "Violeta Parra": A("cl", "1917-1967"), "Isabel Allende": A("cl", "1942", "nació en Lima, de padres chilenos"), "Roberto Bolaño": A("cl", "1953-2003"), "Rubén Blades": A("pa", "1948"),
-  "Álex Grijelmo": A("es", "1956"), "Fernando Lázaro Carreter": A("es", "1923-2004"), "José Hernández": A("ar", "1834-1886"), "Ramón Gómez de la Serna": A("es", "1888-1963", "nació en Madrid y murió en Buenos Aires"),
+  "Álex Grijelmo": A("es", "1956"), "Fernando Lázaro Carreter": A("es", "1923-2004"), "José Hernández": A("ar", "1834-1886"), "Ramón de Campoamor": A("es", "1817-1901"), "Vicente Huidobro": A("cl", "1893-1948"), "Ramón Gómez de la Serna": A("es", "1888-1963", "nació en Madrid y murió en Buenos Aires"),
 };
 const etiq = (t) => (ETIQ.find(([k]) => t.startsWith(k)) || [, ""])[1];
 const partir = (s) => { const cats = [], lug = []; for (const x of s.split(" ").filter(Boolean)) (x.startsWith("lugar:") ? lug.push(x.slice(6)) : cats.push(x)); return { cats, lugar: lug[0] || "" }; };
