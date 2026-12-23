@@ -152,7 +152,7 @@ async function cargarDatos() {
     for (const t of ["hueco", "eligeM", "frase"]) if ((f.man[t] || []).length) f.formatos.push(t);
     if ((f.man.caza || []).length) f.formatos.push("caza", "cartel");
     f.fReto = f.formatos.slice(); // el reto del día usa solo los formatos de siempre, para que sea el mismo que en la App publicada
-    if (f.frs.length >= 3) { if (!f.formatos.includes("hueco")) f.formatos.push("hueco"); if (!f.formatos.includes("caza")) f.formatos.push("caza"); }
+    // Las frases reales (D.F) no se usan en Entrenar: salen de prensa y no todas están a la altura (temas, frases a medias). Harán falta frases escritas a propósito.
     FICHAS[id] = f;
     if (AREA[f.area] && !G.META[id]) AREA[f.area].fichas.push(f);
   }
@@ -299,7 +299,7 @@ const GEN = {
     for (let k = 0; k < 40; k++) {
       const w = D.P[pick(POOL_ACE)][0], vs = S.vocalesTildables(S.quitarTildes(w)); if (!vs.length) continue;
       const i = pick(vs), c = S.quitarTildes(w[i]).toLowerCase(), ok = "iu".includes(c) ? 1 : 0;
-      return { k: "op", enun: "La vocal marcada es…", palabra: `${esc(w.slice(0, i))}<mark>${esc(w[i])}</mark>${esc(w.slice(i + 1))}`, ops: ["Abierta", "Cerrada"], ok, lay: "dos", bien: `${c}: ${ok ? "cerrada" : "abierta"}`, explic: "Abiertas: a, e, o. Cerradas: i, u. Sirve para saber si dos vocales juntas forman diptongo o hiato." };
+      return { k: "op", enun: "La vocal marcada es…", palabra: `${esc(w.slice(0, i))}<mark>${esc(w[i])}</mark>${esc(w.slice(i + 1))}`, ops: ["Abierta", "Cerrada"], ok, lay: "dos", bien: `${c}: ${ok ? "cerrada" : "abierta"}`, explic: "Abiertas: a, e y o. Cerradas: i y u. Sirve para saber si dos vocales juntas forman diptongo o hiato." };
     }
     return null;
   },
@@ -674,7 +674,9 @@ function marcadorDatos() {
   return { nota: global, dif: global != null && hace7 != null ? global - hace7 : null, racha: ra, fx: tasa == null ? null : Math.round(tasa * 600), fm: tasa == null ? null : Math.round(tasa * 300) };
 }
 function marcadorHTML(v, d) {
-  const f1 = (x) => x.toFixed(1).replace(".", ",");
+  const NUM = ["cero", "una", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"];
+const nReglas = (n) => (n === 1 ? "una regla" : `${NUM[n] || n} reglas`); // hasta diez, en letra
+const f1 = (x) => x.toFixed(1).replace(".", ",");
   const nota = d.nota == null ? "—" : f2(d.nota);
   const tend = d.dif == null ? "" : Math.abs(d.dif) < 0.05 ? "Igual que hace una semana" : `${d.dif > 0 ? "Sube" : "Baja"} ${f1(Math.abs(d.dif))}`;
   const faltas = (n) => (n == null ? "—" : `${n} ${n === 1 ? "falta" : "faltas"}`);
@@ -787,7 +789,7 @@ function menu() {
   const toca = EJEMPLO ? null : hoyToca();
   const it = {
     reto: { t: "Reto del día", d: "Diez preguntas cronometradas. El mismo para todos." },
-    practicar: { t: "Entrenar", d: toca ? `Hoy toca: ${toca.titulo.replace(/\.$/, "")}.` : "Te lleva justo a lo que te toca." },
+    practicar: { t: "Entrenar", d: toca ? `Hoy toca: ${toca.titulo.replace(/\.$/, "").replace(/^\p{Lu}(?=[\p{Ll} ])/u, (c) => c.toLowerCase())}${/[?!]$/.test(toca.titulo) ? "" : "."}` : "Te lleva justo a lo que te toca." },
     juegos: { t: "Jugar", d: "Juegos de habilidad para practicar la ortografía." },
     reels: { t: "Vídeos cortos", d: "Para aprender sin esfuerzo. Pasan solos." },
     fichas: { t: "Índice", d: "Todas las reglas y habilidades, para entrenar lo que quieras." },
@@ -977,7 +979,7 @@ function tresNiveles(E, abierto = null) {
   return `<div class="tabla nivs">${G.NIVELES.map((n) => {
     const nota = notaNivel(E, n), f = faltanDe(E, n), tot = Object.values(REGLAS).filter((r) => r.niv === n && G.CAT[r.cat].peso > 0).length, hecho = (nota ?? 0) >= G.PASA - 1e-9;
     return `<button class="fila-a niv ${n === act ? "act" : ""}" data-nivel="${n}" aria-expanded="${abierto === n}"><span class="n">${n}${n === act ? ", tu nivel" : ""}</span><span class="v">${f1(nota)}</span><span class="bar"><i style="width:${(nota ?? 0) * 10}%"></i><u style="left:${G.PASA * 10}%"></u></span>
-      <small>${(nota ?? 0) >= G.COMPLETO - 1e-9 ? "Completado" : hecho ? `Superado. Te ${f.length === 1 ? "queda una regla" : `quedan ${f.length} reglas`} para completarlo` : f.length === tot ? `${tot} reglas por delante` : `Te ${f.length === 1 ? "queda una regla" : `quedan ${f.length} reglas`} de ${tot}`}</small></button>
+      <small>${(nota ?? 0) >= G.COMPLETO - 1e-9 ? "Completado" : hecho ? `Superado. Te ${f.length === 1 ? "queda" : "quedan"} ${nReglas(f.length)} para completarlo` : f.length === tot ? `${tot} reglas por delante` : `Te ${f.length === 1 ? "queda" : "quedan"} ${nReglas(f.length)} de ${tot}`}</small></button>
       ${abierto === n ? `<div class="idx-rs">${f.length ? f.sort((a, b) => E.st[b.id].e - E.st[a.id].e || a.dif - b.dif).map((r) => `<button class="idx-r" data-f="${r.id}"><span class="n">${esc(FICHAS[r.id].titulo)}</span>${casillas(E.st[r.id].e)}<small>Te falta ${G.ESC_FALTA[E.st[r.id].e]}</small></button>`).join("") : `<p class="sub">No te queda ninguna regla en este nivel.</p>`}</div>` : ""}`;
   }).join("")}</div>`;
 }
@@ -991,7 +993,7 @@ function progreso(o = {}) {
   const retos = Object.values(misRetos()).sort((a, b) => (a.fecha < b.fecha ? 1 : -1)).slice(0, 5);
   $main.innerHTML = `<h2 data-pgv="guia">Tu progreso</h2>
     <div class="pgn"><span class="k">Nivel ${niv}</span><div class="pgn-n">${E.total ? f1(nota) : "—"}<small> / 10</small></div>
-      <p>${prov ? "Nota provisional. " : ""}${sigN ? `Pasas al nivel ${sigN} cuando llegues a ${G.PASA}.` : `Completas el nivel con un ${G.PASA}.`}</p></div>
+      <p>${prov ? "Nota provisional. " : ""}${sigN ? `Pasas al nivel ${sigN} cuando llegues a ${G.PASA}.` : `Completas el nivel con un ${G.COMPLETO}.`}</p></div>
     ${prov ? `<div class="pild"><p>Todavía no has jugado lo suficiente para saber tu nota. Haz una prueba si quieres conocerla en detalle.</p></div>
       <button class="btn neg big" id="prueba">Hacer la prueba de nivel</button>` : ""}
     ${serie.length > 1 ? `<h3>Tu avance</h3><div class="pg-graf">${sparkline(serie)}</div><p class="sub">Tu mejor nota de conjunto, día a día, desde que empezaste.</p>` : ""}
@@ -1325,6 +1327,8 @@ function ordenCamino() {
 function hoyToca(E = estado()) { const nv = nivelActual(E), p = ordenCamino().filter((x) => E.st[x].e < 4), id = p.find((x) => REGLAS[x].niv === nv) || p[0]; return id ? FICHAS[id] : null; }
 // Cinco casillas con el escalón de una regla (o tres, para una habilidad).
 const casillas = (e, n = 5) => `<span class="esc5" aria-label="Escalón ${e} de ${n}">${Array.from({ length: n }, (_, i) => `<i class="${i < e ? "on" : ""}"></i>`).join("")}</span>`;
+const NUM = ["cero", "una", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"];
+const nReglas = (n) => (n === 1 ? "una regla" : `${NUM[n] || n} reglas`); // hasta diez, en letra
 const f1 = (x) => (x == null ? "—" : x.toFixed(1).replace(".", ","));
 
 // ------------------------------------------------------------ Entrenar
@@ -1408,7 +1412,7 @@ async function siguiente() {
   if (!r.ok) { ses.fallos[q.f] = (ses.fallos[q.f] || 0) + 1; if (!repite && ses.rehacer.length < 3 && !ses.o.formato) ses.rehacer.push(q); }
   const E1 = estado(), e1 = hab ? E1.hab[hab].e : REGLAS[q.f] ? E1.st[q.f].e : null;
   const sube = e1 != null && e0 != null && e1 > e0 && !ses.o.demo;
-  const linea = e1 == null ? "" : `<div class="fb-esc"><span class="fb-r">${esc(f.titulo)}</span>${casillas(e1, hab ? 3 : 5)}<span class="fb-e">${sube ? `Subes: ${hab ? G.ESC_H[e1].toLowerCase() : G.ESC_YA[e1]}.` : esc((hab ? G.ESC_H : G.ESC)[e1])}</span></div>`;
+  const linea = e1 == null ? "" : `<div class="fb-esc"><span class="fb-r">${esc(f.titulo)}</span>${casillas(e1, hab ? 3 : 5)}<span class="fb-e">${sube ? `Subes: ${hab ? G.ESC_H_YA[e1] : G.ESC_YA[e1]}.` : esc((hab ? G.ESC_H : G.ESC)[e1])}</span></div>`;
   const corto = !r.ok && FICHAS[q.f] && enCorto(f) && enCorto(f) !== q.explic ? `<div class="pild"><span class="k">La regla, en corto</span><p>${esc(enCorto(f))}</p></div>` : "";
   const ultima = ses.n >= PRACT_N && !ses.rehacer.length;
   const fb = $main.querySelector("#fb");
@@ -1443,8 +1447,8 @@ function finSesion() {
   if (!ses || !ses.n) return menu();
   scrollTo(0, 0);
   if (ses.o.demo) {
-    $main.innerHTML = `<h2>Fin de la prueba</h2><p class="sub">Has visto ${ses.n} ejercicios de este tipo. No se ha guardado ninguna respuesta.</p>
-      <button class="btn neg big" id="otra">Otros ${PRACT_N}</button><button class="btn big" id="mec" style="margin-top:10px">Ver todos los tipos de ejercicio</button>`;
+    $main.innerHTML = `<h2>Fin de la prueba</h2><p class="sub">Has visto ${NUM[ses.n] || ses.n} ejercicios de este tipo. No se ha guardado ninguna respuesta.</p>
+      <button class="btn neg big" id="otra">Otros diez</button><button class="btn big" id="mec" style="margin-top:10px">Ver todos los tipos de ejercicio</button>`;
     $main.querySelector("#otra").onclick = () => practicar(ses.o); $main.querySelector("#mec").onclick = mecanicas; return;
   }
   const E = estado(), niv = nivelActual(E), nota = notaNivel(E, niv), faltan = faltanDe(E, niv).length;
@@ -1453,7 +1457,7 @@ function finSesion() {
   $main.innerHTML = `<h2>Partida terminada</h2>
     <div class="puntos">${ses.ok}/${ses.n}</div>
     ${subidas.length ? `<h3>Lo que has subido</h3><ul class="subidas">${subidas.join("")}</ul>` : `<p class="sub" style="text-align:center;margin-top:8px">${ses.ok === ses.n ? "Sin fallos." : "Cada fallo es una regla que ya conoces mejor."}</p>`}
-    <p class="niv-l">${pasa ? `<b>Has completado el nivel ${ses.niv0}.</b> Pasas al nivel ${niv}.` : `<b>Nivel ${niv}: ${f1(nota)}.</b> ${faltan ? `Te ${faltan === 1 ? "queda una regla" : `quedan ${faltan} reglas`} para completarlo.` : "Lo tienes completo."}`}</p>
+    <p class="niv-l">${pasa ? `<b>Has superado el nivel ${ses.niv0}.</b> Pasas al nivel ${niv}.` : `<b>Nivel ${niv}: ${f1(nota)}.</b> ${faltan ? `Te ${faltan === 1 ? "queda" : "quedan"} ${nReglas(faltan)} para completarlo.` : "Lo tienes completo."}`}</p>
     <button class="btn neg big" id="otra">Seguir entrenando</button>
     <p class="cita-ant" style="margin-top:14px"><a href="#" id="vp">Ver tu progreso</a></p>`;
   $main.querySelector("#otra").onclick = () => practicar(ses.o);
@@ -1465,8 +1469,10 @@ function finSesion() {
 // Usa ejercicios con poco azar (frases y cazar la falta) cuando la regla los tiene. Una regla acertada queda en «La uso en frases».
 function pruebaIntro() {
   sesion = null; pararReloj(); scrollTo(0, 0);
+  const nc = G.CATS.filter((c) => c[3] > 0 && Object.values(REGLAS).some((r) => r.cat === c[1])).length;
+  const letra = { 12: "Doce", 13: "Trece", 14: "Catorce", 15: "Quince", 16: "Dieciséis" }[nc] || String(nc);
   $main.innerHTML = `<h2>Prueba de nivel</h2>
-    <p>Catorce preguntas, unos tres minutos. Se adapta a ti: si aciertas, la siguiente es más difícil; si fallas, más fácil.</p>
+    <p>${letra} preguntas, unos tres minutos. Se adapta a ti: si aciertas, la siguiente es más difícil; si fallas, más fácil.</p>
     <p>Al terminar verás tu nota en cada nivel.</p>
     <button class="btn neg big" id="ya" style="margin-top:10px">Empezar</button>`;
   $main.querySelector("#ya").onclick = prueba;
@@ -1495,7 +1501,7 @@ async function prueba() {
   $main.innerHTML = `<h2>Tu nota</h2>
     <div class="puntos">${ok}/${n}</div>
     ${tresNiveles(E)}
-    <p class="niv-l"><b>Empiezas en el nivel ${niv}.</b> Entrenar te llevará desde ahí.</p>
+    <p class="niv-l"><b>Empiezas en el nivel ${niv}.</b> «Entrenar» te llevará desde ahí.</p>
     <button class="btn neg big" id="ent">Entrenar</button>
     <p class="cita-ant" style="margin-top:14px"><a href="#" id="vp">Ver tu progreso</a></p>`;
   $main.querySelector("#ent").onclick = () => practicar();
@@ -1537,7 +1543,7 @@ function indice(o = {}) {
         const hechas = rs.filter((r) => E.st[r.id].e >= 4).length, nota = rs.length ? G.notaDe(REGLAS, E.st, iNiv === "Todos" ? null : iNiv, id) : null;
         const ab = iAbiertas.has(id);
         return `<div class="idx-cat ${ab ? "ab" : ""}"><button class="idx-c" data-cat="${id}" aria-expanded="${ab}"><span class="n">${esc(nom)}</span><span class="v">${rs.length ? f1(nota) : ""}</span><small>${rs.length ? `${hechas} de ${rs.length} ${rs.length === 1 ? "regla completa" : "reglas completas"}` : "Reglas por escribir"}</small></button>
-          ${ab ? `<div class="idx-rs">${rs.length ? `<button class="btn idx-ent" data-entcat="${id}">Entrenar ${esc(nom)}</button>` : ""}
+          ${ab ? `<div class="idx-rs">${rs.length ? `<button class="btn idx-ent" data-entcat="${id}">Entrenar esta categoría</button>` : ""}
             ${rs.map((r) => `<button class="idx-r" data-f="${r.id}"><span class="n">${esc(FICHAS[r.id].titulo)}</span>${casillas(E.st[r.id].e)}<small>${tagNiv(r.niv)} ${esc(G.ESC[E.st[r.id].e])}${E.st[r.id].rev ? ", por repasar" : ""}</small></button>`).join("")}
             ${teoria.map((f) => `<button class="idx-r" data-f="${f.id}"><span class="n">${esc(f.titulo)}</span><small>${tagNiv(nivF(f))} Solo la regla, sin ejercicios todavía</small></button>`).join("")}
             ${nuevas.map((n) => `<div class="idx-r pe"><span class="n">${esc(n[1])}</span><small>${tagNiv(n[2])} Por escribir</small></div>`).join("")}</div>` : ""}</div>`;
@@ -1547,7 +1553,7 @@ function indice(o = {}) {
   } else {
     cuerpo = `<p class="sub">Lo que hay que saber hacer para aplicar las reglas. Cada regla se apoya en una o varias.</p>` + G.FAMILIAS.map((fam) => `<h3 class="idx-b">${esc(fam)}</h3>` + G.HAB.filter((h) => h[0] === fam).map(([, id, nom, que]) => {
       const ent = G.HAB_EJ[id], n = Object.values(REGLAS).filter((r) => (G.REQ[r.id] || []).includes(id)).length;
-      return `<button class="idx-r" data-hab="${id}"><span class="n">${esc(nom)}</span>${ent ? casillas(E.hab[id].e, 3) : ""}<small>${esc(que)} ${n ? `La ${n === 1 ? "usa una regla" : `usan ${n} reglas`}.` : ""}</small></button>`;
+      return `<button class="idx-r" data-hab="${id}"><span class="n">${esc(nom)}</span>${ent ? casillas(E.hab[id].e, 3) : ""}<small>${esc(que)} ${n ? `La ${n === 1 ? "usa" : "usan"} ${nReglas(n)}.` : ""}</small></button>`;
     }).join("")).join("");
   }
   $main.innerHTML = `<h2>Índice</h2>
