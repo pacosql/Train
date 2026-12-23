@@ -94,7 +94,7 @@ export function secuencia(frases, desde, hasta, op = {}) {
   const lugar = op.lugar || "", plan = op.plan || {}, origen = op.origen && op.origen < desde ? op.origen : desde;
   const porId = Object.fromEntries(frases.map((c) => [c.id, c]));
   const ultima = {}, ultimaLocal = {}, out = {}; // id → último día en que salió
-  const orden = (f) => (a, b) => (b.c.nota || 0) - (a.c.nota || 0) || azar(a.c.id + f.slice(0, 4)) - azar(b.c.id + f.slice(0, 4));
+  const orden = (f) => (a, b) => (b.c.nota || 0) - (a.c.nota || 0) || (b.c.imp || 0) - (a.c.imp || 0) || azar(a.c.id + f.slice(0, 4)) - azar(b.c.id + f.slice(0, 4));
   // La mejor de una lista que no haya salido en el último año; null si ya han salido todas.
   const fresca = (lista, f, reg) => lista.filter((x) => !reg[x.c.id] || dias(reg[x.c.id], f) > 330).sort(orden(f))[0] || null;
   // Para las frases sin fecha: si ya han salido todas, la que hace más tiempo que salió.

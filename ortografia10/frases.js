@@ -8,7 +8,7 @@
 // insertan filas: de cada fecha cuenta la ÚLTIMA; cita = "" es «día libre»).
 // La App todavía NO lo lee (sigue FRASE_FIJA en app/juego.js) hasta que Paco
 // diga que se active.
-import { CITAS, RETIRADAS, AUTORES } from "./citas.js?v=__BUILD_ID__";
+import { CITAS, RETIRADAS, AUTORES, IMPACTOS } from "./citas.js?v=__BUILD_ID__";
 import { CATS, ORDEN_CATS, LUGARES, nombreLugar, secuencia, encaje, CADA_PRUEBAS, CADA_MES } from "./frases-motor.js?v=__BUILD_ID__";
 
 const CSS = `
@@ -70,7 +70,7 @@ const FIJA = CITAS.find((c) => c.t.startsWith("El que lee mucho y anda mucho")),
 const PLAN_DESDE = null;
 
 let vista = null, filtro = null, PLAN = null, cargando = false, arrastrada = null;
-let fTipo = "", fCat = "", fPais = "", cuantas = 20, mLugar = "es/murcia/jumilla", mDesde = null, mPruebas = true, mTodas = true;
+let fTipo = "", fCat = "", fPais = "", fImp = "", orden = "imp", cuantas = 20, mLugar = "es/murcia/jumilla", mDesde = null, mPruebas = true, mTodas = true;
 const TIPOS = { cita: "Citas de autor", refran: "Refranes", curiosidad: "Curiosidades" };
 
 export function pintarFrases($main, ctx, op = {}) {
@@ -114,7 +114,8 @@ export function pintarFrases($main, ctx, op = {}) {
     if (c.tipo === "cita") return a ? `<b>Autor.</b> ${esc(c.autor)} (${esc(a.vida)}). <b>País.</b> ${esc(nombreLugar(a.pais))}${a.nota ? " (" + esc(a.nota) + ")" : ""}.` : `<b>Autor.</b> ${esc(c.autor)}.`;
     if (c.tipo === "refran") return c.lugar ? `<b>Refrán.</b> Sin autor. <b>Lugar.</b> ${esc(nombreLugar(c.lugar))}.` : `<b>Refrán.</b> Sin autor ni país: es de tradición común del español.`;
     return `<b>Curiosidad.</b> Sin autor.${c.lugar ? ` <b>Lugar.</b> ${esc(nombreLugar(c.lugar))}.` : ""}`; };
-  const LEYENDA = [["Tipo", "Cita de autor (con su país y sus años), refrán (sin autor) o curiosidad de la lengua."],
+  const LEYENDA = [["Impacto", "Nuestra estimación, del 1 al 5, de las ganas que da de compartir la frase o de volver a por otra: sorprende, tiene gracia, emociona o se queda en la cabeza. No es tu nota: sirve para ordenar y, a igual nota tuya, el motor elige antes la de más impacto."],
+    ["Tipo", "Cita de autor (con su país y sus años), refrán (sin autor) o curiosidad de la lengua."],
     ["País", "El del autor. Los refranes no tienen país, salvo los recogidos en uno concreto, que llevan «Lugar»."],
     ["Lugar", "Para quién es «de su tierra». El motor se la enseña a quien es de allí; a los demás, no."],
     ["Fiestas", "Navidad, Año Nuevo, Reyes, Carnaval, San Valentín, Día del Padre, Día de la Poesía, Semana Santa, Día del Libro, Día de la Madre, San Juan, vuelta a clase y Todos los Santos. Solo salen en sus días."],
@@ -127,15 +128,18 @@ export function pintarFrases($main, ctx, op = {}) {
   const cita = (c) => (c.tipo === "curiosidad" ? `<p class="fz-cita">${esc(c.t)}</p><p class="fz-ref">${ref(c)}</p>` : `<p class="fz-cita">«${esc(sinPunto(c.t))}».</p><p class="fz-ref">${ref(c)}</p>`);
   const cursiva = (s) => esc(s).replace(/\*([^*]+)\*/g, "<i>$1</i>");
 
+  const impacto = (c) => (c.imp ? `<b>Impacto.</b> ${c.imp} de 5: ${IMPACTOS[c.imp]}${c.impm === "g" ? "; tiene gracia" : c.impm === "c" ? "; es curiosa" : ""}.` : "<b>Impacto.</b> Sin puntuar.");
   // ---------------------------------------------------------- vista: votar
   function votar() {
     if (!filtro) filtro = sin.length ? "sin" : "si";
-    const pasa = (c) => (!fTipo || c.tipo === fTipo) && (!fPais || (fPais === "-" ? !c.pais && !c.lugar : c.pais === fPais || c.lugar === fPais)) && (!fCat || (fCat === "lugar" ? !!c.lugar : fCat.startsWith("lugar:") ? c.lugar === fCat.slice(6) : c.cats.includes(fCat)));
+    const pasa = (c) => (!fTipo || c.tipo === fTipo) && (!fImp || fImp.includes(String(c.imp))) && (!fPais || (fPais === "-" ? !c.pais && !c.lugar : c.pais === fPais || c.lugar === fPais)) && (!fCat || (fCat === "lugar" ? !!c.lugar : fCat.startsWith("lugar:") ? c.lugar === fCat.slice(6) : c.cats.includes(fCat)));
     const listas = { sin, si, no, sal: salidas, todas: CITAS, ret: RETIRADAS };
-    const lista = filtro === "ret" ? listas.ret : listas[filtro].filter(pasa);
+    const filtrada = filtro === "ret" ? listas.ret : listas[filtro].filter(pasa);
+    const lista = filtro !== "ret" && orden === "imp" ? filtrada.map((c, i) => [c, i]).sort((a, b) => b[0].imp - a[0].imp || a[1] - b[1]).map(([c]) => c) : filtrada;
     const tarjeta = (c) => { const d = voto(c) > 0 ? diaDe(c.id) : null, cs = catsDe(c);
       return `<div class="tarjeta ${voto(c) > 0 ? "like" : voto(c) === -1 ? "dislike" : ""}">${cita(c)}
         <p class="fz-cats">${ficha(c)}</p>
+        <p class="fz-cats">${impacto(c)}</p>
         <p class="fz-cats"><b>Categorías.</b> ${cs.length ? esc(cs.join(", ")) + "." : "Ninguna: vale para cualquier día."}</p>
         <p class="fz-ver">${VALIDADA}${c.d ? " " + cursiva(c.d) : ""}</p>
         <div class="pie">${botones5(c)}</div>
@@ -152,9 +156,11 @@ export function pintarFrases($main, ctx, op = {}) {
         <label>Tipo<select data-ftipo><option value="">Todos (${CITAS.length})</option>${Object.entries(TIPOS).map(([k, n]) => `<option value="${k}" ${fTipo === k ? "selected" : ""}>${n} (${cuenta((c) => c.tipo === k)})</option>`).join("")}</select></label>
         <label>Categoría<select data-fcat><option value="">Todas</option>${ORDEN_CATS.map((k) => opc(k, CATS[k].n, cuenta((c) => c.cats.includes(k)))).join("")}${opc("lugar", "De un lugar, cualquiera", cuenta((c) => c.lugar))}${lugares.map((l) => opc("lugar:" + l, "Lugar: " + nombreLugar(l), cuenta((c) => c.lugar === l))).join("")}</select></label>
         <label>País<select data-fpais><option value="">Todos</option>${paises.map((k) => `<option value="${k}" ${fPais === k ? "selected" : ""}>${esc(nombreLugar(k))} (${cuenta((c) => c.pais === k || c.lugar === k)})</option>`).join("")}<option value="-" ${fPais === "-" ? "selected" : ""}>Sin país (${cuenta((c) => !c.pais && !c.lugar)})</option></select></label>
+        <label>Impacto<select data-fimp><option value="">Todos</option>${[["5", "5, se comparte sola"], ["45", "4 y 5"], ["3", "3"], ["12", "1 y 2"]].map(([k, n]) => `<option value="${k}" ${fImp === k ? "selected" : ""}>${n} (${cuenta((c) => k.includes(String(c.imp)))})</option>`).join("")}</select></label>
+        <label>Orden<select data-orden><option value="imp" ${orden === "imp" ? "selected" : ""}>Mayor impacto primero</option><option value="" ${orden === "" ? "selected" : ""}>Por autor y época</option></select></label>
       </div>
       <details class="fz-ley"><summary>Leyenda: qué significa cada dato</summary><dl>${LEYENDA.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl></details>`}
-      ${lista.length ? lista.slice(0, cuantas).map(filtro === "ret" ? retirada : tarjeta).join("") + (lista.length > cuantas ? `<button class="fz-mas" data-mas>Ver más (quedan ${lista.length - cuantas})</button>` : "") : `<p class="sub">${filtro === "sin" && !fTipo && !fCat && !fPais ? "Ya las has valorado todas." : "Ninguna con estos filtros."}</p>`}`;
+      ${lista.length ? lista.slice(0, cuantas).map(filtro === "ret" ? retirada : tarjeta).join("") + (lista.length > cuantas ? `<button class="fz-mas" data-mas>Ver más (quedan ${lista.length - cuantas})</button>` : "") : `<p class="sub">${filtro === "sin" && !fTipo && !fCat && !fPais && !fImp ? "Ya las has valorado todas." : "Ninguna con estos filtros."}</p>`}`;
   }
 
   // ---------------------------------------------------------- vista: motor
@@ -224,6 +230,8 @@ export function pintarFrases($main, ctx, op = {}) {
   q("[data-vista]", (b) => b.onclick = () => { vista = b.dataset.vista; repinta(); });
   q("[data-fc]", (b) => b.onclick = () => { filtro = b.dataset.fc; cuantas = 20; repinta(); });
   q("[data-ftipo]", (x) => x.onchange = () => { fTipo = x.value; cuantas = 20; repinta(true); });
+  q("[data-fimp]", (x) => x.onchange = () => { fImp = x.value; cuantas = 20; repinta(true); });
+  q("[data-orden]", (x) => x.onchange = () => { orden = x.value; cuantas = 20; repinta(true); });
   q("[data-fpais]", (x) => x.onchange = () => { fPais = x.value; cuantas = 20; repinta(true); });
   q("[data-fcat]", (x) => x.onchange = () => { fCat = x.value; cuantas = 20; repinta(true); });
   q("[data-mas]", (b) => b.onclick = () => { cuantas += 20; repinta(true); });

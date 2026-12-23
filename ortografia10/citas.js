@@ -8,6 +8,7 @@ import { REFRANES, FUENTES, DICHOS, COTEJADAS, CURIOSIDADES } from "./refranes.j
 const h = (s) => { let x = 5381; for (const c of s) x = ((x * 33) ^ c.charCodeAt(0)) >>> 0; return x.toString(36); };
 
 import { LISTA2 } from "./citas2.js";
+import { IMPACTO } from "./impacto.js?v=__BUILD_ID__";
 
 const LISTA = [
   // Edad Media y Siglo de Oro
@@ -113,6 +114,7 @@ const LISTA = [
 //   (el id sigue siendo el del texto antiguo, para no perder los votos).
 //   c: cómo se validó ("texto" = además cotejada con el texto completo; "web" = varias fuentes).
 const REV = [
+  ["La O es la I", { c: "web", d: "Está en la selección de greguerías de escritores.org y en las veinte que publicó *El Debate* en 2023." }], ["La leche es el agua", { c: "web", d: "Está en la selección de greguerías de escritores.org y en las veinte que publicó *El Debate* en 2023." }], ["El agua se suelta", { c: "web", d: "Está en la selección de greguerías de escritores.org y en las veinte que publicó *El Debate* en 2023." }],
   ["En un lugar de la Mancha", { c: "texto", d: "Primera parte, capítulo I." }],
   ["La pluma es lengua del alma", { c: "texto", d: "Segunda parte, capítulo XVI." }],
   ["El que lee mucho y anda mucho", { c: "texto", d: "Segunda parte, capítulo XXV." }],
@@ -166,6 +168,7 @@ const rev = (t) => (REV.find(([k]) => t.startsWith(k)) || [, {}])[1];
 // Categorías de las citas de autor (prefijo del texto → categorías de CATS, en frases-motor.js).
 // «pruebas» = sirve para dar a entender que la App está en pruebas (empezar, equivocarse, ir despacio).
 const ETIQ = [
+  ["La O es la I", "lengua"],
   ["Caminante, no hay camino", "pruebas"], ["Despacito y buena letra", "pruebas cole lengua"], ["Hoy es siempre todavía", "pruebas anonuevo"],
   ["Todo pasa y todo queda", "pruebas"], ["No te quedes inmóvil", "pruebas"], ["El que no inventa", "pruebas"], ["Donde una puerta se cierra", "pruebas"],
   ["¿Para qué sirve la utopía?", "pruebas"], ["Saber meter la cabeza", "pruebas"], ["La diligencia es madre", "pruebas cole"], ["Cada uno es artífice", "pruebas"],
@@ -182,7 +185,12 @@ const ETIQ = [
 ];
 // Citas de autor añadidas con la carga del 23 de diciembre (validadas en más de una fuente).
 const LISTA3 = [
+  ["La O es la I después de beber.", "Ramón Gómez de la Serna", "*Greguerías*"],
+  ["La leche es el agua vestida de novia.", "Ramón Gómez de la Serna", "*Greguerías*"],
+  ["El agua se suelta el pelo en las cascadas.", "Ramón Gómez de la Serna", "*Greguerías*"],
 ];
+// Impacto de las citas de autor añadidas desde el 23-12-2026 (las anteriores están en impacto.js). Toda cita nueva lleva el suyo aquí.
+const IMP_NUEVAS = [["La O es la I", "5g"], ["La leche es el agua", "4g"], ["El agua se suelta", "4g"]];
 // País y años de cada autor. Todos son de España o de América; se indica el país con el que se le identifica.
 const A = (pais, vida, nota = "") => ({ pais, vida, nota });
 export const AUTORES = {
@@ -201,7 +209,7 @@ export const AUTORES = {
   "Alfonsina Storni": A("ar", "1892-1938", "nació en Suiza y creció en Argentina"), "Octavio Paz": A("mx", "1914-1998"), "Jaime Sabines": A("mx", "1926-1999"), "Rosario Castellanos": A("mx", "1925-1974"),
   "José Emilio Pacheco": A("mx", "1939-2014"), "Alejandra Pizarnik": A("ar", "1936-1972"), "Eduardo Galeano": A("uy", "1940-2015"), "Ernesto Sabato": A("ar", "1911-2011"), "Horacio Quiroga": A("uy", "1878-1937"),
   "Nicanor Parra": A("cl", "1914-2018"), "Violeta Parra": A("cl", "1917-1967"), "Isabel Allende": A("cl", "1942", "nació en Lima, de padres chilenos"), "Roberto Bolaño": A("cl", "1953-2003"), "Rubén Blades": A("pa", "1948"),
-  "Álex Grijelmo": A("es", "1956"), "Fernando Lázaro Carreter": A("es", "1923-2004"), "José Hernández": A("ar", "1834-1886"),
+  "Álex Grijelmo": A("es", "1956"), "Fernando Lázaro Carreter": A("es", "1923-2004"), "José Hernández": A("ar", "1834-1886"), "Ramón Gómez de la Serna": A("es", "1888-1963", "nació en Madrid y murió en Buenos Aires"),
 };
 const etiq = (t) => (ETIQ.find(([k]) => t.startsWith(k)) || [, ""])[1];
 const partir = (s) => { const cats = [], lug = []; for (const x of s.split(" ").filter(Boolean)) (x.startsWith("lugar:") ? lug.push(x.slice(6)) : cats.push(x)); return { cats, lugar: lug[0] || "" }; };
@@ -220,7 +228,10 @@ const DE_COTEJO = COTEJADAS.filter(([t]) => nueva(t)).map(([t, autor, obra, cats
 const DE_REFRAN = REFRANES.filter(([t]) => nueva(t))
   .map(([t, cats, f]) => ({ id: h(t), t, autor: "Refrán", obra: "", nueva: false, hoy: false, c: "refranero", d: "Recogido en " + [...f].slice(0, 3).map((x) => FUENTES[x]).join("; ") + ".", no: "", tipo: "refran", pais: "", ...partir(cats) }));
 const DE_DICHO = DICHOS.filter(([t]) => nueva(t)).map(([t, cats, d]) => ({ id: h(t), t, autor: "Refrán", obra: "", nueva: false, hoy: false, c: "web", d, no: "", tipo: "refran", pais: "", ...partir(cats) }));
-const DE_CURIOSIDAD = CURIOSIDADES.map(([t, cats, d]) => ({ id: h(t), t, autor: "Curiosidad de la lengua", obra: "", nueva: false, hoy: false, c: "web", d, no: "", tipo: "curiosidad", pais: "", ...partir(cats) }));
+const DE_CURIOSIDAD = CURIOSIDADES.map(([t, cats, d, imp]) => ({ imp0: imp, id: h(t), t, autor: "Curiosidad de la lengua", obra: "", nueva: false, hoy: false, c: "web", d, no: "", tipo: "curiosidad", pais: "", ...partir(cats) }));
 export const TODAS = [...DE_AUTOR, ...DE_COTEJO, ...DE_REFRAN, ...DE_DICHO, ...DE_CURIOSIDAD];
+// Impacto (estimación nuestra, del 1 al 5; ver impacto.js). imp = 0 si falta. impm: "g" tiene gracia, "c" es curiosa.
+for (const c of TODAS) { const v = c.imp0 || (IMP_NUEVAS.find(([k]) => c.t.startsWith(k)) || [])[1] || IMPACTO[c.id] || ""; delete c.imp0; c.imp = +v[0] || 0; c.impm = v[1] || ""; }
+export const IMPACTOS = { 5: "se comparte sola", 4: "gusta y se recuerda", 3: "conocida, sorprende poco", 2: "correcta, pero no llama la atención", 1: "antigua o cuesta entenderla" };
 export const CITAS = TODAS.filter((c) => !c.no);
 export const RETIRADAS = TODAS.filter((c) => c.no);

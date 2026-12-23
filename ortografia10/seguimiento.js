@@ -40,7 +40,13 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
-    n: 168, f: "2026-12-23", h: "09:54", ap: "Frase del día", est: "revisa", zona: "frase",
+    n: 169, f: "2026-12-23", h: "10:33", ap: "Frase del día", est: "revisa", zona: "frase",
+    t: "Frases: cada una con su impacto del 1 al 5, para ordenar y filtrar, y 44 frases nuevas de mucho impacto",
+    d: "Cada tarjeta lleva una línea «Impacto»: nuestra estimación de las ganas que da de compartirla o de volver (5, se comparte sola; 1, antigua o cuesta entenderla), con «tiene gracia» o «es curiosa» cuando toca. La lista sale ya con las de más impacto arriba, y hay filtro «Impacto» y selector «Orden». A igual nota tuya, el motor elige antes la de más impacto. Nuevas: 41 curiosidades de la lengua y tres greguerías de Gómez de la Serna. Ya son 1044.",
+    url: "./?zona=frase",
+  },
+  {
+    n: 168, f: "2026-12-23", h: "09:54", ap: "Frase del día", est: "revisado", zona: "frase",
     t: "Frases: mil validadas, con país y años de cada autor, filtro por país, leyenda y curiosidades",
     d: "Cada tarjeta dice quién es el autor, sus años y su país; los refranes dicen que no tienen autor y, si se recogen en un país concreto, cuál. Hay filtro «País» y una leyenda que explica cada dato. Ya son mil: 203 citas de autor, 785 refranes y doce curiosidades de la lengua. Nuevas: 44 citas del Quijote y 31 de Martín Fierro cotejadas en dos ediciones, refranes de Chile y más de 300 refranes. Todos los autores son de España o de América: Benedetti era uruguayo.",
     url: "./?zona=frase",
