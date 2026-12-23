@@ -303,3 +303,15 @@ python3 ortografia10/tools/notas.py ab           # qué ha elegido en cada prueb
 ```
 
 Si una nota pide «A/B testing», se prepara una prueba en `ab.js` (formato en su cabecera): A es siempre cómo está ahora y B, C, D son las propuestas, cada una como página en `ab/<id>/` o como la pantalla real con un parámetro. Paco compara y elige en `ab.html`; lo elegido se aplica y se apunta en `seguimiento.js`. En `app/` y `app2/` el cuadrado solo sale si `localStorage["o10.notas"]` vale `"1"` (se pone al usarlo una vez).
+
+## Versión nueva según la guía de aprendizaje (`nueva/`)
+
+Copia de `app/` rehecha el 2026-12-23 según la guía de aprendizaje. Está en diseño: `app/` no cambia hasta que Paco
+publique. `nueva/guia.js` tiene el modelo (bloques, 15 categorías con su peso, niveles Básico, Medio y Avanzado,
+habilidades, escalones de cada regla, tipos de ejercicio) y el motor `calcular()`, que recorre las respuestas del
+usuario y da el escalón de cada regla. En `nueva/juego.js`: `practicar()` (Entrenar: camino recomendado, la regla en
+corto al fallar), `reels()` (entra directo a los vídeos), `indice()`, `ficha()`, `habilidad()`, `progreso()` (nota por
+nivel y lo que falta), `prueba()` (prueba de nivel voluntaria) y `mecanicas()` (revisar cada tipo de ejercicio; los
+votos van a la tabla `ab` con la prueba `mecanicas`). Entradas directas: `nueva/?ir=entrenar|videos|indice|habilidades|progreso|prueba|mecanicas`.
+Usa los mismos usuarios y la misma tabla de respuestas que `app/` (modo nuevo: `prueba`; formatos nuevos: `tilde`,
+`pasos`, `ultima`, `vocal`).

@@ -40,6 +40,12 @@
 //   Cuando Paco decide una pendiente, pásala a "decidido" y escribe su r.
 export const SEGUIMIENTO = [
   {
+    n: 170, f: "2026-12-23", h: "11:36", ap: "App", est: "revisa", zona: ["entrenar", "videos", "reglas", "progreso"],
+    t: "Versión nueva de la App según la guía: Entrenar, Vídeos cortos, Índice y progreso por niveles (en diseño; la App publicada no cambia)",
+    d: "Entrenar entra directo a la pregunta que toca y, al fallar, enseña la regla en corto. Vídeos cortos empieza a pasar vídeos sin menús. Índice ordena las reglas por bloques y categorías, y aparte las habilidades, y desde todo se puede entrenar. Tu progreso da una nota por nivel (Básico, Medio y Avanzado), dice qué reglas faltan en cada uno y ofrece la prueba de nivel. En «Tipos de ejercicio» se prueba y se valora cada mecánica.",
+    url: "nueva/",
+  },
+  {
     n: 169, f: "2026-12-23", h: "10:33", ap: "Frase del día", est: "revisa", zona: "frase",
     t: "Frases: cada una con su impacto del 1 al 5, para ordenar y filtrar, y 44 frases nuevas de mucho impacto",
     d: "Cada tarjeta lleva una línea «Impacto»: nuestra estimación de las ganas que da de compartirla o de volver (5, se comparte sola; 1, antigua o cuesta entenderla), con «tiene gracia» o «es curiosa» cuando toca. La lista sale ya con las de más impacto arriba, y hay filtro «Impacto» y selector «Orden». A igual nota tuya, el motor elige antes la de más impacto. Nuevas: 41 curiosidades de la lengua y tres greguerías de Gómez de la Serna. Ya son 1044.",

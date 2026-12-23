@@ -2345,7 +2345,7 @@ const ZONAS = [
   ["frase", "Frase del día", "La cita que cierra la portada de la App y cambia cada día.", "app/", ["citas", "Citas para votar"], (x, s) => /frase del día|\bcitas?\b/i.test(s)],
 ];
 // Enlaces propios de cada área (páginas sueltas de ortografia10/): { id: [[dirección, texto], …] }.
-const ZONA_ENLACES = { portada: [["portada/", "Variantes de la portada"]], progreso: [["progreso/categorias.html", "Elegir categorías"], ["progreso/", "Variantes de la pantalla de progreso"]], reto: [["retos.html", "Los retos de los próximos diez días"], ["tarjeta/", "Tarjeta de compartir: variantes"], ["tacha/", "Cómo se corrige la palabra mal escrita: variantes"]] };
+const ZONA_ENLACES = { entrenar: [["nueva/?ir=entrenar", "Versión nueva: Entrenar"], ["nueva/?ir=mecanicas", "Versión nueva: revisar los tipos de ejercicio"]], videos: [["nueva/?ir=videos", "Versión nueva: Vídeos cortos"]], reglas: [["nueva/?ir=indice", "Versión nueva: Índice de reglas y habilidades"]], portada: [["nueva/", "Versión nueva de la App (según la guía)"], ["portada/", "Variantes de la portada"]], progreso: [["nueva/?ir=progreso", "Versión nueva: progreso por niveles"], ["progreso/categorias.html", "Elegir categorías"], ["progreso/", "Variantes de la pantalla de progreso"]], reto: [["retos.html", "Los retos de los próximos diez días"], ["tarjeta/", "Tarjeta de compartir: variantes"], ["tacha/", "Cómo se corrige la palabra mal escrita: variantes"]] };
 const deJuegos = (x) => /^(Juegos|App: Jugar|Decisiones: Juegos)/.test(x.ap) || x.area === "juegos";
 // Lo de los juegos solo sale en «Jugar», aunque su texto nombre reglas o entrenamientos.
 const enZona = (x, [id, , , , , f]) => (x.zona ? [].concat(x.zona).includes(id) : id === "jugar" ? deJuegos(x) : !deJuegos(x) && f(x, `${x.ap || ""} ${x.t}`));
@@ -2477,6 +2477,7 @@ function inicio() {
   const nUp = Object.values(v).filter((x) => x > 0).length, nDown = Object.values(v).filter((x) => x === -1).length;
   $main.innerHTML = `
     <div class="ir-fila"><a class="btn neg big ir-app" href="app/">Abrir la App</a><a class="btn big ir-app ir-kan" href="kanban.html">Kanban</a></div>
+    <div class="ir-fila"><a class="btn big ir-app ir-kan" href="nueva/">Versión nueva de la App</a><a class="btn big ir-app ir-kan" href="nueva/?ir=mecanicas">Tipos de ejercicio</a></div>
     <div class="ir-fila ir-fila2"><a class="btn big ir-app ir-kan" href="notas.html">Notas de voz</a><a class="btn big ir-app ir-kan" href="ab.html">Prueba A/B</a></div>
     ${decisionesHTML()}
     ${accesosHTML()}
