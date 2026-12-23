@@ -967,14 +967,14 @@ function historia() {
   return out;
 }
 // ------------------------------------------------------------ Tu progreso (según la guía)
-// La nota es relativa al nivel: una para Básico, otra para Medio y otra para Avanzado. Se pasa de nivel con un 9.
+// La nota es relativa al nivel: una para Básico, otra para Medio y otra para Avanzado. Se pasa de nivel con un 8; con un 9 queda completado.
 // La gráfica enseña la mejor nota alcanzada cada día, así que nunca baja.
 function tresNiveles(E, abierto = null) {
   const act = nivelActual(E);
   return `<div class="tabla nivs">${G.NIVELES.map((n) => {
     const nota = notaNivel(E, n), f = faltanDe(E, n), tot = Object.values(REGLAS).filter((r) => r.niv === n).length, hecho = (nota ?? 0) >= G.PASA - 1e-9;
     return `<button class="fila-a niv ${n === act ? "act" : ""}" data-nivel="${n}" aria-expanded="${abierto === n}"><span class="n">${n}${n === act ? ", tu nivel" : ""}</span><span class="v">${f1(nota)}</span><span class="bar"><i style="width:${(nota ?? 0) * 10}%"></i><u style="left:${G.PASA * 10}%"></u></span>
-      <small>${hecho ? "Completado" : f.length === tot ? `${tot} reglas por delante` : `Te ${f.length === 1 ? "queda una regla" : `quedan ${f.length} reglas`} de ${tot}`}</small></button>
+      <small>${(nota ?? 0) >= G.COMPLETO - 1e-9 ? "Completado" : hecho ? `Superado. Te ${f.length === 1 ? "queda una regla" : `quedan ${f.length} reglas`} para completarlo` : f.length === tot ? `${tot} reglas por delante` : `Te ${f.length === 1 ? "queda una regla" : `quedan ${f.length} reglas`} de ${tot}`}</small></button>
       ${abierto === n ? `<div class="idx-rs">${f.length ? f.sort((a, b) => E.st[b.id].e - E.st[a.id].e || a.dif - b.dif).map((r) => `<button class="idx-r" data-f="${r.id}"><span class="n">${esc(FICHAS[r.id].titulo)}</span>${casillas(E.st[r.id].e)}<small>Te falta ${G.ESC_FALTA[E.st[r.id].e]}</small></button>`).join("") : `<p class="sub">No te queda ninguna regla en este nivel.</p>`}</div>` : ""}`;
   }).join("")}</div>`;
 }
@@ -1318,7 +1318,7 @@ let ORDEN = null;
 function ordenCamino() {
   return (ORDEN ||= Object.values(REGLAS).sort((a, b) => G.NIVELES.indexOf(a.niv) - G.NIVELES.indexOf(b.niv) || a.dif - b.dif || G.CAT[b.cat].peso - G.CAT[a.cat].peso).map((r) => r.id));
 }
-function hoyToca(E = estado()) { const id = ordenCamino().find((x) => E.st[x].e < 4); return id ? FICHAS[id] : null; }
+function hoyToca(E = estado()) { const nv = nivelActual(E), p = ordenCamino().filter((x) => E.st[x].e < 4), id = p.find((x) => REGLAS[x].niv === nv) || p[0]; return id ? FICHAS[id] : null; }
 // Cinco casillas con el escalón de una regla (o tres, para una habilidad).
 const casillas = (e, n = 5) => `<span class="esc5" aria-label="Escalón ${e} de ${n}">${Array.from({ length: n }, (_, i) => `<i class="${i < e ? "on" : ""}"></i>`).join("")}</span>`;
 const f1 = (x) => (x == null ? "—" : x.toFixed(1).replace(".", ","));
@@ -1357,7 +1357,9 @@ function siguientePregunta(ses) {
   const filtro = o.ficha ? (r) => r.id === o.ficha : o.cat ? (r) => r.cat === o.cat : o.hab ? (r) => (G.REQ[r.id] || []).includes(o.hab) : () => true;
   const orden = ordenCamino().filter((id) => filtro(REGLAS[id]));
   if (!orden.length) return null;
-  let act = orden.filter((id) => E.st[id].e < 4).slice(0, 3);
+  // Primero las reglas del nivel en que está; lo que quedó suelto de niveles ya superados va detrás (y vuelve como repaso).
+  const nv = nivelActual(E), pend = orden.filter((id) => E.st[id].e < 4);
+  let act = [...pend.filter((id) => REGLAS[id].niv === nv), ...pend.filter((id) => REGLAS[id].niv !== nv)].slice(0, 3);
   if (!act.length) act = [...orden].sort((a, b) => E.st[a].ult - E.st[b].ult).slice(0, 4); // todo hecho: repaso de lo más antiguo
   const rep = orden.filter((id) => G.tocaRepaso(E.st[id], ahora) || (E.st[id].falloUlt && E.st[id].e >= 1 && !act.includes(id)));
   const mas = orden.filter((id) => E.st[id].e < 3 && !act.includes(id));

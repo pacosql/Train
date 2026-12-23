@@ -28,7 +28,8 @@ export const ESC = ["Sin empezar", "La conozco", "La aplico", "La uso en frases"
 export const ESC_YA = ["", "ya la conoces", "ya la aplicas", "ya la usas en frases", "ya cazas la falta", "dominada"];
 export const ESC_FALTA = ["conocerla", "aplicarla", "usarla en frases", "cazar la falta", "pasar los repasos", ""];
 export const VALE = [0, 0.25, 0.5, 0.75, 1, 1]; // dominio = escalón / 4; «Dominada» confirma con el tiempo lo ya ganado
-export const PASA = 9; // nota del nivel con la que se pasa al siguiente
+export const PASA = 8; // nota del nivel con la que se pasa al siguiente (Paco, 2026-12-23: que no sea una barrera; se pasa jugando)
+export const COMPLETO = 9; // nota con la que el nivel se da por completado
 // Las habilidades tienen tres escalones.
 export const ESC_H = ["Sin empezar", "La conozco", "La aplico", "Me sale sola"];
 // Habilidades que se pueden entrenar sueltas: formato de ejercicio y regla (ficha) con la que se guarda la respuesta.
