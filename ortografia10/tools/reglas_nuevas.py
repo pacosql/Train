@@ -41,7 +41,7 @@ for tanda, f in enumerate(sorted(glob.glob(os.path.join(AQUI, "reglas_nuevas", "
             META[rid] = {"cat": cat, "nivel": {"B": "Básico", "M": "Medio", "A": "Avanzado"}[niv], "tipo": tipo, "hab": hab.split(), "tanda": tanda}
         elif k == "R": C[rid][1] = resto
         elif k == "T": C[rid][2] = resto
-        elif k == "E": C[rid][3] = [x.strip() for x in resto.split(";")]
+        elif k == "E": C[rid][3] = [x.strip() for x in resto.split(" ;; " if " ;; " in resto else ";")]
         elif k == "X": C[rid][4].append(resto)
         elif k[0] in "hefc" and k[1:] in "123":
             d = int(k[1:]); m = {"c": rid, "d": d}

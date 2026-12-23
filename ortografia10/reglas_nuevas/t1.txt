@@ -111,7 +111,7 @@ f1 ¡Qué frío! Cierra la ventana. / ¡Qué frío! cierra la ventana. | 0 | La 
 f2 Mi madre dijo: «No llegues tarde». / Mi madre dijo: «no llegues tarde». | 0 | Después de dos puntos, la cita empieza con mayúscula.
 f2 Estaba pensando que… Mejor me quedo en casa. / Estaba pensando que… mejor me quedo en casa. | 1 | La frase continúa después de los puntos suspensivos: minúscula.
 f2 No sé qué decirte… ya hablaremos mañana. / No sé qué decirte… Ya hablaremos mañana. | 1 | Los puntos suspensivos cierran la frase y empieza otra: mayúscula.
-f2 —¿Vienes?, preguntó Ana. / —¿Vienes?, Preguntó Ana. | 0 | Después del signo hay una coma: la frase sigue y va minúscula.
+f2 Paco, ¿vienes con nosotros? / Paco, ¿Vienes con nosotros? | 0 | La pregunta empieza en medio de la frase, después de una coma: va con minúscula.
 f2 Solo quiero una cosa: Que me escuches. / Solo quiero una cosa: que me escuches. | 1 | Después de dos puntos se sigue en minúscula.
 f3 ¿Dónde estabas?, ¿qué hacías?, ¿con quién? / ¿Dónde estabas?, ¿Qué hacías?, ¿Con quién? | 0 | Las preguntas van separadas por comas: forman una sola frase y siguen en minúscula.
 f3 El resultado fue claro: Ganamos por tres puntos. / El resultado fue claro: ganamos por tres puntos. | 1 | Después de dos puntos se sigue en minúscula.
@@ -207,15 +207,15 @@ e2 ¿La raya y el guion son el mismo signo? | Sí / No | 1 | La raya (—) es m�
 e3 ¿Cuántas rayas necesita una aclaración en medio de una frase? | Una / Dos | 1 | Una de apertura y otra de cierre, como los paréntesis.
 
 @ PUN.COMILLAS | PUN | M | F | - | Comillas: cuáles y para qué («», “ ”, ‘ ’)
-R En español se usan primero las comillas angulares (« »). Si dentro hace falta otras, se usan las inglesas (“ ”) y, dentro de estas, las simples (‘ ’). Sirven para citar lo que alguien dijo, para los títulos de artículos, poemas, capítulos y canciones, y para marcar una palabra dicha con ironía. No sirven para dar énfasis.
+R En español se usan primero las comillas angulares (« »). Si dentro hacen falta otras, se usan las inglesas (“ ”) y, dentro de estas, las simples (‘ ’). Sirven para citar lo que alguien dijo, para los títulos de artículos, poemas, capítulos y canciones, y para marcar una palabra dicha con ironía. No sirven para dar énfasis.
 T De fuera adentro: « “ ‘ ’ ” ». Y el punto, siempre fuera.
 E Dijo: «Ya voy»; el poema «Canción del pirata»; Me dijo: «Eso es “imposible”»
 f1 Mi abuela siempre dice: «Más vale tarde que nunca». / Mi abuela siempre dice: Más vale tarde que nunca. | 0 | Lo que alguien dice literalmente va entre comillas.
 f2 Leí el artículo «El futuro del agua». / Leí el artículo -El futuro del agua-. | 0 | Los títulos de artículos van entre comillas.
 f2 Me dijo: «Eso es “imposible”». / Me dijo: «Eso es «imposible»». | 0 | Dentro de las angulares se usan las inglesas.
 f2 Oferta: tomates «frescos» del día. / Oferta: tomates frescos del día. | 1 | Las comillas no sirven para dar énfasis; aquí harían pensar que no son frescos.
-f2 Dijo que «vendría mañana». / Dijo que vendría mañana. | 1 | En estilo indirecto no se cita literalmente: sin comillas.
-f3 «Me voy», dijo, «y no vuelvo». / «Me voy, dijo, y no vuelvo». | 0 | El comentario «dijo» no es parte de la cita: queda fuera de las comillas.
+f2 Dijo que «vendría mañana». / Dijo que vendría mañana. | 1 | Sus palabras fueron «vendré mañana»; al contarlas cambian, así que no van entre comillas.
+f3 «Me voy —dijo— y no vuelvo». / «Me voy, dijo, y no vuelvo». | 0 | El comentario de quien cuenta («dijo») se mete entre rayas, sin cerrar las comillas.
 f3 «Hola». / «Hola.» | 0 | El punto se escribe detrás de las comillas de cierre.
 e1 ¿Qué comillas se usan primero en un texto en español? | Las angulares « » / Las inglesas “ ” / Las simples ‘ ’ | 0 | En español se recomiendan en primer lugar las angulares.
 e2 ¿Qué comillas se usan dentro de unas angulares? | Otras angulares / Las inglesas “ ” | 1 | El orden es angulares, inglesas y simples.
@@ -236,7 +236,7 @@ e2 ¿Cuál está bien escrita? | Vive en el número doce de la calle Mayor. / Vi
 e2 ¿Cuál es la forma recomendada en una redacción? | Hace 20 años que no lo veo. / Hace veinte años que no lo veo. | 1 | «Veinte» es una sola palabra: mejor con letras.
 e2 ¿Cuál está bien escrita? | Corrió diez km. / Corrió 10 km. | 1 | Con el símbolo «km», cifras. Con letras sería «diez kilómetros».
 e2 ¿Cuál está bien escrita? | Está en la página 47. / Está en la página cuarenta y siete. | 0 | Los números de página se escriben con cifras.
-e3 ¿Cuál está bien escrita? | Costó 3 millones de euros. / Costó 3 000 000 de euros. / Las dos | 2 | Con «millones» se puede combinar la cifra y la palabra, y también vale la cifra entera.
+e3 ¿Cuál está bien escrita? | Costó tres millones de euros. / Costó 3 millones de euros. / Las dos | 2 | «Millón» es un sustantivo: se puede escribir todo con letras o combinar la cifra con la palabra.
 e3 ¿Cuál está bien escrita? | Vinieron 3 mil personas. / Vinieron tres mil personas. | 1 | «Mil» no es un sustantivo como «millón»: no se combina con cifras.
 h2 Compré ___ manzanas para la tarta. | cuatro / 4 | 0 | Un número de una sola palabra, mejor con letras.
 h2 La botella es de ___ l. | dos / 2 | 1 | Delante de un símbolo (l) el número va en cifras.
@@ -291,7 +291,7 @@ e3 ¿Cuál es el ordinal de 20? | veinteavo / vigésimo | 1 | El ordinal de 20 e
 e3 ¿Cuál está bien escrita? | Celebran el quinceavo aniversario. / Celebran el decimoquinto aniversario. | 1 | Para el orden se usa «decimoquinto»; «quinceavo» es una de quince partes.
 h1 Llegó en ___ lugar. | primer / primero | 0 | Delante de un nombre masculino se dice «primer».
 h2 Es la ___ vez que te lo digo. | tercer / tercera | 1 | Delante de un nombre femenino se dice «tercera».
-h2 Le tocó una ___ parte de la herencia. | undécima / onceava | 1 | Aquí sí se habla de partes: «onceava».
+h2 Quedó en el puesto ___ de veinte corredores. | doceavo / duodécimo | 1 | Es un orden, no una parte: «duodécimo».
 c2 Quedó en onceavo lugar en la carrera. | onceavo | undécimo | Para indicar orden se usa «undécimo».
 
 @ NUM.FECHAS | NUM | B | P | - | Fechas (22 de diciembre de 2026; los meses, en minúscula)
@@ -362,19 +362,19 @@ e2 ¿Cuál es el símbolo del minuto? | min / min. / mn | 0 | «min», sin punto
 e2 ¿Cuál es el símbolo del segundo? | seg / sg / s | 2 | El símbolo del segundo es «s».
 e2 ¿Cuál está bien escrita? | 100 Kg / 100 kg | 1 | «kg» se escribe siempre en minúscula.
 e3 ¿Cuál está bien escrita? | 120 km/h / 120 kms/h / 120 Km/h | 0 | «km/h», en minúscula y sin s.
-h1 La maleta pesa 23 ___ | kg / kgs | 0 | Los símbolos no tienen plural.
+h1 La maleta pesa 23 ___. | kg / kgs | 0 | Los símbolos no tienen plural.
 h2 Corre 10 ___ todos los domingos. | km / kms | 0 | Los símbolos no tienen plural.
 h2 Añade 200 ___ de harina. | gr / g | 1 | El símbolo del gramo es «g».
 f2 Mide 1,80 m de altura. / Mide 1,80 mts de altura. | 0 | El símbolo del metro es «m».
 
 @ NUM.SIGLAS | NUM | M | P | P5 | Siglas y acrónimos (la ONG, las ONG; ovni, pyme, Unesco)
-R Las siglas se escriben con mayúsculas, sin puntos y sin tilde: ONG, DNI, CIA. En plural no cambian al escribirlas: las ONG, los DNI. Las que se leen como una palabra (acrónimos) y ya son nombres comunes se escriben en minúscula y siguen las reglas de la tilde: ovni, pyme, láser. Los nombres propios de más de cuatro letras solo llevan mayúscula inicial: Unesco, Unicef.
+R Las siglas se escriben con mayúsculas, sin puntos y sin tilde: ONG, DNI, CIA. En plural no cambian al escribirlas: las ONG, los DNI. Las que se leen como una palabra (acrónimos) y ya son nombres comunes se escriben en minúscula y siguen las reglas de la tilde: ovni, pyme, láser. Los acrónimos que son nombres propios y tienen más de cuatro letras se pueden escribir solo con mayúscula inicial: Unesco, Unicef.
 T Las siglas no llevan ni puntos ni s: muchas ONG, varios DNI.
 E la ONG; las ONG; el DNI; un ovni; las pymes; la Unesco
 e1 ¿Cuál está bien escrita? | O.N.G. / ONG / Ong | 1 | Las siglas se escriben sin puntos y en mayúsculas.
 e1 ¿Cuál es el plural escrito de «ONG»? | las ONGs / las ONG's / las ONG | 2 | Las siglas no cambian en plural: el plural lo marca «las».
 e2 ¿Cuál está bien escrita? | un OVNI / un ovni / un Ovni | 1 | «Ovni» ya es un nombre común: se escribe en minúscula.
-e2 ¿Cuál es la forma recomendada? | la UNESCO / la Unesco / la unesco | 1 | Los acrónimos que son nombres propios y tienen más de cuatro letras llevan solo mayúscula inicial.
+e2 ¿Cuál está bien escrita? | la unesco / la Unesco | 1 | Es un nombre propio: lleva mayúscula inicial. También vale «UNESCO», todo en mayúsculas.
 e2 ¿Cuál está bien escrita? | las pymes / las PYMES / las Pymes | 0 | «Pyme» es un nombre común: minúscula y plural normal.
 e2 ¿Cuál está bien escrita? | los DNIs / los DNI / los DNI's | 1 | Las siglas no cambian en plural.
 e2 ¿Cuál está bien escrita? | un rayo láser / un rayo LASER / un rayo laser | 0 | «Láser» es un nombre común y lleva tilde por ser llana acabada en r.
@@ -395,7 +395,7 @@ e1 ¿Cómo se dice? | Trajeron el postre. / Trajieron el postre. | 0 | «Trajero
 e2 ¿Cómo se dice? | Conducí toda la noche. / Conduje toda la noche. | 1 | Los verbos en -ducir hacen el pasado en -duje.
 e2 ¿Cómo se dice? | Tradució el libro al inglés. / Tradujo el libro al inglés. | 1 | «Traducir» hace «tradujo».
 e2 ¿Cómo se dice? | Anduvieron perdidos una hora. / Andaron perdidos una hora. | 0 | «Andar» hace «anduvieron».
-e2 ¿Cómo se dice? | La fábrica produjo menos. / La fábrica producio menos. | 0 | «Producir» hace «produjo».
+e2 ¿Cómo se dice? | La fábrica produjo menos. / La fábrica produció menos. | 0 | «Producir» hace «produjo».
 e3 ¿Cómo se dice? | No cabió en la maleta. / No cupo en la maleta. | 1 | El pasado de «caber» es «cupo».
 e3 ¿Cómo se dice? | La respuesta le satisfizo. / La respuesta le satisfació. | 0 | «Satisfacer» se conjuga como «hacer»: hizo, satisfizo.
 h1 Ayer ___ dos horas por el monte. | andamos / anduvimos | 1 | El pasado de «andar» es «anduvimos».

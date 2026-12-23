@@ -12,7 +12,8 @@
     details.rn summary small { font-weight: 400; display: block; opacity: .7; margin-top: .15em; }
     .rn-p { margin: 1em 0; padding-left: .9em; border-left: 3px solid currentColor; }
     .rn-p p { margin: .2em 0; }
-    .rn-p .ok { font-weight: 700; text-decoration: underline; }
+    .rn-p .ok { font-weight: 700; }
+    .rn-p li:has(.ok)::marker { content: "✓ "; }
     .rn-p .x { opacity: .75; font-size: .92em; }
     .rn-f { display: flex; flex-wrap: wrap; gap: .5em; margin: 1em 0; }
     .rn-f button { font: inherit; padding: .45em .8em; border: 1px solid currentColor; background: none; color: inherit; cursor: pointer; }
@@ -28,7 +29,7 @@
     <p class="ante">Contenido nuevo</p>
     <h1>Reglas nuevas</h1>
     <p class="entrada" id="resumen">Cargando las reglas…</p>
-    <p>Son las reglas que la guía de aprendizaje daba por escribir. Todavía no salen en la App publicada ni cambian el reto del día. Toca una regla para leer su ficha y sus preguntas; la respuesta correcta va subrayada.</p>
+    <p>Son las reglas que la guía de aprendizaje daba como pendientes de escribir. Todavía no salen en la App publicada ni cambian el reto del día. Toca una regla para leer su ficha y sus preguntas; la respuesta correcta va en negrita.</p>
     <div class="rn-f" id="filtros"></div>
     <div id="lista"></div>
     <p class="pie" style="margin-top:3em;opacity:.6">Versión __BUILD_ID__</p>
@@ -48,7 +49,7 @@
       h += m.mal ? "<p>La falta es «" + esc(m.mal) + "»; se escribe <span class='ok'>" + esc(m.bien) + "</span>.</p>"
                  : "<p><span class='ok'>No tiene ninguna falta</span>.</p>";
     } else {
-      h += "<p>" + esc(m.q) + "</p><p>" + m.o.map((o, i) => i === m.a ? "<span class='ok'>" + esc(o) + "</span>" : esc(o)).join(" · ") + "</p>";
+      h += "<p>" + esc(m.q) + "</p><ul>" + m.o.map((o, i) => "<li>" + (i === m.a ? "<span class='ok'>" + esc(o) + "</span>" : esc(o)) + "</li>").join("") + "</ul>";
     }
     return h + "<p class='x'>" + esc(m.x || "") + "</p></div>";
   }
@@ -68,7 +69,7 @@
         const c = D.C[id], me = D.META[id], ps = D.M.filter(m => m.c === id);
         h += "<details class='rn'><summary>" + esc(c[0]) + "<small>" + esc(me.nivel) + " · " + ps.length + " preguntas</small></summary>";
         h += "<p>" + esc(c[1]) + "</p><p><b>Truco.</b> " + esc(c[2]) + "</p>";
-        if (c[3].length) h += "<p><b>Ejemplos:</b> " + c[3].map(esc).join("; ") + ".</p>";
+        if (c[3].length) h += "<p><b>Ejemplos</b></p><ul>" + c[3].map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
         for (const x of c[4]) h += "<p><b>Ojo.</b> " + esc(x) + "</p>";
         h += ps.map(pregunta).join("") + "</details>";
       }
