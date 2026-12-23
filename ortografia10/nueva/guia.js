@@ -16,7 +16,9 @@ export const HABN = Object.fromEntries(HAB.map((h) => [h[1], { fam: h[0], id: h[
 export const FAMILIAS = [...new Set(HAB.map((h) => h[0]))];
 // Los niveles salen de la dificultad con que los datos sitúan cada regla (1 a 11). En pantalla solo se dice Básico, Medio o Avanzado.
 export const nivelDe = (dif) => (dif <= 4 ? "Básico" : dif <= 7 ? "Medio" : "Avanzado");
+export const META = {}; // reglas nuevas: { id: { cat, nivel, hab } }
 export function catDe(id) {
+  if (META[id]) return META[id].cat;
   if (DIA.has(id)) return "DIA";
   if (id === "JS.PORQUE") return "POR";
   if (id === "LET.R_RR" || id === "LET.C_QU") return "RQ";
@@ -129,7 +131,7 @@ export function notaDe(reglas, st, niv, cat = null) {
     const c = (porCat[r.cat] ||= { s: 0, n: 0 }); c.s += VALE[st[r.id].e]; c.n++;
   }
   let s = 0, w = 0;
-  for (const [c, x] of Object.entries(porCat)) { const p = (CAT[c] && CAT[c].peso) || 1; s += p * (x.s / x.n); w += p; }
+  for (const [c, x] of Object.entries(porCat)) { const p = cat ? 1 : (CAT[c] && CAT[c].peso) || 0; s += p * (x.s / x.n); w += p; } // «El buen uso» (peso 0) queda fuera de la nota
   return w ? (10 * s) / w : null;
 }
 // Reglas a las que toca repaso hoy: en «Cazo la falta» y han pasado los días, o la última vez se falló.
