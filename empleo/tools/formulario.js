@@ -114,8 +114,22 @@ async function una(ctx, it) {
     userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36" });
   const out = []; let i = 0;
   const N = +(process.env.PARALELO || 4);
-  await Promise.all([...Array(N)].map(async () => { const ctx = await nuevoCtx(); while (i < items.length) { const it = items[i++]; out.push(await una(ctx, it)); } await ctx.close(); }));
+  // Tope por página: alguna web se queda colgada (p. ej. tras un clic) y bloqueaba la tanda entera > 9 min.
+  const TOPE_MS = +(process.env.FORM_TOPE_MS || 90000);
+  await Promise.all([...Array(N)].map(async () => {
+    let ctx = await nuevoCtx();
+    while (i < items.length) {
+      const it = items[i++]; let t;
+      const tarde = new Promise((res) => { t = setTimeout(() => res(null), TOPE_MS); });
+      const r = await Promise.race([una(ctx, it), tarde]); clearTimeout(t);
+      if (r) { out.push(r); continue; }
+      out.push({ oferta_id: it.oferta_id, url: it.url, estado: "error", nota: `tiempo agotado (${TOPE_MS / 1000} s)` });
+      ctx.close().catch(() => {}); ctx = await nuevoCtx();  // contexto nuevo: el colgado se abandona
+    }
+    await ctx.close().catch(() => {});
+  }));
   fs.writeFileSync(process.argv[3], JSON.stringify(out, null, 1));
   const c = {}; out.forEach((r) => (c[r.estado] = (c[r.estado] || 0) + 1)); console.log(JSON.stringify(c));
-  await b.close();
+  await Promise.race([b.close(), new Promise((res) => setTimeout(res, 10000))]);
+  process.exit(0);
 })();
