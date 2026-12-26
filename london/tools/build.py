@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Build london/content.json, img/*.jpg and audio/*.mp3.
 
-Sources: tools/content/*.txt (places), tools/stories.txt (audio stories with
-slides), tools/plan.json (day plan).
+Sources: tools/content/*.txt (places), tools/hours.txt (opening hours for
+27-31 December and prices), tools/stories.txt (audio stories with slides),
+tools/plan.json (day plan), tools/trip.json (hotel and walks from it),
+tools/events.json (concerts by day).
 
 Places format:
   @cat id | Title | emoji
@@ -45,12 +47,13 @@ def parse_places():
                 continue
             if line.startswith("@cat "):
                 cid, title, emoji = [x.strip() for x in line[5:].split("|")]
-                cats.append({"id": cid, "title": title, "emoji": emoji})
-                p = None
+                if cid not in [c["id"] for c in cats]:
+                    cats.append({"id": cid, "title": title, "emoji": emoji})
+                cur, p = cid, None
             elif line.startswith("@p "):
                 pid, name, area, ll, price, wiki = [x.strip() for x in line[3:].split("|")]
                 lat, lng = [float(x) for x in ll.split(",")]
-                p = {"id": pid, "name": name, "cat": cats[-1]["id"], "area": area, "lat": lat, "lng": lng,
+                p = {"id": pid, "name": name, "cat": cur, "area": area, "lat": lat, "lng": lng,
                      "price": price, "wiki": wiki, "blurb": "", "url": "", "tip": "", "see": [], "say": ""}
                 places.append(p)
             elif line.startswith("b: "):
@@ -71,8 +74,18 @@ def parse_places():
                 p["say"] = (p["say"] + " " + line).strip()
     ids = [p["id"] for p in places]
     assert len(ids) == len(set(ids)), [i for i in ids if ids.count(i) > 1]
+    # Opening hours for 27-31 December and the price of every place: tools/hours.txt
+    hours = {}
+    for raw in open(os.path.join(HERE, "hours.txt"), encoding="utf-8"):
+        if raw.strip() and not raw.startswith("#"):
+            c = [x.strip() for x in raw.split("|")]
+            assert len(c) == 8, raw
+            hours[c[0]] = {"open": c[1:6], "cost": c[6], "ok": c[7] == "ok"}
+    assert not set(hours) - set(ids), set(hours) - set(ids)
     for p in places:
         assert p["blurb"] and p["say"] and p["url"], p["id"]
+        assert p["id"] in hours, "no hours line for " + p["id"]
+        p.update(hours[p["id"]])
     return cats, places
 
 
@@ -245,10 +258,25 @@ def main():
     cats, places = parse_places()
     stories = parse_stories()
     plan = json.load(open(os.path.join(HERE, "plan.json")))
+    trip = json.load(open(os.path.join(HERE, "trip.json")))
+    events = json.load(open(os.path.join(HERE, "events.json")))
     ids = {p["id"] for p in places}
+    for w in trip["walks"]:
+        for _, pid in w["stops"]:
+            assert pid in ids, pid
+    for e in events:
+        assert e.get("where") or e["venue"] in ids, e
     for d in plan:
         for _, pid in d["stops"]:
             assert pid in ids, pid
+    # Photo spots: tools/photos.json marks places (classic or cool) and says how to take the shot.
+    photos = {x["id"]: x for x in json.load(open(os.path.join(HERE, "photos.json")))}
+    assert not set(photos) - ids, set(photos) - ids
+    for p in places:
+        assert p["cat"] != "photo" or p["id"] in photos, p["id"]
+        if p["id"] in photos:
+            x = photos[p["id"]]
+            p["photo"] = {"kind": x["kind"], "shot": x["shot"], "q": x["q"], "tag": x["tag"]}
     media = "--no-media" not in sys.argv
 
     # Photos are still frames of the YouTube video found for each place, each highlight
@@ -285,8 +313,6 @@ def main():
             else:
                 sl["img"] = byid[ref]["img"]
                 sl["place"] = ref
-    credits = []
-
     if "--no-audio" not in sys.argv:
         asyncio.run(build_audio(places, stories))
     else:
@@ -302,8 +328,8 @@ def main():
                 sl["cue"] = (o.get("slides") or [{}] * 99)[i].get("cue", 0) if i < len(o.get("slides", [])) else 0
 
     with open(os.path.join(APP, "content.json"), "w", encoding="utf-8") as f:
-        json.dump({"cats": cats, "places": places, "stories": stories, "plan": plan, "credits": credits}, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"{len(cats)} categories, {len(places)} places, {len(stories)} stories, {len(credits)} photos")
+        json.dump({"cats": cats, "places": places, "stories": stories, "plan": plan, "hotel": trip["hotel"], "travel": trip["travel"], "walks": trip["walks"], "events": events}, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"{len(cats)} categories, {len(places)} places, {len(stories)} stories, {len(events)} events")
 
 
 if __name__ == "__main__":
