@@ -41,6 +41,17 @@ Premier, Championship y Premiership escocesa; validación temporal):
 - 2026-12-29 · Columnas de valor sin la jornada 7: devuelven 0,10–0,25 € por
   euro en las otras 31 jornadas. La ventaja depende de un acierto gordo raro.
 
+- 2026-12-29 · ¿Cuánto vale la información de última hora? (`tools/ultima_hora.py`)
+  Cuotas medias de días antes frente a cuotas de cierre, 46.449 partidos de 18
+  ligas desde 2019-20: acierto 50,9 % → 51,2 %, log loss 0,9958 → 0,9922
+  (IC95 de la mejora 0,0031–0,0043). Equivale a un 5 % más de probabilidad de
+  acertar 14. Solo en el 3,7 % de partidos la cuota se mueve más de 7 puntos;
+  ahí el acierto pasa de 51,6 % a 53,7 %. Premier, Serie A y Primera dan lo
+  mismo. **Techo de todo lo que aportan alineaciones, lesiones y tiempo
+  juntos: pequeño pero real.** Ojo: la quiniela cierra el sábado a las 14:00 y
+  las alineaciones oficiales salen una hora antes de cada partido, así que al
+  cierre solo se conocen las del primero.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
