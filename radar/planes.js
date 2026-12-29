@@ -140,12 +140,13 @@
       <li><b>Beneficio realista:</b> entre el 5 y el 10 % de las ventas. Con 1 millón de euros de ventas (unos 85 clientes), entre 50.000 y 100.000 € al año.</li>
       <li><b>¿Despega?</b> El sector crece un 7 a 10 % al año desde hace once años, pero es un negocio de crecimiento constante y no de despegue. Las agencias locales viven bien y no se hacen grandes; las que escalan lo hacen con capital ajeno.</li>
       <li><b>Aseguradoras y Cruz Roja:</b> no son tu competencia directa. Las aseguradoras subcontratan el servicio y pueden ser un canal; Cruz Roja atiende con voluntarios a quien no puede pagar.</li>
+      <li><b>Jubilados como cuidadores:</b> contratados en nómina no les compensa, porque pierden pensión. Como autónomos que facturan menos del salario mínimo (17.094 € al año) conservan el 100 % de la pensión y no pagan cuota. Eso cambia el modelo: sección 17.</li>
       <li><b>Lo que decide el negocio:</b> encontrar y retener cuidadores. En EE. UU. se marcha el 75 % cada año y más de la mitad lo hace en los primeros 90 días.</li>
     </ul>
   </div>
 
   <div class="seg chips toc">
-    <a href="#p-modelo">1 Idea</a><a href="#p-dinero">2 Dinero</a><a href="#p-ocup">3 Ocupación</a><a href="#p-calc">4 Calculadora</a><a href="#p-modelos">5 Qué modelo funciona</a><a href="#p-gente">6 Quién trabaja</a><a href="#p-contratos">7 Contratos</a><a href="#p-caida">8 Si se cae</a><a href="#p-equipo">9 Equipo</a><a href="#p-legal">10 Licencias</a><a href="#p-clientes">11 Clientes</a><a href="#p-3anios">12 Tres años</a><a href="#p-riesgos">13 Riesgos</a><a href="#p-veredicto">14 Veredicto</a><a href="#p-sector">15 ¿Le va bien al sector?</a><a href="#p-aseg">16 Aseguradoras y Cruz Roja</a><a href="#p-fuentes">Fuentes</a>
+    <a href="#p-modelo">1 Idea</a><a href="#p-dinero">2 Dinero</a><a href="#p-ocup">3 Ocupación</a><a href="#p-calc">4 Calculadora</a><a href="#p-modelos">5 Qué modelo funciona</a><a href="#p-gente">6 Quién trabaja</a><a href="#p-contratos">7 Contratos</a><a href="#p-caida">8 Si se cae</a><a href="#p-equipo">9 Equipo</a><a href="#p-legal">10 Licencias</a><a href="#p-clientes">11 Clientes</a><a href="#p-3anios">12 Tres años</a><a href="#p-riesgos">13 Riesgos</a><a href="#p-veredicto">14 Veredicto</a><a href="#p-sector">15 ¿Le va bien al sector?</a><a href="#p-aseg">16 Aseguradoras y Cruz Roja</a><a href="#p-jubilados">17 Jubilados que trabajan</a><a href="#p-fuentes">Fuentes</a>
   </div>
 
   <div class="card" id="p-modelo">
@@ -261,7 +262,7 @@
     <ul>
       <li>Parados de más de 52 años, que son el grupo con más paro de larga duración.</li>
       <li>Prejubilados y personas que cuidaron a sus padres y se quedaron fuera del mercado.</li>
-      <li>Jubilados que quieren complementar la pensión. Desde abril de 2025 la jubilación activa permite cobrar del 45 al 100 % de la pensión mientras se trabaja, según los años que se haya retrasado la jubilación, y basta con 15 años cotizados. Hay que mirar cada caso con la gestoría.</li>
+      <li>Jubilados que quieren complementar la pensión. Aquí la forma legal lo decide todo: en nómina pierden pensión y como autónomos por debajo del salario mínimo no. Está desarrollado en la <a href="#p-jubilados" class="in">sección 17</a>.</li>
     </ul>
     <p><b>Límites del cuidador sénior:</b> más riesgo de lesión propia, así que nada de levantar peso; muchos no tienen el certificado profesional; y menos disponibilidad en fines de semana.</p>
     <p class="muted">Me pediste comentarios de Reddit. No puedo leer Reddit desde aquí: bloquea el acceso automático. Lo de arriba sale de informes del sector, de artículos escritos por dueños de agencias y de publicaciones sindicales. Si pegas en el chat dos o tres hilos que te interesen, los incorporo.</p>
@@ -483,6 +484,82 @@
     <p><b>Un aviso sobre la idea de "mayores que cuidan a mayores":</b> la compañía y el paseo son justo lo que Cruz Roja da gratis con voluntarios. Para cobrar 19 € por hora, tu servicio tiene que incluir lo que un voluntario no hace: horario fijo garantizado, aseo, comidas, sustitución si falla el cuidador y un responsable al teléfono.</p>
   </div>
 
+  <div class="card" id="p-jubilados">
+    <h3 style="margin-top:0">17 · Jubilados que trabajan: cuánto pueden y cómo modelar el negocio con ellos</h3>
+    <p><b>Respuesta corta.</b> En España un jubilado puede trabajar, pero el límite no se mide igual según cómo trabaje:</p>
+    <ul>
+      <li><b>Como autónomo</b> no hay límite de horas sino de dinero: puede ingresar hasta el salario mínimo anual, <b>17.094 € en 2026</b>, cobrando el <b>100 % de su pensión</b> y <b>sin darse de alta ni pagar cuota de autónomos</b>. A 12 € por hora son unas 27 horas a la semana.</li>
+      <li><b>Contratado en nómina</b> no hay ninguna franja de horas que no afecte a la pensión: desde la primera hora se la recortan.</li>
+    </ul>
+    <p><b>Las tres vías legales:</b></p>
+    <div class="kind" style="margin:10px 0"><b>1 · Autónomo por debajo del salario mínimo</b> (artículo 213.4 de la Ley General de la Seguridad Social).
+      <ul><li>Pensión: el 100 %.</li><li>Límite: ingresos anuales de la actividad que no superen el salario mínimo. Una fuente da 18.004 € para 2027; sin confirmar.</li><li>Seguridad Social: no cotiza y no se da de alta en autónomos. El Tribunal Supremo lo ha confirmado en 2026 (sentencia 162/2026, según la prensa especializada; no he leído la sentencia).</li><li>Hacienda: sí. Alta en el censo de actividades, facturas, IVA del 10 % cada trimestre y declaración de la renta.</li><li>Si un año se pasa del límite, la pensión de ese periodo se considera indebida y hay que devolverla.</li></ul></div>
+    <div class="kind" style="margin:10px 0"><b>2 · Jubilación flexible</b> (nueva norma en vigor desde el 28 de agosto de 2026, Real Decreto 416/2026). Es la vía para un contrato a tiempo parcial.
+      <ul><li>Jornada: entre el 33 y el 80 % de una jornada completa. En este convenio, entre 13 y 31 horas a la semana. Por debajo de 13 horas no se puede.</li><li>Pensión: se reduce en la misma proporción que se trabaja. Con media jornada, media pensión.</li><li>Mejora: si empieza a trabajar al menos seis meses después de jubilarse, recupera un 15 % de la pensión (jornadas del 33 al 55 %) o un 25 % (del 55 al 80 %).</li><li>Lo cotizado no mejora la pensión después.</li><li>También admite trabajo por cuenta propia, pero entonces la pensión se queda en el 25 %.</li></ul></div>
+    <div class="kind" style="margin:10px 0"><b>3 · Jubilación activa</b> (artículo 214). Para quien retrasó la jubilación al menos un año.
+      <ul><li>Pensión: 45 % con un año de retraso, 55 % con dos, 65 % con tres, 80 % con cuatro y 100 % con cinco. Sube 5 puntos por cada año trabajando.</li><li>Sirve para cualquier jornada, en nómina o como autónomo.</li><li>Para la empresa es barato: en lugar del 33 % de Seguridad Social paga un 7 % de solidaridad más bajas y accidentes, alrededor del 10 %. El trabajador paga un 2 %.</li><li>En la práctica solo conserva la pensión entera quien se jubiló cinco años tarde, es decir, con más de 70 años.</li></ul></div>
+    <p><b>Lo que se lleva al mes un jubilado con una pensión de 1.500 €</b> si trabaja 48 horas al mes (el mínimo de la jubilación flexible, unas 12 a 13 horas por semana), antes de impuestos:</p>
+    ${chartBarras([
+      { l: "No trabaja", v: 1500, t: "1.500 €", c: COL.otros },
+      { l: "Nómina, jubilación activa con 1 año de retraso", v: 675 + 48 * 9.85, t: f0(675 + 48 * 9.85) + " €", c: COL.perd },
+      { l: "Nómina, jubilación flexible, primeros 6 meses", v: 1005 + 48 * 9.85, t: f0(1005 + 48 * 9.85) + " €", c: COL.perd },
+      { l: "Nómina, jubilación flexible con la mejora del 15 %", v: 1230 + 48 * 9.85, t: f0(1230 + 48 * 9.85) + " €", c: COL.vacio },
+      { l: "Autónomo a 12 € por hora, IVA incluido", v: 1500 + 48 * 12 / 1.1, t: f0(1500 + 48 * 12 / 1.1) + " €", c: COL.margen },
+    ], "")}
+    <p><b>Lectura:</b> contratado al salario mínimo, un jubilado recién retirado trabaja 48 horas para acabar con ${f0(1500 - (1005 + 48 * 9.85))} € menos que si se queda en casa. Con la mejora gana ${f0(1230 + 48 * 9.85 - 1500)} € al mes, que son ${f1((1230 + 48 * 9.85 - 1500) / 48)} € por hora trabajada. Como autónomo gana ${f0(48 * 12 / 1.1)} €. <b>La nómina no sirve para atraer jubilados; el trabajo por cuenta propia sí.</b></p>
+    <p class="muted">Cálculo mío a partir de las normas. Supongo que la mejora del 15 % se suma a la pensión ya reducida, que es como la describen los resúmenes del decreto. Hay que validarlo con una gestoría antes de ofrecérselo a nadie.</p>
+
+    <h3>Cómo se modela el negocio por ahí: modelo D</h3>
+    <p>Si los cuidadores son jubilados autónomos, tu empresa ya no es una agencia con plantilla. Es una <b>plataforma que pone en contacto, verifica y cobra</b>.</p>
+    <div class="tw"><table class="tight">
+      <thead><tr><th></th><th>A · Plantilla en nómina</th><th>D · Jubilados autónomos</th></tr></thead>
+      <tbody>
+        <tr><td><b>Paga la familia</b></td><td>${f2(M.precio * 1.1)} € por hora</td><td>15,00 € por hora</td></tr>
+        <tr><td><b>Recibe el cuidador</b></td><td>${f2(M.salario)} € brutos, y pierde pensión</td><td>12,00 € (10,91 € sin IVA), y conserva la pensión</td></tr>
+        <tr><td><b>Te queda a ti</b></td><td>${f2(M.precio - costeHoraFact(M, 85))} € con el 85 % de ocupación</td><td>3,00 € (2,48 € tras tu IVA, que es del 21 %)</td></tr>
+        <tr><td><b>Riesgo de ocupación</b></td><td>Tuyo</td><td>Ninguno</td></tr>
+        <tr><td><b>Nóminas y Seguridad Social</b></td><td>Todas</td><td>Ninguna</td></tr>
+        <tr><td><b>Oficina necesaria</b></td><td>${f0(M.fijos)} € al mes</td><td>3.000 a 4.000 € al mes</td></tr>
+        <tr><td><b>Con 2.500 horas al mes</b></td><td>${sign(resultado(M))} € al mes</td><td>${f0(2500 * 2.48 - 3500)} € al mes</td></tr>
+      </tbody></table></div>
+    <p>La familia paga un 28 % menos, el jubilado gana más y tú ganas más con menos estructura. Por eso merece la pena mirarlo en serio.</p>
+    <p><b>El riesgo es uno y es grande: el falso autónomo.</b> Si tu empresa fija el precio, el horario y el cliente, la Inspección de Trabajo dirá que son empleados tuyos, te reclamará las cotizaciones de cuatro años y al jubilado le pueden pedir que devuelva pensión. Para que sea trabajo por cuenta propia de verdad:</p>
+    <ul>
+      <li>El jubilado <b>pone su precio</b> y su disponibilidad en su perfil, y <b>acepta o rechaza</b> cada familia.</li>
+      <li>La familia <b>elige</b> a la persona. Tú no asignas.</li>
+      <li>Sin exclusividad, sin uniforme, sin cuadrante hecho por ti y sin sanciones.</li>
+      <li>Tu ingreso es una <b>comisión de servicio que paga la familia</b> por la verificación, el seguro, el cobro y la búsqueda de sustituto.</li>
+      <li>Tareas de compañía y ayuda ligera. Nada sanitario.</li>
+      <li>Un dictamen de un abogado laboralista antes de lanzar. Es el mejor dinero que se puede gastar en este plan.</li>
+    </ul>
+    <p><b>Lo que hace tu plataforma</b>, y aquí es donde tu perfil de software sí cuenta:</p>
+    <ul>
+      <li><b>Contador del límite:</b> avisa a cada jubilado de cuánto lleva facturado en el año y lo frena antes de los 17.094 €. Ninguno quiere jugarse la pensión.</li>
+      <li><b>Papeles hechos:</b> alta en Hacienda, facturas automáticas y el IVA trimestral preparado con una gestoría asociada, por 15 a 25 € al mes.</li>
+      <li><b>Verificación:</b> identidad, referencias, antecedentes y entrevista.</li>
+      <li><b>Seguro colectivo</b> de responsabilidad civil y accidentes para cada servicio reservado.</li>
+      <li><b>Cobro por la aplicación</b> y liquidación semanal al jubilado.</li>
+    </ul>
+    <p><b>Límites del modelo D:</b></p>
+    <ul>
+      <li>Cada jubilado puede hacer como mucho unas 27 horas semanales a 12 €. Para 2.500 horas al mes necesitas unos 40 activos, con varios a pocas horas.</li>
+      <li>No puedes garantizar la sustitución como lo hace una empresa con plantilla. Para clientes con mucha dependencia sigue haciendo falta el modelo A.</li>
+      <li>La responsabilidad si alguien se cae recae primero en el autónomo y en su seguro. La tuya se limita a la selección, pero una familia demandará a quien tenga dinero: el seguro colectivo no es opcional.</li>
+      <li>La plataforma no puede acreditarse para la prestación pública de dependencia, así que la familia paga todo de su bolsillo.</li>
+    </ul>
+
+    <h3>¿Hay jubilados suficientes?</h3>
+    <p>Sí, y cada año más. Es la misma ola que crea a tus clientes.</p>
+    <ul>
+      <li>En los cuatro primeros meses de 2026 se jubilaron 126.643 personas: unas <b>380.000 al año</b>.</li>
+      <li>La edad real de jubilación es de 65,5 años y la edad legal sube a 67 en 2027.</li>
+      <li>La pensión media del sistema es de 1.235 € al mes. Quien cobra menos de 1.200 € es quien más motivo tiene para sumar 500 a 1.000 €.</li>
+      <li>El 12,3 % de los nuevos jubilados ya retrasa la jubilación voluntariamente: hay ganas de seguir activos.</li>
+    </ul>
+    <p><b>Mi recomendación revisada.</b> Si la idea que te atrae es la de mayores que cuidan a mayores, el vehículo en España es el <b>modelo D para compañía y ayuda ligera</b>, y dejar el modelo A solo para los clientes que necesitan cuidado personal con garantía. El D exige menos capital (20.000 a 30.000 €), no tiene nóminas, es compatible con tu trabajo y es un producto de software. Su punto débil es legal, no económico, y se despeja con un dictamen antes de escribir una línea de código.</p>
+    <p class="muted">Otros negocios que emplean a jubilados con esta misma fórmula: clases y mentoría, pequeños arreglos, acompañamiento a gestiones y médicos, cuidado de casas y mascotas. El Radar los buscará a partir de ahora.</p>
+  </div>
+
   <div class="card" id="p-fuentes">
     <h3 style="margin-top:0">Fuentes y qué falta por confirmar</h3>
     <p class="muted">Consultadas el 29 de diciembre de 2026.</p>
@@ -507,6 +584,10 @@
       <li><a href="https://roams.es/actualidad/seguros/seguro-dependencia-sigue-sin-calar-pese-envejecimiento/" target="_blank" rel="noopener">Seguro de dependencia: 92.000 asegurados</a></li>
       <li><a href="https://selectra.es/alarmas/teleasistencia" target="_blank" rel="noopener">Precios de la teleasistencia de Cruz Roja</a> · <a href="https://www.65ymas.com/sociedad/entrevista-con-javier-senent-presidente-de-cruz-roja-espanola_4897_102.html" target="_blank" rel="noopener">Cruz Roja y mayores</a></li>
       <li><a href="https://www.levinassociates.com/?p=130175" target="_blank" rel="noopener">EE. UU.: compras de agencias por fondos en 2026</a> · <a href="https://www.ibisworld.com/united-states/market-size/home-care-providers/1579" target="_blank" rel="noopener">tamaño del mercado</a></li>
+      <li><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2026-11474" target="_blank" rel="noopener">Real Decreto 416/2026: jubilación flexible (BOE)</a></li>
+      <li><a href="https://www.autonomosyemprendedor.es/autonomos/autonomos-jubilados-pueden-trabajar-cobrar-pension-pagar-cuota-superan-limite/20260916173939055902.html" target="_blank" rel="noopener">Jubilados autónomos por debajo del salario mínimo</a> · <a href="https://www.laboroteca.es/sentencias-compatibilidad-jubilacion-trabajo-por-cuenta-propia-smi/" target="_blank" rel="noopener">sentencias</a></li>
+      <li><a href="https://elderecho.com/jubilacion-activa-nueva-regulacion-a-partir-de-1-de-abril/" target="_blank" rel="noopener">Jubilación activa: porcentajes y cotización de solidaridad</a></li>
+      <li><a href="https://andaluciainforma.eldiario.es/?p=32810" target="_blank" rel="noopener">Nuevas jubilaciones y pensión media en 2026</a></li>
       <li><a href="https://lexpress-franchise.com/es/franquicia/wayalia/" target="_blank" rel="noopener">Wayalia</a> · <a href="https://lexpress-franchise.com/es/franquicia/cuidabi/" target="_blank" rel="noopener">Cuidabi</a></li>
     </ul>
     <p><b>Sin confirmar, por orden de importancia:</b></p>
@@ -518,6 +599,7 @@
       <li>Los comentarios de Reddit: no he podido leerlos.</li>
       <li>Los nombres de los cinco grandes grupos y los beneficios de Qida y Cuideo: los nombres son de memoria y los beneficios no se publican.</li>
       <li>Cuántas agencias pequeñas y franquicias cierran: no hay dato público.</li>
+      <li>El modelo D con jubilados autónomos: los números son míos y la frontera con el falso autónomo necesita el dictamen de un laboralista.</li>
     </ol>
   </div>
 
