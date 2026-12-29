@@ -321,7 +321,16 @@ function renderModelo() {
   <tr><td>+ calidad del once frente al habitual</td><td>51,0%</td><td>1,0038</td></tr>
   <tr><td>+ las tres</td><td>50,6%</td><td>1,0059</td></tr>
   </tbody></table></div>
-  <p class="sub">Ninguna mejora: saber el once real de los dos equipos no afina las probabilidades una vez que están las cuotas (tampoco al modelo propio sin cuotas). No entra en el modelo. Queda por probar el impacto jugador a jugador y, cuando haya suficientes fotos, las alineaciones probables de última hora.</p></div>
+  <p class="sub">Ninguna mejora: saber el once real de los dos equipos no afina las probabilidades una vez que están las cuotas (tampoco al modelo propio sin cuotas). No entra en el modelo. Cuando haya suficientes fotos se probarán las alineaciones probables de última hora.</p></div>
+  <div class="card"><p class="sub"><b>¿Y el impacto de cada jugador y de las estrellas?</b> Segunda prueba del 29-12-2026, mismos partidos. Para cada jugador se mide cómo rinde su equipo con él de titular y sin él (corregido por el rival y con prudencia cuando hay pocos partidos), y se suma el impacto de los habituales que faltan.</p>
+  <div class="tablewrap"><table><thead><tr><th>Versión (solo España, 2.707 partidos de prueba)</th><th>Acierto</th><th>Error (log loss)</th></tr></thead><tbody>
+  <tr><td>Modelo final sin onces</td><td>51,0%</td><td>1,0023</td></tr>
+  <tr><td>+ impacto que falta (en resultados)</td><td>51,5%</td><td>1,0025</td></tr>
+  <tr><td>+ impacto que falta (en goles)</td><td>51,1%</td><td>1,0045</td></tr>
+  <tr><td>+ estrellas ausentes (las 3 de más impacto)</td><td>51,1%</td><td>1,0040</td></tr>
+  <tr><td>+ las tres</td><td>50,8%</td><td>1,0067</td></tr>
+  </tbody></table></div>
+  <p class="sub">Tampoco mejora: el error no baja con ninguna (la primera acierta medio punto más, pero dentro del ruido: el margen de la diferencia de error va de −0,0020 a +0,0016). Con unos 30 partidos por jugador y temporada, el efecto de un jugador concreto no se distingue del azar. No entra en el modelo.</p></div>
   <h2>Por temporada</h2>
   <div class="tablewrap"><table><thead><tr><th>Temporada</th><th>Partidos</th><th>Siempre 1</th><th>Propio</th><th>Casas</th><th>Final</th></tr></thead><tbody>
   ${v.map((r) => `<tr><td>${r.temporada}</td><td>${num(r.n)}</td><td>${pct(r.siempre1, 1)}</td><td>${pct(r.propio.acierto, 1)}</td><td>${pct(r.mercado.acierto, 1)}</td><td><b>${pct(r.mezcla.acierto, 1)}</b></td></tr>`).join("")}

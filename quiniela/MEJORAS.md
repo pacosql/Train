@@ -89,6 +89,23 @@ Premier, Championship y Premiership escocesa; validación temporal):
   del punto 2 es el impacto por jugador (b), el estilo (d) y, con más datos,
   entrenar con las 5 ligas y meter los onces como corrección.
 
+- 2026-12-29 (2ª pasada) · **Impacto por jugador y estrellas ausentes**
+  (punto 2b/2c; `tools/impacto_experimento.py`, mismos 3.047 partidos con once
+  real). Impacto de un jugador = residuo medio del equipo frente a lo esperado
+  por Elo con él de titular menos sin él, encogido con n_ef/(n_ef+K), solo con
+  partidos anteriores. Variables local − visitante: impacto del once habitual
+  menos el del once real, en residuo de resultado (`imp_pts`) y de goles
+  (`imp_gol`), y nº de las 3 estrellas (más impacto entre habituales) que no
+  salen. 2.707 partidos de prueba, K=10: final 51,0 % / 1,0023 → +imp_pts
+  51,5 % / 1,0025 (IC95 de la mejora −0,0020 a +0,0016), +imp_gol 51,1 % /
+  1,0045, +estrellas 51,1 % / 1,0040, +las tres 50,8 % / 1,0067. Sobre el
+  propio sin cuotas: 49,3 % / 1,0193 → +imp_pts 49,5 % / 1,0192. Sobre cuotas
+  solas: 0,9923 → 0,9923 / 0,9941 / 0,9943. Con K=5 y K=20 sale lo mismo (más
+  encogimiento, algo peor). **No mejora; no entra en el modelo.** El +0,5 de
+  acierto de imp_pts no viene con menos log loss, así que es ruido. No repetir
+  el con/sin jugador con estos datos; del punto 2 queda (d) estilo y entrenar
+  con más ligas.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -111,7 +128,7 @@ Premier, Championship y Premiership escocesa; validación temporal):
    liga en esa web; los ids sueltos sin el nombre dan 404. Plan:
    a) HECHO el 29-12: onces reales en `quiniela_onces` (`tools/onces.py`
       añade los partidos nuevos; `onces.py 2022` bajaría 2021-22);
-   b) impacto de cada jugador: diferencia de goles y de puntos del equipo
+   b) y c) PROBADO el 29-12, no mejora (ver arriba). Era: impacto de cada jugador: diferencia de goles y de puntos del equipo
       con él y sin él de titular, corregida por rival (residuo frente al
       modelo) y encogida hacia cero cuando hay pocos partidos;
    c) variable por partido: suma del impacto de los titulares habituales
