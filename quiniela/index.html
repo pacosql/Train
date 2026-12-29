@@ -147,6 +147,14 @@ function applyPlan(i) {
   sel = D.proxima.plan[i].signos.map((s) => [...s].map((c) => S.indexOf(c)));
   renderJornada();
 }
+function fantasyLine(m) {
+  const one = (name, f) => {
+    const disp = f.disponibilidad != null ? `${Math.round(f.disponibilidad * 100)}% de su mejor once` : `titularidad media ${Math.round(f.prob_media_once)}%`;
+    const flojo = (f.disponibilidad != null && f.disponibilidad < 0.86) || f.dudas >= 4 || Math.min(...f.estrellas_prob) <= 30;
+    return `<div class="sub" style="${flojo ? "color:var(--x)" : ""}"><b>${esc(name)}</b>: ${disp} · ${f.dudas} titulares en duda · sus 3 mejores: ${f.estrellas_prob.map((x) => x + "%").join(", ")}</div>`;
+  };
+  return `<div style="margin-top:6px;border-top:1px solid var(--line);padding-top:6px"><div class="sub">👥 Once probable (fútbol fantasy, ${esc(m.fantasy.capturado)} UTC)</div>${one(m.local, m.fantasy.local)}${one(m.visitante, m.fantasy.visitante)}</div>`;
+}
 function renderJornada() {
   const P = D.proxima, ms = P.partidos.filter((m) => m.n <= 14), p15 = P.partidos.find((m) => m.n === 15);
   const pl = P.plan;
@@ -172,6 +180,7 @@ function renderJornada() {
   <div class="col" style="display:block;max-height:240px;overflow:auto;margin-top:8px;font-size:.85rem;line-height:1.6">${P.columnas_valor.slice(0, valorN).map((c, i) => `${String(i + 1).padStart(4, "\u00a0")}. ${c}`).join("<br>")}</div></div>` : ""}
   <h2>Pronóstico partido a partido</h2>
   <div class="sub">Cada botón muestra la probabilidad del modelo; debajo, el % de apostantes que lleva ese signo. Toca para marcar o quitar signos.</div>`;
+  let extra = "";
   ms.forEach((m, i) => {
     const tags = [];
     m.p.forEach((p, k) => {
@@ -181,9 +190,11 @@ function renderJornada() {
     });
     if (m.elo) tags.push(`<span class="tag">Elo ${m.elo[0]} – ${m.elo[1]}</span>`);
     if (m.fuente !== "modelo") tags.push(`<span class="tag">fuente: ${esc(m.fuente)}</span>`);
+    if (m.tiempo) { const t = m.tiempo, malo = (t.lluvia || 0) >= t.lluvia_horas || t.viento >= 35; tags.push(`<span class="tag ${malo ? "o" : ""}">${(t.lluvia || 0) > 0.2 ? "🌧" : "⛅"} ${t.temp}° · lluvia ${String(t.lluvia ?? 0).replace(".", ",")} mm/${t.lluvia_horas} h · viento ${t.viento} km/h</span>`); }
+    extra = m.fantasy ? fantasyLine(m) : "";
     h += `<div class="match"><div class="top"><div class="teams">${m.n}. ${esc(m.local)} – ${esc(m.visitante)}</div><div class="when">${esc(m.cuando)}</div></div>
     <div class="signs">${m.p.map((p, k) => `<button class="sign ${sel[i].includes(k) ? "sel" : ""}" data-m="${i}" data-k="${k}"><b>${S[k]}</b> <em>${pct(p)}</em><small>apostantes ${m.lae[k]}%</small><span class="bar" style="width:${p * 100}%"></span></button>`).join("")}</div>
-    <div class="tags">${tags.join("")}</div></div>`;
+    <div class="tags">${tags.join("")}</div>${extra}</div>`;
   });
   if (p15) h += `<div class="match"><div class="top"><div class="teams">Pleno al 15: ${esc(p15.local)} – ${esc(p15.visitante)}</div><div class="when">${esc(p15.cuando)}</div></div><div class="sub">El modelo todavía no pronostica el marcador del pleno al 15.</div></div>`;
   const c = columnas();
