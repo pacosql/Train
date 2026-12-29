@@ -117,7 +117,7 @@
     id: "cuidado-mayores",
     emoji: "🧓",
     titulo: "Agencia de cuidado de mayores a domicilio",
-    resumen: "Mayores activos que cuidan a mayores (modelo Seniors Helping Seniors) llevado a la Región de Murcia. Qué cobras, qué pagas, cuánto te queda con el 60, 70 y 80 % de ocupación, contratos, responsabilidad si alguien se cae y equipo.",
+    resumen: "Mayores activos que cuidan a mayores (modelo Seniors Helping Seniors) llevado a la Región de Murcia. Qué cobras, qué pagas, cuánto te queda con el 60, 70 y 80 % de ocupación, contratos, responsabilidad si alguien se cae, equipo, cómo le va al sector y qué hacen las aseguradoras y Cruz Roja.",
     fecha: "2026-12-29",
     veredicto: "Negocio real y con demanda creciente, pero de margen fino: gana quien llena las horas, no quien sube el precio.",
     html() {
@@ -138,12 +138,14 @@
       <li><b>Ocupación:</b> con el <b>80 %</b> te quedan ${f2(p.precio - costeHoraFact(p, 80))} € por hora. Con el <b>70 %</b> pierdes ${f2(Math.abs(p.precio - costeHoraFact(p, 70)))} € por hora y con el <b>60 %</b> pierdes ${f2(Math.abs(p.precio - costeHoraFact(p, 60)))} €. El punto de equilibrio está en el <b>${f0((chp / p.precio) * 100)} %</b> antes de pagar la oficina.</li>
       <li><b>Cómo lo resuelve el sector:</b> nadie contrata a jornada completa. Se hacen contratos a tiempo parcial del tamaño de las horas ya vendidas, y así la ocupación real se mueve entre el 85 y el 92 %.</li>
       <li><b>Beneficio realista:</b> entre el 5 y el 10 % de las ventas. Con 1 millón de euros de ventas (unos 85 clientes), entre 50.000 y 100.000 € al año.</li>
+      <li><b>¿Despega?</b> El sector crece un 7 a 10 % al año desde hace once años, pero es un negocio de crecimiento constante y no de despegue. Las agencias locales viven bien y no se hacen grandes; las que escalan lo hacen con capital ajeno.</li>
+      <li><b>Aseguradoras y Cruz Roja:</b> no son tu competencia directa. Las aseguradoras subcontratan el servicio y pueden ser un canal; Cruz Roja atiende con voluntarios a quien no puede pagar.</li>
       <li><b>Lo que decide el negocio:</b> encontrar y retener cuidadores. En EE. UU. se marcha el 75 % cada año y más de la mitad lo hace en los primeros 90 días.</li>
     </ul>
   </div>
 
   <div class="seg chips toc">
-    <a href="#p-modelo">1 Idea</a><a href="#p-dinero">2 Dinero</a><a href="#p-ocup">3 Ocupación</a><a href="#p-calc">4 Calculadora</a><a href="#p-modelos">5 Qué modelo funciona</a><a href="#p-gente">6 Quién trabaja</a><a href="#p-contratos">7 Contratos</a><a href="#p-caida">8 Si se cae</a><a href="#p-equipo">9 Equipo</a><a href="#p-legal">10 Licencias</a><a href="#p-clientes">11 Clientes</a><a href="#p-3anios">12 Tres años</a><a href="#p-riesgos">13 Riesgos</a><a href="#p-veredicto">14 Veredicto</a><a href="#p-fuentes">Fuentes</a>
+    <a href="#p-modelo">1 Idea</a><a href="#p-dinero">2 Dinero</a><a href="#p-ocup">3 Ocupación</a><a href="#p-calc">4 Calculadora</a><a href="#p-modelos">5 Qué modelo funciona</a><a href="#p-gente">6 Quién trabaja</a><a href="#p-contratos">7 Contratos</a><a href="#p-caida">8 Si se cae</a><a href="#p-equipo">9 Equipo</a><a href="#p-legal">10 Licencias</a><a href="#p-clientes">11 Clientes</a><a href="#p-3anios">12 Tres años</a><a href="#p-riesgos">13 Riesgos</a><a href="#p-veredicto">14 Veredicto</a><a href="#p-sector">15 ¿Le va bien al sector?</a><a href="#p-aseg">16 Aseguradoras y Cruz Roja</a><a href="#p-fuentes">Fuentes</a>
   </div>
 
   <div class="card" id="p-modelo">
@@ -407,6 +409,80 @@
     <p><b>Si lo quieres probar sin montarlo entero,</b> una prueba de 60 días y menos de 3.000 €: una página para una sola zona de Murcia, 500 € en anuncios de Google y diez visitas a farmacias y trabajadoras sociales. Mides dos cosas: cuántas familias piden presupuesto a 19 a 21 € por hora y cuántas personas de más de 55 años responden a una oferta de 20 horas semanales. Si salen 15 familias y 15 candidatos, hay negocio. Antes de atender a nadie hace falta la autorización.</p>
   </div>
 
+  <div class="card" id="p-sector">
+    <h3 style="margin-top:0">15 · ¿Les va bien a las empresas que hay, o no es un negocio de despegue?</h3>
+    <p><b>Respuesta corta:</b> el sector crece todos los años y nadie se queda sin clientes, pero no es un negocio que despegue. Es de crecimiento constante, margen corto y empresas locales.</p>
+    <p><b>El mercado en España</b> (informe de DBK, datos de 2025):</p>
+    ${chartBarras([
+      { l: "Facturación de 2024", v: 2650, t: "2.650 M€", c: COL.otros },
+      { l: "Facturación de 2025 (+7,5 %)", v: 2850, t: "2.850 M€", c: COL.margen },
+    ], "")}
+    <ul>
+      <li><b>2.850 millones de euros</b> en 2025, un 7,5 % más. En 2024 creció un 10,2 %. Son <b>once años seguidos</b> de crecimiento.</li>
+      <li>La ayuda a domicilio son 2.590 millones y 695.000 usuarios. El resto es teleasistencia.</li>
+      <li>Hay 1.635.462 personas con una prestación de dependencia, un 9,4 % más en un año, y 152.249 en lista de espera.</li>
+    </ul>
+    <p><b>Quién se lleva ese dinero.</b> Aquí está la clave:</p>
+    ${chartBarras([
+      { l: "Usuarios atendidos por el sistema público", v: 92, t: "92 %", c: COL.sal },
+      { l: "Usuarios privados", v: 8, t: "8 %", c: COL.margen },
+      { l: "Cuota de las 5 mayores empresas", v: 51.1, t: "51 %", c: COL.vacio },
+      { l: "Cuota de las 10 mayores", v: 62.3, t: "62 %", c: COL.vacio },
+    ], "")}
+    <ul>
+      <li>El <b>92 % de los usuarios los paga la administración</b>, con contratos que ganan por concurso cinco grandes grupos (de memoria: Clece, Atenzia, Sacyr Social, DomusVi, Macrosad). Tienen la mitad del mercado y márgenes muy bajos. Ahí no entras.</li>
+      <li>El <b>mercado privado es el 8 % de los usuarios</b>. Es donde estaría tu agencia. Es pequeño pero es el que mejor paga y el que más crece, porque la ayuda pública no llega: da de media 37 a 40 horas al mes, y solo 20 al grado I. Las familias completan el resto de su bolsillo.</li>
+      <li>El resto del sector son, según DBK, <b>empresas pequeñas de ámbito local o regional</b>.</li>
+    </ul>
+    <p><b>Tres tipos de empresa y cómo les va:</b></p>
+    <div class="kind" style="margin:10px 0"><b>Los grandes grupos de contratas públicas.</b> Facturan cientos de millones, crecen con el presupuesto público y ganan muy poco por hora. Su negocio es el volumen y la subrogación de plantillas.</div>
+    <div class="kind" style="margin:10px 0"><b>Las plataformas con capital riesgo.</b> Son las únicas que han despegado, y lo han hecho con dinero de inversores y con el modelo B, en el que la familia es la empleadora.
+      <ul><li><b>Qida:</b> 60 millones de "facturación bruta" en 2023, pero solo 16 millones de ingresos contables, porque el resto son los sueldos que pagan las familias. Captó 18 millones en 2024 y 37 millones en noviembre de 2025. Quiere multiplicar por cuatro las ventas en tres años <b>comprando empresas pequeñas del sector</b>.</li>
+      <li><b>Cuideo:</b> 35 millones de facturación bruta en 2021 y 8,2 millones captados. Dijo haber llegado al equilibrio en 2020. No he encontrado cifras posteriores.</li>
+      <li>Ninguna publica beneficios. Que sigan necesitando rondas indica que el crecimiento se compra, no se financia solo.</li></ul></div>
+    <div class="kind" style="margin:10px 0"><b>Las agencias locales independientes y las franquicias.</b> Es lo que tú montarías. De 300.000 € a 1,5 millones de ventas, un 5 a 10 % de beneficio y el dueño dentro. Las franquicias españolas son pequeñas: Wayalia declara 35 locales y Cuidabi 4 con una media de 400.000 €. No hay datos públicos de cuántas cierran; es la cifra que más echo en falta.</div>
+    <p><b>En EE. UU. el patrón es el mismo.</b> El mercado mueve entre 174.000 y 192.000 millones de dólares y crece un 4 % al año. Las agencias individuales ganan una mediana del 9,7 %. Quien gana mucho dinero son los fondos que compran muchas agencias pequeñas y las juntan: el 41 % de las compras del primer semestre de 2026 las hizo capital riesgo, y la mayor fue de 3.000 millones de dólares.</p>
+    <p><b>Qué significa para ti:</b></p>
+    <ul>
+      <li>No esperes un despegue. Una agencia local bien llevada llega a 1 millón de euros en tres años y a 2 o 3 en siete, con una segunda zona.</li>
+      <li><b>Hay salida.</b> Qida ha dicho que compra empresas pequeñas, y los grupos grandes también. Una agencia con 80 clientes privados estables se puede vender.</li>
+      <li>El camino para ganar más que un sueldo es el de los fondos: <b>comprar dos o tres agencias locales ya hechas</b> y ponerles un programa de gestión común. Con tu capital y tu perfil, eso encaja mejor que empezar de cero. Es opinión mía.</li>
+    </ul>
+  </div>
+
+  <div class="card" id="p-aseg">
+    <h3 style="margin-top:0">16 · Qué hacen las aseguradoras y Cruz Roja</h3>
+    <p><b>Las aseguradoras no cuidan: regalan o venden el servicio de otro.</b> Lo usan para fidelizar a sus clientes mayores, y lo subcontratan.</p>
+    <ul>
+      <li><b>DKV</b> tiene un acuerdo con Qida: sus asegurados acceden a la atención a domicilio con descuento. Qida dice tener acuerdos también con Adeslas y Quirónsalud.</li>
+      <li><b>Catalana Occidente</b> (con Plus Ultra y Seguros Bilbao) tiene acuerdo con Cuideo: asesoramiento gratuito sobre dependencia y cuidadores y teleasistencia en pago por uso, a precio rebajado.</li>
+      <li><b>Mapfre</b> incluye gratis ayuda a domicilio durante la convalecencia tras una hospitalización en su seguro de vida para personas de 55 a 77 años y en su producto Generación Senior.</li>
+      <li><b>Sanitas</b> vende una póliza para mayores de 60 años que incluye auxiliar a domicilio, envío de medicamentos y acompañamiento en el hospital.</li>
+    </ul>
+    <p class="muted">Los acuerdos de DKV y Catalana Occidente son de hace cuatro o cinco años: conviene comprobar que siguen en vigor.</p>
+    <p><b>El seguro de dependencia casi no existe.</b> A cierre de 2025 lo tenían 92.000 personas en toda España y movía 13,2 millones de euros en primas. Además paga un dinero, no presta el servicio. Es decir, ninguna aseguradora va a pagar a tus clientes 12 horas semanales durante años: eso lo paga la familia, con o sin la ayuda pública.</p>
+    ${chartBarras([
+      { l: "Personas con prestación pública de dependencia", v: 1635462, t: "1.635.000", c: COL.sal },
+      { l: "Usuarios de ayuda a domicilio", v: 695000, t: "695.000", c: COL.ss },
+      { l: "Personas con seguro privado de dependencia", v: 92000, t: "92.000", c: COL.vacio },
+    ], "")}
+    <p><b>Qué significa para ti:</b></p>
+    <ul>
+      <li><b>Son un canal, no un competidor.</b> Quien presta el servicio en Murcia para estas pólizas es una empresa local subcontratada por la plataforma o por la compañía de asistencia. Tú puedes ser esa empresa.</li>
+      <li><b>Pagan poco y exigen respuesta en 24 a 48 horas.</b> Son servicios cortos, de 10 a 30 horas tras un alta hospitalaria. No dan margen, pero llenan horas vacías, que es lo que sube tu ocupación.</li>
+      <li><b>Traen clientes.</b> Una familia que prueba 20 horas gratis por su seguro y queda contenta es la que luego contrata 12 horas semanales pagando.</li>
+      <li><b>Los acuerdos nacionales ya están cogidos</b> por Qida y Cuideo. Lo realista es ofrecerte como proveedor regional a esas plataformas y a las compañías de asistencia, y a los mediadores de seguros de Murcia como servicio para sus clientes mayores.</li>
+    </ul>
+    <h3>Cruz Roja</h3>
+    <ul>
+      <li><b>Teleasistencia.</b> Es su servicio de pago: el botón fijo cuesta de 25 a 30 € al mes y el móvil de 10 a 15,50 €. También gestiona contratos públicos, por ejemplo el de la Diputación de Alicante con hasta 13.200 usuarios.</li>
+      <li><b>Ayuda a domicilio complementaria.</b> Compañía, acompañamiento a gestiones y contra la soledad, con voluntarios y sin coste, para personas mayores vulnerables. La entidad habla de más de 240.000 mayores atendidos; la cifra no tiene fecha clara.</li>
+      <li><b>No vende</b> 12 horas semanales de cuidado personal a una familia que puede pagarlas. Cáritas y las asociaciones de familiares de enfermos de alzhéimer hacen un papel parecido.</li>
+    </ul>
+    <p><b>Lectura:</b> Cruz Roja cubre a quien no puede pagar y la administración a quien tiene grado reconocido, con pocas horas. Tu cliente es la familia de renta media que necesita más horas de las que le dan, o que no quiere esperar. A Cruz Roja la puedes tener de aliada: tú no montas teleasistencia, la recomiendas, y sus trabajadoras sociales te derivan a quien pide más de lo que ellas pueden dar.</p>
+    <p><b>Un aviso sobre la idea de "mayores que cuidan a mayores":</b> la compañía y el paseo son justo lo que Cruz Roja da gratis con voluntarios. Para cobrar 19 € por hora, tu servicio tiene que incluir lo que un voluntario no hace: horario fijo garantizado, aseo, comidas, sustitución si falla el cuidador y un responsable al teléfono.</p>
+  </div>
+
   <div class="card" id="p-fuentes">
     <h3 style="margin-top:0">Fuentes y qué falta por confirmar</h3>
     <p class="muted">Consultadas el 29 de diciembre de 2026.</p>
@@ -424,6 +500,13 @@
       <li><a href="https://activatedinsights.com/articles/why-your-caregivers-are-leaving-to-work-privately-and-what-you-can-do-about-it/" target="_blank" rel="noopener">EE. UU.: por qué los cuidadores se van con el cliente</a></li>
       <li><a href="https://homehealthcarenews.com/2024/08/caregiver-turnover-referral-rejections-continue-to-increase-in-home-care/" target="_blank" rel="noopener">EE. UU.: rotación del 79,2 % y contratación del 12,8 %</a> · <a href="https://www.hcaoa.org/newsletters/activated-insights-benchmarking-report-now-available-member-discount-included" target="_blank" rel="noopener">rotación del 75 % en 2024</a></li>
       <li><a href="https://www.seniorliving.org/basics/corporateseniorcare/seniors-helping-seniors/" target="_blank" rel="noopener">Seniors Helping Seniors: precios al cliente</a> · <a href="https://www.franchisehelp.com/franchises/seniors-helping-seniors" target="_blank" rel="noopener">datos de la franquicia</a></li>
+      <li><a href="https://www.dbk.es/es/detalle-nota/servicios-asistenciales-domicilio-2026" target="_blank" rel="noopener">DBK: el mercado español de servicios a domicilio en 2025</a></li>
+      <li><a href="https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/derechos-sociales-consumo-agenda-2030/paginas/2026/100426-panel-saad-dependencia.aspx" target="_blank" rel="noopener">Dependencia: personas atendidas y lista de espera</a> · <a href="https://blogs.uned.es/catedraunedfuenlabrada/wp-content/uploads/sites/313/2026/07/XXVI-DICTAMEN-OBSERVATORIO-DE-LA-DEPENDENCIA.pdf" target="_blank" rel="noopener">horas por grado</a></li>
+      <li><a href="https://www.plantadoce.com/empresa/qida-incrementa-un-50-su-facturacion-alcanzando-60-millones-de-euros" target="_blank" rel="noopener">Qida: facturación</a> · <a href="https://capital-riesgo.es/es/articles/qida-capta-37-millones-para-acelerar-su-expansi-n-en-el-sector-de-la-atenci-n-domiciliaria/" target="_blank" rel="noopener">ronda de 37 millones</a> · <a href="https://www.alimarket.es/sanidad/noticia/354990/cuideo-alcanza-los-5-m-en-una-ronda-de-financiacion-serie-b--en-la-que-participa-atresmedia" target="_blank" rel="noopener">Cuideo</a></li>
+      <li><a href="https://dkv.es/corporativo/noticias/dkv-y-qida-se-alian-para-ofrecer-los-clientes-de-la-aseguradora-una-atencion-domiciliaria" target="_blank" rel="noopener">DKV y Qida</a> · <a href="https://www.grupoaseguranza.com/noticias-de-seguros/catalana-occidente-firma-acuerdo-cuideo-para-ampliar-servicios3" target="_blank" rel="noopener">Catalana Occidente y Cuideo</a> · <a href="https://www.mapfre.es/generacion-senior/" target="_blank" rel="noopener">Mapfre Generación Senior</a></li>
+      <li><a href="https://roams.es/actualidad/seguros/seguro-dependencia-sigue-sin-calar-pese-envejecimiento/" target="_blank" rel="noopener">Seguro de dependencia: 92.000 asegurados</a></li>
+      <li><a href="https://selectra.es/alarmas/teleasistencia" target="_blank" rel="noopener">Precios de la teleasistencia de Cruz Roja</a> · <a href="https://www.65ymas.com/sociedad/entrevista-con-javier-senent-presidente-de-cruz-roja-espanola_4897_102.html" target="_blank" rel="noopener">Cruz Roja y mayores</a></li>
+      <li><a href="https://www.levinassociates.com/?p=130175" target="_blank" rel="noopener">EE. UU.: compras de agencias por fondos en 2026</a> · <a href="https://www.ibisworld.com/united-states/market-size/home-care-providers/1579" target="_blank" rel="noopener">tamaño del mercado</a></li>
       <li><a href="https://lexpress-franchise.com/es/franquicia/wayalia/" target="_blank" rel="noopener">Wayalia</a> · <a href="https://lexpress-franchise.com/es/franquicia/cuidabi/" target="_blank" rel="noopener">Cuidabi</a></li>
     </ul>
     <p><b>Sin confirmar, por orden de importancia:</b></p>
@@ -433,6 +516,8 @@
       <li>La prima del seguro y el tipo de accidentes de trabajo: son estimaciones mías.</li>
       <li>Las cuotas de Cuideo, Qida y Aiudo: son de memoria.</li>
       <li>Los comentarios de Reddit: no he podido leerlos.</li>
+      <li>Los nombres de los cinco grandes grupos y los beneficios de Qida y Cuideo: los nombres son de memoria y los beneficios no se publican.</li>
+      <li>Cuántas agencias pequeñas y franquicias cierran: no hay dato público.</li>
     </ol>
   </div>
 
