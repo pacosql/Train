@@ -260,6 +260,16 @@ function renderModelo() {
     <div class="kpi"><b>${pct(tot("mezcla"), 1)}</b><span>modelo final (propio + cuotas)</span></div>
   </div>
   <div class="card">El modelo propio mejora claramente a poner siempre un 1, pero no gana a las cuotas de las casas de apuestas. Por eso el modelo final usa las cuotas como una variable más: acierta lo mismo que el mercado, no más.</div>
+  <h2>Intentos de mejora</h2>
+  <div class="card"><p class="sub">Prueba del 29-12-2026 sobre 14.909 partidos de las últimas 8 temporadas.</p>
+  <div class="tablewrap"><table><thead><tr><th>Versión</th><th>Acierto</th><th>Error (log loss)</th></tr></thead><tbody>
+  <tr><td>Modelo propio actual</td><td>49,2%</td><td>1,0175</td></tr>
+  <tr><td>+ goles esperados por media móvil, tiros, córners</td><td>49,4%</td><td>1,0130</td></tr>
+  <tr><td>+ árboles (gradient boosting) y 18 ligas</td><td>49,2%</td><td>1,0127</td></tr>
+  <tr><td>Casas de apuestas</td><td>50,5%</td><td>1,0012</td></tr>
+  <tr><td>Todo junto con cuotas y cuota de goles</td><td>50,4%</td><td>1,0008</td></tr>
+  </tbody></table></div>
+  <p class="sub">Las variables nuevas afinan un poco las probabilidades, pero el techo siguen siendo las cuotas: ninguna versión las supera de forma apreciable. Cuanto menor el error, mejor.</p></div>
   <h2>Por temporada</h2>
   <div class="tablewrap"><table><thead><tr><th>Temporada</th><th>Partidos</th><th>Siempre 1</th><th>Propio</th><th>Casas</th><th>Final</th></tr></thead><tbody>
   ${v.map((r) => `<tr><td>${r.temporada}</td><td>${num(r.n)}</td><td>${pct(r.siempre1, 1)}</td><td>${pct(r.propio.acierto, 1)}</td><td>${pct(r.mercado.acierto, 1)}</td><td><b>${pct(r.mezcla.acierto, 1)}</b></td></tr>`).join("")}
