@@ -30,10 +30,29 @@ Premier, Championship y Premiership escocesa; validación temporal):
   Se guarda una foto por pasada en `quiniela_alineaciones`. Sin histórico
   todavía, así que no se ha podido validar como variable.
 
+- 2026-12-29 · Variables fantasy por equipo (`team_fantasy` en `build.py`):
+  fuerza del once probable frente a su mejor once, titulares en duda y
+  probabilidad de sus 3 mejores jugadores. **En la app como información por
+  partido; todavía no mueven las probabilidades** (sin histórico para validar).
+  En Segunda la web no da puntos fantasy: solo probabilidad de titularidad.
+- 2026-12-29 · Tiempo a la hora del partido (api.met.no): temperatura, lluvia
+  y viento en el estadio local. **En la app como información**; sin validar.
+  open-meteo (previsión y archivo histórico) devolvía 429 ese día.
+- 2026-12-29 · Columnas de valor sin la jornada 7: devuelven 0,10–0,25 € por
+  euro en las otras 31 jornadas. La ventaja depende de un acierto gordo raro.
+
 ## Pendiente (por orden)
 
-1. Variables fantasy por equipo a partir de `quiniela_alineaciones` (fuerza
-   del once probable, bajas de titulares) y mostrarlas en la app por partido.
+1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
+   (b) tiempo de última hora; (c) si el equipo viene de jugar Champions,
+   Europa League o Copa entre semana. Para (a): en cuanto haya 8-10 jornadas
+   de fotos, medir si `disponibilidad` y las bajas de estrellas explican el
+   error del modelo y de las cuotas, y solo entonces ajustar probabilidades.
+   Para (b): bajar tiempo histórico por estadio y fecha (archivo de
+   open-meteo, cuando no dé 429) y probar lluvia/viento sobre el empate y los
+   goles. Para (c): conseguir el calendario histórico de competiciones
+   europeas y Copa (football-data no lo trae) y crear "días desde el último
+   partido de cualquier competición" y "jugó en Europa hace ≤4 días".
 2. Buscar alineaciones reales históricas (quién fue titular) para entrenar
    una variable de "titulares habituales ausentes".
 3. Llevar a producción las variables del experimento del 29-12 (ganan 0,004

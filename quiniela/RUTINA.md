@@ -46,7 +46,9 @@ cambia y el script deja de leer jugadores, arréglalo.
 
 `python3 quiniela/tools/build.py` baja resultados y cuotas nuevas
 (football-data.co.uk), las jornadas y la próxima quiniela (quiniela15.com) y
-regenera `quiniela/data.json`. Si `data.json` cambia en algo más que la
+regenera `quiniela/data.json`, incluidas las variables fantasy por equipo
+(última foto de `quiniela_alineaciones`) y la previsión del tiempo a la hora
+de cada partido (api.met.no). Si `data.json` cambia en algo más que la
 fecha, publícalo (paso 5).
 
 ## 4. Una mejora del modelo por pasada

@@ -180,6 +180,115 @@ def simulate_columns(Ptruth, L, cols, rec, sims=20000, seed=11):
             "mediana": float(np.median(pay))}
 
 
+FF_ALIAS = {"At. Madrid": "atletico", "R. Sociedad": "real-sociedad", "R. Santander": "racing", "Sporting Gijón": "sporting",
+            "R. Sociedad B": "r-sociedad-b", "R. Zaragoza": "zaragoza"}
+
+
+def ff_slug(name):
+    import unicodedata
+    if name in FF_ALIAS:
+        return FF_ALIAS[name]
+    t = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
+    return t.replace(".", "").replace(" ", "-")
+
+
+def load_lineups(offline):
+    """Última foto de cada partido en quiniela_alineaciones (fútbol fantasy)."""
+    import re as _re
+    cache = os.path.join(HERE, ".cache", "alineaciones.json")
+    if not offline:
+        try:
+            key = _re.search(r'"(eyJ[^"]+)"', open(os.path.join(os.path.dirname(HERE), "config.js")).read()).group(1)
+            url = ("https://dzlhsdpgyxnjwudmrnul.supabase.co/rest/v1/quiniela_alineaciones"
+                   "?select=partido,capturado_at,jugadores&order=capturado_at.desc&limit=60")
+            req = urllib.request.Request(url, headers={"apikey": key, "Authorization": "Bearer " + key})
+            open(cache, "wb").write(urllib.request.urlopen(req, timeout=40).read())
+        except Exception as e:
+            print("aviso: no se pudieron leer las alineaciones:", e)
+    if not os.path.exists(cache):
+        return {}
+    out = {}
+    for r in json.load(open(cache)):
+        out.setdefault(r["partido"].split("-", 1)[1], r)     # la primera es la más reciente
+    return out
+
+
+def team_fantasy(players, side):
+    """Variables fantasy de un equipo: fuerza del once probable frente a su mejor once."""
+    ps = [p for p in players if p["lado"] == side and p.get("pts_comunio") is not None and p.get("prob") is not None]
+    tit = [p for p in ps if p["once"] == "titular"]
+    if len(tit) < 9:
+        return None
+    maxpj = max((p["pj"] or 0) for p in ps) or 1
+    hab = sorted([p for p in ps if (p["pj"] or 0) >= 0.4 * maxpj], key=lambda p: -p["pts_comunio"])
+    mejor = np.mean([p["pts_comunio"] for p in hab[:11]]) if len(hab) >= 11 else None
+    w = np.array([p["prob"] for p in ps]) / 100.0
+    esperado = float((w * np.array([p["pts_comunio"] for p in ps])).sum() / w.sum())
+    con_puntos = any(p["pts_comunio"] for p in ps)
+    if not con_puntos:   # en Segunda la web no da puntos: las "estrellas" son los que más goles y partidos llevan
+        hab = sorted(ps, key=lambda p: (-(p.get("goles") or 0), -(p["pj"] or 0)))
+        mejor = None
+    estrellas = hab[:3]
+    return {"once": round(float(np.mean([p["pts_comunio"] for p in tit])), 2) if con_puntos else None,
+            "esperado": round(esperado, 2) if con_puntos else None,
+            "mejor": round(float(mejor), 2) if mejor else None,
+            "disponibilidad": round(esperado / mejor, 3) if mejor else None,
+            "dudas": int(sum(1 for p in tit if p["prob"] <= 60)),
+            "tocados": int(sum(1 for p in tit if (p.get("lesion") or -1) > 0)),
+            "estrellas_prob": [int(p["prob"]) for p in estrellas],
+            "prob_media_once": round(float(np.mean([p["prob"] for p in tit])), 1)}
+
+
+ESTADIOS = {  # coordenadas aproximadas del estadio del equipo local
+    "Alavés": (42.837, -2.688), "Athletic": (43.264, -2.949), "At. Madrid": (40.436, -3.599), "Barcelona": (41.381, 2.123),
+    "Betis": (37.357, -5.982), "Celta": (42.212, -8.740), "Elche": (38.267, -0.663), "Espanyol": (41.348, 2.076),
+    "Getafe": (40.326, -3.715), "Deportivo": (43.369, -8.417), "Levante": (39.495, -0.364), "Málaga": (36.734, -4.426),
+    "Osasuna": (42.797, -1.637), "Real Madrid": (40.453, -3.688), "R. Santander": (43.476, -3.793), "Sevilla": (37.384, -5.971),
+    "R. Sociedad": (43.301, -1.974), "Valencia": (39.475, -0.358), "Rayo": (40.392, -3.659), "Villarreal": (39.944, -0.104),
+    "Albacete": (38.981, -1.852), "Almería": (36.840, -2.435), "Andorra": (42.507, 1.521), "Burgos": (42.343, -3.681),
+    "Cádiz": (36.503, -6.273), "Castellón": (39.997, -0.050), "Celta Fortuna": (42.212, -8.740), "Ceuta": (35.889, -5.319),
+    "Córdoba": (37.872, -4.764), "Eibar": (43.182, -2.476), "Eldense": (38.478, -0.797), "Girona": (41.961, 2.829),
+    "Granada": (37.153, -3.596), "Las Palmas": (28.100, -15.457), "Leganés": (40.340, -3.761), "Mallorca": (39.590, 2.630),
+    "Real Oviedo": (43.361, -5.870), "Sabadell": (41.553, 2.097), "R. Sociedad B": (43.301, -1.974), "Sporting Gijón": (43.536, -5.637),
+    "Tenerife": (28.463, -16.261), "Valladolid": (41.644, -4.761),
+}
+MESES = {"ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6, "jul": 7, "ago": 8, "sep": 9, "oct": 10, "nov": 11, "dic": 12}
+
+
+def kickoff_utc(cuando):
+    """'sábado 2 ene 14:00h' (hora peninsular) -> datetime UTC."""
+    import re as _re
+    from zoneinfo import ZoneInfo
+    m = _re.search(r"(\d+) (\w{3}) (\d+):(\d+)h", cuando or "")
+    if not m or m.group(2) not in MESES:
+        return None
+    now = datetime.datetime.now(ZoneInfo("Europe/Madrid"))
+    dt = datetime.datetime(now.year, MESES[m.group(2)], int(m.group(1)), int(m.group(3)), int(m.group(4)), tzinfo=ZoneInfo("Europe/Madrid"))
+    if dt < now - datetime.timedelta(days=30):
+        dt = dt.replace(year=now.year + 1)
+    return dt.astimezone(datetime.timezone.utc)
+
+
+def weather(local, cuando):
+    """Previsión a la hora del partido en el estadio (api.met.no, servicio meteorológico noruego)."""
+    ko = kickoff_utc(cuando)
+    if local not in ESTADIOS or ko is None:
+        return None
+    lat, lon = ESTADIOS[local]
+    req = urllib.request.Request(f"https://api.met.no/weatherapi/locationforecast/2.0/compact?lat={lat}&lon={lon}",
+                                 headers={"User-Agent": "quiniela-app/1.0 github.com"})
+    ts = json.loads(urllib.request.urlopen(req, timeout=40).read())["properties"]["timeseries"]
+    best = min(ts, key=lambda t: abs((datetime.datetime.fromisoformat(t["time"].replace("Z", "+00:00")) - ko).total_seconds()))
+    if abs((datetime.datetime.fromisoformat(best["time"].replace("Z", "+00:00")) - ko).total_seconds()) > 4 * 3600:
+        return None
+    det = best["data"]["instant"]["details"]
+    nxt = best["data"].get("next_1_hours") or best["data"].get("next_6_hours") or {}
+    horas = 1 if "next_1_hours" in best["data"] else 6
+    mm = nxt.get("details", {}).get("precipitation_amount")
+    return {"temp": round(det.get("air_temperature", 0)), "viento": round(det.get("wind_speed", 0) * 3.6),
+            "lluvia": mm, "lluvia_horas": horas, "simbolo": nxt.get("summary", {}).get("symbol_code", "")}
+
+
 def main():
     if "--offline" not in sys.argv:
         download(); fetch_slates()
@@ -333,6 +442,33 @@ def main():
             d["pick"] = SIGN[int(np.argmax(p))]
         prox.append(d)
 
+    # ---------- fútbol fantasy: once probable de cada equipo (informativo, aún sin validar) ----------
+    lineups = load_lineups("--offline" in sys.argv)
+    n_ff = 0
+    for d in prox:
+        snap = lineups.get(ff_slug(d["local"]) + "-" + ff_slug(d["visitante"]))
+        if not snap:
+            continue
+        fl, fv = team_fantasy(snap["jugadores"], "local"), team_fantasy(snap["jugadores"], "visitante")
+        if fl and fv:
+            d["fantasy"] = {"local": fl, "visitante": fv, "capturado": snap["capturado_at"][:16].replace("T", " ")}
+            n_ff += 1
+    print("partidos de la próxima jornada con alineación probable:", n_ff)
+    wcache = os.path.join(HERE, ".cache", "tiempo.json")
+    wprev = json.load(open(wcache)) if os.path.exists(wcache) else {}
+    for d in prox:
+        k = f'{nxt["jornada"]}-{d["n"]}'
+        if "--offline" not in sys.argv:
+            try:
+                w = weather(d["local"], d["cuando"])
+                if w:
+                    wprev[k] = w
+            except Exception as e:
+                print("aviso: sin previsión para", d["local"], e)
+        if k in wprev:
+            d["tiempo"] = wprev[k]
+    json.dump(wprev, open(wcache, "w"))
+
     # ---------- plan para la próxima jornada: cuánto jugar y qué probabilidad de recuperarlo ----------
     liga = [x["recaudacion"] for x in jornadas if x["recaudacion"] and x["comp"].startswith("La Liga")]
     rec_next = float(np.median(liga)) if liga else 1.5e6
@@ -388,9 +524,11 @@ def main():
         {"grupo": "La Quiniela", "nombre": "% de apostantes (LAE)", "desc": "Qué porcentaje de las apuestas selladas lleva cada signo. Sirve para saber qué columnas están muy jugadas.", "fuente": Q15 + ", que lo toma de Loterías y Apuestas del Estado", "campos": "LAE 1/X/2", "cobertura": 1.0, "estado": "limpia"},
         {"grupo": "La Quiniela", "nombre": "Premios y acertantes", "desc": "Acertantes y premio por categoría (10 a 14 y pleno al 15) de cada jornada.", "fuente": Q15 + " (escrutinio oficial de Loterías)", "campos": "premios", "cobertura": round(sum(1 for x in jornadas if x["premios"]) / max(len(jornadas), 1), 3), "estado": "limpia"},
         {"grupo": "Fútbol fantasy", "nombre": "Probabilidad de titularidad de cada jugador", "desc": "Once probable de cada equipo de Primera y Segunda, con la probabilidad de que juegue cada jugador, sus puntos fantasy por partido y si está lesionado. Se guarda una foto cada hora para construir un histórico propio.", "fuente": "futbolfantasy.com (posibles alineaciones), guardado en la tabla quiniela_alineaciones", "campos": "prob, pts_comunio, lesion", "cobertura": 0.0, "estado": "parcial: histórico desde el 29-12-2026; todavía no entra en el modelo porque no hay jornadas suficientes para validarla"},
+        {"grupo": "Última hora", "nombre": "Tiempo a la hora del partido", "desc": "Temperatura, lluvia y viento previstos en el estadio del equipo local a la hora del partido. Se actualiza cada hora.", "fuente": "api.met.no (servicio meteorológico de Noruega, previsión mundial gratuita)", "campos": "temp, lluvia, viento", "cobertura": 0.0, "estado": "parcial: solo previsión de la próxima jornada; todavía no entra en el modelo porque falta el histórico de tiempo para validarla"},
     ]
     pendientes = [
         {"nombre": "Histórico de alineaciones probables", "nota": "No existe público. Lo estamos construyendo desde el 29-12-2026 con una foto cada hora; mientras tanto, lesiones y alineaciones entran de forma indirecta a través de las cuotas."},
+        {"nombre": "Cansancio por Champions, Europa League o Copa entre semana", "nota": "Pendiente: hace falta el calendario histórico de esos partidos para medir su efecto. Con los de esta temporada hay muy pocos casos."},
         {"nombre": "Goles esperados (xG)", "nota": "Understat no deja descargar desde aquí; se usan medias de goles y tiros como sustituto."},
         {"nombre": "Partidos de Champions, Europa League, Copa, selecciones y liga femenina", "nota": "Sin histórico propio: en esos partidos se usa la probabilidad de las casas de apuestas (o, si no la hay, la de los apostantes suavizada)."},
         {"nombre": "Web de Loterías y Apuestas del Estado", "nota": "Bloquea las descargas automáticas; los datos oficiales se leen a través de quiniela15.com."},
