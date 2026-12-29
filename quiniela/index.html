@@ -313,6 +313,15 @@ function renderModelo() {
   <tr><td>Todo junto con cuotas y cuota de goles</td><td>50,4%</td><td>1,0008</td></tr>
   </tbody></table></div>
   <p class="sub">Las variables nuevas afinan un poco las probabilidades, pero el techo siguen siendo las cuotas: ninguna versión las supera de forma apreciable. Cuanto menor el error, mejor.</p></div>
+  <div class="card"><p class="sub"><b>¿Ayuda saber quién es titular?</b> Prueba del 29-12-2026 con los onces reales de 3.047 partidos de Primera y Segunda (2022-23 a hoy), que es el techo de lo que daría una alineación probable perfecta.</p>
+  <div class="tablewrap"><table><thead><tr><th>Versión (solo España, 2.707 partidos de prueba)</th><th>Acierto</th><th>Error (log loss)</th></tr></thead><tbody>
+  <tr><td>Modelo final sin onces</td><td>51,0%</td><td>1,0023</td></tr>
+  <tr><td>+ habituales ausentes</td><td>50,8%</td><td>1,0029</td></tr>
+  <tr><td>+ continuidad del once</td><td>50,8%</td><td>1,0036</td></tr>
+  <tr><td>+ calidad del once frente al habitual</td><td>51,0%</td><td>1,0038</td></tr>
+  <tr><td>+ las tres</td><td>50,6%</td><td>1,0059</td></tr>
+  </tbody></table></div>
+  <p class="sub">Ninguna mejora: saber el once real de los dos equipos no afina las probabilidades una vez que están las cuotas (tampoco al modelo propio sin cuotas). No entra en el modelo. Queda por probar el impacto jugador a jugador y, cuando haya suficientes fotos, las alineaciones probables de última hora.</p></div>
   <h2>Por temporada</h2>
   <div class="tablewrap"><table><thead><tr><th>Temporada</th><th>Partidos</th><th>Siempre 1</th><th>Propio</th><th>Casas</th><th>Final</th></tr></thead><tbody>
   ${v.map((r) => `<tr><td>${r.temporada}</td><td>${num(r.n)}</td><td>${pct(r.siempre1, 1)}</td><td>${pct(r.propio.acierto, 1)}</td><td>${pct(r.mercado.acierto, 1)}</td><td><b>${pct(r.mezcla.acierto, 1)}</b></td></tr>`).join("")}

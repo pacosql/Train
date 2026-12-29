@@ -42,6 +42,10 @@ partidos de Primera y Segunda de la próxima jornada. No existe un histórico
 público de alineaciones probables: lo construimos foto a foto. Si la web
 cambia y el script deja de leer jugadores, arréglalo.
 
+Después, `cd quiniela/tools && python3 onces.py` añade a `quiniela_onces`
+los onces reales de los partidos jugados que aún no estén (solo baja los
+nuevos; un partido por segundo como mucho).
+
 ## 3. Datos y app al día (siempre)
 
 `python3 quiniela/tools/build.py` baja resultados y cuotas nuevas
