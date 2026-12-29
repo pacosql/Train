@@ -139,6 +139,47 @@ def simulate_ticket(P, L, sets, rec, sims=40000, seed=7):
             "mediana": float(np.median(pay)), "p90": float(np.quantile(pay, 0.9))}
 
 
+def ev14_cols(P, L, rec):
+    """Valor esperado (solo categoría de 14) de cada una de las 3^14 columnas."""
+    lp, ll = enumerate_cols(P), enumerate_cols(L)
+    lam = rec / PRICE * np.exp(ll)                          # otros acertantes esperados
+    share = np.where(lam > 1e-6, (1 - np.exp(-lam)) / np.maximum(lam, 1e-12), 1.0)   # E[1/(1+W)]
+    return lp, np.exp(lp) * SHARE["14"] * rec * share
+
+
+def decode(idx, n=14):
+    idx = np.asarray(idx)
+    return np.stack([(idx // 3 ** (n - 1 - k)) % 3 for k in range(n)], axis=1)
+
+
+def simulate_columns(Ptruth, L, cols, rec, sims=20000, seed=11):
+    """Monte Carlo para un conjunto cualquiera de columnas (N×14)."""
+    rng = np.random.default_rng(seed)
+    Pt, L = np.asarray(Ptruth), np.asarray(L)
+    n = len(Pt)
+    truth = np.stack([rng.choice(3, size=sims, p=Pt[i] / Pt[i].sum()) for i in range(n)], axis=1)
+    q = np.stack([L[i][truth[:, i]] for i in range(n)], axis=1)
+    lam = hit_dist(q) * (rec / PRICE)
+    cnt = np.zeros((sims, n + 1))
+    cols8 = cols.astype(np.int8); truth8 = truth.astype(np.int8)
+    for a in range(0, sims, 2000):
+        h = (truth8[a:a + 2000, None, :] == cols8[None, :, :]).sum(2)
+        for k in range(10, n + 1):
+            cnt[a:a + 2000, k] = (h == k).sum(1)
+    pay = np.zeros(sims)
+    for k in (10, 11, 12, 13, 14):
+        others = rng.poisson(lam[:, k]); ours = cnt[:, k]
+        per = SHARE[str(k)] * rec / np.maximum(others + ours, 1)
+        if k == 10:
+            per = np.where(per < 1.5, 0.0, per)
+        pay += ours * per
+    cost = len(cols) * PRICE
+    return {"columnas": int(len(cols)), "coste": cost, "p14": float((cnt[:, 14] > 0).mean()),
+            "p_premio": float((pay > 0).mean()), "p_recuperar": float((pay >= cost).mean()),
+            "p_doblar": float((pay >= 2 * cost).mean()), "retorno": float(pay.mean() / cost),
+            "mediana": float(np.median(pay))}
+
+
 def main():
     if "--offline" not in sys.argv:
         download(); fetch_slates()
@@ -236,15 +277,15 @@ def main():
         for k in (10, 11, 12, 13, 14):
             n_w, eur = pz.get(str(k), [0, 0.0])
             prize[k] = eur if n_w > 0 else (SHARE[str(k)] * rec if rec and k >= 13 else 0.0)
+        order_ev = np.argsort(-ev14_cols(P, L, rec)[1], kind="stable")[:max(budgets)] if rec else order_prob
         strat = {}
         for sname in ("probable", "valor"):
             strat[sname] = {}
             for n in budgets:
                 if sname == "probable":
                     idx = order_prob[:n]
-                else:  # entre las 20·n columnas más probables, las n con mejor relación modelo/apostantes
-                    cand = order_prob[:20 * n]
-                    idx = cand[np.argsort(-(lp[cand] - ll[cand]), kind="stable")[:n]]
+                else:  # las n columnas con mayor valor esperado: probables según el modelo y poco jugadas
+                    idx = order_ev[:n]
                 h = hits[idx]
                 win = float(sum((h == k).sum() * prize[k] for k in prize))
                 strat[sname][str(n)] = {"max": int(h.max()), "premio": round(win, 2)}
@@ -304,6 +345,18 @@ def main():
         r["signos"] = ["".join(SIGN[k] for k in s_) for s_ in sets]
         r["dobles"] = sum(len(s_) == 2 for s_ in sets); r["triples"] = sum(len(s_) == 3 for s_ in sets)
         plan.append(r)
+    lpn, evn = ev14_cols(Pn, Ln, rec_next)
+    order_n = np.argsort(-evn, kind="stable")
+    Pmix = [(a + b) / 2 for a, b in zip(Pn, Ln)]            # por si el modelo solo tiene razón a medias
+    plan_valor = []
+    for n in (8, 16, 32, 64, 128, 256, 512, 1024):
+        cols = decode(order_n[:n])
+        ns = 200000 if n <= 256 else 60000
+        r = simulate_columns(Pn, Ln, cols, rec_next, sims=ns)
+        r["retorno_prudente"] = simulate_columns(Pmix, Ln, cols, rec_next, sims=ns, seed=12)["retorno"]
+        plan_valor.append(r)
+    cols_valor = ["".join(SIGN[k] for k in c) for c in decode(order_n[:1024])]
+    n_pos = int((evn / PRICE > 1).sum())
     # comprobación del estimador de premios con las jornadas ya jugadas
     chk = []
     for x in jornadas:
@@ -334,10 +387,11 @@ def main():
         {"grupo": "La Quiniela", "nombre": "Partidos y signos de cada jornada", "desc": "Los 14 partidos + pleno al 15 de cada jornada de esta temporada y su resultado.", "fuente": Q15, "campos": f"{len(jornadas)} jornadas", "cobertura": 1.0, "estado": "limpia"},
         {"grupo": "La Quiniela", "nombre": "% de apostantes (LAE)", "desc": "Qué porcentaje de las apuestas selladas lleva cada signo. Sirve para saber qué columnas están muy jugadas.", "fuente": Q15 + ", que lo toma de Loterías y Apuestas del Estado", "campos": "LAE 1/X/2", "cobertura": 1.0, "estado": "limpia"},
         {"grupo": "La Quiniela", "nombre": "Premios y acertantes", "desc": "Acertantes y premio por categoría (10 a 14 y pleno al 15) de cada jornada.", "fuente": Q15 + " (escrutinio oficial de Loterías)", "campos": "premios", "cobertura": round(sum(1 for x in jornadas if x["premios"]) / max(len(jornadas), 1), 3), "estado": "limpia"},
+        {"grupo": "Fútbol fantasy", "nombre": "Probabilidad de titularidad de cada jugador", "desc": "Once probable de cada equipo de Primera y Segunda, con la probabilidad de que juegue cada jugador, sus puntos fantasy por partido y si está lesionado. Se guarda una foto cada hora para construir un histórico propio.", "fuente": "futbolfantasy.com (posibles alineaciones), guardado en la tabla quiniela_alineaciones", "campos": "prob, pts_comunio, lesion", "cobertura": 0.0, "estado": "parcial: histórico desde el 29-12-2026; todavía no entra en el modelo porque no hay jornadas suficientes para validarla"},
     ]
     pendientes = [
-        {"nombre": "Alineaciones, lesiones y sanciones (datos tipo Fantasy)", "nota": "No hay una fuente gratuita con histórico fiable. Hoy entran de forma indirecta a través de las cuotas."},
-        {"nombre": "Goles esperados (xG)", "nota": "Disponible en webs como Understat o FBref solo para Primera; pendiente de añadir."},
+        {"nombre": "Histórico de alineaciones probables", "nota": "No existe público. Lo estamos construyendo desde el 29-12-2026 con una foto cada hora; mientras tanto, lesiones y alineaciones entran de forma indirecta a través de las cuotas."},
+        {"nombre": "Goles esperados (xG)", "nota": "Understat no deja descargar desde aquí; se usan medias de goles y tiros como sustituto."},
         {"nombre": "Partidos de Champions, Europa League, Copa, selecciones y liga femenina", "nota": "Sin histórico propio: en esos partidos se usa la probabilidad de las casas de apuestas (o, si no la hay, la de los apostantes suavizada)."},
         {"nombre": "Web de Loterías y Apuestas del Estado", "nota": "Bloquea las descargas automáticas; los datos oficiales se leen a través de quiniela15.com."},
     ]
@@ -353,7 +407,7 @@ def main():
         "simulacion": {"jornadas": jornadas, "resumen": resumen, "presupuestos": budgets,
                        "fuentes": src_count,
                        "acierto_signo": {k: {"n": len(v), "acierto": float(np.mean(v))} for k, v in single.items()}},
-        "proxima": {"plan": plan, "recaudacion_estimada": round(rec_next), "jornada": nxt["jornada"], "bote": nxt["bote"], "cierre": nxt["cierre"], "comp": nxt["comp"], "partidos": prox},
+        "proxima": {"plan": plan, "plan_valor": plan_valor, "columnas_valor": cols_valor, "columnas_ev_positivo": n_pos, "recaudacion_estimada": round(rec_next), "jornada": nxt["jornada"], "bote": nxt["bote"], "cierre": nxt["cierre"], "comp": nxt["comp"], "partidos": prox},
     }
     path = os.path.join(os.path.dirname(HERE), "data.json")
     json.dump(out, open(path, "w"), ensure_ascii=False, separators=(",", ":"))
@@ -372,4 +426,6 @@ if __name__ == "__main__":
         for r in v: print("  ", r)
     print("recaudación estimada", o["proxima"]["recaudacion_estimada"])
     for r in o["proxima"]["plan"]: print({k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items() if k != "signos"}, " ".join(r["signos"]))
+    print("valor: columnas con valor esperado > coste:", o["proxima"]["columnas_ev_positivo"])
+    for r in o["proxima"]["plan_valor"]: print({k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()})
     for p in o["proxima"]["partidos"]: print(p["n"], p["local"], p["visitante"], p.get("p"), p.get("propio"), p.get("lae"), p.get("fuente"))

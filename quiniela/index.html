@@ -115,7 +115,7 @@ const pct = (x, d = 0) => (x * 100).toFixed(d).replace(".", ",") + "%";
 const eur = (x, d) => x.toLocaleString("es-ES", { useGrouping: "always", minimumFractionDigits: d ?? (Math.abs(x) < 100 && x % 1 ? 2 : 0), maximumFractionDigits: d ?? (Math.abs(x) < 100 && x % 1 ? 2 : 0) }) + " €";
 const num = (x) => x.toLocaleString("es-ES", { useGrouping: "always" });
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-let D = null, sel = [], planIdx = 3;
+let D = null, sel = [], planIdx = 3, valorN = 0;
 
 // ---------- Supabase (tabla quiniela_boletos) ----------
 async function sb(path, opts = {}) {
@@ -161,6 +161,15 @@ function renderJornada() {
   });
   h += `</tbody></table></div>
   <div class="sub" style="margin-top:6px">Simulación de 40.000 jornadas posibles con las probabilidades del modelo y los porcentajes de apostantes de hoy; recaudación supuesta ${eur(P.recaudacion_estimada)}. «Vuelve de media» es lo que se cobra por cada euro jugado. No incluye el pleno al 15.</div>
+  <h2>La otra forma de jugar: columnas de valor</h2>
+  <div class="card">En vez de las columnas más probables, se juegan las que el modelo ve razonables pero <b>casi nadie lleva</b>: si salen, el premio se reparte entre muy pocos. Sobre el papel es la única forma de que cada euro devuelva más de un euro, a cambio de cobrar muy pocas veces. Esta jornada hay <b>${num(P.columnas_ev_positivo)}</b> columnas así.</div>
+  <div class="tablewrap"><table><thead><tr><th>Inversión</th><th>Columnas</th><th>Algún premio</th><th>Recuperar</th><th>14 aciertos</th><th>Vuelve de media</th><th>Si el modelo acierta a medias</th></tr></thead><tbody>
+  ${P.plan_valor.map((r, i) => `<tr data-valor="${r.columnas}" style="cursor:pointer;${valorN === r.columnas ? "background:rgba(62,207,142,.12)" : ""}"><td><b>${eur(r.coste)}</b></td><td>${num(r.columnas)}</td><td>${pct(r.p_premio)}</td><td><b>${pct(r.p_recuperar, 1)}</b></td><td>${pct(r.p14, 2)}</td><td class="${r.retorno >= 1 ? "pos" : "neg"}">${pct(r.retorno)}</td><td class="${r.retorno_prudente >= 1 ? "pos" : "neg"}">${pct(r.retorno_prudente)}</td></tr>`).join("")}
+  </tbody></table></div>
+  <div class="sub" style="margin-top:6px">«Vuelve de media» sale de muy pocos premios muy grandes, así que es una estimación con mucho margen de error. La última columna repite el cálculo suponiendo que la verdad está a medio camino entre el modelo y los apostantes. Toca una fila para ver sus columnas.</div>
+  ${valorN ? `<div class="card"><div class="row" style="justify-content:space-between"><b>${num(valorN)} columnas de valor · ${eur(valorN * D.precio)}</b><span class="row"><button class="btn ghost" id="copiar" style="padding:6px 12px">Copiar</button><button class="btn" id="guardar-valor" style="padding:6px 12px">Guardar</button></span></div>
+  <div class="sub" id="valor-msg">Cada línea es una columna: los 14 signos en el orden del boleto.</div>
+  <div class="col" style="display:block;max-height:240px;overflow:auto;margin-top:8px;font-size:.85rem;line-height:1.6">${P.columnas_valor.slice(0, valorN).map((c, i) => `${String(i + 1).padStart(4, "\u00a0")}. ${c}`).join("<br>")}</div></div>` : ""}
   <h2>Pronóstico partido a partido</h2>
   <div class="sub">Cada botón muestra la probabilidad del modelo; debajo, el % de apostantes que lleva ese signo. Toca para marcar o quitar signos.</div>`;
   ms.forEach((m, i) => {
@@ -186,6 +195,19 @@ function renderJornada() {
 }
 $("t-jornada").addEventListener("click", async (e) => {
   const tr = e.target.closest("tr[data-plan]"); if (tr) return applyPlan(+tr.dataset.plan);
+  const tv = e.target.closest("tr[data-valor]");
+  if (tv) { valorN = valorN === +tv.dataset.valor ? 0 : +tv.dataset.valor; const y = window.scrollY; renderJornada(); window.scrollTo(0, y); return; }
+  if (e.target.id === "copiar") {
+    try { await navigator.clipboard.writeText(D.proxima.columnas_valor.slice(0, valorN).join("\n")); $("valor-msg").textContent = "Copiadas al portapapeles."; } catch (err) { $("valor-msg").textContent = "No se pudo copiar."; }
+    return;
+  }
+  if (e.target.id === "guardar-valor") {
+    try {
+      await sb("boletos", { method: "POST", body: JSON.stringify({ temporada: "2026-27", jornada: D.proxima.jornada, signos: D.proxima.columnas_valor.slice(0, valorN), columnas: valorN, coste: valorN * D.precio, nota: "columnas de valor" }) });
+      $("valor-msg").textContent = "Guardado. Lo tienes en la pestaña Boletos.";
+    } catch (err) { $("valor-msg").textContent = "No se pudo guardar: " + err.message; }
+    return;
+  }
   const b = e.target.closest(".sign");
   if (b) {
     const i = +b.dataset.m, k = +b.dataset.k, s = sel[i];
@@ -220,13 +242,13 @@ function renderSim() {
     <div class="kpi"><b>${eur(Math.round(med))}</b><span>coste típico para haber tenido el 14</span></div>
   </div>
   <h2>Jugando lo mismo todas las jornadas</h2>
-  <div class="chips"><button class="chip ${strat === "probable" ? "on" : ""}" data-s="probable">Columnas más probables</button><button class="chip ${strat === "valor" ? "on" : ""}" data-s="valor">Columnas poco jugadas</button></div>
+  <div class="chips"><button class="chip ${strat === "probable" ? "on" : ""}" data-s="probable">Columnas más probables</button><button class="chip ${strat === "valor" ? "on" : ""}" data-s="valor">Columnas de valor</button></div>
   <div class="tablewrap"><table><thead><tr><th>Por jornada</th><th>Gastado</th><th>Cobrado</th><th>Resultado</th><th>Jornadas con premio</th><th>Máx. aciertos</th></tr></thead><tbody>`;
   s.resumen[strat].forEach((r) => {
     h += `<tr><td><b>${eur(r.euros_jornada)}</b></td><td>${eur(r.gasto, 0)}</td><td>${eur(r.premios, 0)}</td><td class="${r.neto < 0 ? "neg" : "pos"}"><b>${r.neto > 0 ? "+" : ""}${eur(r.neto, 0)}</b></td><td>${r.jornadas_con_premio} de ${J.length}</td><td>${r.max}</td></tr>`;
   });
   h += `</tbody></table></div>
-  <p class="sub">${strat === "probable" ? "Cada jornada se juegan las N columnas que el modelo ve más probables." : "Cada jornada, entre las 20·N columnas más probables, se juegan las N que menos lleva la gente (mejor relación modelo/apostantes): menos premios, pero más gordos."} Se cobran los premios reales de cada escrutinio (10 a 14 aciertos, sin pleno al 15).</p>
+  <p class="sub">${strat === "probable" ? "Cada jornada se juegan las N columnas que el modelo ve más probables." : "Cada jornada se juegan las N columnas con más valor esperado: razonables para el modelo y muy poco jugadas. Casi todo lo cobrado sale de un único 13 en la jornada 7, así que este resultado depende mucho de la suerte."} Se cobran los premios reales de cada escrutinio (10 a 14 aciertos, sin pleno al 15).</p>
   <h2>Jornada a jornada</h2>
   <p class="sub">«Coste del 14» es lo que habría costado jugar las columnas más probables del modelo hasta incluir la ganadora.</p>`;
   J.forEach((j) => {
@@ -323,9 +345,11 @@ async function renderBoletos() {
     rows.forEach((r) => {
       const j = D.simulacion.jornadas.find((x) => x.jornada === r.jornada && r.temporada === "2026-27");
       let res = "pendiente";
-      if (j) { const hits = j.partidos.reduce((a, p, i) => a + ((r.signos[i] || "").includes(p.signo) ? 1 : 0), 0); res = `${hits} aciertos`; }
+      const esCols = r.signos.length && r.signos[0].length === 14 && r.columnas === r.signos.length;
+      if (j && esCols) { const best = Math.max(...r.signos.map((c) => j.partidos.reduce((a, p, i) => a + (c[i] === p.signo ? 1 : 0), 0))); res = `mejor columna: ${best} aciertos`; }
+      else if (j) { const hits = j.partidos.reduce((a, p, i) => a + ((r.signos[i] || "").includes(p.signo) ? 1 : 0), 0); res = `${hits} aciertos`; }
       h += `<div class="card"><div class="row" style="justify-content:space-between"><b>Jornada ${r.jornada}</b><span class="sub">${new Date(r.created_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}</span></div>
-      <div class="col">${r.signos.map(esc).join(" ")}</div>
+      <div class="col" style="display:block;max-height:140px;overflow:auto">${esCols ? r.signos.map(esc).join("<br>") : r.signos.map(esc).join(" ")}</div>
       <div class="sub">${num(r.columnas)} columnas · ${eur(+r.coste)} · ${res}${r.nota ? " · " + esc(r.nota) : ""}</div>
       <button class="btn ghost" data-del="${r.id}" style="margin-top:8px;padding:6px 12px">Borrar</button></div>`;
     });
