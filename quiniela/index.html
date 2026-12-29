@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Quiniela 1X2</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b1410" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Quiniela" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1410; --surface: #131d18; --surface-2: #1a2620; --line: rgba(255,255,255,.09);
+      --text: #f2f7f4; --text-2: #9db0a6; --accent: #3ecf8e; --x: #f5b544; --two: #72a9ff;
+      --bad: #ff6b6b; --ink: #06110b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.45;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px calc(env(safe-area-inset-bottom, 0px) + 84px); }
+    main { max-width: 760px; margin: 0 auto; }
+    h1 { font-size: 1.35rem; margin: 4px 0 2px; }
+    h2 { font-size: 1.05rem; margin: 22px 0 8px; }
+    p { margin: 6px 0; }
+    .sub { color: var(--text-2); font-size: .86rem; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 10px 0; }
+    .warn { border-color: rgba(245,181,68,.45); background: rgba(245,181,68,.08); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+    .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .kpi b { display: block; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+    .kpi span { color: var(--text-2); font-size: .78rem; }
+    nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: rgba(11,20,16,.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line); padding: 6px 4px calc(env(safe-area-inset-bottom, 0px) + 6px); z-index: 5; }
+    nav button { flex: 1; background: none; border: 0; color: var(--text-2); font: inherit; font-size: .72rem; padding: 6px 2px; border-radius: 10px; cursor: pointer; }
+    nav button i { display: block; font-style: normal; font-size: 1.15rem; }
+    nav button.on { color: var(--accent); background: rgba(62,207,142,.1); }
+    section { display: none; } section.on { display: block; }
+    .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+    table { border-collapse: collapse; width: 100%; font-size: .84rem; font-variant-numeric: tabular-nums; }
+    th, td { padding: 7px 9px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th { color: var(--text-2); font-weight: 600; font-size: .74rem; background: var(--surface-2); position: sticky; top: 0; }
+    th:first-child, td:first-child { text-align: left; }
+    tr:last-child td { border-bottom: 0; }
+    td.wrap { white-space: normal; text-align: left; min-width: 190px; }
+    .neg { color: var(--bad); } .pos { color: var(--accent); }
+    .match { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin: 8px 0; }
+    .match .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .match .teams { font-weight: 650; }
+    .match .when { color: var(--text-2); font-size: .74rem; white-space: nowrap; }
+    .signs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .sign { border: 1px solid var(--line); background: var(--surface-2); color: var(--text); border-radius: 10px; padding: 6px 4px; font: inherit; cursor: pointer; text-align: center; position: relative; overflow: hidden; }
+    .sign .bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--text-2); opacity: .7; }
+    .sign b { font-size: 1rem; } .sign small { display: block; color: var(--text-2); font-size: .7rem; }
+    .sign em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .sign.sel { border-color: var(--accent); background: rgba(62,207,142,.16); }
+    .sign.sel .bar { background: var(--accent); opacity: 1; }
+    .tags { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag { font-size: .7rem; border-radius: 99px; padding: 2px 8px; background: var(--surface-2); color: var(--text-2); }
+    .tag.v { background: rgba(62,207,142,.15); color: var(--accent); }
+    .tag.o { background: rgba(255,107,107,.13); color: var(--bad); }
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; }
+    .chip { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 99px; padding: 7px 12px; font: inherit; font-size: .84rem; white-space: nowrap; cursor: pointer; }
+    .chip.on { background: var(--accent); color: var(--ink); border-color: var(--accent); font-weight: 700; }
+    .btn { background: var(--accent); color: var(--ink); border: 0; border-radius: 12px; padding: 11px 16px; font: inherit; font-weight: 700; cursor: pointer; }
+    .btn.ghost { background: var(--surface-2); color: var(--text); font-weight: 500; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .col { display: inline-block; font-family: ui-monospace, Menlo, monospace; letter-spacing: 1px; }
+    .dot { display: inline-block; width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 5px; font-size: .68rem; font-weight: 700; margin-right: 2px; background: var(--surface-2); color: var(--text-2); }
+    .dot.ok { background: rgba(62,207,142,.25); color: var(--accent); } .dot.ko { background: rgba(255,107,107,.18); color: var(--bad); }
+    details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin: 6px 0; }
+    summary { padding: 10px 12px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    summary::-webkit-details-marker { display: none; }
+    details .in { padding: 0 12px 12px; }
+    .src { color: var(--two); font-size: .8rem; }
+    .state { font-size: .72rem; border-radius: 99px; padding: 2px 8px; background: rgba(62,207,142,.15); color: var(--accent); white-space: nowrap; }
+    .state.p { background: rgba(245,181,68,.15); color: var(--x); }
+    .meter { height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .meter i { display: block; height: 100%; background: var(--accent); }
+    .build-id { color: var(--text-2); font-size: .68rem; text-align: center; margin-top: 26px; opacity: .7; }
+    input[type=text] { background: var(--surface-2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 10px; font: inherit; flex: 1; min-width: 120px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>⚽ Quiniela 1X2</h1>
+  <div class="sub" id="stamp">Cargando…</div>
+
+  <section id="t-jornada" class="on"></section>
+  <section id="t-simulacion"></section>
+  <section id="t-modelo"></section>
+  <section id="t-variables"></section>
+  <section id="t-boletos"></section>
+
+  <div class="build-id">build __BUILD_ID__</div>
+</main>
+
+<nav id="nav">
+  <button data-t="jornada" class="on"><i>🎯</i>Jornada</button>
+  <button data-t="simulacion"><i>🧪</i>Simulación</button>
+  <button data-t="modelo"><i>📊</i>Modelo</button>
+  <button data-t="variables"><i>🧾</i>Variables</button>
+  <button data-t="boletos"><i>💾</i>Boletos</button>
+</nav>
+
+<script src="config.js"></script>
+<script>
+const CFG = window.QUINIELA_CONFIG;
+const $ = (id) => document.getElementById(id);
+const S = "1X2";
+const pct = (x, d = 0) => (x * 100).toFixed(d).replace(".", ",") + "%";
+const eur = (x, d) => x.toLocaleString("es-ES", { useGrouping: "always", minimumFractionDigits: d ?? (Math.abs(x) < 100 && x % 1 ? 2 : 0), maximumFractionDigits: d ?? (Math.abs(x) < 100 && x % 1 ? 2 : 0) }) + " €";
+const num = (x) => x.toLocaleString("es-ES", { useGrouping: "always" });
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let D = null, sel = [], planIdx = 3;
+
+// ---------- Supabase (tabla quiniela_boletos) ----------
+async function sb(path, opts = {}) {
+  const r = await fetch(`${CFG.url}/rest/v1/${CFG.tablePrefix}${path}`, {
+    ...opts,
+    headers: { apikey: CFG.anonKey, Authorization: `Bearer ${CFG.anonKey}`, "Content-Type": "application/json", Prefer: "return=representation", ...(opts.headers || {}) },
+  });
+  if (!r.ok) throw new Error(await r.text());
+  return r.status === 204 ? null : r.json();
+}
+
+// ---------- navegación ----------
+$("nav").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("nav button").forEach((x) => x.classList.toggle("on", x === b));
+  document.querySelectorAll("section").forEach((x) => x.classList.toggle("on", x.id === "t-" + b.dataset.t));
+  if (b.dataset.t === "boletos") renderBoletos();
+  window.scrollTo(0, 0);
+});
+
+// ---------- pestaña Jornada ----------
+function columnas() { return sel.reduce((a, s) => a * Math.max(s.length, 1), 1); }
+function cobertura() {
+  const ms = D.proxima.partidos.filter((m) => m.n <= 14);
+  return ms.reduce((a, m, i) => a * sel[i].reduce((q, k) => q + m.p[k], 0), 1);
+}
+function applyPlan(i) {
+  planIdx = i;
+  sel = D.proxima.plan[i].signos.map((s) => [...s].map((c) => S.indexOf(c)));
+  renderJornada();
+}
+function renderJornada() {
+  const P = D.proxima, ms = P.partidos.filter((m) => m.n <= 14), p15 = P.partidos.find((m) => m.n === 15);
+  const pl = P.plan;
+  let h = `<h2>Jornada ${P.jornada} · ${esc(P.comp)}</h2>
+  <div class="sub">Cierre: ${esc(P.cierre)}${P.bote ? ` · Bote ${esc(P.bote)} €` : ""}</div>
+  <div class="card warn"><b>Antes de jugar:</b> Loterías reparte el 55% de lo recaudado, así que de media se recupera poco más de la mitad de lo jugado. Según el modelo, la probabilidad de recuperar la inversión esta jornada ronda el <b>${pct(Math.min(...pl.map((x) => x.p_recuperar)))}–${pct(Math.max(...pl.map((x) => x.p_recuperar)))}</b>, juegues lo que juegues.</div>
+  <h2>¿Cuánto jugar?</h2>
+  <div class="sub">Toca una fila para cargar ese boleto (con sus dobles y triples) abajo.</div>
+  <div class="tablewrap"><table><thead><tr><th>Inversión</th><th>Columnas</th><th>Algún premio</th><th>Recuperar</th><th>Doblar</th><th>14 aciertos</th><th>Vuelve de media</th></tr></thead><tbody>`;
+  pl.forEach((r, i) => {
+    h += `<tr data-plan="${i}" style="cursor:pointer;${i === planIdx ? "background:rgba(62,207,142,.12)" : ""}"><td><b>${eur(r.coste)}</b></td><td>${num(r.columnas)}</td><td>${pct(r.p_premio)}</td><td><b>${pct(r.p_recuperar, 1)}</b></td><td>${pct(r.p_doblar, 1)}</td><td>${pct(r.p14, 2)}</td><td class="neg">${pct(r.retorno)}</td></tr>`;
+  });
+  h += `</tbody></table></div>
+  <div class="sub" style="margin-top:6px">Simulación de 40.000 jornadas posibles con las probabilidades del modelo y los porcentajes de apostantes de hoy; recaudación supuesta ${eur(P.recaudacion_estimada)}. «Vuelve de media» es lo que se cobra por cada euro jugado. No incluye el pleno al 15.</div>
+  <h2>Pronóstico partido a partido</h2>
+  <div class="sub">Cada botón muestra la probabilidad del modelo; debajo, el % de apostantes que lleva ese signo. Toca para marcar o quitar signos.</div>`;
+  ms.forEach((m, i) => {
+    const tags = [];
+    m.p.forEach((p, k) => {
+      const d = p - m.lae[k] / 100;
+      if (d >= 0.1) tags.push(`<span class="tag v">${S[k]} poco jugado (+${Math.round(d * 100)} pts)</span>`);
+      if (d <= -0.12) tags.push(`<span class="tag o">${S[k]} muy jugado (${Math.round(d * 100)} pts)</span>`);
+    });
+    if (m.elo) tags.push(`<span class="tag">Elo ${m.elo[0]} – ${m.elo[1]}</span>`);
+    if (m.fuente !== "modelo") tags.push(`<span class="tag">fuente: ${esc(m.fuente)}</span>`);
+    h += `<div class="match"><div class="top"><div class="teams">${m.n}. ${esc(m.local)} – ${esc(m.visitante)}</div><div class="when">${esc(m.cuando)}</div></div>
+    <div class="signs">${m.p.map((p, k) => `<button class="sign ${sel[i].includes(k) ? "sel" : ""}" data-m="${i}" data-k="${k}"><b>${S[k]}</b> <em>${pct(p)}</em><small>apostantes ${m.lae[k]}%</small><span class="bar" style="width:${p * 100}%"></span></button>`).join("")}</div>
+    <div class="tags">${tags.join("")}</div></div>`;
+  });
+  if (p15) h += `<div class="match"><div class="top"><div class="teams">Pleno al 15: ${esc(p15.local)} – ${esc(p15.visitante)}</div><div class="when">${esc(p15.cuando)}</div></div><div class="sub">El modelo todavía no pronostica el marcador del pleno al 15.</div></div>`;
+  const c = columnas();
+  h += `<div class="card"><div class="row" style="justify-content:space-between"><div><b>${num(c)} columnas · ${eur(c * D.precio)}</b><div class="sub">Probabilidad de 14 según el modelo: ${pct(cobertura(), 2)}</div></div>
+  <div class="col">${sel.map((s) => s.length ? s.map((k) => S[k]).join("") : "·").join(" ")}</div></div>
+  <div class="row" style="margin-top:10px"><input type="text" id="nota" placeholder="Nota (opcional)" /><button class="btn" id="guardar">Guardar boleto</button></div>
+  <div class="sub" id="guardado"></div></div>`;
+  $("t-jornada").innerHTML = h;
+}
+$("t-jornada").addEventListener("click", async (e) => {
+  const tr = e.target.closest("tr[data-plan]"); if (tr) return applyPlan(+tr.dataset.plan);
+  const b = e.target.closest(".sign");
+  if (b) {
+    const i = +b.dataset.m, k = +b.dataset.k, s = sel[i];
+    if (s.includes(k)) { if (s.length > 1) sel[i] = s.filter((x) => x !== k); } else sel[i] = [...s, k].sort();
+    planIdx = -1;
+    const y = window.scrollY; renderJornada(); window.scrollTo(0, y);
+    return;
+  }
+  if (e.target.id === "guardar") {
+    const out = $("guardado"); out.textContent = "Guardando…";
+    try {
+      const c = columnas();
+      await sb("boletos", { method: "POST", body: JSON.stringify({ temporada: "2026-27", jornada: D.proxima.jornada, signos: sel.map((s) => s.map((k) => S[k]).join("")), columnas: c, coste: c * D.precio, nota: $("nota").value || null }) });
+      out.textContent = "Guardado. Lo tienes en la pestaña Boletos.";
+    } catch (err) { out.textContent = "No se pudo guardar: " + err.message; }
+  }
+});
+
+// ---------- pestaña Simulación ----------
+let strat = "probable";
+function renderSim() {
+  const s = D.simulacion, J = s.jornadas, a = s.acierto_signo;
+  const media = J.reduce((x, j) => x + j.aciertos, 0) / J.length;
+  const costes = J.map((j) => j.coste_para["14"]).sort((x, y) => x - y);
+  const med = (costes[Math.floor((costes.length - 1) / 2)] + costes[Math.ceil((costes.length - 1) / 2)]) / 2;
+  let h = `<h2>Qué habría pasado esta temporada</h2>
+  <p class="sub">Las ${J.length} jornadas reales de La Quiniela 2026-27, pronosticadas una a una usando solo información anterior a cada partido.</p>
+  <div class="kpis">
+    <div class="kpi"><b>${media.toFixed(1).replace(".", ",")} / 14</b><span>aciertos de media con una sola columna</span></div>
+    <div class="kpi"><b>${Math.max(...J.map((j) => j.aciertos))}</b><span>mejor jornada con una columna</span></div>
+    <div class="kpi"><b>${pct(a.modelo.acierto, 1)}</b><span>signos acertados por el modelo (apostantes: ${pct(a.apostantes.acierto, 1)})</span></div>
+    <div class="kpi"><b>${eur(Math.round(med))}</b><span>coste típico para haber tenido el 14</span></div>
+  </div>
+  <h2>Jugando lo mismo todas las jornadas</h2>
+  <div class="chips"><button class="chip ${strat === "probable" ? "on" : ""}" data-s="probable">Columnas más probables</button><button class="chip ${strat === "valor" ? "on" : ""}" data-s="valor">Columnas poco jugadas</button></div>
+  <div class="tablewrap"><table><thead><tr><th>Por jornada</th><th>Gastado</th><th>Cobrado</th><th>Resultado</th><th>Jornadas con premio</th><th>Máx. aciertos</th></tr></thead><tbody>`;
+  s.resumen[strat].forEach((r) => {
+    h += `<tr><td><b>${eur(r.euros_jornada)}</b></td><td>${eur(r.gasto, 0)}</td><td>${eur(r.premios, 0)}</td><td class="${r.neto < 0 ? "neg" : "pos"}"><b>${r.neto > 0 ? "+" : ""}${eur(r.neto, 0)}</b></td><td>${r.jornadas_con_premio} de ${J.length}</td><td>${r.max}</td></tr>`;
+  });
+  h += `</tbody></table></div>
+  <p class="sub">${strat === "probable" ? "Cada jornada se juegan las N columnas que el modelo ve más probables." : "Cada jornada, entre las 20·N columnas más probables, se juegan las N que menos lleva la gente (mejor relación modelo/apostantes): menos premios, pero más gordos."} Se cobran los premios reales de cada escrutinio (10 a 14 aciertos, sin pleno al 15).</p>
+  <h2>Jornada a jornada</h2>
+  <p class="sub">«Coste del 14» es lo que habría costado jugar las columnas más probables del modelo hasta incluir la ganadora.</p>`;
+  J.forEach((j) => {
+    const c14 = j.coste_para["14"], rentable = j.premio14 > c14;
+    h += `<details><summary><span><b>J${j.jornada}</b> <span class="sub">${esc(j.comp)}</span><br>${j.partidos.map((p) => `<span class="dot ${p.ok ? "ok" : "ko"}">${p.signo}</span>`).join("")}</span>
+    <span style="text-align:right;white-space:nowrap"><b>${j.aciertos}</b> aciertos<br><span class="sub">14: ${eur(Math.round(c14))}</span></span></summary><div class="in">
+    <div class="kpis">
+      <div class="kpi"><b>${eur(Math.round(c14))}</b><span>coste del 14 (${num(j.columnas_para["14"])} columnas)</span></div>
+      <div class="kpi"><b class="${rentable ? "pos" : "neg"}">${eur(Math.round(j.premio14))}</b><span>premio de 14${j.premios["14"] ? ` · ${num(j.premios["14"][0])} acertantes` : ""}</span></div>
+      <div class="kpi"><b>${eur(j.coste_para["10"])}</b><span>coste para haber llegado a 10 aciertos</span></div>
+      <div class="kpi"><b>${j.aciertos_lae}</b><span>aciertos siguiendo a la mayoría de apostantes</span></div>
+    </div>
+    <div class="tablewrap" style="margin-top:8px"><table><thead><tr><th>Partido</th><th>Res.</th><th>1</th><th>X</th><th>2</th><th>Modelo</th><th>Fuente</th></tr></thead><tbody>
+    ${j.partidos.map((p) => `<tr><td>${p.n}. ${esc(p.local)} – ${esc(p.visitante)}</td><td>${p.goles} <b>${p.signo}</b>${p.sorteado ? " (sorteo)" : ""}</td>${p.p.map((x) => `<td>${pct(x)}</td>`).join("")}<td class="${p.ok ? "pos" : "neg"}"><b>${p.pick}</b></td><td>${esc(p.fuente)}</td></tr>`).join("")}
+    </tbody></table></div></div></details>`;
+  });
+  h += `<p class="sub">Fuente de la probabilidad en cada partido: «modelo» = modelo propio + cuotas (ligas con histórico); «casas» = solo cuotas (Champions, Copa, selecciones…); «apostantes» = porcentaje de apostantes suavizado, cuando no hay cuotas. En total: ${s.fuentes.modelo} partidos con modelo, ${s.fuentes.casas} con casas y ${s.fuentes.apostantes} con apostantes.</p>`;
+  $("t-simulacion").innerHTML = h;
+}
+$("t-simulacion").addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (c) { strat = c.dataset.s; renderSim(); } });
+
+// ---------- pestaña Modelo ----------
+function renderModelo() {
+  const v = D.validacion, tot = (k) => v.reduce((a, r) => a + (k === "siempre1" ? r.siempre1 : r[k].acierto) * r.n, 0) / v.reduce((a, r) => a + r.n, 0);
+  let h = `<h2>Cómo de bueno es el modelo</h2>
+  <p class="sub">${num(D.datos.partidos)} partidos de liga del ${D.datos.desde} al ${D.datos.hasta}. Cada temporada se pronostica con un modelo entrenado solo con las anteriores.</p>
+  <div class="kpis">
+    <div class="kpi"><b>${pct(tot("siempre1"), 1)}</b><span>poniendo siempre un 1</span></div>
+    <div class="kpi"><b>${pct(tot("propio"), 1)}</b><span>modelo propio (sin cuotas)</span></div>
+    <div class="kpi"><b>${pct(tot("mercado"), 1)}</b><span>casas de apuestas</span></div>
+    <div class="kpi"><b>${pct(tot("mezcla"), 1)}</b><span>modelo final (propio + cuotas)</span></div>
+  </div>
+  <div class="card">El modelo propio mejora claramente a poner siempre un 1, pero no gana a las cuotas de las casas de apuestas. Por eso el modelo final usa las cuotas como una variable más: acierta lo mismo que el mercado, no más.</div>
+  <h2>Por temporada</h2>
+  <div class="tablewrap"><table><thead><tr><th>Temporada</th><th>Partidos</th><th>Siempre 1</th><th>Propio</th><th>Casas</th><th>Final</th></tr></thead><tbody>
+  ${v.map((r) => `<tr><td>${r.temporada}</td><td>${num(r.n)}</td><td>${pct(r.siempre1, 1)}</td><td>${pct(r.propio.acierto, 1)}</td><td>${pct(r.mercado.acierto, 1)}</td><td><b>${pct(r.mezcla.acierto, 1)}</b></td></tr>`).join("")}
+  </tbody></table></div>
+  <h2>Por liga</h2>
+  <div class="tablewrap"><table><thead><tr><th>Liga</th><th>Partidos</th><th>Siempre 1</th><th>Propio</th><th>Casas</th><th>Final</th></tr></thead><tbody>
+  ${D.por_liga.map((r) => `<tr><td>${esc(r.liga)}</td><td>${num(r.n)}</td><td>${pct(r.siempre1, 1)}</td><td>${pct(r.propio, 1)}</td><td>${pct(r.mercado, 1)}</td><td><b>${pct(r.mezcla, 1)}</b></td></tr>`).join("")}
+  </tbody></table></div>
+  <h2>¿Se puede fiar uno de sus porcentajes?</h2>
+  <p class="sub">Cuando el modelo dice «60%», ¿acierta el 60% de las veces?</p>
+  <div class="tablewrap"><table><thead><tr><th>Confianza del modelo</th><th>Partidos</th><th>Decía</th><th>Acertó</th></tr></thead><tbody>
+  ${D.calibracion.map((r) => `<tr><td>${r.tramo}</td><td>${num(r.n)}</td><td>${pct(r.previsto, 1)}</td><td><b>${pct(r.real, 1)}</b></td></tr>`).join("")}
+  </tbody></table></div>
+  <h2>Peso de cada variable</h2>
+  <p class="sub">Regresión logística multinomial. Peso positivo en «hacia el 1» empuja hacia la victoria local frente al empate; en «hacia el 2», hacia la visitante.</p>
+  <div class="tablewrap"><table><thead><tr><th>Variable</th><th>Hacia el 1</th><th>Hacia el 2</th></tr></thead><tbody>
+  ${D.coeficientes.map((r) => `<tr><td>${esc(r.variable)}</td><td>${r.peso_1.toFixed(2).replace(".", ",")}</td><td>${r.peso_2.toFixed(2).replace(".", ",")}</td></tr>`).join("")}
+  </tbody></table></div>`;
+  $("t-modelo").innerHTML = h;
+}
+
+// ---------- pestaña Variables ----------
+function renderVars() {
+  const groups = {};
+  D.variables.forEach((v) => (groups[v.grupo] = groups[v.grupo] || []).push(v));
+  let h = `<h2>Variables de entrada y su fuente</h2>
+  <p class="sub">Todo lo que entra al modelo, de dónde sale y cómo de completo está. ${num(D.datos.partidos)} partidos: ${D.datos.por_liga.map((l) => `${esc(l.liga)} ${num(l.partidos)}`).join(" · ")}.</p>`;
+  Object.entries(groups).forEach(([g, vs]) => {
+    h += `<h2>${esc(g)}</h2>`;
+    vs.forEach((v) => {
+      const limpia = v.estado === "limpia";
+      h += `<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(v.nombre)}</b><span class="state ${limpia ? "" : "p"}">${limpia ? "limpia" : "parcial"}</span></div>
+      <p>${esc(v.desc)}</p><div class="src">Fuente: ${esc(v.fuente)}</div>
+      <div class="sub">Campo: ${esc(v.campos)} · Cobertura: ${pct(v.cobertura, 1)}${limpia ? "" : " · " + esc(v.estado.replace("parcial: ", ""))}</div>
+      <div class="meter"><i style="width:${v.cobertura * 100}%"></i></div></div>`;
+    });
+  });
+  h += `<h2>Lo que todavía no tenemos</h2>`;
+  D.pendientes.forEach((p) => { h += `<div class="card"><b>${esc(p.nombre)}</b><p class="sub">${esc(p.nota)}</p></div>`; });
+  $("t-variables").innerHTML = h;
+}
+
+// ---------- pestaña Boletos ----------
+async function renderBoletos() {
+  const box = $("t-boletos");
+  box.innerHTML = `<h2>Mis boletos guardados</h2><p class="sub">Cargando…</p>`;
+  try {
+    const rows = await sb("boletos?select=*&order=created_at.desc&limit=50", { headers: { Prefer: "" } });
+    let h = `<h2>Mis boletos guardados</h2>`;
+    if (!rows.length) h += `<p class="sub">Todavía no hay ninguno. Marca los signos en la pestaña Jornada y pulsa «Guardar boleto».</p>`;
+    rows.forEach((r) => {
+      const j = D.simulacion.jornadas.find((x) => x.jornada === r.jornada && r.temporada === "2026-27");
+      let res = "pendiente";
+      if (j) { const hits = j.partidos.reduce((a, p, i) => a + ((r.signos[i] || "").includes(p.signo) ? 1 : 0), 0); res = `${hits} aciertos`; }
+      h += `<div class="card"><div class="row" style="justify-content:space-between"><b>Jornada ${r.jornada}</b><span class="sub">${new Date(r.created_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}</span></div>
+      <div class="col">${r.signos.map(esc).join(" ")}</div>
+      <div class="sub">${num(r.columnas)} columnas · ${eur(+r.coste)} · ${res}${r.nota ? " · " + esc(r.nota) : ""}</div>
+      <button class="btn ghost" data-del="${r.id}" style="margin-top:8px;padding:6px 12px">Borrar</button></div>`;
+    });
+    box.innerHTML = h;
+  } catch (err) { box.innerHTML = `<h2>Mis boletos guardados</h2><p class="sub">No se pudieron cargar: ${esc(err.message)}</p>`; }
+}
+$("t-boletos").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-del]"); if (!b) return;
+  try { await sb(`boletos?id=eq.${b.dataset.del}`, { method: "DELETE" }); } catch (err) {}
+  renderBoletos();
+});
+
+// ---------- arranque ----------
+fetch("data.json", { cache: "no-cache" }).then((r) => r.json()).then((d) => {
+  D = d;
+  $("stamp").textContent = `Modelo y datos actualizados el ${d.generado}`;
+  planIdx = Math.min(4, d.proxima.plan.length - 1);
+  sel = d.proxima.plan[planIdx].signos.map((s) => [...s].map((c) => S.indexOf(c)));
+  renderJornada(); renderSim(); renderModelo(); renderVars();
+}).catch((e) => { $("stamp").textContent = "No se pudieron cargar los datos: " + e.message; });
+
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+</body>
+</html>
