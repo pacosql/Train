@@ -53,6 +53,26 @@ Premier, Championship y Premiership escocesa; validación temporal):
    goles. Para (c): conseguir el calendario histórico de competiciones
    europeas y Copa (football-data no lo trae) y crear "días desde el último
    partido de cualquier competición" y "jugó en Europa hace ≤4 días".
+2. **Estrellas, lesiones y estilo de juego (petición de Paco del 29-12).**
+   Quiere saber si juegan o no las estrellas, las lesiones en ambos equipos,
+   cómo juega cada equipo y cuánto influye cada jugador en esa forma de jugar.
+   Pista comprobada: las páginas de partidos ya jugados de futbolfantasy
+   (`/partidos/<id>-<local>-<visitante>`, p. ej. `22610-athletic-betis`)
+   traen el once real de cada equipo y `alineaciones.parse_match` las lee
+   (sin `prob`, con `once=titular`). Los enlaces salen del calendario de la
+   liga en esa web; los ids sueltos sin el nombre dan 404. Plan:
+   a) bajar los onces reales de todas las jornadas jugadas de Primera y
+      Segunda de esta temporada (y anteriores si la web las conserva) a una
+      tabla `quiniela_onces`;
+   b) impacto de cada jugador: diferencia de goles y de puntos del equipo
+      con él y sin él de titular, corregida por rival (residuo frente al
+      modelo) y encogida hacia cero cuando hay pocos partidos;
+   c) variable por partido: suma del impacto de los titulares habituales
+      que faltan, ponderada con la probabilidad de titularidad de la foto;
+   d) estilo de equipo con lo que da football-data (tiros, tiros a puerta,
+      córners, faltas, tarjetas por partido, a favor y en contra) y cómo
+      cambia ese perfil cuando falta cada jugador;
+   e) validar en el tiempo antes de tocar las probabilidades.
 2. Buscar alineaciones reales históricas (quién fue titular) para entrenar
    una variable de "titulares habituales ausentes".
 3. Llevar a producción las variables del experimento del 29-12 (ganan 0,004
