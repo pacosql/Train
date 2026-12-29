@@ -91,6 +91,7 @@ def main():
     for season, j, *_ in jornadas: by[season] = by.get(season, 0) + 1
     print("  jornadas por temporada:", by)
     if unmatched: print("sin mapear:", sorted(unmatched.items(), key=lambda x: -x[1])[:25])
+    return jornadas
 
 
 if __name__ == "__main__":
