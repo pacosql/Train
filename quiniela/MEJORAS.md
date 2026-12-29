@@ -66,6 +66,29 @@ Premier, Championship y Premiership escocesa; validación temporal):
   cobrado viene de 12 y 13. Mejor que jugar lo probable y que la media del
   55 %, pero sin beneficio demostrado.
 
+- 2026-12-29 · **Onces reales históricos como variable** (`tools/onces.py` →
+  tabla `quiniela_onces`; `tools/onces_experimento.py`). Bajados de
+  futbolfantasy 3.195 partidos con el once real: Primera 2022-23 a hoy y
+  Segunda 2023-24 a hoy (de Segunda 2022-23 la web solo guarda la previa con
+  el once probable, y de 2023-24 faltan unos 100 partidos; el calendario
+  `/laliga/calendario/<año>` llega hasta 2022 = temporada 2021-22, sin bajar
+  aún). Variables por equipo con solo partidos anteriores, local − visitante:
+  continuidad (fracción de los últimos 8 partidos en que fue titular cada uno
+  de los 11), habituales ausentes (titulares en ≥60 % que no salen) y calidad
+  del once frente al habitual (nota de jugador tipo Elo con el residuo del
+  resultado). Validación por temporada (2023-24 a 2026-27, 2.707 partidos de
+  prueba, logística entrenada solo con temporadas anteriores con onces):
+  final 51,0 % / 1,0023 → +ausentes 50,8 % / 1,0029, +continuidad 50,8 % /
+  1,0036, +calidad 51,0 % / 1,0038, +las tres 50,6 % / 1,0059. Sobre el modelo
+  propio sin cuotas: 49,3 % / 1,0193 → +ausentes 48,4 % / 1,0191 (IC95 de la
+  mejora −0,0021 a +0,0023). Sobre cuotas solas tampoco. **No mejora; no entra
+  en el modelo.** Y eso usando el once real, que es más de lo que se sabe al
+  cerrar la quiniela. Ojo: en esta prueba el «final» entrenado solo con España
+  (1,0023) queda por debajo de las cuotas tal cual (0,9909) por tener pocos
+  partidos de entrenamiento. No repetir estas tres variables; lo que queda
+  del punto 2 es el impacto por jugador (b), el estilo (d) y, con más datos,
+  entrenar con las 5 ligas y meter los onces como corrección.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -86,9 +109,8 @@ Premier, Championship y Premiership escocesa; validación temporal):
    traen el once real de cada equipo y `alineaciones.parse_match` las lee
    (sin `prob`, con `once=titular`). Los enlaces salen del calendario de la
    liga en esa web; los ids sueltos sin el nombre dan 404. Plan:
-   a) bajar los onces reales de todas las jornadas jugadas de Primera y
-      Segunda de esta temporada (y anteriores si la web las conserva) a una
-      tabla `quiniela_onces`;
+   a) HECHO el 29-12: onces reales en `quiniela_onces` (`tools/onces.py`
+      añade los partidos nuevos; `onces.py 2022` bajaría 2021-22);
    b) impacto de cada jugador: diferencia de goles y de puntos del equipo
       con él y sin él de titular, corregida por rival (residuo frente al
       modelo) y encogida hacia cero cuando hay pocos partidos;
@@ -98,8 +120,6 @@ Premier, Championship y Premiership escocesa; validación temporal):
       córners, faltas, tarjetas por partido, a favor y en contra) y cómo
       cambia ese perfil cuando falta cada jugador;
    e) validar en el tiempo antes de tocar las probabilidades.
-2. Buscar alineaciones reales históricas (quién fue titular) para entrenar
-   una variable de "titulares habituales ausentes".
 3. Llevar a producción las variables del experimento del 29-12 (ganan 0,004
    de log loss en el modelo propio).
 4. Modelo de goles (Poisson / Dixon-Coles) para el pleno al 15.
