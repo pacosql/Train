@@ -118,3 +118,11 @@ Commit en una rama, fusiona en `main` y push. Comprueba que
 ## 7. Resumen final
 
 Una línea: cuántos negocios nuevos, cuáles, y feedback respondido.
+
+## Planes de negocio
+
+La pestaña 📑 Planes muestra los planes de `radar/planes.js` (un objeto por
+plan, el más reciente arriba; mira el de cuidado de mayores como plantilla).
+El feedback que Paco deja desde un plan llega a `radar_feedback` como
+feedback general con el texto precedido de `[Plan: <título>]`: respóndelo y,
+si pide cambios, edita el plan en `planes.js`.

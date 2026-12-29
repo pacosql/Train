@@ -9,6 +9,7 @@
   <link rel="icon" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <script src="config.js"></script>
+  <script src="planes.js"></script>
   <style>
     :root {
       --bg: #0b1020; --card: #141b30; --card2: #1b2440; --line: #26304f;
@@ -96,6 +97,25 @@
     .kind { background: var(--card2); border-radius: 10px; padding: 8px 10px; font-size: .85rem; }
     .build-id { text-align: center; font-size: 0.7rem; color: var(--muted); margin-top: 20px; font-family: ui-monospace, monospace; }
     .progress { font-size: 0.8rem; color: var(--muted); }
+    /* Planes de negocio */
+    .plan ul, .plan ol { padding-left: 1.2rem; margin: 6px 0; } .plan li { line-height: 1.45; margin: 5px 0; }
+    .plan .card h3 { font-size: 1rem; text-transform: none; letter-spacing: 0; color: var(--accent); }
+    .plan .card h3 + p { margin-top: 8px; }
+    .plan .card { scroll-margin-top: 10px; }
+    .tw { overflow-x: auto; margin: 10px 0; -webkit-overflow-scrolling: touch; }
+    .plan table { border-collapse: collapse; width: 100%; font-size: .85rem; }
+    .plan th, .plan td { border-bottom: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top; }
+    .plan th { color: var(--muted); font-weight: 600; font-size: .75rem; }
+    .plan table.tight { font-size: .78rem; } .plan table.tight th, .plan table.tight td { padding: 7px 4px; } .plan table.tight th { font-size: .68rem; }
+    .plan td.pos, .plan b.pos { color: var(--good); } .plan td.neg, .plan b.neg { color: var(--bad); }
+    .lg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .75rem; color: var(--muted); margin-top: 4px; }
+    .lg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
+    .toc a { white-space: nowrap; flex: 0 0 auto; background: var(--card2); border: 1px solid var(--line); color: var(--muted); border-radius: 99px; padding: 6px 12px; text-decoration: none; font-size: .8rem; }
+    .sl { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin: 10px 0; font-size: .9rem; } .sl input { grid-column: 1 / 3; }
+    .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+    .kpis div { background: var(--card2); border-radius: 10px; padding: 8px 10px; } .kpis small { display: block; color: var(--muted); font-size: .72rem; } .kpis b { font-size: 1.02rem; }
+    .src li { font-size: .82rem; }
+    nav.tabs button { font-size: 0.6rem; } nav.tabs button .ic { font-size: 1.25rem; }
   </style>
 </head>
 <body>
@@ -119,6 +139,7 @@
     <button data-v="crit"><span class="ic">📏</span>Criterios</button>
     <button data-v="likes"><span class="ic">❤️</span>Me gusta</button>
     <button data-v="fb"><span class="ic">💬</span>Feedback</button>
+    <button data-v="planes"><span class="ic">📑</span>Planes</button>
   </nav>
 
   <dialog id="dlg"><div class="in" id="dlgIn"></div></dialog>
@@ -130,7 +151,7 @@
   const api = (path, opts = {}) => fetch(`${C.url}/rest/v1/${path}`, { ...opts, headers: { ...H, ...(opts.headers || {}) } })
     .then(async (r) => { if (!r.ok) throw new Error(await r.text()); return r.status === 204 ? null : r.text().then((t) => (t ? JSON.parse(t) : null)); });
 
-  const S = { crit: [], items: [], val: {}, fb: [], rut: [], view: "jugar", skip: new Set(), nav: { tipo: "", tend: "", sort: "score", q: "", cat: "", reg: "" }, navLimit: 40, rank: { solo: true, tipo: "", n: 25 }, likeTab: "item", dirty: false, hist: [], forced: null };
+  const S = { crit: [], items: [], val: {}, fb: [], rut: [], view: "jugar", skip: new Set(), nav: { tipo: "", tend: "", sort: "score", q: "", cat: "", reg: "" }, navLimit: 40, rank: { solo: true, tipo: "", n: 25 }, likeTab: "item", plan: null, dirty: false, hist: [], forced: null };
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const eur = (n) => (n == null ? "—" : n >= 1e6 ? (n / 1e6).toLocaleString("es-ES", { maximumFractionDigits: 1 }) + " M€" : n >= 1000 ? Math.round(n / 1000) + " k€" : n + " €");
   const toast = (m) => { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 1800); };
@@ -311,9 +332,20 @@
       ${S.fb.map((f) => `<div class="card"><div class="muted" style="font-size:.75rem">${name(f)} · ${new Date(f.created_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })} · ${f.procesado ? "✅ procesado" : "⏳ pendiente"}</div><p>${esc(f.texto)}</p>${f.respuesta ? `<div class="fb"><div class="r">↳ ${esc(f.respuesta)}</div></div>` : ""}</div>`).join("") || '<div class="empty">Sin feedback todavía.</div>'}`;
   }
 
+  // ---- Planes de negocio (contenido en planes.js)
+  const PLANES = window.RADAR_PLANES || [];
+  function vPlanes() {
+    const pl = PLANES.find((x) => x.id === S.plan);
+    if (pl) return pl.html();
+    return `<p class="muted">Planes de negocio completos: números, contratos, riesgos y equipo. Pídeme uno nuevo en el chat o en 💬 Feedback.</p>
+      ${PLANES.map((x) => `<div class="card" data-plan="${esc(x.id)}" style="cursor:pointer"><div class="row" style="align-items:flex-start"><div style="font-size:2rem">${x.emoji}</div><div style="flex:1"><h2>${esc(x.titulo)}</h2><div class="muted">${new Date(x.fecha).toLocaleDateString("es-ES", { dateStyle: "long" })}</div></div></div><p>${esc(x.resumen)}</p><p class="kind">⚖️ ${esc(x.veredicto)}</p><button class="btn primary" style="width:100%">Abrir el plan</button></div>`).join("") || '<div class="empty">Aún no hay planes.</div>'}`;
+  }
+
   function render() {
-    const V = { jugar: vJugar, rank: vRank, nav: vNav, crit: vCrit, likes: vLikes, fb: vFb }[S.view];
-    document.getElementById("view").innerHTML = V();
+    const V = { jugar: vJugar, rank: vRank, nav: vNav, crit: vCrit, likes: vLikes, fb: vFb, planes: vPlanes }[S.view];
+    const view = document.getElementById("view");
+    view.innerHTML = V();
+    if (S.view === "planes" && S.plan) { const pl = PLANES.find((x) => x.id === S.plan); if (pl && pl.mount) pl.mount(view); }
     document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === S.view));
     const bind = (id, k) => { const el = document.getElementById(id); if (!el) return;
       if (id === "q") el.addEventListener("input", (e) => { clearTimeout(bind.t); bind.t = setTimeout(() => { S.nav.q = e.target.value; S.navLimit = 40; const pos = e.target.selectionStart; render(); const q = document.getElementById("q"); q.focus(); q.setSelectionRange(pos, pos); }, 200); });
@@ -351,15 +383,16 @@
   window.addEventListener("popstate", (e) => {
     const d = document.getElementById("dlg");
     if (d.open) { d.close(); return; }
-    const v = (e.state && e.state.v) || "jugar"; if (v !== S.view) { S.view = v; render(); }
+    const v = (e.state && e.state.v) || "jugar", pl = (e.state && e.state.plan) || null;
+    if (v !== S.view || pl !== S.plan) { S.view = v; S.plan = pl; render(); scrollTo(0, 0); }
   });
 
-  function askFeedback({ item_id = null, criterio_id = null, titulo }) {
+  function askFeedback({ item_id = null, criterio_id = null, titulo, prefijo = "" }) {
     document.getElementById("dlgIn").innerHTML = `<button class="x" data-close>✕</button><h2>💬 ${esc(titulo)}</h2><p class="muted">¿Qué te gusta, qué no, qué cambiarías? La rutina lo tendrá en cuenta.</p><textarea id="fbOne" placeholder="Escribe o dicta…"></textarea><div class="actions"><button class="btn mic" data-mic="fbOne">🎤 Dictar</button><button class="btn primary" id="fbOneSend">Enviar</button></div>`;
     showDlg();
     document.getElementById("fbOneSend").onclick = () => { stopMic();
       const texto = document.getElementById("fbOne").value.trim(); if (!texto) return;
-      sendFb({ item_id, criterio_id, texto }); closeDlg();
+      sendFb({ item_id, criterio_id, texto: prefijo + texto }); closeDlg();
     };
   }
   function sendFb(row) {
@@ -371,10 +404,13 @@
   }
 
   document.addEventListener("click", async (e) => {
-    const t = e.target.closest("[data-v],[data-act],[data-cact],[data-open],[data-go],[data-lt],[data-close],[data-cat],[data-more],[data-rk],[data-mic],#fbTop,#fbSend,#resetPesos");
+    const t = e.target.closest("[data-v],[data-act],[data-cact],[data-open],[data-go],[data-lt],[data-close],[data-cat],[data-more],[data-rk],[data-mic],[data-plan],[data-planfb],.toc a,#fbTop,#fbSend,#resetPesos");
     if (!t) return;
+    if (t.matches(".toc a")) { e.preventDefault(); document.querySelector(t.getAttribute("href"))?.scrollIntoView({ behavior: "smooth" }); return; }
     if (t.matches("a")) e.preventDefault();
-    if (t.dataset.v) { go(t.dataset.v); return; }
+    if (t.dataset.planfb) { const pl = PLANES.find((x) => x.id === t.dataset.planfb); askFeedback({ titulo: "Plan: " + pl.titulo, prefijo: "[Plan: " + pl.titulo + "] " }); return; }
+    if (t.dataset.plan !== undefined) { if (t.dataset.plan) { S.plan = t.dataset.plan; history.pushState({ v: "planes", plan: S.plan }, ""); render(); scrollTo(0, 0); } else if (history.state && history.state.plan) history.back(); else { S.plan = null; render(); scrollTo(0, 0); } return; }
+    if (t.dataset.v) { if (t.dataset.v === "planes" && S.view === "planes" && S.plan) { S.plan = null; history.pushState({ v: "planes" }, ""); render(); scrollTo(0, 0); return; } go(t.dataset.v); return; }
     if (t.dataset.go) { go(t.dataset.go); return; }
     if (t.dataset.cat !== undefined) { S.nav.cat = t.dataset.cat; S.navLimit = 40; render(); return; }
     if (t.dataset.mic) { toggleMic(t); return; }
@@ -412,7 +448,7 @@
   document.getElementById("dlg").addEventListener("close", () => { stopMic(); if (S.dirty) { S.dirty = false; render(); } });
   document.getElementById("dlg").addEventListener("click", (e) => { if (e.target.id === "dlg") closeDlg(); });
   document.getElementById("dlg").addEventListener("cancel", (e) => { e.preventDefault(); closeDlg(); });
-  function go(v) { if (v === S.view) { scrollTo(0, 0); return; } S.view = v; history.pushState({ v }, ""); render(); scrollTo(0, 0); }
+  function go(v) { if (v === S.view) { scrollTo(0, 0); return; } S.view = v; S.plan = null; history.pushState({ v }, ""); render(); scrollTo(0, 0); }
   history.replaceState({ v: "jugar" }, "");
 
   load().catch((err) => { document.getElementById("view").innerHTML = `<div class="card empty">No se pudo cargar: ${esc(err.message)}</div>`; });

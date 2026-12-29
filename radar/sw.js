@@ -17,6 +17,7 @@ const SHELL = [
   "./index.html",
   "./manifest.json",
   "./config.js",
+  "./planes.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
 ];
