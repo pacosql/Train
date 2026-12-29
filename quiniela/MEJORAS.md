@@ -52,6 +52,20 @@ Premier, Championship y Premiership escocesa; validación temporal):
   las alineaciones oficiales salen una hora antes de cada partido, así que al
   cierre solo se conocen las del primero.
 
+- 2026-12-29 · **¿Quién acierta cuando casas y apostantes discrepan?**
+  (`tools/contraste.py`, jornadas 2024-25, 2025-26 y 2026-27 de quiniela15 en
+  `.cache/q15_2024`, `.cache/q15_2025`, `.cache/q15`; antes de 2024 la web no
+  guarda el % LAE). 1.753 partidos: acierto casas 54,6 % / apostantes 52,5 %;
+  log loss 0,958 / 0,984. Signos que la gente carga 10+ puntos de más: gente
+  68,6 %, casas 52,7 %, real 55,4 %. Signos que la gente lleva 10+ puntos de
+  menos: gente 15,6 %, casas 27,9 %, real 26,8 %. **La realidad da la razón a
+  las casas casi por completo.** Simulación con premios reales en 86 jornadas
+  con los 14 partidos cubiertos: columnas de valor devuelven 0,84 / 1,45 /
+  0,72 / 0,63 € por euro (16 / 64 / 256 / 1.024 columnas) frente a 0,26 /
+  0,28 / 0,49 / 0,44 de las más probables. Ningún 14 en 86 jornadas; lo
+  cobrado viene de 12 y 13. Mejor que jugar lo probable y que la media del
+  55 %, pero sin beneficio demostrado.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -91,7 +105,7 @@ Premier, Championship y Premiership escocesa; validación temporal):
 4. Modelo de goles (Poisson / Dixon-Coles) para el pleno al 15.
 5. Calibrar el % de apostantes: ¿cuánto se equivoca la gente y en qué tipo
    de partido? (es de donde sale la ventaja de las columnas de valor).
-6. Valor esperado con todas las categorías (13, 12, 11, 10), no solo el 14,
+6. (Prioritario tras el contraste del 29-12) Valor esperado con todas las categorías (13, 12, 11, 10), no solo el 14,
    al elegir columnas; y boletos reducidos que se puedan sellar a mano.
 7. Elo propio para Champions, Europa League y selecciones (ahora se usan las
    cuotas tal cual en esos partidos).
