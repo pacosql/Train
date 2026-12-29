@@ -130,3 +130,26 @@ Premier, Championship y Premiership escocesa; validación temporal):
 7. Elo propio para Champions, Europa League y selecciones (ahora se usan las
    cuotas tal cual en esos partidos).
 8. Ajustar K y ventaja de campo del Elo por liga; regresión a la media entre temporadas.
+
+## Ideas creativas pedidas por Paco (29-12, noche)
+
+- **¿Con qué jugadores gana cada equipo?** Hecho en `tools/impacto.py` →
+  `quiniela/impacto.json`: por jugador, puntos del equipo con él de titular y
+  sin él (en plantilla pero sin salir), y diferencia de goles corregida por
+  rival y campo, encogida cuando hay pocos partidos; cruzado con la foto de
+  alineaciones probables da los "goles en riesgo" de cada equipo en la próxima
+  jornada. Funciona en Primera; en Segunda no cruza jugadores (revisar el
+  patrón de la página). **Falta**: enseñarlo en la app por partido, y validar
+  con datos anteriores si "goles en riesgo" explica el error de las cuotas
+  (la variable parecida «calidad del once» no mejoró, así que hay que ser
+  escéptico: es correlación con muestras de 5-15 partidos).
+- Otras ideas por probar, una por pasada: parejas de jugadores (el equipo con
+  A y B juntos frente a separados); impacto por zona (portero, centrales,
+  delantero centro); dependencia del goleador (porcentaje de goles del equipo
+  que marca su máximo goleador y qué pasa cuando falta); árbitro (tarjetas,
+  penaltis y sesgo local, football-data trae árbitro en Inglaterra); viaje
+  (kilómetros del visitante, Canarias); racha frente a rival directo;
+  motivación de final de temporada (nada en juego frente a descenso/Europa);
+  cambio de entrenador (los primeros 3 partidos); horario (lunes noche, 14:00);
+  derbis; movimiento de la cuota entre la foto de una hora y la siguiente
+  como señal de noticia (guardar la cuota cada hora junto a la alineación).
