@@ -1,0 +1,375 @@
+"""Genera quiniela/data.json: modelo, variables de entrada con su fuente,
+simulación jornada a jornada de esta temporada y pronóstico de la próxima.
+
+Uso:  python3 quiniela/tools/build.py            (baja datos nuevos y recalcula)
+      python3 quiniela/tools/build.py --offline  (usa solo la caché)
+"""
+import json, os, sys, datetime, urllib.request
+import numpy as np, pandas as pd
+from model import (download, load, build_features, Softmax, xmat, metrics, mkt_features,
+                   OWN, MKT, DIVS, DIVNAME, SEASONS, HERE)
+import slates
+
+PRICE = 0.75
+SHARE = {"p15": 0.075, "14": 0.16, "13": 0.075, "12": 0.075, "11": 0.075, "10": 0.09}
+CUR = SEASONS[-1]
+Q2FD = {  # nombre en quiniela15 -> nombre en football-data.co.uk
+    "Alavés": "Alaves", "Athletic": "Ath Bilbao", "At. Madrid": "Ath Madrid", "Barcelona": "Barcelona", "Betis": "Betis",
+    "Celta": "Celta", "Elche": "Elche", "Espanyol": "Espanol", "Getafe": "Getafe", "Deportivo": "La Coruna",
+    "Levante": "Levante", "Málaga": "Malaga", "Osasuna": "Osasuna", "Real Madrid": "Real Madrid",
+    "R. Santander": "Santander", "Sevilla": "Sevilla", "R. Sociedad": "Sociedad", "Valencia": "Valencia",
+    "Rayo": "Vallecano", "Villarreal": "Villarreal", "Albacete": "Albacete", "Almería": "Almeria", "Andorra": "Andorra",
+    "Burgos": "Burgos", "Cádiz": "Cadiz", "Castellón": "Castellon", "Celta Fortuna": "Celta B", "Ceuta": "Ceuta",
+    "Córdoba": "Cordoba", "Eibar": "Eibar", "Eldense": "Eldense", "Girona": "Girona", "Granada": "Granada",
+    "Las Palmas": "Las Palmas", "Leganés": "Leganes", "Mallorca": "Mallorca", "Real Oviedo": "Oviedo",
+    "Sabadell": "Sabadell", "R. Sociedad B": "Sociedad B", "Sporting Gijón": "Sp Gijon", "Tenerife": "Tenerife",
+    "Valladolid": "Valladolid", "Arsenal": "Arsenal", "Aston Villa FC": "Aston Villa", "Bournemouth": "Bournemouth",
+    "Brentford": "Brentford", "Brighton": "Brighton", "Chelsea": "Chelsea", "Coventry": "Coventry",
+    "Crystal Palace": "Crystal Palace", "Everton FC": "Everton", "Fulham": "Fulham", "Hull City AFC": "Hull",
+    "Ipswich Town": "Ipswich", "Leeds": "Leeds", "Liverpool": "Liverpool", "Man. City": "Man City",
+    "Man. United": "Man United", "Newcastle": "Newcastle", "Nottingham Forest": "Nott'm Forest",
+    "Sunderland AFC": "Sunderland", "Tottenham": "Tottenham", "Aberdeen FC": "Aberdeen", "Celtic": "Celtic",
+    "Dundee": "Dundee", "Dundee United": "Dundee United", "Falkirk FC": "Falkirk", "Hearts": "Hearts",
+    "Hibernian": "Hibernian", "Kilmarnock FC": "Kilmarnock", "Motherwell": "Motherwell", "Glasgow Rangers": "Rangers",
+    "St Johnstone": "St Johnstone", "Saint Mirren FC": "St Mirren",
+}
+SIGN = "1X2"
+LAE_POW = 0.85   # los apostantes cargan de más al favorito: se suaviza cuando es la única referencia
+
+
+def norm(p, power=1.0):
+    p = np.maximum(np.asarray(p, float), 0.5) ** power
+    return p / p.sum()
+
+
+def fetch_slates():
+    os.makedirs(slates.CACHE, exist_ok=True)
+    def get(url, path):
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) Chrome/120"})
+        open(path, "wb").write(urllib.request.urlopen(req, timeout=40).read())
+    try:
+        get("https://www.quiniela15.com/pronostico-quiniela", os.path.join(slates.CACHE, "next.html"))
+        nxt = slates.parse_next()["jornada"]
+        for j in range(1, nxt):
+            p = os.path.join(slates.CACHE, f"{j}.html")
+            if not os.path.exists(p) or j >= nxt - 2:
+                get(f"https://www.quiniela15.com/resultados-quiniela/{j}?season=20{CUR[:2]}", p)
+    except Exception as e:
+        print("aviso: no se pudieron actualizar las jornadas:", e)
+
+
+def enumerate_cols(P):
+    """log-probabilidad de las 3^n columnas (el partido 0 es el dígito más significativo)."""
+    lp = np.zeros(1)
+    for p in P:
+        lp = (lp[:, None] + np.log(p)[None, :]).ravel()
+    return lp
+
+
+def enumerate_hits(truth):
+    h = np.zeros(1, dtype=np.int8)
+    for t in truth:
+        v = np.zeros(3, dtype=np.int8); v[t] = 1
+        h = (h[:, None] + v[None, :]).ravel()
+    return h
+
+
+def hit_dist(q):
+    """Distribución del nº de aciertos de una columna cuyos signos aciertan con prob. q (S×n)."""
+    S, n = q.shape
+    d = np.zeros((S, n + 1)); d[:, 0] = 1
+    for i in range(n):
+        nd = d * (1 - q[:, i:i + 1])
+        nd[:, 1:] += d[:, :-1] * q[:, i:i + 1]
+        d = nd
+    return d
+
+
+def greedy_multiple(P, max_cols):
+    """Boleto múltiple (dobles y triples) que más probabilidad de 14 cubre con max_cols columnas."""
+    order = [list(np.argsort(-p)) for p in P]
+    k = [1] * len(P)
+    cols = 1
+    while True:
+        best = None
+        for i, p in enumerate(P):
+            if k[i] == 3:
+                continue
+            cov = sum(p[order[i][:k[i]]]); cov2 = sum(p[order[i][:k[i] + 1]])
+            mult = (k[i] + 1) / k[i]
+            if cols * mult > max_cols + 1e-9:
+                continue
+            score = np.log(cov2 / cov) / np.log(mult)
+            if best is None or score > best[0]:
+                best = (score, i, mult)
+        if best is None:
+            break
+        k[best[1]] += 1; cols = round(cols * best[2])
+    return [sorted(order[i][:k[i]]) for i in range(len(P))], cols
+
+
+def simulate_ticket(P, L, sets, rec, sims=40000, seed=7):
+    """Monte Carlo: reparte resultados según el modelo y calcula lo que cobraría el boleto."""
+    rng = np.random.default_rng(seed)
+    P, L = np.asarray(P), np.asarray(L)
+    n = len(P)
+    truth = np.stack([rng.choice(3, size=sims, p=P[i] / P[i].sum()) for i in range(n)], axis=1)
+    q = np.stack([L[i][truth[:, i]] for i in range(n)], axis=1)
+    lam = hit_dist(q) * (rec / PRICE)                       # acertantes esperados por nº de aciertos
+    cnt = np.zeros((sims, n + 1)); cnt[:, 0] = 1            # columnas del boleto con h aciertos
+    cols = 1
+    for i in range(n):
+        size = len(sets[i]); cols *= size
+        a = np.isin(truth[:, i], sets[i]).astype(float)[:, None]
+        nd = cnt * (size - a)
+        nd[:, 1:] += cnt[:, :-1] * a
+        cnt = nd
+    pay = np.zeros(sims)
+    for k in (10, 11, 12, 13, 14):
+        others = rng.poisson(lam[:, k])
+        ours = cnt[:, k]
+        per = SHARE[str(k)] * rec / np.maximum(others + ours, 1)
+        if k == 10:
+            per = np.where(per < 1.5, 0.0, per)
+        pay += ours * per
+    cost = cols * PRICE
+    return {"columnas": int(cols), "coste": cost, "p14": float((cnt[:, 14] > 0).mean()),
+            "p_premio": float((pay > 0).mean()), "p_recuperar": float((pay >= cost).mean()),
+            "p_doblar": float((pay >= 2 * cost).mean()), "retorno": float(pay.mean() / cost),
+            "mediana": float(np.median(pay)), "p90": float(np.quantile(pay, 0.9))}
+
+
+def main():
+    if "--offline" not in sys.argv:
+        download(); fetch_slates()
+    df = load()
+    F, state = build_features(df)
+    y = F.res.map({"H": 0, "D": 1, "A": 2}).to_numpy()
+    ok = F.mH.notna().to_numpy() & (F.season >= "0607").to_numpy()
+
+    # ---------- validación temporada a temporada (entrena solo con el pasado) ----------
+    val = []
+    for s in SEASONS[-8:]:
+        tr, te = ok & (F.season < s).to_numpy(), ok & (F.season == s).to_numpy()
+        row = {"temporada": f"20{s[:2]}-{s[2:]}", "n": int(te.sum()), "siempre1": float((y[te] == 0).mean())}
+        for name, cols in (("propio", OWN), ("mezcla", OWN + MKT)):
+            m = Softmax().fit(xmat(F[tr], cols), y[tr])
+            P = m.predict(xmat(F[te], cols))
+            row[name] = metrics(P, y[te])
+            pre = "o" if name == "propio" else "p"
+            F.loc[te, [pre + "H", pre + "D", pre + "A"]] = P
+        row["mercado"] = metrics(F.loc[te, ["mH", "mD", "mA"]].to_numpy(), y[te])
+        val.append(row)
+    te = F.pH.notna().to_numpy()
+    by_div = []
+    for d in DIVS:
+        k = te & (F["div"] == d).to_numpy()
+        by_div.append({"liga": DIVNAME[d], "n": int(k.sum()), "siempre1": float((y[k] == 0).mean()),
+                       "propio": float((F.loc[k, ["oH", "oD", "oA"]].to_numpy().argmax(1) == y[k]).mean()),
+                       "mercado": float((F.loc[k, ["mH", "mD", "mA"]].to_numpy().argmax(1) == y[k]).mean()),
+                       "mezcla": float((F.loc[k, ["pH", "pD", "pA"]].to_numpy().argmax(1) == y[k]).mean())})
+    # calibración de la mezcla
+    Pall, yall = F.loc[te, ["pH", "pD", "pA"]].to_numpy(), y[te]
+    conf, hit = Pall.max(1), Pall.argmax(1) == yall
+    calib = []
+    for lo, hi in ((0.33, 0.4), (0.4, 0.45), (0.45, 0.5), (0.5, 0.6), (0.6, 0.7), (0.7, 1.01)):
+        k = (conf >= lo) & (conf < hi)
+        calib.append({"tramo": f"{int(lo*100)}–{min(int(hi*100),100)}%", "n": int(k.sum()),
+                      "previsto": float(conf[k].mean()), "real": float(hit[k].mean())})
+
+    # modelos finales: entrenados con todo lo anterior a esta temporada
+    tr = ok & (F.season < CUR).to_numpy()
+    m_own = Softmax().fit(xmat(F[tr], OWN), y[tr])
+    m_mix = Softmax().fit(xmat(F[tr], OWN + MKT), y[tr])
+    cur = F[F.season == CUR]
+    lookup = {(r.home, r.away): r for r in cur.itertuples()}
+
+    # ---------- simulación de las jornadas de esta temporada ----------
+    nxt = slates.parse_next()
+    budgets = [2, 16, 64, 128, 256, 512, 1024, 2048, 4096]
+    totals = {s: {n: {"gasto": 0.0, "premios": 0.0, "j_con_premio": 0, "max": 0} for n in budgets} for s in ("probable", "valor")}
+    jornadas, src_count = [], {"modelo": 0, "casas": 0, "apostantes": 0}
+    single = {"modelo": [], "apostantes": [], "casas": []}
+    for j in range(1, nxt["jornada"]):
+        sl = slates.parse_result(j)
+        rows = [r for r in sl["rows"] if r["n"] <= 14 and "sign" in r]
+        if len(rows) != 14:
+            print("jornada", j, "incompleta, se salta"); continue
+        P, L, parts, dates = [], [], [], []
+        for r in rows:
+            lae = norm(r["lae"])
+            apu = norm(r["apu"]) if r["apu"] else None
+            fd = lookup.get((Q2FD.get(r["home"]), Q2FD.get(r["away"])))
+            if fd is not None and r["sorteado"]:
+                fd = None
+            if fd is not None and (fd.gh, fd.ga) != (r["gh"], r["ga"]):
+                fd = None   # mismo cruce pero otro partido (p. ej. Copa)
+            if fd is not None and not np.isnan(fd.mH):
+                p = np.array([fd.pH, fd.pD, fd.pA]) if not np.isnan(fd.pH) else np.array([fd.mH, fd.mD, fd.mA])
+                src = "modelo"; dates.append(fd.date)
+            elif apu is not None:
+                p, src = apu, "casas"
+            else:
+                p, src = norm(r["lae"], LAE_POW), "apostantes"
+            src_count[src] += 1
+            t = SIGN.index(r["sign"])
+            P.append(p); L.append(lae)
+            parts.append({"n": r["n"], "local": r["home"], "visitante": r["away"], "goles": f'{r["gh"]}-{r["ga"]}',
+                          "signo": r["sign"], "sorteado": r["sorteado"], "p": [round(float(x), 3) for x in p],
+                          "lae": r["lae"], "fuente": src, "pick": SIGN[int(p.argmax())], "ok": bool(p.argmax() == t)})
+            single["modelo"].append(p.argmax() == t)
+            single["apostantes"].append(np.argmax(r["lae"]) == t)
+            if r["apu"]:
+                single["casas"].append(np.argmax(r["apu"]) == t)
+        truth = [SIGN.index(r["sign"]) for r in rows]
+        lp, hits = enumerate_cols(P), enumerate_hits(truth)
+        ll = enumerate_cols(L)
+        order_prob = np.argsort(-lp, kind="stable")
+        rank = np.empty(len(lp), dtype=np.int64); rank[order_prob] = np.arange(1, len(lp) + 1)
+        need = {str(k): int(rank[hits >= k].min()) for k in (10, 11, 12, 13, 14)}
+        pz = sl["premios"]
+        rec = None
+        for k in ("13", "12", "11", "14", "10"):
+            if k in pz and pz[k][0] > 0 and pz[k][1] > 0:
+                rec = pz[k][0] * pz[k][1] / SHARE[k]; break
+        prize = {}
+        for k in (10, 11, 12, 13, 14):
+            n_w, eur = pz.get(str(k), [0, 0.0])
+            prize[k] = eur if n_w > 0 else (SHARE[str(k)] * rec if rec and k >= 13 else 0.0)
+        strat = {}
+        for sname in ("probable", "valor"):
+            strat[sname] = {}
+            for n in budgets:
+                if sname == "probable":
+                    idx = order_prob[:n]
+                else:  # entre las 20·n columnas más probables, las n con mejor relación modelo/apostantes
+                    cand = order_prob[:20 * n]
+                    idx = cand[np.argsort(-(lp[cand] - ll[cand]), kind="stable")[:n]]
+                h = hits[idx]
+                win = float(sum((h == k).sum() * prize[k] for k in prize))
+                strat[sname][str(n)] = {"max": int(h.max()), "premio": round(win, 2)}
+                T = totals[sname][n]
+                T["gasto"] += n * PRICE; T["premios"] += win; T["j_con_premio"] += int(win > 0); T["max"] = max(T["max"], int(h.max()))
+        fecha = max(dates).strftime("%Y-%m-%d") if dates else None
+        jornadas.append({"jornada": j, "comp": sl["comp"], "fecha": fecha, "aciertos": int(sum(p["ok"] for p in parts)),
+                         "aciertos_lae": int(sum(np.argmax(r["lae"]) == SIGN.index(r["sign"]) for r in rows)),
+                         "partidos": parts, "premios": {k: v for k, v in pz.items()}, "recaudacion": round(rec) if rec else None,
+                         "columnas_para": need, "coste_para": {k: round(v * PRICE, 2) for k, v in need.items()},
+                         "premio14": prize[14], "estrategias": strat,
+                         "fuentes": {s: sum(1 for p in parts if p["fuente"] == s) for s in src_count}})
+    resumen = {s: [{"columnas": n, "euros_jornada": n * PRICE, "gasto": round(T["gasto"], 2), "premios": round(T["premios"], 2),
+                    "neto": round(T["premios"] - T["gasto"], 2), "jornadas_con_premio": T["j_con_premio"], "max": T["max"]}
+                   for n, T in totals[s].items()] for s in totals}
+
+    # ---------- próxima jornada ----------
+    prox = []
+    for r in nxt["rows"]:
+        h, a = Q2FD.get(r["home"]), Q2FD.get(r["away"])
+        d = {"n": r["n"], "local": r["home"], "visitante": r["away"], "cuando": r["cuando"], "lae": r["lae"], "apu": r["apu"]}
+        if r["n"] <= 14:
+            div = None
+            if h in state.elo and a in state.elo:
+                last = cur[(cur.home == h) | (cur.away == h)]
+                div = last["div"].iloc[-1] if len(last) else None
+            apu = norm(r["apu"]) if r["apu"] else None
+            if div is not None:
+                f = state.features(h, a, div)
+                X1 = pd.DataFrame([{**f, "div": div}])
+                po = m_own.predict(xmat(X1, OWN))[0]
+                d["propio"] = [round(float(x), 3) for x in po]
+                d["vars"] = {k: round(v, 2) for k, v in f.items()}
+                d["elo"] = [round(state.elo[h]), round(state.elo[a])]
+                if apu is not None:
+                    X2 = pd.DataFrame([{**f, **mkt_features(*apu), "div": div}])
+                    p = m_mix.predict(xmat(X2, OWN + MKT))[0]; d["fuente"] = "modelo"
+                else:
+                    p = po; d["fuente"] = "modelo (sin mercado)"
+            elif apu is not None:
+                p = apu; d["fuente"] = "casas"
+            else:
+                p = norm(r["lae"], LAE_POW); d["fuente"] = "apostantes"
+            d["p"] = [round(float(x), 3) for x in p]
+            d["pick"] = SIGN[int(np.argmax(p))]
+        prox.append(d)
+
+    # ---------- plan para la próxima jornada: cuánto jugar y qué probabilidad de recuperarlo ----------
+    liga = [x["recaudacion"] for x in jornadas if x["recaudacion"] and x["comp"].startswith("La Liga")]
+    rec_next = float(np.median(liga)) if liga else 1.5e6
+    Pn = [np.array(d["p"]) for d in prox if d["n"] <= 14]
+    Ln = [norm(d["lae"]) for d in prox if d["n"] <= 14]
+    plan = []
+    for n in (2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096):
+        sets, cols = greedy_multiple(Pn, n)
+        r = simulate_ticket(Pn, Ln, sets, rec_next)
+        r["signos"] = ["".join(SIGN[k] for k in s_) for s_ in sets]
+        r["dobles"] = sum(len(s_) == 2 for s_ in sets); r["triples"] = sum(len(s_) == 3 for s_ in sets)
+        plan.append(r)
+    # comprobación del estimador de premios con las jornadas ya jugadas
+    chk = []
+    for x in jornadas:
+        if not x["recaudacion"] or "14" not in x["premios"]:
+            continue
+        q = np.array([[norm(p_["lae"])[SIGN.index(p_["signo"])] for p_ in x["partidos"]]])
+        chk.append((x["jornada"], float(hit_dist(q)[0, 14] * x["recaudacion"] / PRICE), x["premios"]["14"][0],
+                    float(hit_dist(q)[0, 10] * x["recaudacion"] / PRICE), x["premios"]["10"][0]))
+    print("estimador de acertantes (jornada, 14 previstos, 14 reales, 10 previstos, 10 reales):")
+    for c in chk: print("  ", c[0], round(c[1], 1), c[2], round(c[3]), c[4])
+
+    # ---------- variables de entrada y su fuente ----------
+    FDU = "football-data.co.uk (CSV por liga y temporada)"
+    Q15 = "quiniela15.com (página de cada jornada)"
+    n_all = len(F)
+    def cov(col): return round(float(F[col].notna().mean()), 3)
+    variables = [
+        {"grupo": "Resultado (lo que se predice)", "nombre": "Signo 1X2", "desc": "Resultado final del partido.", "fuente": FDU, "campos": "FTR, FTHG, FTAG", "cobertura": 1.0, "estado": "limpia"},
+        {"grupo": "Fuerza de los equipos", "nombre": "Diferencia de Elo", "desc": "Puntuación Elo propia de cada equipo (local menos visitante, en cientos de puntos). Se actualiza tras cada partido según el resultado y la diferencia de goles.", "fuente": "Calculada a partir de los resultados de " + FDU, "campos": "elo", "cobertura": 1.0, "estado": "limpia"},
+        {"grupo": "Fuerza de los equipos", "nombre": "Igualdad del partido", "desc": "Valor absoluto de la diferencia de Elo; ayuda a estimar el empate.", "fuente": "Calculada (Elo)", "campos": "abs_elo", "cobertura": 1.0, "estado": "limpia"},
+        {"grupo": "Forma reciente", "nombre": "Forma últimos 5", "desc": "Puntos por partido en los últimos 5 partidos de liga (local menos visitante).", "fuente": "Calculada a partir de " + FDU, "campos": "forma5", "cobertura": 1.0, "estado": "limpia"},
+        {"grupo": "Forma reciente", "nombre": "Diferencia de goles últimos 10", "desc": "Goles a favor menos en contra por partido en los últimos 10.", "fuente": "Calculada a partir de " + FDU, "campos": "goles10", "cobertura": 1.0, "estado": "limpia"},
+        {"grupo": "Forma reciente", "nombre": "Casa / fuera últimos 10", "desc": "Puntos por partido del local en casa menos los del visitante fuera.", "fuente": "Calculada a partir de " + FDU, "campos": "casa_fuera10", "cobertura": 1.0, "estado": "limpia"},
+        {"grupo": "Juego", "nombre": "Tiros a puerta últimos 10", "desc": "Tiros a puerta a favor menos en contra por partido.", "fuente": FDU, "campos": "HST, AST", "cobertura": cov("sth"), "estado": "parcial: en Segunda solo hay tiros en parte de las temporadas"},
+        {"grupo": "Calendario", "nombre": "Descanso", "desc": "Días desde el último partido de liga (local menos visitante, máximo 10).", "fuente": "Calculada a partir de las fechas de " + FDU, "campos": "descanso", "cobertura": 1.0, "estado": "parcial: no cuenta Copa ni Europa"},
+        {"grupo": "Calendario", "nombre": "Liga", "desc": "Primera, Segunda, Premier, Championship o Premiership escocesa.", "fuente": FDU, "campos": "Div", "cobertura": 1.0, "estado": "limpia"},
+        {"grupo": "Mercado", "nombre": "Cuotas de las casas de apuestas", "desc": "Probabilidad 1X2 que se deduce de la cuota media de las casas antes del partido, quitando su margen. Recoge lesiones, alineaciones y noticias.", "fuente": FDU + "; para la próxima jornada, columna APU de " + Q15, "campos": "AvgH/AvgD/AvgA (o BbAv, B365)", "cobertura": cov("mH"), "estado": "limpia"},
+        {"grupo": "La Quiniela", "nombre": "Partidos y signos de cada jornada", "desc": "Los 14 partidos + pleno al 15 de cada jornada de esta temporada y su resultado.", "fuente": Q15, "campos": f"{len(jornadas)} jornadas", "cobertura": 1.0, "estado": "limpia"},
+        {"grupo": "La Quiniela", "nombre": "% de apostantes (LAE)", "desc": "Qué porcentaje de las apuestas selladas lleva cada signo. Sirve para saber qué columnas están muy jugadas.", "fuente": Q15 + ", que lo toma de Loterías y Apuestas del Estado", "campos": "LAE 1/X/2", "cobertura": 1.0, "estado": "limpia"},
+        {"grupo": "La Quiniela", "nombre": "Premios y acertantes", "desc": "Acertantes y premio por categoría (10 a 14 y pleno al 15) de cada jornada.", "fuente": Q15 + " (escrutinio oficial de Loterías)", "campos": "premios", "cobertura": round(sum(1 for x in jornadas if x["premios"]) / max(len(jornadas), 1), 3), "estado": "limpia"},
+    ]
+    pendientes = [
+        {"nombre": "Alineaciones, lesiones y sanciones (datos tipo Fantasy)", "nota": "No hay una fuente gratuita con histórico fiable. Hoy entran de forma indirecta a través de las cuotas."},
+        {"nombre": "Goles esperados (xG)", "nota": "Disponible en webs como Understat o FBref solo para Primera; pendiente de añadir."},
+        {"nombre": "Partidos de Champions, Europa League, Copa, selecciones y liga femenina", "nota": "Sin histórico propio: en esos partidos se usa la probabilidad de las casas de apuestas (o, si no la hay, la de los apostantes suavizada)."},
+        {"nombre": "Web de Loterías y Apuestas del Estado", "nota": "Bloquea las descargas automáticas; los datos oficiales se leen a través de quiniela15.com."},
+    ]
+    coefs = [{"variable": c, "peso_1": round(float(m_mix.W[i, 0] - m_mix.W[i, 1]), 3), "peso_2": round(float(m_mix.W[i, 2] - m_mix.W[i, 1]), 3)}
+             for i, c in enumerate(OWN + MKT)]
+    out = {
+        "generado": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "precio": PRICE,
+        "datos": {"partidos": n_all, "desde": str(F.date.min().date()), "hasta": str(F.date.max().date()),
+                  "por_liga": [{"liga": DIVNAME[d], "partidos": int((F["div"] == d).sum())} for d in DIVS]},
+        "validacion": val, "por_liga": by_div, "calibracion": calib, "coeficientes": coefs,
+        "variables": variables, "pendientes": pendientes,
+        "simulacion": {"jornadas": jornadas, "resumen": resumen, "presupuestos": budgets,
+                       "fuentes": src_count,
+                       "acierto_signo": {k: {"n": len(v), "acierto": float(np.mean(v))} for k, v in single.items()}},
+        "proxima": {"plan": plan, "recaudacion_estimada": round(rec_next), "jornada": nxt["jornada"], "bote": nxt["bote"], "cierre": nxt["cierre"], "comp": nxt["comp"], "partidos": prox},
+    }
+    path = os.path.join(os.path.dirname(HERE), "data.json")
+    json.dump(out, open(path, "w"), ensure_ascii=False, separators=(",", ":"))
+    print("escrito", path, os.path.getsize(path) // 1024, "KB")
+    return out
+
+
+if __name__ == "__main__":
+    o = main()
+    s = o["simulacion"]
+    print("fuentes", s["fuentes"], s["acierto_signo"])
+    for jn in s["jornadas"]:
+        print(jn["jornada"], jn["fecha"], jn["comp"][:30], "| aciertos", jn["aciertos"], "lae", jn["aciertos_lae"], "| col. para 14:", jn["columnas_para"]["14"], "para 10:", jn["columnas_para"]["10"], "| premio14", jn["premio14"], jn["fuentes"])
+    for k, v in s["resumen"].items():
+        print(k)
+        for r in v: print("  ", r)
+    print("recaudación estimada", o["proxima"]["recaudacion_estimada"])
+    for r in o["proxima"]["plan"]: print({k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items() if k != "signos"}, " ".join(r["signos"]))
+    for p in o["proxima"]["partidos"]: print(p["n"], p["local"], p["visitante"], p.get("p"), p.get("propio"), p.get("lae"), p.get("fuente"))
