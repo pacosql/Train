@@ -217,17 +217,12 @@
   <div class="card" id="p-modelos">
     <h3 style="margin-top:0">5 · Qué modelo de negocio funciona</h3>
     <p>En España hay tres maneras legales de montar esto, y la pregunta de la comisión tiene una respuesta distinta en cada una.</p>
-    <div class="tw"><table>
-      <thead><tr><th></th><th>A · Empresa de ayuda a domicilio</th><th>B · Agencia de selección y gestión</th><th>C · Plataforma con autónomos</th></tr></thead>
-      <tbody>
-        <tr><td><b>Quién contrata al cuidador</b></td><td>Tú</td><td>La familia (empleado de hogar)</td><td>Nadie: es autónomo</td></tr>
-        <tr><td><b>Qué cobras</b></td><td>17 a 22 € por hora</td><td>Una cuota de selección y una cuota mensual por nóminas, sustituciones y seguimiento</td><td>Comisión del 15 al 25 % por hora</td></tr>
-        <tr><td><b>Tu margen</b></td><td>10 a 25 % bruto, 5 a 10 % neto</td><td>Casi todo es margen, pero el ingreso por cliente es pequeño</td><td>Alto sobre el papel</td></tr>
-        <tr><td><b>Riesgo de ocupación</b></td><td>Todo tuyo</td><td>Ninguno</td><td>Ninguno</td></tr>
-        <tr><td><b>Responsabilidad si pasa algo</b></td><td>Tuya como empleador</td><td>Sobre todo de la familia; tuya si seleccionaste mal</td><td>Difusa, y eso es un problema</td></tr>
-        <tr><td><b>Sirve para</b></td><td>Servicios por horas</td><td>Internas y jornadas largas con una sola familia</td><td></td></tr>
-        <tr><td><b>Pega principal</b></td><td>Margen fino y mucha gestión</td><td>Hace falta volumen; compites con Cuideo, Qida, Aiudo y Cuidum</td><td>Inspección de Trabajo lo trata como falsos autónomos: multas y cuotas atrasadas</td></tr>
-      </tbody></table></div>
+    <div class="kind" style="margin:10px 0"><b>A · Empresa de ayuda a domicilio.</b> Tú contratas al cuidador y cobras de 17 a 22 € por hora.
+      <ul><li><b>Tu margen:</b> 10 a 25 % bruto, 5 a 10 % neto.</li><li><b>Riesgo de ocupación:</b> todo tuyo.</li><li><b>Si pasa algo:</b> respondes tú como empleador.</li><li><b>Sirve para:</b> servicios por horas.</li><li><b>Pega:</b> margen fino y mucha gestión.</li></ul></div>
+    <div class="kind" style="margin:10px 0"><b>B · Agencia de selección y gestión.</b> La familia contrata a la cuidadora como empleada de hogar. Tú cobras una cuota de selección y una cuota mensual por nóminas, sustituciones y seguimiento.
+      <ul><li><b>Tu margen:</b> casi todo es margen, pero el ingreso por cliente es pequeño.</li><li><b>Riesgo de ocupación:</b> ninguno.</li><li><b>Si pasa algo:</b> responde sobre todo la familia; tú, si seleccionaste mal.</li><li><b>Sirve para:</b> internas y jornadas largas con una sola familia.</li><li><b>Pega:</b> hace falta volumen y compites con Cuideo, Qida, Aiudo y Cuidum.</li></ul></div>
+    <div class="kind" style="margin:10px 0"><b>C · Plataforma con autónomos.</b> Nadie contrata al cuidador: es autónomo y tú cobras una comisión del 15 al 25 % por hora.
+      <ul><li><b>Tu margen:</b> alto sobre el papel, sin riesgo de ocupación.</li><li><b>Si pasa algo:</b> la responsabilidad queda difusa, y eso es un problema.</li><li><b>Pega:</b> la Inspección de Trabajo lo trata como falsos autónomos, con multas y cuotas atrasadas.</li></ul></div>
     <p><b>Las cuotas del modelo B</b> no las publican: Cuideo, Qida y Aiudo dan presupuesto por teléfono. Aiudo dice que su cuota mensual es el 4,58 % del coste total del servicio. Lo que recuerdo del sector, sin haberlo podido confirmar hoy, es una selección de 200 a 400 € y una cuota de 60 a 120 € al mes. Con una interna que cuesta a la familia unos 1.900 € al mes, ese 4,58 % son 87 €.</p>
     <p><b>Lo que funciona, según quienes lo hacen:</b></p>
     <ul>
