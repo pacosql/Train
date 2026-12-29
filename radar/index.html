@@ -404,9 +404,9 @@
   }
 
   document.addEventListener("click", async (e) => {
-    const t = e.target.closest("[data-v],[data-act],[data-cact],[data-open],[data-go],[data-lt],[data-close],[data-cat],[data-more],[data-rk],[data-mic],[data-plan],[data-planfb],.toc a,#fbTop,#fbSend,#resetPesos");
+    const t = e.target.closest("[data-v],[data-act],[data-cact],[data-open],[data-go],[data-lt],[data-close],[data-cat],[data-more],[data-rk],[data-mic],[data-plan],[data-planfb],.toc a,a.in,#fbTop,#fbSend,#resetPesos");
     if (!t) return;
-    if (t.matches(".toc a")) { e.preventDefault(); document.querySelector(t.getAttribute("href"))?.scrollIntoView({ behavior: "smooth" }); return; }
+    if (t.matches(".toc a, a.in")) { e.preventDefault(); document.querySelector(t.getAttribute("href"))?.scrollIntoView({ behavior: "smooth" }); return; }
     if (t.matches("a")) e.preventDefault();
     if (t.dataset.planfb) { const pl = PLANES.find((x) => x.id === t.dataset.planfb); askFeedback({ titulo: "Plan: " + pl.titulo, prefijo: "[Plan: " + pl.titulo + "] " }); return; }
     if (t.dataset.plan !== undefined) { if (t.dataset.plan) { S.plan = t.dataset.plan; history.pushState({ v: "planes", plan: S.plan }, ""); render(); scrollTo(0, 0); } else if (history.state && history.state.plan) history.back(); else { S.plan = null; render(); scrollTo(0, 0); } return; }

@@ -126,3 +126,16 @@ plan, el más reciente arriba; mira el de cuidado de mayores como plantilla).
 El feedback que Paco deja desde un plan llega a `radar_feedback` como
 feedback general con el texto precedido de `[Plan: <título>]`: respóndelo y,
 si pide cambios, edita el plan en `planes.js`.
+
+## Negocios que emplean a jubilados (pedido por Paco el 2026-12-29)
+
+En cada pasada, busca también negocios que usan a personas sénior o
+jubiladas como fuerza de trabajo (modelo Seniors Helping Seniors: cuidado,
+compañía, clases y mentoría, arreglos, acompañamiento, cuidado de casas y
+mascotas, etc.), en España, EE. UU. y Europa. En la ficha explica cómo
+encajaría en España: un jubilado puede facturar como autónomo hasta el SMI
+anual (17.094 € en 2026) cobrando el 100 % de la pensión y sin cuota de
+autónomos (art. 213.4 LGSS); en nómina pierde pensión (jubilación flexible,
+RD 416/2026). Etiqueta estos negocios con `senior-trabaja` en `etiquetas`.
+El detalle está en la sección 17 del plan de cuidado de mayores
+(`radar/planes.js`).
