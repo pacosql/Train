@@ -670,6 +670,42 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   y sobre todo las fotos horarias de `quiniela_alineaciones` cuando sumen
   8-10 jornadas.
 
+- 2026-12-30 (20ª pasada) · **Carga de partidos, novatos, rotación y regresos
+  en el once** (fútbol fantasy, idea nueva; `tools/carga_experimento.py`,
+  onces reales de `quiniela_onces`). Variables local − visitante con solo
+  partidos anteriores (hacen falta 8 onces previos del equipo): `carga`
+  (media, sobre los 11 de hoy, de sus titularidades de liga en los 15 días
+  anteriores), `novatos` (titulares con 2 o menos titularidades previas en el
+  equipo: canteranos, fichajes recién llegados, suplentes que nunca salen),
+  `rotacion` (cambios respecto al once del partido anterior) y `regresos`
+  (titulares que eran habituales y no salieron en los 2 últimos partidos:
+  vuelven de baja). Corrección de 1 o 2 números sobre base fija, España,
+  2.994 partidos de prueba (2022-23 a 2026-27); distinta de cero en 2.868,
+  1.912, 2.724 y 1.559 partidos de 3.292. Base final 5 ligas 52,20 % /
+  0,9861; cuotas tal cual 52,47 % / 0,9879; propio 51,07 % / 1,0016. Sobre el
+  final, 1 número: carga 51,84 % / 0,9878 (−0,00175, IC95 −0,00312 a
+  −0,00047), novatos 52,17 % / 0,9867 (−0,00062, IC95 −0,00187 a +0,00059),
+  rotacion 51,87 % / 0,9871 (−0,00106, IC95 −0,00197 a −0,00018), regresos
+  51,80 % / 0,9874 (−0,00132, IC95 −0,00268 a +0,00009); con 2 números todas
+  peor (−0,00092 a −0,00186). Sobre cuotas tal cual, de −0,00058 (novatos) a
+  −0,00176; sobre el propio sin cuotas, de −0,00044 a −0,00187. Ninguna
+  mejora en ninguna base y todas bajan o igualan el acierto. Los pesos de
+  carga y rotación cambian de signo entre temporadas; el de novatos es
+  positivo las 3 primeras (+0,05 a +0,06, o sea al revés de lo esperado) y
+  cero después; el de regresos es negativo (−0,13, −0,06) y luego cero.
+  Lectura directa (resultado medio del local, real frente a cuotas): local
+  con 2+ novatos más que el rival 0,507 / 0,529 (n=305, ±0,048); visitante
+  con 2+ novatos más 0,621 / 0,619 (n=321); local con más regresos 0,600 /
+  0,579 (n=713, ±0,031); visitante con más regresos 0,580 / 0,576; local que
+  rota 3+ más 0,592 / 0,586; visitante que rota 3+ más 0,596 / 0,584; local
+  con el once más cargado 0,612 / 0,592 (±0,048); visitante con el once más
+  cargado 0,607 / 0,573 (±0,046). Todo dentro del ruido. **No mejora (todas
+  empeoran); no entra en el modelo.** Sexta prueba con el once real sin
+  efecto: las cuotas ya descuentan las rotaciones, los debutantes y los que
+  vuelven. Cautela: la carga solo cuenta partidos de liga (sin Copa ni
+  Europa, que es donde de verdad se acumula). No repetir. Sigue pendiente
+  que `onces.py` recuerde las 560 páginas sin once (8 minutos por pasada).
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -735,4 +771,4 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
   cambio de entrenador (los primeros 3 partidos); horario (lunes noche, 14:00; PROBADO el 30-12, no mejora);
   derbis (PROBADO el 30-12 con el viaje, no mejora); movimiento de la cuota entre la foto de una hora y la siguiente
-  como señal de noticia (guardar la cuota cada hora junto a la alineación); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora). Calibrar la cuota (sesgo favorito-tapado; PROBADO el 30-12: MEJORA con el % APU, en producción). Equipos y ligas empatadores (PROBADO el 30-12, no mejora).
+  como señal de noticia (guardar la cuota cada hora junto a la alineación); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora). Carga de partidos, novatos, rotación y regresos en el once (PROBADO el 30-12, no mejora). Calibrar la cuota (sesgo favorito-tapado; PROBADO el 30-12: MEJORA con el % APU, en producción). Equipos y ligas empatadores (PROBADO el 30-12, no mejora).
