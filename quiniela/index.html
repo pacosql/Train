@@ -331,6 +331,18 @@ function renderModelo() {
   <tr><td>+ las tres</td><td>50,8%</td><td>1,0067</td></tr>
   </tbody></table></div>
   <p class="sub">Tampoco mejora: el error no baja con ninguna (la primera acierta medio punto más, pero dentro del ruido: el margen de la diferencia de error va de −0,0020 a +0,0016). Con unos 30 partidos por jugador y temporada, el efecto de un jugador concreto no se distingue del azar. No entra en el modelo.</p></div>
+  <div class="card"><p class="sub"><b>¿Y si los onces solo corrigen a un modelo bien entrenado?</b> Tercera prueba, 30-12-2026. En las dos anteriores el modelo se entrenaba solo con los partidos españoles que tienen once y partía de una base floja. Aquí la base es el modelo final entrenado con las 5 ligas, y cada variable de onces solo puede inclinar un poco el 1 o el 2 (un único número aprendido con temporadas anteriores).</p>
+  <div class="tablewrap"><table><thead><tr><th>Versión (solo España, 2.707 partidos de prueba)</th><th>Acierto</th><th>Error (log loss)</th></tr></thead><tbody>
+  <tr><td>Casas de apuestas tal cual</td><td>51,9%</td><td>0,9909</td></tr>
+  <tr><td>Modelo final (5 ligas) sin onces</td><td>51,6%</td><td>0,9894</td></tr>
+  <tr><td>+ impacto que falta (en resultados)</td><td>51,4%</td><td>0,9891</td></tr>
+  <tr><td>+ estrellas ausentes</td><td>51,6%</td><td>0,9895</td></tr>
+  <tr><td>+ habituales ausentes</td><td>51,8%</td><td>0,9902</td></tr>
+  <tr><td>+ impacto que falta (en goles)</td><td>51,5%</td><td>0,9901</td></tr>
+  <tr><td>+ calidad del once</td><td>51,3%</td><td>0,9910</td></tr>
+  <tr><td>+ continuidad del once</td><td>51,6%</td><td>0,9916</td></tr>
+  </tbody></table></div>
+  <p class="sub">Tampoco mejora. La mejor (impacto en resultados) baja el error 0,0002, menos que el mínimo exigido de 0,0005, acierta algo menos y su margen va de −0,0012 a +0,0015, o sea, puede ser cero. Las demás empeoran. Además el peso aprendido cambia de signo de una temporada a otra en varias de ellas, señal de ruido. No entra en el modelo. Con el once real ya van tres pruebas sin efecto medible; lo que queda por medir es la alineación probable de última hora, cuando haya 8-10 jornadas de fotos guardadas.</p></div>
   <h2>Por temporada</h2>
   <div class="tablewrap"><table><thead><tr><th>Temporada</th><th>Partidos</th><th>Siempre 1</th><th>Propio</th><th>Casas</th><th>Final</th></tr></thead><tbody>
   ${v.map((r) => `<tr><td>${r.temporada}</td><td>${num(r.n)}</td><td>${pct(r.siempre1, 1)}</td><td>${pct(r.propio.acierto, 1)}</td><td>${pct(r.mercado.acierto, 1)}</td><td><b>${pct(r.mezcla.acierto, 1)}</b></td></tr>`).join("")}
