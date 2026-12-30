@@ -315,7 +315,7 @@ Premier, Championship y Premiership escocesa; validación temporal):
 - 2026-12-30 (9ª pasada) · **Viaje del visitante y derbis** (ideas creativas
   «viaje» y «derbis»; `tools/viaje_experimento.py`). Distancia en línea recta
   entre las ciudades de los dos equipos (coordenadas aproximadas escritas a
-  mano en el script, 177 equipos de las 5 ligas). Variables sin dirección (1
+  mano en el script, 144 equipos de las 5 ligas). Variables sin dirección (1
   número mueve la ventaja del local, 2 además la X): `km_log` (logaritmo de
   los km), `km_rel` (respecto a la media de su liga), `derbi` (< 30 km),
   `lejos` (> 500 km) e `isla` (uno es de Canarias, Baleares o Ceuta y el otro
