@@ -32,12 +32,12 @@ def ajusta(P, x, y, k, l2=1e-3):
 if __name__ == "__main__":
     df = model.load()
     Fall, _ = model.build_features(df)
-    old = Fall[Fall.season < "2223"]; b1, b0 = np.polyfit(old.elo, old.gh - old.ga, 1)
+    old = Fall[Fall.season < "2122"]; b1, b0 = np.polyfit(old.elo, old.gh - old.ga, 1)
     yall = Fall.res.map({"H": 0, "D": 1, "A": 2}).to_numpy()
     # base de producción, temporada a temporada, entrenada con las 5 ligas
     Fall["bH"] = np.nan; Fall["bD"] = np.nan; Fall["bA"] = np.nan
     cols = model.OWN + model.MKT; okm = Fall.mH.notna().to_numpy()
-    for s in ["2223", "2324", "2425", "2526", "2627"]:
+    for s in ["2122", "2223", "2324", "2425", "2526", "2627"]:
         tr = okm & (Fall.season < s).to_numpy(); te = okm & (Fall.season == s).to_numpy()
         m = model.Softmax().fit(model.xmat(Fall[tr], cols), yall[tr])
         Fall.loc[te, ["bH", "bD", "bA"]] = m.predict(model.xmat(Fall[te], cols))

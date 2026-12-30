@@ -400,6 +400,26 @@ Premier, Championship y Premiership escocesa; validación temporal):
   que dice la racha ya está en las cuotas, y lo que gana el propio desaparece
   al juntarlo con ellas.
 
+- 2026-12-30 (12ª pasada) · **Onces de 2021-22 y nueva medida del impacto de
+  los titulares** (fútbol fantasy; `onces.py 2022` + `correccion_experimento.py`).
+  Bajados los 380 onces reales de Primera 2021-22 (de Segunda 2021-22 la web
+  solo guarda la previa: 0 de 519 páginas sirven). `quiniela_onces` pasa a
+  3.575 partidos. Repetida la corrección de 1 o 2 números sobre base fija con
+  una temporada más de entrenamiento y otra más de prueba: 3.084 partidos de
+  prueba (2022-23 a 2026-27; antes 2.707). Base final 5 ligas 51,98 % /
+  0,9875; cuotas tal cual 52,24 % / 0,9894. Con 1 número sobre el final:
+  +imp_pts 51,85 % / 0,9870 (mejora +0,0005, IC95 −0,0012 a +0,0020; peso
+  negativo las 5 temporadas, −0,03 a −0,08), +imp_gol +0,0000, +estrellas
+  −0,0001, +ausentes −0,0005, +continuidad −0,0006, +calidad −0,0019. Con 2
+  números todas igual o peor. Sobre cuotas tal cual: imp_pts +0,0006 (IC95
+  −0,0011 a +0,0023) y baja el acierto de 52,24 a 51,78 %; imp_gol +0,0002;
+  el resto negativo. **No mejora; no entra en el modelo**: imp_pts roza el
+  umbral de log loss pero baja el acierto y el intervalo incluye el cero. Es
+  la cuarta medida y la señal no crece con más datos (+0,0002 → +0,0005, todo
+  dentro del ruido). Sigue siendo lo único de los onces con signo estable. No
+  repetir hasta acabar la temporada 2026-27; ya no quedan temporadas
+  anteriores que bajar (el calendario de la web empieza en 2021-22).
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -421,7 +441,7 @@ Premier, Championship y Premiership escocesa; validación temporal):
    (sin `prob`, con `once=titular`). Los enlaces salen del calendario de la
    liga en esa web; los ids sueltos sin el nombre dan 404. Plan:
    a) HECHO el 29-12: onces reales en `quiniela_onces` (`tools/onces.py`
-      añade los partidos nuevos; `onces.py 2022` bajaría 2021-22);
+      añade los partidos nuevos; 2021-22 de Primera bajada el 30-12);
    b) y c) PROBADO el 29-12, no mejora (ver arriba). Era: impacto de cada jugador: diferencia de goles y de puntos del equipo
       con él y sin él de titular, corregida por rival (residuo frente al
       modelo) y encogida hacia cero cuando hay pocos partidos;
