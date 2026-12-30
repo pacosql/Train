@@ -633,6 +633,43 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   partidos más) y con el LAE de la víspera, no el definitivo. De paso:
   `onces.py` sigue mirando 560 páginas sin once en cada pasada (8 minutos).
 
+- 2026-12-30 (19ª pasada) · **Parejas de jugadores** (idea creativa de Paco,
+  fútbol fantasy; `tools/parejas_experimento.py`, 3.575 partidos con once real
+  de `quiniela_onces`). ¿Rinde distinto un equipo cuando dos jugadores
+  concretos salen juntos? Variables local − visitante, solo con partidos
+  anteriores: `compen` (compenetración: media, sobre las 55 parejas del once
+  de hoy, de la fracción de los últimos 15 partidos en que salieron juntas),
+  `par_pts` (sinergia perdida: efecto de las parejas del once habitual que hoy
+  no salen juntas menos el de las parejas nuevas; efecto = residuo de
+  resultado frente al Elo con los dos de titulares menos el resto, encogido
+  con n_ef/(n_ef+15)) y `par_top` (cuántas de las 3 mejores parejas del once
+  habitual se rompen). Corrección de 1 o 2 números sobre base fija, 3.084
+  partidos de prueba (España, 2022-23 a 2026-27). Base final 5 ligas 51,98 %
+  / 0,9875; cuotas tal cual 52,24 % / 0,9894; propio 50,94 % / 1,0033. Sobre
+  el final, 1 número: par_pts 51,85 % / 0,9872 (mejora +0,00027, IC95
+  −0,00141 a +0,00196), compen 51,72 % / 0,9880 (−0,00049), par_top 51,78 % /
+  0,9877 (−0,00024); con 2 números las tres empeoran (−0,00008 a −0,00104).
+  Sobre cuotas tal cual: par_pts +0,00042 (IC95 −0,00143 a +0,00222) pero
+  baja el acierto de 52,24 a 51,72 %; compen −0,00041; par_top −0,00035.
+  Sobre el propio sin cuotas: par_pts +0,00051 (IC95 −0,00183 a +0,00279),
+  compen +0,00050 (IC95 −0,00025 a +0,00128), par_top +0,00007. Con
+  encogimiento 5 y 40 sale lo mismo (par_pts +0,00033 y +0,00018 sobre el
+  final). Lectura directa frente a las cuotas (resultado medio del local):
+  con el 10 % de más sinergia perdida 0,531 frente a 0,570 (n=309, ±0,047);
+  con el 10 % de menos, 0,596 frente a 0,577 (±0,047); compenetración alta
+  0,605 frente a 0,596 y baja 0,583 frente a 0,570 (nada). El peso de par_pts
+  es negativo las 5 temporadas (sentido esperado), igual que el de imp_pts:
+  es la misma señal contada por parejas (quién falta del once habitual), no
+  una sinergia propia de la pareja; el peso de compen y par_top cambia de
+  signo. **No mejora (no llega a 0,0005 y baja el acierto); no entra en el
+  modelo.** No repetir parejas con estos datos: con 5-15 partidos por pareja
+  es ruido. Quinta medida de «quién falta» con el once real y todas dan lo
+  mismo: señal de +0,0003 a +0,0005 con el signo correcto e intervalo que
+  incluye el cero. Lo que queda por probar de fantasy necesita datos que aún
+  no hay: goles por jugador (dependencia del goleador), cambio de entrenador,
+  y sobre todo las fotos horarias de `quiniela_alineaciones` cuando sumen
+  8-10 jornadas.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -690,7 +727,7 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   escéptico: es correlación con muestras de 5-15 partidos). Medido el 30-12
   como corrección (imp_pts): +0,0002 de log loss, dentro del ruido.
 - Otras ideas por probar, una por pasada: parejas de jugadores (el equipo con
-  A y B juntos frente a separados); impacto por zona (portero, centrales,
+  A y B juntos frente a separados; PROBADO el 30-12, no mejora); impacto por zona (portero, centrales,
   delantero centro; PROBADO el 30-12 con `quiniela_posiciones`, no mejora); dependencia del goleador (porcentaje de goles del equipo
   que marca su máximo goleador y qué pasa cuando falta); árbitro (tarjetas,
   penaltis y sesgo local, football-data trae árbitro en Inglaterra; PROBADO el 30-12, no mejora); viaje
