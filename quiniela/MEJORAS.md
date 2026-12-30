@@ -538,6 +538,33 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   al 15 (marcador 0/1/2/M), que es otra pregunta: medirlo ahí contra el % de
   apostantes del pleno.
 
+- 2026-12-30 (16ª pasada) · **Equipos y ligas «empatadores»** (idea nueva;
+  `tools/empate_experimento.py`). ¿Hay equipos, o ligas en un tramo, que
+  empatan más de lo que dice la X de las cuotas, y se repite? Con solo
+  partidos anteriores, media de (empató − X de la cuota de aquel partido),
+  encogida, local + visitante: últimos 6 (`emp6`) y 15 (`emp15`) partidos de
+  cada equipo, hasta 60 (`emp_temp`) y los últimos 100 partidos de la liga
+  (`emp_liga`). Corrección de 1 número que solo mueve la X, sobre base fija,
+  5 ligas, 8 últimas temporadas: 14.909 partidos. Base final 50,42 % /
+  1,0013; cuotas 50,47 % / 1,0012; propio 49,10 % / 1,0151. Sobre el final:
+  emp6 −0,00003 (IC95 −0,00015 a +0,00010), emp15 −0,00001, emp_temp
+  −0,00004, emp_liga −0,00004; acierto igual (50,41-50,42 %). Sobre cuotas
+  tal cual: de −0,00005 a −0,00000 y baja algo el acierto (50,41-50,46 %).
+  Sobre el propio sin cuotas: de −0,00003 a −0,00001. Lectura directa: los
+  partidos con el 10 % de equipos más empatadores en sus últimos 6 partidos
+  acaban en empate el 26,4 % frente a 27,0 % según cuotas (n=1.491, ±2,2) y
+  los menos empatadores el 26,6 % frente a 26,8 %; a 15 partidos, 27,1 /
+  27,3 y 26,2 / 26,5; a 60 partidos, 28,3 / 27,8 y 25,4 / 25,6; por liga,
+  28,0 / 27,2 y 27,5 / 27,0. El peso de emp6 y emp15 es negativo las 8
+  temporadas pero minúsculo (−0,01 a −0,02: si acaso, quien viene de empatar
+  mucho empata algo menos de lo que dice la cuota) y el de emp_temp y
+  emp_liga cambia de signo. **No mejora; no entra en el modelo.** No repetir:
+  la X de las cuotas ya recoge lo empatador que es cada equipo y cada liga;
+  junto con goles totales (5ª pasada), árbitro (10ª) y Poisson (15ª), cuatro
+  intentos de afinar el empate sin efecto. De paso: `onces.py` vuelve a mirar
+  cada hora unas 490 páginas que nunca traen once (8 minutos por pasada);
+  convendría que recordara las que ya vio vacías.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -603,4 +630,4 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
   cambio de entrenador (los primeros 3 partidos); horario (lunes noche, 14:00; PROBADO el 30-12, no mejora);
   derbis (PROBADO el 30-12 con el viaje, no mejora); movimiento de la cuota entre la foto de una hora y la siguiente
-  como señal de noticia (guardar la cuota cada hora junto a la alineación); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora). Calibrar la cuota (sesgo favorito-tapado; PROBADO el 30-12: MEJORA con el % APU, en producción).
+  como señal de noticia (guardar la cuota cada hora junto a la alineación); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora). Calibrar la cuota (sesgo favorito-tapado; PROBADO el 30-12: MEJORA con el % APU, en producción). Equipos y ligas empatadores (PROBADO el 30-12, no mejora).
