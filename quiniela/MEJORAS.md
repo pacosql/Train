@@ -465,4 +465,4 @@ Premier, Championship y Premiership escocesa; validación temporal):
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
   cambio de entrenador (los primeros 3 partidos); horario (lunes noche, 14:00; PROBADO el 30-12, no mejora);
   derbis (PROBADO el 30-12 con el viaje, no mejora); movimiento de la cuota entre la foto de una hora y la siguiente
-  como señal de noticia (guardar la cuota cada hora junto a la alineación).; racha reciente frente a las cuotas (PROBADO el 30-12, no mejora).
+  como señal de noticia (guardar la cuota cada hora junto a la alineación); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora).
