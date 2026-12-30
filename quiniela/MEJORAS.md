@@ -509,6 +509,35 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   (cuánto cambia la probabilidad de titularidad entre el viernes y el cierre),
   y eso necesita 8-10 jornadas de fotos.
 
+- 2026-12-30 (15ª pasada) · **Modelo de goles de Poisson** (pendiente 4;
+  `tools/poisson_experimento.py`). Cada equipo con un ataque y una defensa que
+  se actualizan partido a partido (gradiente del Poisson), media de goles y
+  ventaja de campo por liga; de los goles esperados sale un 1X2 por Poisson
+  independiente. Paso y regresión entre temporadas elegidos con la
+  verosimilitud de los goles de 2008-09 a 2018-19 (paso 0,015, sin
+  regresión), no con el examen. Variables: `poi_12` (log p1/p2), `poi_x`
+  (logit de la X) y `poi_tot` (goles esperados totales). 14.909 partidos de
+  las 8 últimas temporadas, 5 ligas. El Poisson solo: 48,97 % / 1,0168 (peor
+  que el propio, 49,10 % / 1,0151, y lejos de las cuotas, 50,47 % / 1,0012).
+  Dentro de la logística: final + poi_12 + poi_x 50,37 % / 1,0014 (mejora
+  −0,00010, IC95 −0,00022 a +0,00002); cuotas + Poisson sin el propio
+  50,41 % / 1,0014 (−0,00004); propio + poi_12 + poi_x 49,12 % / 1,0143
+  (+0,00087, IC95 +0,00033 a +0,00140, positivo en 7 de 8 temporadas);
+  añadir poi_tot no cambia nada (+0,00088). Como corrección de 1 o 2 números
+  sobre el final: poi_12 −0,00008, poi_x −0,00004, poi_tot −0,00001 (con 2
+  números de −0,00011 a −0,00019). Sobre cuotas tal cual, la diferencia entre
+  el Poisson y la cuota: +0,00023 (IC95 −0,00008 a +0,00054, acierto igual,
+  peso negativo las 8 temporadas: cuando el Poisson ve al local mejor que la
+  cuota, la realidad se aleja aún más del Poisson); poi_x y poi_tot ≈ 0.
+  **No mejora el final (ninguna llega a 0,0005); no entra en el modelo.** El
+  Poisson mejora algo el modelo propio sin cuotas (separa ataque y defensa),
+  pero las cuotas ya lo llevan, y los goles esperados totales no ayudan a
+  predecir el empate más allá de la X de la cuota. No repetir para el 1X2
+  (Dixon-Coles solo retoca los 0-0/1-1, que es lo que ya ajusta la corrección
+  de 2 números). El modelo de goles sigue teniendo sentido solo para el pleno
+  al 15 (marcador 0/1/2/M), que es otra pregunta: medirlo ahí contra el % de
+  apostantes del pleno.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -542,7 +571,7 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
    e) validar en el tiempo antes de tocar las probabilidades.
 3. PROBADO el 30-12, no mejora el final (ver arriba). Era: llevar a producción las variables del experimento del 29-12 (ganan 0,002-0,004
    de log loss en el modelo propio, nada en el final).
-4. Modelo de goles (Poisson / Dixon-Coles) para el pleno al 15.
+4. PROBADO el 30-12 para el 1X2, no mejora (ver arriba). Queda solo para el pleno al 15: modelo de goles (Poisson / Dixon-Coles).
 5. Calibrar el % de apostantes: ¿cuánto se equivoca la gente y en qué tipo
    de partido? (es de donde sale la ventaja de las columnas de valor).
 6. (Prioritario tras el contraste del 29-12) Valor esperado con todas las categorías (13, 12, 11, 10), no solo el 14,
