@@ -342,6 +342,37 @@ Premier, Championship y Premiership escocesa; validación temporal):
   visita Canarias o al revés» con más temporadas (football-data llega a 2005)
   y juntándolo con el descanso (viaje largo con menos de 4 días).
 
+- 2026-12-30 (10ª pasada) · **El árbitro** (idea creativa «árbitro»;
+  `tools/arbitro_experimento.py`). football-data solo trae la columna Referee
+  en Inglaterra y Escocia (Premier 8.150 partidos, Championship 11.315,
+  Escocia 4.628; 275 árbitros), así que se prueba con esas tres ligas; de
+  España no hay dato. Variables por partido con solo los partidos anteriores
+  del mismo árbitro, encogidas con n/(n+30): `arb_local` (resultado medio del
+  local menos lo esperado por cuotas), `arb_x` (empates menos la X de las
+  cuotas), `arb_tarj` (tarjetas por partido frente a la media de su liga) y
+  `arb_sesgo` (tarjetas al visitante menos al local frente a la media de su
+  liga). Sin dirección: 1 número mueve la ventaja del local y 2 además la X.
+  Corrección sobre base fija, 8 últimas temporadas: 8.634 partidos de prueba
+  con árbitro (7.452 con 30+ partidos previos del árbitro). Base final
+  50,88 % / 0,9981; cuotas 50,83 % / 0,9971; propio 49,37 % / 1,0116. Sobre
+  el final, 1 número: arb_local −0,00014 (IC95 −0,00055 a +0,00028), arb_x
+  −0,00009, arb_tarj +0,00014 (IC95 −0,00021 a +0,00046; baja el acierto a
+  50,81 %), arb_sesgo −0,00003; con 2 números, de −0,00018 a +0,00006. Sobre
+  cuotas tal cual: arb_tarj +0,00025 (IC95 −0,00014 a +0,00062), el resto de
+  −0,00017 a +0,00004. Sobre el propio sin cuotas: de −0,00017 a +0,00013.
+  Lectura directa: con el 10 % de árbitros «más caseros» hasta la fecha el
+  local saca 0,557 frente a 0,562 según cuotas (n=864, ±0,028) y con los
+  «menos caseros» 0,536 frente a 0,550; o sea, el historial casero de un
+  árbitro no se repite (el peso aprendido es negativo las 8 temporadas:
+  regresión a la media). Empates: con los árbitros de más empates 27,0 %
+  frente a 25,7 % (±3,0) y con los de menos 23,5 % frente a 25,7 % (±2,8);
+  va en el sentido esperado pero cabe en el ruido y no baja el log loss. Lo
+  único con signo estable es `arb_tarj` (peso positivo las 8 temporadas en
+  final y cuotas: con árbitros tarjeteros el local rinde algo más), sin
+  significación. **No mejora; no entra en el modelo.** No repetir: además,
+  para la quiniela haría falta el árbitro de Primera y Segunda, que
+  football-data no da.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -402,7 +433,7 @@ Premier, Championship y Premiership escocesa; validación temporal):
   A y B juntos frente a separados); impacto por zona (portero, centrales,
   delantero centro; antes hay que rebajar los onces con posición, ver nota del 30-12); dependencia del goleador (porcentaje de goles del equipo
   que marca su máximo goleador y qué pasa cuando falta); árbitro (tarjetas,
-  penaltis y sesgo local, football-data trae árbitro en Inglaterra); viaje
+  penaltis y sesgo local, football-data trae árbitro en Inglaterra; PROBADO el 30-12, no mejora); viaje
   (kilómetros del visitante, Canarias; PROBADO el 30-12, no mejora); racha frente a rival directo (PROBADO el 30-12, no mejora);
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
   cambio de entrenador (los primeros 3 partidos); horario (lunes noche, 14:00; PROBADO el 30-12, no mejora);
