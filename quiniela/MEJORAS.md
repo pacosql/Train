@@ -287,6 +287,31 @@ Premier, Championship y Premiership escocesa; validación temporal):
   puntos por encima de las cuotas los lunes/viernes y de noche, dentro del
   ruido.
 
+- 2026-12-30 (8ª pasada) · **Variables del experimento del 29-12 sobre el modelo
+  final** (pendiente 3; `tools/prod_experimento.py`). El 29-12 solo se midió el
+  modelo propio; lo que cuenta es el final (propio + cuotas). Comparados sobre
+  los mismos 14.909 partidos de las 8 últimas temporadas (5 ligas): producción
+  tal cual (7 variables propias + cuotas) frente a las variables nuevas
+  (medias exponenciales de goles, tiros, tiros a puerta y córners, partidos
+  jugados, equipo nuevo) + cuotas, entrenadas con 5 ligas o con 18. Base:
+  final de producción 50,42 % / 1,0013; cuotas 50,47 % / 1,0012. Nuevas con
+  5 ligas: 50,26 % / 1,0014 (mejora −0,00010, IC95 −0,00069 a +0,00050).
+  Nuevas con 18 ligas: 50,37 % / 1,0012 (+0,00014, IC95 −0,00049 a +0,00078;
+  por temporada +0,0020 −0,0015 +0,0021 −0,0021 −0,0010 +0,0006 +0,0002
+  +0,0017, o sea cambia de signo). Media de producción y nuevas18: 50,34 % /
+  1,0011 (+0,00028, IC95 −0,00005 a +0,00060). Añadiendo la cuota de más de
+  2,5 goles: 50,45 % / 1,0009 (+0,00039, IC95 −0,00036 a +0,00112), pero esa
+  cuota no la tenemos para la jornada siguiente (quiniela15 solo da 1X2), así
+  que no sirve hoy. Sin cuotas sí se confirma la mejora del propio: 49,10 % /
+  1,0151 → 49,49 % / 1,0131 con 5 ligas (+0,00209, IC95 +0,00034 a +0,00368)
+  y 49,19 % / 1,0137 con 18 (+0,00145, IC95 −0,00016 a +0,00320); más de la
+  mitad de esa mejora viene de una sola temporada (2026-27: +0,0125). **No
+  mejora el final (ninguna llega a 0,0005 y todas bajan el acierto); no entra
+  en el modelo.** Lo que ganan las variables nuevas ya lo llevan las cuotas.
+  No repetir. Única pista: la cuota de más/menos 2,5 goles (+0,0004, sin
+  significación); solo tendría sentido si aparece una fuente de esa cuota para
+  la jornada siguiente.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -318,8 +343,8 @@ Premier, Championship y Premiership escocesa; validación temporal):
       córners, faltas, tarjetas por partido, a favor y en contra) y cómo
       cambia ese perfil cuando falta cada jugador;
    e) validar en el tiempo antes de tocar las probabilidades.
-3. Llevar a producción las variables del experimento del 29-12 (ganan 0,004
-   de log loss en el modelo propio).
+3. PROBADO el 30-12, no mejora el final (ver arriba). Era: llevar a producción las variables del experimento del 29-12 (ganan 0,002-0,004
+   de log loss en el modelo propio, nada en el final).
 4. Modelo de goles (Poisson / Dixon-Coles) para el pleno al 15.
 5. Calibrar el % de apostantes: ¿cuánto se equivoca la gente y en qué tipo
    de partido? (es de donde sale la ventaja de las columnas de valor).
