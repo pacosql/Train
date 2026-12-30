@@ -560,13 +560,13 @@ function pills(p) {
 const rowHtml = (p, extra = "", day = 0) => `<button class="row" data-id="${p.id}">${pph(p)}<div class="tx"><h3>${esc(p.name)}</h3><div class="meta">${CAT[p.cat].emoji} ${esc(p.area)}${extra}</div><div class="bl">${esc(p.blurb)}</div><div class="vt"><span class="pill">${esc(p.cost)}</span>${day ? openPill(p, day) : ""}${pills(p)}</div></div></button>`;
 const stopHtml = (t, p, day = 0) => `<button class="stop ${vote(p.id) === -1 || vote(p.id, other()) === -1 ? "n" : ""}" data-id="${p.id}"><span class="t">${esc(t)}</span>${pph(p)}<span class="tx"><b>${esc(p.name)}</b><small>${esc(p.area)} · ${esc(p.cost)}</small><span class="vt" style="margin-top:4px">${day ? openPill(p, day) : ""}${pills(p)}</span></span></button>`;
 const gmaps = (ids) => "https://www.google.com/maps/dir/" + HOTEL.lat + "," + HOTEL.lng + "/" + ids.slice(0, 9).map((id) => P[id].lat + "," + P[id].lng).join("/") + "/data=!4m2!4m1!3e2";
-const evHtml = (e) => { const p = e.venue && P[e.venue]; return `<div class="ev"><div class="tm">${/^\d/.test(e.time) ? esc(e.time) : `<small>${esc(e.time)}</small>`}</div><div class="tx"><b>${esc(e.title)}</b><small>${esc(p ? p.name : e.where)} · ${esc(e.price)}</small><div style="margin-top:5px">${p ? `<button class="lk" data-id="${p.id}">About the venue</button>` : ""}<a target="_blank" rel="noopener" href="${esc(e.url)}">Tickets ↗</a></div></div></div>`; };
+const evHtml = (e) => { const p = e.venue && P[e.venue]; return `<div class="ev"><div class="tm">${/^\d/.test(e.time) ? e.time.split(" · ").map(esc).join("<br>") : `<small>${esc(e.time)}</small>`}</div><div class="tx"><b>${esc(e.title)}</b><small>${esc(p && !e.where ? (e.kind && p.name === e.title ? p.area : p.name) : e.where)}${e.price ? " · " + esc(e.price) : ""}</small><div style="margin-top:5px">${p ? `<button class="lk" data-id="${p.id}">About the venue</button>` : ""}<a target="_blank" rel="noopener" href="${esc(e.kind && p && !/ronnie/.test(e.url) ? p.url || e.url : e.url)}">Tickets ↗</a></div></div></div>`; };
 const eventsOn = (d) => DATA.events.filter((e) => e.day === d || e.day === 0).sort((a, b) => (a.day === 0) - (b.day === 0) || String(a.time).localeCompare(String(b.time)));
 
 /* ---------- today ---------- */
 const BOOK = ["tate-modern", "sky-garden", "horizon-22", "churchill-arms", "st-martin-in-the-fields", "hamilton", "national-gallery"];
 function renderToday() {
-  const el = $("#view-today"), d = ui.day, plan = DATA.plan[DAYS.indexOf(d)], ev = eventsOn(d).filter((e) => e.day);
+  const el = $("#view-today"), d = ui.day, plan = DATA.plan[DAYS.indexOf(d)], evAll = eventsOn(d).filter((e) => e.day), ev = evAll.filter((e) => !e.kind);
   const inPlan = new Set(DATA.plan.flatMap((x) => x.stops.map((s) => s[1])));
   const extra = DATA.places.filter((p) => !inPlan.has(p.id) && (isMatch(p.id) || vote(p.id) === 1 || vote(p.id, other()) === 1)).sort((a, b) => isMatch(b.id) - isMatch(a.id) || a.area.localeCompare(b.area));
   const toGo = Math.ceil((new Date("2026-12-27T00:00:00") - now) / 864e5), c = cur();
@@ -583,7 +583,7 @@ function renderToday() {
       ${plan.stops.map(([t, id]) => stopHtml(t, P[id], d)).join("")}
       <div class="ft"><a class="btn alt sm" target="_blank" rel="noopener" href="${gmaps(plan.stops.filter(([, id]) => vote(id) !== -1 && vote(id, other()) !== -1 && openOn(P[id], d).s !== "c").map((s) => s[1]))}">🗺️ Route from the hotel in Google Maps</a></div></div>
     <div class="sect"><h2>Tonight, ${DNAME[d]} ${d}</h2><button id="tShows">All shows →</button></div>
-    <div class="box">${ev.slice(0, 4).map(evHtml).join("") || `<div class="note" style="padding-top:14px">No concerts listed.</div>`}</div>
+    <div class="box">${ev.slice(0, 4).map(evHtml).join("") || `<div class="note" style="padding-top:14px">No concerts listed.</div>`}${evAll.length > ev.length ? `<div class="ft"><button class="btn dk sm" id="tShows2">🎭 All ${evAll.length} shows on ${DNAME[d]} ${d}</button></div>` : ""}</div>
     <div class="box"><div class="hd"><small>New</small><h3>📸 Photo spots near you</h3></div><div class="note">The classic London pictures and the vintage, hidden and hipster corners, with example photos and how to get each shot.</div><div class="ft"><button class="btn dk sm" id="tPhotos">Open photo spots</button></div></div>
     <div class="sect"><h2>Walks from the hotel</h2></div>
     <div class="hs">${DATA.walks.map((w) => `<button class="wk" data-walk="${w.id}">${ph(P[w.stops[3][1]].img, w.emoji)}<div class="shade"><b>${w.emoji} ${esc(w.title.split(":")[0])}</b><small>${esc(w.title.split(": ")[1] || "")} · ${w.km} km</small></div></button>`).join("")}</div>
@@ -602,7 +602,7 @@ function renderToday() {
     else if ((b = e.target.closest("[data-id]"))) openPlace(b.dataset.id);
     else if (e.target.closest("#tSwipe")) { ui.mode = "swipe"; show("explore"); }
     else if (e.target.closest("#tListen")) { show("listen"); if (cur()) audio.play().catch(() => {}); }
-    else if (e.target.closest("#tShows")) show("shows");
+    else if (e.target.closest("#tShows, #tShows2")) show("shows");
     else if (e.target.closest("#tPhotos")) show("photos");
     else if (e.target.closest("#tHotel")) goHotel();
     else if (e.target.closest("#offBtn")) downloadOffline();
@@ -775,15 +775,22 @@ function stripHtml(p, pics) {
 /* ---------- shows ---------- */
 function renderShows() {
   const el = $("#view-shows"), d = ui.day, ev = eventsOn(d);
-  const stage = DATA.places.filter((p) => p.cat === "shows" && !DATA.events.some((e) => e.venue === p.id) && p.id !== "tkts");
+  const kinds = ev.filter((e) => e.kind), full = kinds.length > 0;
+  const stage = full ? [] : DATA.places.filter((p) => p.cat === "shows" && !DATA.events.some((e) => e.venue === p.id && !e.kind) && p.id !== "tkts");
+  const KINDS = [["musical", "🎭 Musicals"], ["play", "🎬 Plays"], ["dance", "🩰 Ballet, opera and circus"], ["comedy", "😂 Comedy and magic"], ["music", "🎷 Jazz, pop and gigs"], ["family", "🎄 Pantomime and family"]];
+  const byK = (k) => kinds.filter((e) => e.kind === k).sort((a, b) => a.title.localeCompare(b.title));
+  if (!KINDS.some(([k]) => k === ui.kind) && ui.kind !== "classical") ui.kind = "all";
+  const cls = ev.filter((e) => !e.kind);
   el.innerHTML = `<div class="sect" style="padding-top:8px"><h2>Concerts and shows</h2></div>
     <div class="note2">Candlelight concerts, classical, jazz and the West End, night by night. Tap Tickets to book on the venue's own site.${d === 31 ? " Remember you fly from Gatwick at 13:30 on the 31st." : ""}</div>
     ${daysHtml(d)}
-    <div class="box"><div class="hd"><small>${DLONG[d]} ${d} December</small><h3>Concerts</h3></div>${ev.map(evHtml).join("")}</div>
-    <div class="sect"><h2>Musicals and theatre</h2></div>
-    <div class="note2">Performance times on ${DNAME[d]} ${d}. Where it says "check hours", the holiday schedule changes, so look at the show's site.</div>
+    ${full ? `<div class="note2"><b>${ev.filter((e) => e.day).length} shows on ${DNAME[d]} ${d}.</b> Times come from published holiday schedules. "Check" means the time was not published, so tap Tickets and confirm before you go. Many are nearly full: for same day seats try TKTS in Leicester Square or the theatre box office.</div>
+    <div class="chips" style="display:flex;gap:8px;overflow-x:auto;padding:4px 16px 10px">${[["all", "All"], ["classical", "🕯️ Classical"], ...KINDS].map(([k, n]) => `<button class="btn ${ui.kind === k ? "dk" : "alt"} sm" style="flex:none" data-kind="${k}">${n.replace(/ and .*| \(.*/, "")}</button>`).join("")}</div>` : ""}
+    ${!full || ui.kind === "all" || ui.kind === "classical" ? `<div class="box"><div class="hd"><small>${DLONG[d]} ${d} December</small><h3>${full ? "🕯️ Classical and candlelight concerts" : "Concerts"}</h3></div>${cls.map(evHtml).join("")}</div>` : ""}
+    ${full ? KINDS.filter(([k]) => ui.kind === "all" || ui.kind === k).map(([k, n]) => `<div class="box"><div class="hd"><small>${byK(k).length} on ${DNAME[d]} ${d}</small><h3>${n}</h3></div>${byK(k).map(evHtml).join("")}</div>`).join("") : `<div class="sect"><h2>Musicals and theatre</h2></div>
+    <div class="note2">Performance times on ${DNAME[d]} ${d}. Where it says "check hours", the holiday schedule changes, so look at the show's site.</div>`}
     <div class="list">${stage.map((p) => rowHtml(p, "", d)).join("")}${rowHtml(P.tkts, "", d)}</div>`;
-  el.onclick = (e) => { let b; if ((b = e.target.closest("[data-day]"))) { ui.day = +b.dataset.day; renderShows(); } else if ((b = e.target.closest("[data-id]"))) openPlace(b.dataset.id); };
+  el.onclick = (e) => { let b; if ((b = e.target.closest("[data-kind]"))) { ui.kind = b.dataset.kind; renderShows(); } else if ((b = e.target.closest("[data-day]"))) { ui.day = +b.dataset.day; renderShows(); } else if ((b = e.target.closest("[data-id]"))) openPlace(b.dataset.id); };
 }
 
 /* ---------- map ---------- */
