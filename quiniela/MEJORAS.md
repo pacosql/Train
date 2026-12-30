@@ -259,6 +259,34 @@ Premier, Championship y Premiership escocesa; validación temporal):
   en la app como aviso por partido en las últimas jornadas, sin mover
   probabilidades.
 
+- 2026-12-30 (7ª pasada) · **Día y hora del partido** (idea creativa
+  «horario»; `tools/horario_experimento.py`). Variables sin dirección (iguales
+  para los dos equipos), así que 1 número mueve la ventaja del local y 2
+  además la X: `entre_semana` (martes a jueves), `lun_vie`, `temprano` (antes
+  de las 14:00 hora británica, 15:00 en España), `noche` (19:30 británica o
+  más tarde) y `navidad` (20-dic a 3-ene). La hora sale de la columna Time de
+  football-data, que existe desde 2019-20 (las 8 temporadas de prueba la
+  tienen entera). Corrección de 1 o 2 números sobre base fija, 5 ligas, 8
+  últimas temporadas: 14.909 partidos; entre semana 2.635, lunes/viernes
+  1.806, temprano 1.839, noche 4.471, navidad 856. Base final 50,42 % /
+  1,0013; cuotas 50,47 % / 1,0012; propio 49,10 % / 1,0151. Sobre el final,
+  1 número: entre_semana −0,00008, lun_vie +0,00001 (IC95 −0,00019 a
+  +0,00020), temprano −0,00031, noche −0,00005, navidad −0,00003; con 2
+  números todas negativas (−0,00004 a −0,00043). Sobre cuotas tal cual la
+  mejor es lun_vie: +0,00012 (IC95 −0,00020 a +0,00044) y baja el acierto de
+  50,47 a 50,39 %; noche +0,00003; el resto negativo. Sobre el propio sin
+  cuotas, de −0,00059 a +0,00003. Lectura directa frente a las cuotas
+  (resultado medio del local): lunes/viernes 0,584 frente a 0,565 (±0,019),
+  noche 0,576 frente a 0,565 (±0,012), entre semana 0,567 frente a 0,560
+  (±0,016), temprano 0,541 frente a 0,534 (±0,020), navidad 0,552 frente a
+  0,553; empates, todos a menos de 0,7 puntos de lo que dicen las cuotas. El
+  peso de `temprano` cambia de signo entre temporadas (y empeora: lo aprendido
+  en 2019-20 y 2020-21, a puerta cerrada, no vale después). **No mejora; no
+  entra en el modelo.** No repetir: el día y la hora no añaden nada a las
+  cuotas ni al modelo. Lo único con signo estable es que el local rinde 1-2
+  puntos por encima de las cuotas los lunes/viernes y de noche, dentro del
+  ruido.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -322,6 +350,6 @@ Premier, Championship y Premiership escocesa; validación temporal):
   penaltis y sesgo local, football-data trae árbitro en Inglaterra); viaje
   (kilómetros del visitante, Canarias); racha frente a rival directo (PROBADO el 30-12, no mejora);
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
-  cambio de entrenador (los primeros 3 partidos); horario (lunes noche, 14:00);
+  cambio de entrenador (los primeros 3 partidos); horario (lunes noche, 14:00; PROBADO el 30-12, no mejora);
   derbis; movimiento de la cuota entre la foto de una hora y la siguiente
   como señal de noticia (guardar la cuota cada hora junto a la alineación).
