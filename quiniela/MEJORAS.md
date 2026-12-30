@@ -373,6 +373,33 @@ Premier, Championship y Premiership escocesa; validación temporal):
   para la quiniela haría falta el árbitro de Primera y Segunda, que
   football-data no da.
 
+- 2026-12-30 (11ª pasada) · **Racha reciente frente a las cuotas** (idea
+  nueva; `tools/racha_experimento.py`). ¿Reaccionan poco o demasiado las
+  cuotas a cómo viene cada equipo? Por equipo, con solo sus partidos
+  anteriores, media del residuo de resultado frente a lo que esperaban las
+  cuotas de aquel partido, encogida con n/(n+3), local − visitante: últimos 3
+  (`racha3`), 6 (`racha6`) y 15 (`racha15`) partidos, y residuo de diferencia
+  de goles frente al Elo en los últimos 6 (`racha_gol`). Corrección de 1 o 2
+  números sobre base fija, 5 ligas, 8 últimas temporadas: 14.909 partidos.
+  Base final 50,42 % / 1,0013; cuotas 50,47 % / 1,0012; propio 49,10 % /
+  1,0151. Sobre el final, 1 número: racha3 −0,00005, racha6 −0,00001 (IC95
+  −0,00004 a +0,00002), racha15 −0,00000 (IC95 −0,00012 a +0,00010),
+  racha_gol +0,00001; con 2 números, de −0,00005 a −0,00015. Sobre cuotas tal
+  cual: racha6 +0,00016 (IC95 −0,00008 a +0,00041) pero baja el acierto de
+  50,47 a 50,22 %; racha_gol +0,00008; racha3 y racha15 +0,00001. El peso
+  sobre las cuotas es negativo las 8 temporadas (si acaso, las cuotas se pasan
+  un poco con las rachas: vuelta a la media, no inercia), pero tan pequeño que
+  no baja el log loss. Sobre el propio sin cuotas sí hay señal: racha15
+  +0,00094 (IC95 +0,00026 a +0,00168, acierto 49,10 → 49,38 %) y racha6
+  +0,00064 (IC95 +0,00004 a +0,00117), también con peso negativo: nuestro Elo
+  y nuestra forma reaccionan de más a quien viene superando a las cuotas.
+  Lectura directa: local con el 10 % de mejor racha relativa (6 partidos),
+  resultado medio 0,601 frente a 0,603 según cuotas (n=1.491, ±0,021); con el
+  10 % de peor racha, 0,560 frente a 0,533 (±0,021), lo único que asoma y solo
+  por un lado. **No mejora el final; no entra en el modelo.** No repetir: lo
+  que dice la racha ya está en las cuotas, y lo que gana el propio desaparece
+  al juntarlo con ellas.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -438,4 +465,4 @@ Premier, Championship y Premiership escocesa; validación temporal):
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
   cambio de entrenador (los primeros 3 partidos); horario (lunes noche, 14:00; PROBADO el 30-12, no mejora);
   derbis (PROBADO el 30-12 con el viaje, no mejora); movimiento de la cuota entre la foto de una hora y la siguiente
-  como señal de noticia (guardar la cuota cada hora junto a la alineación).
+  como señal de noticia (guardar la cuota cada hora junto a la alineación).; racha reciente frente a las cuotas (PROBADO el 30-12, no mejora).
