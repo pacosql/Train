@@ -385,6 +385,15 @@ function renderModelo() {
   <tr><td>Las siete a la vez dentro del modelo</td><td>50,3%</td><td>1,0022</td></tr>
   </tbody></table></div>
   <p class="sub">No mejora. Ninguna baja el error del modelo final (de 0,0000 a 0,0001 peor cada una; las siete juntas, 0,0006 peor). Tiros, córners y puntería sí ayudan al modelo propio sin cuotas (unos 0,0005, con margen que incluye el cero), pero las casas ya lo tienen en cuenta. Faltas y tarjetas no dicen nada. No entra en el modelo.</p></div>
+  <div class="card"><p class="sub"><b>¿Cuenta jugarse algo al final de temporada?</b> Prueba del 30-12-2026 (6ª pasada). Con la clasificación antes de cada partido, en las 8 últimas jornadas: si el equipo aún puede alcanzar (o perder) título, ascenso, Europa, play-off o descenso, o ya no se juega nada. 14.909 partidos de prueba en 5 ligas; solo en 483 un equipo se juega algo y el otro no.</p>
+  <div class="tablewrap"><table><thead><tr><th>Versión (5 ligas, 14.909 partidos de prueba)</th><th>Acierto</th><th>Error (log loss)</th></tr></thead><tbody>
+  <tr><td>Casas de apuestas tal cual</td><td>50,5%</td><td>1,0012</td></tr>
+  <tr><td>Modelo final de ahora</td><td>50,4%</td><td>1,0013</td></tr>
+  <tr><td>+ uno se juega algo y el otro nada</td><td>50,5%</td><td>1,0012</td></tr>
+  <tr><td>+ pelea por no bajar (últimas 6 jornadas)</td><td>50,4%</td><td>1,0014</td></tr>
+  <tr><td>+ pelea por un puesto de arriba (últimas 6 jornadas)</td><td>50,4%</td><td>1,0015</td></tr>
+  </tbody></table></div>
+  <p class="sub">No llega al mínimo para entrar (hace falta bajar el error 0,0005 y baja 0,0002), pero es la primera prueba con señal en el sentido esperado: cuando el local se juega algo y el visitante nada, saca 0,695 de resultado medio frente a 0,651 que le dan las cuotas (239 partidos, ±0,050); al revés, el local saca 0,406 frente a 0,469 (244 partidos, ±0,054). Al modelo propio sin cuotas sí le ayuda claro (1,0151 a 1,0137). Pelear por no bajar o por un puesto de arriba, por sí solo, no dice nada. Afecta a pocos partidos y solo en abril y mayo. No entra en el modelo; se volverá a medir antes del tramo final.</p></div>
   <h2>Por temporada</h2>
   <div class="tablewrap"><table><thead><tr><th>Temporada</th><th>Partidos</th><th>Siempre 1</th><th>Propio</th><th>Casas</th><th>Final</th></tr></thead><tbody>
   ${v.map((r) => `<tr><td>${r.temporada}</td><td>${num(r.n)}</td><td>${pct(r.siempre1, 1)}</td><td>${pct(r.propio.acierto, 1)}</td><td>${pct(r.mercado.acierto, 1)}</td><td><b>${pct(r.mezcla.acierto, 1)}</b></td></tr>`).join("")}

@@ -227,6 +227,38 @@ Premier, Championship y Premiership escocesa; validación temporal):
   suplente) habría que volver a bajar las ~3.200 páginas guardando la
   posición (unos 55 min a 1 página/s): hacerlo en una pasada dedicada.
 
+- 2026-12-30 (6ª pasada) · **Motivación de final de temporada** (idea
+  creativa; `tools/motivacion_experimento.py`). Clasificación antes del
+  partido (solo resultados anteriores) y partidos que le quedan a cada equipo
+  (R); solo con R ≤ 8. Fronteras: Primera y Premier puestos 1/4/6 y 3
+  descensos; Segunda y Championship 2/6 y 4 o 3 descensos; Escocia 1/3 y 2
+  por abajo (sin tener en cuenta el corte de la jornada 33). Variables local −
+  visitante: `motiv` (está a ≤ 3·R puntos de alguna frontera, por arriba o
+  por abajo; si no, no se juega nada), `desc` (en descenso o a ≤ 3 puntos,
+  R ≤ 6) y `arriba` (a ≤ 3 puntos de una frontera de arriba, R ≤ 6).
+  Corrección de 1 o 2 números sobre base fija, 5 ligas, 8 últimas temporadas:
+  14.909 partidos de prueba, 2.657 en el tramo final; `motiv` ≠ 0 en 483,
+  `desc` en 730, `arriba` en 611. Base final 50,42 % / 1,0013; cuotas 50,47 %
+  / 1,0012; propio 49,10 % / 1,0151. Sobre el final, 1 número: +motiv 50,45 %
+  / 1,0012 (mejora +0,00017, IC95 +0,00001 a +0,00035), +desc −0,00004,
+  +arriba −0,00014; con 2 números motiv +0,00015 y las otras peor. Sobre
+  cuotas tal cual: motiv +0,00026 (IC95 +0,00004 a +0,00048), desc −0,00006,
+  arriba −0,00014. Sobre el propio sin cuotas: motiv +0,00149 (IC95 +0,00073
+  a +0,00229, acierto 49,10 → 49,27 %), desc y arriba ≈ 0. El peso de motiv
+  es positivo las 8 temporadas en las tres bases. Lectura directa: local se
+  juega algo y visitante nada, resultado medio 0,695 frente a 0,651 según
+  cuotas (n=239, ±0,050); al revés, 0,406 frente a 0,469 (n=244, ±0,054).
+  **No llega al umbral (0,0005); no entra en el modelo.** Pero es la primera
+  variable con señal en el sentido esperado, signo estable y que no empeora
+  el acierto: afecta al 3 % de los partidos, y en ellos las cuotas se quedan
+  cortas unos 5 puntos de resultado medio. Qué hacer: (1) no repetir `desc`
+  ni `arriba`; (2) antes del tramo final (marzo-abril) volver a medir `motiv`
+  afinada (umbral por diferencia de goles, «matemáticamente decidido» de
+  verdad, play-off de Segunda, corte escocés) y con más ligas de
+  football-data para tener más de 483 casos; (3) mientras, se podría enseñar
+  en la app como aviso por partido en las últimas jornadas, sin mover
+  probabilidades.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -289,7 +321,7 @@ Premier, Championship y Premiership escocesa; validación temporal):
   que marca su máximo goleador y qué pasa cuando falta); árbitro (tarjetas,
   penaltis y sesgo local, football-data trae árbitro en Inglaterra); viaje
   (kilómetros del visitante, Canarias); racha frente a rival directo (PROBADO el 30-12, no mejora);
-  motivación de final de temporada (nada en juego frente a descenso/Europa);
+  motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
   cambio de entrenador (los primeros 3 partidos); horario (lunes noche, 14:00);
   derbis; movimiento de la cuota entre la foto de una hora y la siguiente
   como señal de noticia (guardar la cuota cada hora junto a la alineación).
