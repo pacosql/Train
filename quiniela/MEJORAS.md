@@ -468,6 +468,47 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   el final. Pista que queda: saber cómo calcula quiniela15 el APU (qué casas,
   cuándo) y guardar el APU cada hora para ver cuánto se mueve.
 
+- 2026-12-30 (14ª pasada) · **Bajas por zona del campo y portero suplente**
+  (fútbol fantasy, idea «impacto por zona»; `tools/posiciones.py` +
+  `tools/zona_experimento.py`). Dato nuevo: tabla `quiniela_posiciones`
+  (jugador → Portero, Defensa, Mediocampista o Delantero), sacada de la tabla
+  de estadísticas de las páginas de partido de futbolfantasy
+  (`data-posicion-*`; el id sale de la foto `jugadores/ficha/<id>`). No hizo
+  falta rebajar las 3.600 páginas: eligiendo cada vez el partido con más
+  titulares sin posición, con ~300 páginas hay posición para 1.907 jugadores,
+  que cubren el 95,5 % de los titulares habituales (los ~290 titulares que
+  faltan casi no juegan o sus páginas no traen la tabla). Variables local −
+  visitante con los 8 últimos onces de cada equipo: `portero_sup` (el portero
+  habitual no sale), `aus_def`, `aus_med`, `aus_del` (habituales de esa zona,
+  titulares en ≥ 60 %, que no salen, sumando su frecuencia) y `aus_eje`
+  (portero + defensa). Corrección de 1 o 2 números sobre base fija, España,
+  3.084 partidos de prueba (2022-23 a 2026-27); la variable es distinta de
+  cero en 957 (portero), 2.848, 2.770 y 2.280 partidos. Base final 5 ligas
+  51,98 % / 0,9875; cuotas tal cual 52,24 % / 0,9894. Sobre el final, 1
+  número: portero_sup 51,91 % / 0,9886 (−0,00110, IC95 −0,00239 a +0,00003),
+  aus_def −0,00072 (IC95 −0,00146 a −0,00005), aus_med −0,00039, aus_del
+  −0,00063, aus_eje −0,00063; con 2 números, de −0,00045 a −0,00181. Sobre
+  cuotas tal cual, igual: de −0,00035 (aus_med, único que sube el acierto, de
+  52,24 a 52,37 %, sin bajar el log loss) a −0,00181. El peso de aus_def,
+  aus_med, aus_del y aus_eje cambia de signo entre temporadas; el de
+  portero_sup es negativo las 5 (el equipo sin su portero habitual rinde algo
+  peor) pero minúsculo salvo la primera temporada (−0,11, luego −0,00 a −0,02)
+  y empeora fuera de muestra. Lectura directa (resultado medio del local, real
+  frente a cuotas): portero suplente en el local 0,569 / 0,564 (n=468,
+  ±0,038); en el visitante 0,609 / 0,589 (n=489, ±0,037); falta un defensa
+  habitual más al local 0,589 / 0,587 y más al visitante 0,587 / 0,569
+  (±0,025); un medio 0,588 / 0,582 y 0,603 / 0,579; un delantero 0,600 / 0,581
+  (¡el local rinde más cuando le falta!) y 0,573 / 0,572. Todo dentro del
+  ruido y sin patrón. **No mejora (todas empeoran); no entra en el modelo.**
+  Quinta prueba con el once real sin efecto: las cuotas ya descuentan quién
+  falta, también por zona y en la portería. No repetir ausencias por zona.
+  `quiniela_posiciones` queda para ideas futuras (p. ej. dependencia del
+  goleador con los delanteros), pero conviene no gastar más pasadas en
+  variables de «quién falta» con el once real hasta acabar la temporada; lo
+  que queda sin medir de fútbol fantasy es lo que solo dan las fotos horarias
+  (cuánto cambia la probabilidad de titularidad entre el viernes y el cierre),
+  y eso necesita 8-10 jornadas de fotos.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -526,7 +567,7 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   como corrección (imp_pts): +0,0002 de log loss, dentro del ruido.
 - Otras ideas por probar, una por pasada: parejas de jugadores (el equipo con
   A y B juntos frente a separados); impacto por zona (portero, centrales,
-  delantero centro; antes hay que rebajar los onces con posición, ver nota del 30-12); dependencia del goleador (porcentaje de goles del equipo
+  delantero centro; PROBADO el 30-12 con `quiniela_posiciones`, no mejora); dependencia del goleador (porcentaje de goles del equipo
   que marca su máximo goleador y qué pasa cuando falta); árbitro (tarjetas,
   penaltis y sesgo local, football-data trae árbitro en Inglaterra; PROBADO el 30-12, no mejora); viaje
   (kilómetros del visitante, Canarias; PROBADO el 30-12, no mejora); racha frente a rival directo (PROBADO el 30-12, no mejora);
