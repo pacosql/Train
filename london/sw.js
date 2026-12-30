@@ -3,7 +3,7 @@ const BUILD = "__BUILD_ID__";
 const SHELL_CACHE = "london-shell-" + BUILD;
 const AUDIO = "london-audio-v1"; // filled from the page by "Download everything"
 const IMG = "london-img-v1";     // photos and map tiles, filled by the download and as you browse
-const SHELL = ["./", "./index.html", "./manifest.json", "./config.js", "./content.json", "./vendor/leaflet.js", "./vendor/leaflet.css",
+const SHELL = ["./", "./index.html", "./manifest.json", "./config.js", "./content.json", "./hamlet.json", "./vendor/leaflet.js", "./vendor/leaflet.css",
   "./vendor/images/marker-icon.png",
   "./fonts/fraunces-normal.woff2", "./fonts/fraunces-italic.woff2", "./fonts/inter-normal.woff2", "./icons/icon-192.png", "./icons/icon-512.png"];
 const IMG_HOSTS = /(^|\.)(upload\.wikimedia\.org|i\.ytimg\.com|basemaps\.cartocdn\.com)$/;

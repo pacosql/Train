@@ -270,6 +270,11 @@ h4{font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.09em;
 .pc .shot{font-size:14px;color:var(--soft);margin:0 0 12px}
 .pc .shot b{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);display:block;margin-bottom:2px}
 .kind{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.95);color:var(--ink);font-size:11.5px;font-weight:700;border-radius:99px;padding:4px 10px;z-index:1}
+.hm{margin:14px 18px 0;background:var(--card);border-radius:22px;padding:18px 18px 8px;box-shadow:var(--sh)}
+.hm h3{font-size:21px;margin-bottom:8px}.hm p{margin:0 0 12px;font-size:16.5px;line-height:1.55;color:var(--soft)}
+.hm p.q{color:var(--ink);border-left:3px solid var(--gold);padding-left:11px}
+.hfacts{display:flex;gap:8px;overflow-x:auto;padding:12px 18px 0;scrollbar-width:none}.hfacts span{flex:none;background:var(--card);border-radius:99px;padding:7px 12px;font-size:12.5px;font-weight:600;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+.hero.ham{background:linear-gradient(135deg,#7a0d16,#12141f 65%)}
 .build{font-size:11px;color:var(--mute);text-align:center;padding:22px 18px}
 </style>
 </head>
@@ -292,6 +297,7 @@ h4{font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.09em;
     <section class="view" id="view-photos"></section>
     <section class="view" id="view-shows"></section>
     <section class="view" id="view-listen"></section>
+    <section class="view" id="view-hamlet"></section>
   </main>
   <div id="player">
     <div class="ph" id="plImg"></div>
@@ -308,6 +314,7 @@ h4{font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.09em;
     <button data-v="photos"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg>Photos</button>
     <button data-v="shows"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>Shows</button>
     <button data-v="listen"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.8"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.8"/></svg>Listen</button>
+    <button data-v="hamlet"><svg viewBox="0 0 24 24"><path d="M12 3a7.5 7.5 0 0 0-4.5 13.5V19a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-2.5A7.5 7.5 0 0 0 12 3z"/><circle cx="9.2" cy="11" r="1.5"/><circle cx="14.8" cy="11" r="1.5"/><path d="M10.5 20v-2M13.5 20v-2"/></svg>Hamlet</button>
   </nav>
   <div id="toast"></div>
   <div class="ov" id="sheet"></div>
@@ -514,7 +521,7 @@ async function downloadOffline() {
     const img = new Set();
     places.forEach((p) => { [p.img, p.still].forEach((u) => u && img.add(u)); p.see.forEach((s) => s.img && img.add(s.img)); (GALS[gk(p)] || []).forEach((x) => img.add(x.img)); });
     DATA.stories.forEach((s) => s.slides.forEach((sl) => sl.img && img.add(sl.img)));
-    const aud = places.map((p) => `audio/p-${p.id}.mp3`).concat(DATA.stories.map((s) => `audio/s-${s.id}.mp3`)).map((u) => new URL(u, location.href).href);
+    const aud = places.map((p) => `audio/p-${p.id}.mp3`).concat(DATA.stories.map((s) => `audio/s-${s.id}.mp3`), HAMLET ? [HAMLET.audio] : []).map((u) => new URL(u, location.href).href);
     let fail = 0;
     for (const [name, cn, urls] of [["Audio guide", AUDC, aud], ["Photos", IMGC, [...img]], ["Map", IMGC, tileUrls()]]) {
       const c = await caches.open(cn); let n = 0;
@@ -539,7 +546,7 @@ function show(v) {
   if (v === "map") initMap();
 }
 $("#nav").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) show(b.dataset.v); });
-function render() { ({ today: renderToday, explore: renderExplore, map: renderMapUi, photos: renderPhotos, shows: renderShows, listen: renderListen }[view])(); }
+function render() { ({ today: renderToday, explore: renderExplore, map: renderMapUi, photos: renderPhotos, shows: renderShows, listen: renderListen, hamlet: renderHamlet }[view])(); }
 function refresh() { if (!(view === "explore" && document.activeElement === $("#bq"))) render(); if (map) drawPins(); if (sheetId) fillVoteBar(); }
 function setMe(p) {
   me = p; ls.set("me", p);
@@ -855,6 +862,7 @@ const audio = $("#audio");
 let queue = ls.get("queue", []), qi = ls.get("qi", 0);
 const trackOf = (p) => ({ k: "p-" + p.id, type: "p", id: p.id, title: p.name, sub: CAT[p.cat].title + " · " + p.area, img: p.img, emoji: CAT[p.cat].emoji, src: `audio/p-${p.id}.mp3`, dur: p.dur });
 const trackOfStory = (s) => ({ k: "s-" + s.id, type: "s", id: s.id, title: s.title, sub: "London stories", img: s.slides[0].img, emoji: s.emoji, src: `audio/s-${s.id}.mp3`, dur: s.dur });
+const trackOfHamlet = () => ({ k: "x-hamlet", type: "x", id: "hamlet", title: "Hamlet: la historia antes de la función", sub: "En español · Hamlet Hail to the Thief", img: "", emoji: "💀", src: HAMLET.audio, dur: HAMLET.dur });
 const cur = () => queue[qi];
 function playQueue(list, i = 0, t = 0) {
   if (!list.length) return toast("Nothing to play here yet");
@@ -893,13 +901,34 @@ audio.addEventListener("timeupdate", () => {
 });
 $("#plPlay").onclick = () => (audio.paused ? audio.play() : audio.pause());
 $("#plNext").onclick = () => step(1); $("#plPrev").onclick = () => (audio.currentTime > 4 ? (audio.currentTime = 0) : step(-1));
-$("#plOpen").onclick = () => { const c = cur(); if (!c) return; c.type === "s" ? openVideo(c.id, false) : openPlace(c.id); };
+$("#plOpen").onclick = () => { const c = cur(); if (!c) return; c.type === "x" ? show("hamlet") : c.type === "s" ? openVideo(c.id, false) : openPlace(c.id); };
 if ("mediaSession" in navigator) {
   const ms = navigator.mediaSession;
   ms.setActionHandler("play", () => audio.play()); ms.setActionHandler("pause", () => audio.pause());
   ms.setActionHandler("nexttrack", () => step(1)); ms.setActionHandler("previoustrack", () => step(-1));
   try { ms.setActionHandler("seekbackward", () => (audio.currentTime -= 15)); ms.setActionHandler("seekforward", () => (audio.currentTime += 15)); } catch {}
 }
+
+/* ---------- hamlet (in Spanish, for the two of us before the show) ---------- */
+let HAMLET = null;
+function renderHamlet() {
+  const el = $("#view-hamlet"), H = HAMLET;
+  if (!H) { el.innerHTML = `<div class="sect"><h2>Hamlet</h2></div><p style="padding:0 18px">Needs a connection the first time.</p>`; return; }
+  const on = cur()?.k === "x-hamlet", rate = ls.get("rate", 1);
+  const q = (t) => /^«[A-Z]/.test(t) ? ' class="q"' : "";
+  el.innerHTML = `<div class="hero ham"><div class="in"><div class="k">Barbican Theatre · antes de la función</div><h2>Hamlet <i>Hail to the Thief</i></h2>
+      <p>Shakespeare con la música de Radiohead. Aquí va la historia y todo lo que conviene saber, para leer en ${H.read} minutos o para escuchar en ${hm(H.dur)}.</p>
+      <div class="btns"><button class="btn" id="hPlay">${on && !audio.paused ? "❚❚ Pausar" : on ? "▶ Seguir escuchando" : "🎧 Escuchar en español"}</button><button class="btn alt sm" id="hRate">Velocidad ${rate}×</button></div></div></div>
+    <div class="hfacts"><span>⏱ 1 h 40 min, sin descanso</span><span>📍 Barbican, Silk Street</span><span>🚶 25 min desde el hotel</span><span>🔊 Música fuerte y luces estrobo</span></div>
+    <p style="padding:12px 18px 0;font-size:13px;color:var(--mute)">🎧 Un AirPod para cada uno: el audio es mono, así que por los dos se oye entero. Sigue sonando con la pantalla bloqueada.</p>
+    ${H.sections.map((s) => `<div class="hm"><h3>${s.emoji} ${esc(s.h)}</h3>${s.p.map((t) => `<p${q(t)}>${esc(t)}</p>`).join("")}</div>`).join("")}
+    <div class="build">London guide · build ${BUILD}</div>`;
+  $("#hPlay").onclick = () => { if (cur()?.k === "x-hamlet") { audio.paused ? audio.play() : audio.pause(); } else { const pos = ls.get("pos", null); playQueue([trackOfHamlet()], 0, pos && pos.k === "x-hamlet" ? pos.t : 0); } setTimeout(renderHamletBtn, 250); };
+  $("#hRate").onclick = () => { const r = { 1: 0.9, 0.9: 1.15, 1.15: 1 }[rate] || 1; ls.set("rate", r); audio.playbackRate = r; const y = el.scrollTop; renderHamlet(); el.scrollTop = y; };
+  paintPlayer();
+}
+function renderHamletBtn() { const b = $("#hPlay"); if (b) b.textContent = cur()?.k === "x-hamlet" ? (audio.paused ? "▶ Seguir escuchando" : "❚❚ Pausar") : "🎧 Escuchar en español"; }
+audio.addEventListener("play", renderHamletBtn); audio.addEventListener("pause", renderHamletBtn);
 
 /* ---------- listen ---------- */
 function playlists() {
@@ -1051,11 +1080,12 @@ function closeSheet() { $("#sheet").classList.remove("on"); $("#sheet").innerHTM
 (async function start() {
   DATA = await (await fetch("content.json")).json();
   HOTEL = DATA.hotel;
+  try { HAMLET = await (await fetch("hamlet.json")).json(); } catch { HAMLET = null; }
   DATA.cats.forEach((c) => (CAT[c.id] = c)); DATA.places.forEach((p) => (P[p.id] = p)); DATA.stories.forEach((s) => (STORY[s.id] = s));
   const d = Math.ceil((new Date("2026-12-27T00:00:00") - now) / 864e5);
   $("#countdown").textContent = d > 1 ? `27–31 December · ${d} days to go` : d === 1 ? "27–31 December · tomorrow!" : "27–31 December 2026";
   applyWiki();
-  queue = queue.filter((t) => (t.type === "p" ? P[t.id] : STORY[t.id])).map((t) => (t.type === "p" ? trackOf(P[t.id]) : trackOfStory(STORY[t.id]))); if (qi >= queue.length) qi = 0;
+  queue = queue.filter((t) => (t.type === "x" ? HAMLET : t.type === "p" ? P[t.id] : STORY[t.id])).map((t) => (t.type === "x" ? trackOfHamlet() : t.type === "p" ? trackOf(P[t.id]) : trackOfStory(STORY[t.id]))); if (qi >= queue.length) qi = 0;
   if (me) setMe(me); else { $("#pick").classList.add("on"); render(); }
   if (queue.length) { const pos = ls.get("pos", null); load(pos && pos.k === cur().k ? pos.t : 0, false); }
   pullVotes(); loadWiki();
