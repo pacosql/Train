@@ -87,7 +87,8 @@ Premier, Championship y Premiership escocesa; validación temporal):
   (1,0023) queda por debajo de las cuotas tal cual (0,9909) por tener pocos
   partidos de entrenamiento. No repetir estas tres variables; lo que queda
   del punto 2 es el impacto por jugador (b), el estilo (d) y, con más datos,
-  entrenar con las 5 ligas y meter los onces como corrección.
+  entrenar con las 5 ligas y meter los onces como corrección (probado el
+  30-12, tampoco mejora).
 
 - 2026-12-29 (2ª pasada) · **Impacto por jugador y estrellas ausentes**
   (punto 2b/2c; `tools/impacto_experimento.py`, mismos 3.047 partidos con once
@@ -105,6 +106,26 @@ Premier, Championship y Premiership escocesa; validación temporal):
   acierto de imp_pts no viene con menos log loss, así que es ruido. No repetir
   el con/sin jugador con estos datos; del punto 2 queda (d) estilo y entrenar
   con más ligas.
+
+- 2026-12-30 · **Onces como corrección de un modelo entrenado con las 5 ligas**
+  (lo que quedaba del punto 2; `tools/correccion_experimento.py`). Base fija =
+  modelo final de producción (propio + cuotas) entrenado con las 5 ligas y las
+  temporadas anteriores; la variable de onces solo aprende 1 número (inclina
+  1 frente a 2) o 2 (además mueve la X) con los partidos con once de
+  temporadas anteriores. 2.707 partidos de prueba (España, 2023-24 a 2026-27).
+  Base: final 5 ligas 51,6 % / 0,9894; cuotas tal cual 51,9 % / 0,9909 (el
+  final sí gana aquí a las cuotas en log loss, 0,0015). Con 1 número:
+  +imp_pts 51,4 % / 0,9891 (mejora +0,0002, IC95 −0,0012 a +0,0015),
+  +estrellas 51,6 % / 0,9895, +ausentes 51,8 % / 0,9902, +imp_gol 51,5 % /
+  0,9901, +calidad 51,3 % / 0,9910, +continuidad 51,6 % / 0,9916. Con 2
+  números todas empeoran (0,9895 a 0,9916). Sobre cuotas tal cual, igual:
+  imp_pts +0,0003 (IC95 −0,0012 a +0,0018), el resto negativo. El peso
+  aprendido de ausentes, continuidad y estrellas cambia de signo entre
+  temporadas. **No mejora (no llega a 0,0005 y baja el acierto); no entra en
+  el modelo.** Tercera prueba sin efecto con el once real: no repetir estas
+  seis variables con estos datos. Lo único con signo estable es imp_pts
+  (siempre negativo, como se espera); volver a medirlo solo cuando haya otra
+  temporada de onces o se baje 2021-22 (`onces.py 2022`).
 
 ## Pendiente (por orden)
 
@@ -159,7 +180,8 @@ Premier, Championship y Premiership escocesa; validación temporal):
   patrón de la página). **Falta**: enseñarlo en la app por partido, y validar
   con datos anteriores si "goles en riesgo" explica el error de las cuotas
   (la variable parecida «calidad del once» no mejoró, así que hay que ser
-  escéptico: es correlación con muestras de 5-15 partidos).
+  escéptico: es correlación con muestras de 5-15 partidos). Medido el 30-12
+  como corrección (imp_pts): +0,0002 de log loss, dentro del ruido.
 - Otras ideas por probar, una por pasada: parejas de jugadores (el equipo con
   A y B juntos frente a separados); impacto por zona (portero, centrales,
   delantero centro); dependencia del goleador (porcentaje de goles del equipo
