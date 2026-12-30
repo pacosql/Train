@@ -153,6 +153,27 @@ Premier, Championship y Premiership escocesa; validación temporal):
   repetir con estos datos; solo tendría sentido con Copa del Rey y previas
   (falta fuente) o separando por plantilla corta/larga.
 
+- 2026-12-30 (3ª pasada) · **Afinar el Elo** (pendiente 8;
+  `tools/elo_experimento.py`). Rejilla de 24: K (12, 16, 20, 26), regresión a
+  la media de su división al empezar temporada (0, 15 %, 30 %) y ventaja de
+  campo por liga adaptable (hfa += 0,075 · cambio de Elo del local, además
+  como variable `hfa`). Elegida con el log loss del modelo propio en 2011-12 a
+  2018-19 (para no elegir mirando el examen): K=12, regresión 15 %, sin
+  ventaja adaptable (1,00784 frente a 1,00811 de producción; toda la rejilla
+  cabe entre 1,0078 y 1,0096; la ventaja adaptable empeora siempre ~0,0001).
+  Medida una vez en las 8 últimas temporadas (14.909 partidos): propio
+  49,14 % / 1,0152 → 49,12 % / 1,0148 (mejora +0,0004, IC95 −0,0001 a
+  +0,0010); final 50,42 % / 1,0013 → 50,40 % / 1,0014 (−0,0001, IC95 −0,0001
+  a +0,0000); cuotas 50,47 % / 1,0012. **No mejora; no entra en el modelo.**
+  No repetir: el Elo de producción ya está cerca del óptimo y lo que gana no
+  llega al final. De paso, mirado qué cuotas trae football-data: Pinnacle
+  (PSH) solo de 2012-13 a 2025-26, no en 2026-27; Betfair Exchange (BFEH)
+  desde 2024-25; hándicap asiático (AHh) desde 2019-20; xG por partido
+  (HxG/AxG) solo en 2026-27, así que aún no se puede validar;
+  `fixtures.csv` (cuotas de la jornada siguiente) devuelve 302 vacío. Para la
+  próxima jornada solo hay la columna APU de quiniela15, así que cualquier
+  variable de mercado extra necesita antes una fuente de cuotas en vivo.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -193,7 +214,8 @@ Premier, Championship y Premiership escocesa; validación temporal):
    al elegir columnas; y boletos reducidos que se puedan sellar a mano.
 7. Elo propio para Champions, Europa League y selecciones (ahora se usan las
    cuotas tal cual en esos partidos).
-8. Ajustar K y ventaja de campo del Elo por liga; regresión a la media entre temporadas.
+8. PROBADO el 30-12, no mejora (ver arriba). Era: ajustar K y ventaja de campo del Elo por liga; regresión a la media entre temporadas.
+9. xG de football-data (HxG/AxG, solo desde 2026-27): media móvil de xG a favor y en contra como variable del modelo propio cuando haya al menos una temporada entera para validar.
 
 ## Ideas creativas pedidas por Paco (29-12, noche)
 
