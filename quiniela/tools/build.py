@@ -34,6 +34,7 @@ Q2FD = {  # nombre en quiniela15 -> nombre en football-data.co.uk
     "St Johnstone": "St Johnstone", "Saint Mirren FC": "St Mirren",
 }
 SIGN = "1X2"
+APU_K = 1.10    # exponente de calibración del % APU (se recalcula en main con football-data anterior a la temporada)
 LAE_POW = 0.85   # los apostantes cargan de más al favorito: se suaviza cuando es la única referencia
 
 
@@ -333,6 +334,16 @@ def main():
     m_mix = Softmax().fit(xmat(F[tr], OWN + MKT), y[tr])
     cur = F[F.season == CUR]
     lookup = {(r.home, r.away): r for r in cur.itertuples()}
+    # Sesgo favorito-tapado: la cuota sin margen se queda corta con los favoritos. Exponente k
+    # (p^k renormalizado) aprendido con las cuotas de temporadas anteriores; se aplica al % APU
+    # de quiniela15. Validado el 30-12-2026 (tools/calibracion_apu.py).
+    global APU_K
+    Mtr, ytr = F.loc[tr, ["mH", "mD", "mA"]].to_numpy(float), y[tr]
+    def _llk(k):
+        Q = Mtr ** k; Q /= Q.sum(1, keepdims=True)
+        return -np.log(Q[np.arange(len(ytr)), ytr]).mean()
+    APU_K = float(min(np.arange(0.90, 1.3001, 0.005), key=_llk))
+    print("exponente de calibración de la cuota (k): %.3f" % APU_K)
 
     # ---------- simulación de las jornadas de esta temporada ----------
     nxt = slates.parse_next()
@@ -348,7 +359,7 @@ def main():
         P, L, parts, dates = [], [], [], []
         for r in rows:
             lae = norm(r["lae"])
-            apu = norm(r["apu"]) if r["apu"] else None
+            apu = norm(r["apu"], APU_K) if r["apu"] else None
             fd = lookup.get((Q2FD.get(r["home"]), Q2FD.get(r["away"])))
             if fd is not None and r["sorteado"]:
                 fd = None
@@ -421,7 +432,7 @@ def main():
             if h in state.elo and a in state.elo:
                 last = cur[(cur.home == h) | (cur.away == h)]
                 div = last["div"].iloc[-1] if len(last) else None
-            apu = norm(r["apu"]) if r["apu"] else None
+            apu = norm(r["apu"], APU_K) if r["apu"] else None
             if div is not None:
                 f = state.features(h, a, div)
                 X1 = pd.DataFrame([{**f, "div": div}])
@@ -519,7 +530,7 @@ def main():
         {"grupo": "Juego", "nombre": "Tiros a puerta últimos 10", "desc": "Tiros a puerta a favor menos en contra por partido.", "fuente": FDU, "campos": "HST, AST", "cobertura": cov("sth"), "estado": "parcial: en Segunda solo hay tiros en parte de las temporadas"},
         {"grupo": "Calendario", "nombre": "Descanso", "desc": "Días desde el último partido de liga (local menos visitante, máximo 10).", "fuente": "Calculada a partir de las fechas de " + FDU, "campos": "descanso", "cobertura": 1.0, "estado": "parcial: no cuenta Copa ni Europa"},
         {"grupo": "Calendario", "nombre": "Liga", "desc": "Primera, Segunda, Premier, Championship o Premiership escocesa.", "fuente": FDU, "campos": "Div", "cobertura": 1.0, "estado": "limpia"},
-        {"grupo": "Mercado", "nombre": "Cuotas de las casas de apuestas", "desc": "Probabilidad 1X2 que se deduce de la cuota media de las casas antes del partido, quitando su margen. Recoge lesiones, alineaciones y noticias.", "fuente": FDU + "; para la próxima jornada, columna APU de " + Q15, "campos": "AvgH/AvgD/AvgA (o BbAv, B365)", "cobertura": cov("mH"), "estado": "limpia"},
+        {"grupo": "Mercado", "nombre": "Cuotas de las casas de apuestas", "desc": "Probabilidad 1X2 que se deduce de la cuota media de las casas antes del partido, quitando su margen. Recoge lesiones, alineaciones y noticias. Para la próxima jornada, el %% de casas (APU) se eleva a %.2f y se renormaliza, porque tal cual se queda corto con los favoritos y largo con las sorpresas." % APU_K, "fuente": FDU + "; para la próxima jornada, columna APU de " + Q15, "campos": "AvgH/AvgD/AvgA (o BbAv, B365)", "cobertura": cov("mH"), "estado": "limpia"},
         {"grupo": "La Quiniela", "nombre": "Partidos y signos de cada jornada", "desc": "Los 14 partidos + pleno al 15 de cada jornada de esta temporada y su resultado.", "fuente": Q15, "campos": f"{len(jornadas)} jornadas", "cobertura": 1.0, "estado": "limpia"},
         {"grupo": "La Quiniela", "nombre": "% de apostantes (LAE)", "desc": "Qué porcentaje de las apuestas selladas lleva cada signo. Sirve para saber qué columnas están muy jugadas.", "fuente": Q15 + ", que lo toma de Loterías y Apuestas del Estado", "campos": "LAE 1/X/2", "cobertura": 1.0, "estado": "limpia"},
         {"grupo": "La Quiniela", "nombre": "Premios y acertantes", "desc": "Acertantes y premio por categoría (10 a 14 y pleno al 15) de cada jornada.", "fuente": Q15 + " (escrutinio oficial de Loterías)", "campos": "premios", "cobertura": round(sum(1 for x in jornadas if x["premios"]) / max(len(jornadas), 1), 3), "estado": "limpia"},

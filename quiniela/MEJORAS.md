@@ -10,6 +10,9 @@ Premier, Championship y Premiership escocesa; validación temporal):
 | Casas de apuestas (cuota media sin margen) | 50,5 % | 1,0012 |
 | Modelo final en producción (propio + cuotas) | 50,4 % | ≈1,001 |
 
+Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
+(1,10) antes de usarlo: +0,0042 de log loss en 812 partidos de jornadas reales.
+
 ## Probado
 
 - 2026-12-29 · 18 ligas para entrenar + medias móviles exponenciales de goles
@@ -420,6 +423,51 @@ Premier, Championship y Premiership escocesa; validación temporal):
   repetir hasta acabar la temporada 2026-27; ya no quedan temporadas
   anteriores que bajar (el calendario de la web empieza en 2021-22).
 
+- 2026-12-30 (13ª pasada) · **Calibrar la cuota: sesgo favorito-tapado**
+  (idea nueva; `tools/calibracion_experimento.py` y `tools/calibracion_apu.py`).
+  **MEJORA; EN PRODUCCIÓN** (`APU_K` en `build.py`). Parte 1, football-data,
+  14.909 partidos de las 8 últimas temporadas: la cuota con el margen quitado
+  en proporción (lo que usamos) se queda corta con los favoritos: signos de
+  75 %+ salen 83,8 % frente a 80,4 % (±2,9) y los de menos del 10 % salen
+  5,7 % frente a 7,4 % (±1,5). Cuotas solas: proporcional 50,47 % / 1,00124;
+  Shin 1,00080 (mejora +0,00044, IC95 +0,00014 a +0,00074); potencia 1,00071
+  (+0,00053, IC95 +0,00009 a +0,00098); 7 de 8 temporadas a favor. Elevar la
+  proporcional a un exponente k aprendido con temporadas anteriores (k = 1,10
+  todos los años): 50,47 % / 1,00082, frente al final de producción (50,42 %
+  / 1,00134) +0,00052 pero con IC95 −0,00029 a +0,00133. Dentro del modelo
+  final no aporta: mercado con Shin −0,00000, con potencia −0,00005, + m^3
+  −0,00003, + m^2 y x^2 +0,00021 (IC95 −0,00008 a +0,00049), + pendiente por
+  liga −0,00009, + margen de la casa −0,00003, variables log(m1/mX) y
+  log(m2/mX) +0,00024 (IC95 −0,00014 a +0,00060); media de final y cuota^k
+  +0,00056 (IC95 +0,00016 a +0,00095) pero baja el acierto de 50,42 a
+  50,36 %. O sea, con cuotas de cierre el final ya absorbe casi todo: **en
+  esa prueba no hay mejora que pase el listón**. Parte 2, lo que de verdad
+  usa la app para la próxima jornada, el % APU de quiniela15: 812 partidos de
+  jornadas reales de 2025-26 y 2026-27 con APU y resultado (las páginas de
+  2024-25 no traen APU). El APU está mucho más sesgado que la cuota de
+  cierre: signos < 15 % salen 3,4 % frente a 9,5 % (±2,5); 50-65 % salen
+  65,1 % frente a 56,1 % (±5,9); 65 %+ salen 80,8 % frente a 75,6 % (±6,4).
+  Con k aprendido SOLO con football-data anterior a cada temporada (1,102 y
+  1,100; nada elegido mirando estos partidos): partidos de liga (n=439),
+  final alimentado con APU 53,76 % / 0,96757 → alimentado con APU^k 53,76 % /
+  0,96483 (mejora +0,00273, IC95 −0,00144 a +0,00665; +0,0011 y +0,0043 por
+  temporada); resto de partidos (Champions, selecciones..., n=373), APU
+  61,93 % / 0,87274 → APU^k 61,93 % / 0,86688 (+0,00586, IC95 +0,00137 a
+  +0,01008; +0,0066 y +0,0050). Cambio entero (n=812): 57,51 % / 0,92401 →
+  57,51 % / 0,91984, **mejora +0,00417 (IC95 +0,00126 a +0,00709)**, acierto
+  igual. No se pasa de confiado: favoritos de 75 %+ de liga, previsto 83,0 %
+  y real 82,1 % (n=39). Pasa el listón (≥ 0,0005 y no empeora el acierto) y
+  entra: `build.py` aprende k con las cuotas de temporadas anteriores (rejilla
+  de 0,005; hoy 1,10) y lo aplica al APU antes de dárselo al modelo y cuando
+  el APU es la única referencia. Las tablas de validación de 8 temporadas de
+  la app no cambian (usan cuota de cierre). Cautelas: solo dos temporadas; en
+  liga sola la mejora no es significativa; con k mayores (1,15-1,20) el APU
+  mejora aún más (+0,006 a +0,007) pero no se ha elegido k mirando el examen:
+  cuando haya otra temporada de jornadas, aprender k directamente con el APU
+  de temporadas anteriores. No repetir Shin/potencia/términos no lineales en
+  el final. Pista que queda: saber cómo calcula quiniela15 el APU (qué casas,
+  cuándo) y guardar el APU cada hora para ver cuánto se mueve.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -485,4 +533,4 @@ Premier, Championship y Premiership escocesa; validación temporal):
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
   cambio de entrenador (los primeros 3 partidos); horario (lunes noche, 14:00; PROBADO el 30-12, no mejora);
   derbis (PROBADO el 30-12 con el viaje, no mejora); movimiento de la cuota entre la foto de una hora y la siguiente
-  como señal de noticia (guardar la cuota cada hora junto a la alineación); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora).
+  como señal de noticia (guardar la cuota cada hora junto a la alineación); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora). Calibrar la cuota (sesgo favorito-tapado; PROBADO el 30-12: MEJORA con el % APU, en producción).
