@@ -772,6 +772,37 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   mañana del sábado frente a la de días antes), que solo se podrá medir con
   las fotos horarias de `quiniela_alineaciones` cuando haya 8-10 jornadas.
 
+- 2026-12-30 (23ª pasada) · **Cambio de entrenador** (idea creativa de Paco;
+  `tools/entrenador_experimento.py`). Fuente nueva: la tabla «Managerial
+  changes» de la página de cada temporada en la Wikipedia inglesa
+  (`en.wikipedia.org/w/index.php?title=<temporada>&action=render`; la API
+  `api.php` da 429 desde aquí, esta vía responde con pausas de 4 s y algún
+  reintento). 60 páginas, 5 ligas, 2015-16 a 2026-27, en
+  `.cache/entrenadores`; 671 cambios dentro de temporada (los de pretemporada
+  se descartan). Se usa la fecha en que el banquillo queda vacante, solo si es
+  anterior al partido. Variables local − visitante: `ent3` (el equipo ha
+  jugado menos de 3 partidos de liga desde la vacante), `ent6` (menos de 6),
+  `ent_dec` (exp(−partidos desde la vacante / 5)) y `ent_temp` (ha cambiado
+  de entrenador esta temporada). Corrección de 1 o 2 números sobre base fija,
+  8 últimas temporadas: 14.909 partidos; ent3 ≠ 0 en 1.209, ent6 en 2.188,
+  ent_temp en 4.669. Base final 50,42 % / 1,0013; cuotas 50,47 % / 1,0012;
+  propio 49,10 % / 1,0151. Sobre el final, 1 número: ent3 −0,00007 (IC95
+  −0,00018 a +0,00004), ent6 −0,00005, ent_dec −0,00004, ent_temp −0,00010;
+  con 2 números, de −0,00010 a −0,00032. Sobre cuotas tal cual: de −0,00004 a
+  −0,00010 (2 números, hasta −0,00028). Sobre el propio sin cuotas: ent_temp
+  +0,00005 (IC95 −0,00013 a +0,00022), el resto ≤ 0. Ninguna sube el acierto.
+  Lectura directa frente a las cuotas (resultado medio del local): local con
+  entrenador recién cambiado (menos de 3 partidos) y visitante no, 0,541
+  frente a 0,526 (n=609, ±0,033); al revés, 0,626 frente a 0,611 (n=600,
+  ±0,033). Es decir, el local rinde 1,5 puntos por encima de las cuotas en los
+  dos casos: es la ventaja de campo de siempre, no un «efecto entrenador
+  nuevo». El peso aprendido de ent3 es positivo las 8 temporadas pero
+  minúsculo (+0,002 a +0,014) y no baja el log loss fuera de muestra. **No
+  mejora; no entra en el modelo.** No repetir: las cuotas ya descuentan el
+  cambio de entrenador. La fuente sí queda apuntada: las páginas de temporada
+  de Wikipedia se leen con `pandas.read_html` y traen también entrenador,
+  estadio y aforo por equipo.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -837,6 +868,6 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   penaltis y sesgo local, football-data trae árbitro en Inglaterra; PROBADO el 30-12, no mejora); viaje
   (kilómetros del visitante, Canarias; PROBADO el 30-12, no mejora); racha frente a rival directo (PROBADO el 30-12, no mejora);
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
-  cambio de entrenador (los primeros 3 partidos); horario (lunes noche, 14:00; PROBADO el 30-12, no mejora);
+  cambio de entrenador (los primeros 3 partidos; PROBADO el 30-12 con Wikipedia, no mejora); horario (lunes noche, 14:00; PROBADO el 30-12, no mejora);
   derbis (PROBADO el 30-12 con el viaje, no mejora); movimiento de la cuota entre la foto de una hora y la siguiente
   como señal de noticia (guardar la cuota cada hora junto a la alineación); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora). Carga de partidos, novatos, rotación y regresos en el once (PROBADO el 30-12, no mejora). Calibrar la cuota (sesgo favorito-tapado; PROBADO el 30-12: MEJORA con el % APU, en producción). Equipos y ligas empatadores (PROBADO el 30-12, no mejora). Rendimiento propio de cada campo («fortín») y recién ascendidos/descendidos (PROBADO el 30-12, no mejora).
