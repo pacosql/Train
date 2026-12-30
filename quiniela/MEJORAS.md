@@ -706,6 +706,39 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   Europa, que es donde de verdad se acumula). No repetir. Sigue pendiente
   que `onces.py` recuerde las 560 páginas sin once (8 minutos por pasada).
 
+- 2026-12-30 (21ª pasada) · **Rendimiento propio de cada campo y recién
+  ascendidos o descendidos** (idea nueva; `tools/campo_experimento.py`). ¿Se
+  quedan cortas las cuotas con los equipos fuertes en casa («fortín»), con los
+  que viajan mal o con los recién llegados a la división? Con solo partidos
+  anteriores, residuo de resultado frente a las cuotas de aquel partido,
+  encogido con n/(n+4): `casa_res` (el del local en sus 10 últimos partidos en
+  casa menos el del visitante en sus 10 últimos fuera), `fortin` (residuo en
+  casa menos residuo fuera de cada equipo, sumados los dos), `ascendido` y
+  `descendido` (no estaba en esta división el año anterior y viene de abajo /
+  de arriba; local − visitante) y `nuevo_ini` (ascendido, solo en sus 10
+  primeros partidos). Corrección de 1 o 2 números sobre base fija, 5 ligas, 8
+  últimas temporadas: 14.909 partidos; ascendido ≠ 0 en 2.090, descendido en
+  1.796, nuevo_ini en 566. Base final 50,42 % / 1,0013; cuotas 50,47 % /
+  1,0012; propio 49,10 % / 1,0151. Sobre el final, 1 número: casa_res 50,52 %
+  / 1,0013 (mejora +0,00007, IC95 −0,00019 a +0,00032), fortin +0,00007
+  (IC95 −0,00017 a +0,00029), ascendido −0,00006, descendido −0,00006,
+  nuevo_ini −0,00004; con 2 números, de −0,00012 a +0,00002. Sobre cuotas tal
+  cual: de −0,00009 a +0,00000 (fortin). Sobre el propio sin cuotas: casa_res
+  +0,00025 (IC95 −0,00012 a +0,00062), el resto de −0,00011 a +0,00008.
+  Lectura directa (resultado medio del local, real frente a cuotas): casa_res
+  más alto 0,603 / 0,595 y más bajo 0,537 / 0,528 (±0,021: nada); local
+  recién ascendido 0,446 / 0,440 (n=1.046); visitante recién ascendido 0,711
+  / 0,689 (n=1.044, ±0,023); local recién descendido 0,694 / 0,661 (n=898,
+  ±0,025, lo único que se sale un poco del ruido); visitante recién
+  descendido 0,482 / 0,468. Ojo: en todos los grupos el local rinde 1-2
+  puntos por encima de la cuota, así que casi todo es la ventaja de campo
+  general, no el grupo. El peso de fortin es positivo las 8 temporadas en las
+  tres bases pero minúsculo (+0,01 a +0,02); el de ascendido y descendido
+  sobre cuotas tiene signo estable (cuotas un pelo generosas con el ascendido
+  y cortas con el descendido) y tampoco baja el log loss. **No mejora
+  (ninguna llega a 0,0001); no entra en el modelo.** No repetir: lo fuerte
+  que es cada equipo en su campo ya está en `casa_fuera10` y en las cuotas.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -771,4 +804,4 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
   cambio de entrenador (los primeros 3 partidos); horario (lunes noche, 14:00; PROBADO el 30-12, no mejora);
   derbis (PROBADO el 30-12 con el viaje, no mejora); movimiento de la cuota entre la foto de una hora y la siguiente
-  como señal de noticia (guardar la cuota cada hora junto a la alineación); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora). Carga de partidos, novatos, rotación y regresos en el once (PROBADO el 30-12, no mejora). Calibrar la cuota (sesgo favorito-tapado; PROBADO el 30-12: MEJORA con el % APU, en producción). Equipos y ligas empatadores (PROBADO el 30-12, no mejora).
+  como señal de noticia (guardar la cuota cada hora junto a la alineación); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora). Carga de partidos, novatos, rotación y regresos en el once (PROBADO el 30-12, no mejora). Calibrar la cuota (sesgo favorito-tapado; PROBADO el 30-12: MEJORA con el % APU, en producción). Equipos y ligas empatadores (PROBADO el 30-12, no mejora). Rendimiento propio de cada campo («fortín») y recién ascendidos/descendidos (PROBADO el 30-12, no mejora).
