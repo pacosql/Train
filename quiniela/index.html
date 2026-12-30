@@ -362,6 +362,15 @@ function renderModelo() {
   <tr><td>Modelo final con Elo afinado</td><td>50,4%</td><td>1,0014</td></tr>
   </tbody></table></div>
   <p class="sub">No mejora. El modelo propio baja el error 0,0004 (margen de −0,0001 a +0,0010, puede ser cero), pero el modelo final, que es el que cuenta, queda 0,0001 peor: lo poco que gana el Elo ya lo traían las cuotas. No entra en el modelo.</p></div>
+  <div class="card"><p class="sub"><b>¿Existe la «bestia negra»?</b> Prueba del 30-12-2026 (4ª pasada). Historial entre los dos equipos (sus 6 últimos partidos entre sí): si uno le ha sacado al otro más o menos puntos y goles de lo que tocaba por su nivel, en cualquier campo o solo en este estadio. 13.371 de los 14.909 partidos de prueba tienen 3 o más enfrentamientos previos.</p>
+  <div class="tablewrap"><table><thead><tr><th>Versión (5 ligas, 14.909 partidos de prueba)</th><th>Acierto</th><th>Error (log loss)</th></tr></thead><tbody>
+  <tr><td>Casas de apuestas tal cual</td><td>50,5%</td><td>1,0012</td></tr>
+  <tr><td>Modelo final de ahora</td><td>50,4%</td><td>1,0013</td></tr>
+  <tr><td>+ puntos de más o de menos contra ese rival</td><td>50,4%</td><td>1,0015</td></tr>
+  <tr><td>+ goles de más o de menos contra ese rival</td><td>50,4%</td><td>1,0015</td></tr>
+  <tr><td>+ lo mismo, solo en este estadio</td><td>50,4%</td><td>1,0014</td></tr>
+  </tbody></table></div>
+  <p class="sub">No mejora: las tres empeoran un poco el error (entre 0,0001 y 0,0002). El local con el historial más favorable saca 0,569 de resultado medio frente a 0,550 que le dan las cuotas, y el que tiene el historial más en contra 0,595 frente a 0,581: los dos por encima, dentro del margen de error (±0,021), así que no hay señal. Tampoco ayuda al modelo propio sin cuotas. El historial entre dos equipos no dice nada que no digan ya su nivel y las cuotas. No entra en el modelo.</p></div>
   <h2>Por temporada</h2>
   <div class="tablewrap"><table><thead><tr><th>Temporada</th><th>Partidos</th><th>Siempre 1</th><th>Propio</th><th>Casas</th><th>Final</th></tr></thead><tbody>
   ${v.map((r) => `<tr><td>${r.temporada}</td><td>${num(r.n)}</td><td>${pct(r.siempre1, 1)}</td><td>${pct(r.propio.acierto, 1)}</td><td>${pct(r.mercado.acierto, 1)}</td><td><b>${pct(r.mezcla.acierto, 1)}</b></td></tr>`).join("")}

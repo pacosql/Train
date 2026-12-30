@@ -174,6 +174,27 @@ Premier, Championship y Premiership escocesa; validación temporal):
   próxima jornada solo hay la columna APU de quiniela15, así que cualquier
   variable de mercado extra necesita antes una fuente de cuotas en vivo.
 
+- 2026-12-30 (4ª pasada) · **Racha frente al rival directo («bestia negra»)**
+  (idea creativa; `tools/h2h_experimento.py`). Con los 6 últimos
+  enfrentamientos entre los dos equipos (solo anteriores), desde el local de
+  hoy y encogido con n/(n+3): residuo medio de resultado frente al Elo
+  (`h2h_pts`), de diferencia de goles (`h2h_gol`) y de resultado solo en este
+  mismo campo (`h2h_casa`). Corrección de 1 o 2 números sobre base fija,
+  5 ligas, prueba en las 8 últimas temporadas: 14.909 partidos, 13.371 con 3+
+  enfrentamientos previos. Base final 50,42 % / 1,0013; cuotas 50,47 % /
+  1,0012; propio 49,10 % / 1,0151. Con 1 número sobre el final: +h2h_pts
+  50,40 % / 1,0015 (mejora −0,00013, IC95 −0,00035 a +0,00009), +h2h_gol
+  50,38 % / 1,0015 (−0,00018), +h2h_casa 50,44 % / 1,0014 (−0,00006). Con 2
+  números, igual (−0,00006 a −0,00017). Sobre cuotas tal cual, −0,00004 a
+  −0,00016. Sobre el propio sin cuotas, de −0,00013 a +0,00000. El peso
+  aprendido de h2h_pts y h2h_gol es siempre negativo y pequeño (−0,03 a
+  −0,01: si acaso, regresión a la media, no bestia negra) y el de h2h_casa
+  cambia de signo. Lectura directa: local con el 10 % de historial más a
+  favor, resultado medio 0,569 frente a 0,550 según cuotas (n=1.491,
+  ±0,021); con el 10 % más en contra, 0,595 frente a 0,581. **No mejora; no
+  entra en el modelo.** No repetir: el historial entre dos equipos no añade
+  nada al nivel de cada uno.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -235,7 +256,7 @@ Premier, Championship y Premiership escocesa; validación temporal):
   delantero centro); dependencia del goleador (porcentaje de goles del equipo
   que marca su máximo goleador y qué pasa cuando falta); árbitro (tarjetas,
   penaltis y sesgo local, football-data trae árbitro en Inglaterra); viaje
-  (kilómetros del visitante, Canarias); racha frente a rival directo;
+  (kilómetros del visitante, Canarias); racha frente a rival directo (PROBADO el 30-12, no mejora);
   motivación de final de temporada (nada en juego frente a descenso/Europa);
   cambio de entrenador (los primeros 3 partidos); horario (lunes noche, 14:00);
   derbis; movimiento de la cuota entre la foto de una hora y la siguiente
