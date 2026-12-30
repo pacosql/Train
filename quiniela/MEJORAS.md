@@ -127,6 +127,32 @@ Premier, Championship y Premiership escocesa; validación temporal):
   (siempre negativo, como se espera); volver a medirlo solo cuando haya otra
   temporada de onces o se baje 2021-22 (`onces.py 2022`).
 
+- 2026-12-30 (2ª pasada) · **Europa entre semana** (pendiente 1c;
+  `tools/europa_experimento.py`, calendario en `.cache/europa`). Fuente nueva
+  que responde desde aquí: `fixturedownload.com/feed/json/<competición>-<año>`
+  (champions-league 2017+, europa-league 2019+, conference-league 2024+; con
+  urllib hay que mandar User-Agent o da 403). Solo fase de grupos/liga y
+  eliminatorias: sin previas, sin Copa del Rey y sin Conference de 2021-22 a
+  2023-24. Variables local − visitante: jugó en Europa en los 4 días
+  anteriores (`eur_antes`), ese partido fue fuera (`eur_fuera`), juega en
+  Europa en los 4 siguientes (`eur_despues`) y días de descanso contando
+  Europa (`descanso_t`). Como corrección de 1 o 2 números sobre base fija,
+  5 ligas, prueba 2020-21 a 2026-27: 12.956 partidos, 1.394 con algún equipo
+  con Europa a ≤4 días. Base final 50,85 % / 0,9986; cuotas 50,80 % / 0,9987.
+  Con 1 número: +eur_antes 50,78 % / 0,9987 (mejora −0,0001, IC95 −0,0003 a
+  +0,0001), +eur_fuera 50,83 % / 0,9986 (−0,00002), +eur_despues 50,83 % /
+  0,9987 (−0,0002), +descanso_t 50,82 % / 0,9986 (+0,00000). Con 2 números,
+  igual o peor. Sobre cuotas tal cual la mejor es descanso_t: +0,0001 (IC95
+  −0,0001 a +0,0002) y baja el acierto. Sobre el propio sin cuotas (49,4 % /
+  1,0133) ninguna pasa de +0,00001. Lectura directa: el local que viene de
+  Europa gana 62,0 % frente a 60,3 % según cuotas (n=471, ±4,4); el visitante
+  47,6 % frente a 45,4 % (n=395, ±4,9); con Europa después, local 64,9 %
+  frente a 62,1 % y visitante 51,8 % frente a 50,3 %. O sea, si hay algo va
+  en contra de la intuición (las cuotas castigan un poco de más al que juega
+  en Europa), pero cabe en el ruido. **No mejora; no entra en el modelo.** No
+  repetir con estos datos; solo tendría sentido con Copa del Rey y previas
+  (falta fuente) o separando por plantilla corta/larga.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -136,7 +162,7 @@ Premier, Championship y Premiership escocesa; validación temporal):
    error del modelo y de las cuotas, y solo entonces ajustar probabilidades.
    Para (b): bajar tiempo histórico por estadio y fecha (archivo de
    open-meteo, cuando no dé 429) y probar lluvia/viento sobre el empate y los
-   goles. Para (c): conseguir el calendario histórico de competiciones
+   goles. Para (c), PROBADO el 30-12 con Champions, Europa League y Conference (no mejora; falta Copa): conseguir el calendario histórico de competiciones
    europeas y Copa (football-data no lo trae) y crear "días desde el último
    partido de cualquier competición" y "jugó en Europa hace ≤4 días".
 2. **Estrellas, lesiones y estilo de juego (petición de Paco del 29-12).**

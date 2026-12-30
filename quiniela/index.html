@@ -343,6 +343,16 @@ function renderModelo() {
   <tr><td>+ continuidad del once</td><td>51,6%</td><td>0,9916</td></tr>
   </tbody></table></div>
   <p class="sub">Tampoco mejora. La mejor (impacto en resultados) baja el error 0,0002, menos que el mínimo exigido de 0,0005, acierta algo menos y su margen va de −0,0012 a +0,0015, o sea, puede ser cero. Las demás empeoran. Además el peso aprendido cambia de signo de una temporada a otra en varias de ellas, señal de ruido. No entra en el modelo. Con el once real ya van tres pruebas sin efecto medible; lo que queda por medir es la alineación probable de última hora, cuando haya 8-10 jornadas de fotos guardadas.</p></div>
+  <div class="card"><p class="sub"><b>¿Pesa haber jugado en Europa entre semana?</b> Prueba del 30-12-2026. Calendario de Champions, Europa League y Conference (fixturedownload.com) cruzado con los partidos de liga de las 5 ligas, temporadas 2020-21 a hoy: 12.956 partidos de prueba, de ellos 1.394 con algún equipo que jugó en Europa en los 4 días anteriores o juega en los 4 siguientes.</p>
+  <div class="tablewrap"><table><thead><tr><th>Versión (5 ligas, 12.956 partidos de prueba)</th><th>Acierto</th><th>Error (log loss)</th></tr></thead><tbody>
+  <tr><td>Casas de apuestas tal cual</td><td>50,8%</td><td>0,9987</td></tr>
+  <tr><td>Modelo final sin Europa</td><td>50,9%</td><td>0,9986</td></tr>
+  <tr><td>+ jugó en Europa hace 4 días o menos</td><td>50,8%</td><td>0,9987</td></tr>
+  <tr><td>+ ese partido europeo fue fuera</td><td>50,8%</td><td>0,9986</td></tr>
+  <tr><td>+ juega en Europa en 4 días o menos</td><td>50,8%</td><td>0,9987</td></tr>
+  <tr><td>+ días de descanso contando Europa</td><td>50,8%</td><td>0,9986</td></tr>
+  </tbody></table></div>
+  <p class="sub">No mejora: ninguna baja el error (la mejor lo deja igual, y hacían falta 0,0005). Las cuotas ya lo descuentan, y si acaso se pasan: el local que viene de jugar en Europa gana el 62,0% de las veces frente al 60,3% que le dan las cuotas, y el visitante el 47,6% frente al 45,4%, diferencias dentro del margen de error (±4 a 5 puntos). Tampoco ayuda al modelo propio sin cuotas. Falta en estos datos: Copa del Rey, rondas previas y la Conference de 2021-22 a 2023-24. No entra en el modelo.</p></div>
   <h2>Por temporada</h2>
   <div class="tablewrap"><table><thead><tr><th>Temporada</th><th>Partidos</th><th>Siempre 1</th><th>Propio</th><th>Casas</th><th>Final</th></tr></thead><tbody>
   ${v.map((r) => `<tr><td>${r.temporada}</td><td>${num(r.n)}</td><td>${pct(r.siempre1, 1)}</td><td>${pct(r.propio.acierto, 1)}</td><td>${pct(r.mercado.acierto, 1)}</td><td><b>${pct(r.mezcla.acierto, 1)}</b></td></tr>`).join("")}
