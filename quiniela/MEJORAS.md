@@ -565,6 +565,40 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   cada hora unas 490 páginas que nunca traen once (8 minutos por pasada);
   convendría que recordara las que ya vio vacías.
 
+- 2026-12-30 (17ª pasada) · **El tiempo en el estadio a la hora del partido**
+  (pendiente 1b, petición de Paco; `tools/tiempo_experimento.py`). Fuente
+  nueva que responde desde aquí: NASA POWER (reanálisis MERRA-2, horario, sin
+  clave; `power.larc.nasa.gov/api/temporal/hourly/point`, parámetros T2M,
+  PRECTOTCORR y WS10M; una petición por estadio y año, 138 estadios × 12
+  años en `.cache/meteo`, unos 6 minutos con 5 hilos). El archivo de
+  open-meteo dio «Daily API request limit exceeded» a la tercera petición.
+  Ventana: las 3 horas desde el inicio (columna Time de football-data) o, si
+  no hay hora, de 12 a 20 UTC. Variables sin dirección: `lluvia` (log de
+  mm/h), `llueve` (> 0,5 mm/h), `viento` (m/s), `ventoso` (> 7 m/s, 25 km/h),
+  `frio` (< 5 °C), `calor` (> 26 °C) y `malo` (llueve o ventoso). Corrección
+  sobre base fija de 1 número (ventaja del local), 2 (además la X) o solo la
+  X; 5 ligas, 8 últimas temporadas: 14.909 partidos, todos con tiempo; llueve
+  en 819, ventoso 3.039, frío 2.060, calor 305. Base final 50,42 % / 1,0013;
+  cuotas 50,47 % / 1,0012; propio 49,10 % / 1,0151. Sobre el final: la mejor
+  es `malo` con 2 números, +0,00003 (IC95 −0,00005 a +0,00010); lluvia
+  +0,00002; el resto de −0,00000 a −0,00017 (frío y calor empeoran con IC95
+  que excluye el cero). Sobre cuotas tal cual, de −0,00014 a +0,00001. Sobre
+  el propio sin cuotas, de −0,00020 a +0,00002. Lectura directa (real frente
+  a cuotas): con lluvia el local saca 0,585 frente a 0,565 (±0,029) y empates
+  25,6 % frente a 26,3 % (±3,0), goles 2,65 frente a 2,58 sin lluvia; con
+  viento, local 0,566 / 0,556 y empates 26,6 % / 26,2 % (±1,6), goles 2,57 /
+  2,59; con frío, empates 24,8 % / 26,0 % (±1,9); con calor, empates 25,2 %
+  / 27,7 % (±4,9), goles 2,51. O sea, ni la lluvia ni el viento traen más
+  empates ni menos goles en estas ligas; el frío y el calor apuntan a algo
+  menos de empate del que dicen las cuotas (peso negativo/positivo estable)
+  pero al aplicarlo fuera de muestra no baja el log loss. **No mejora; no
+  entra en el modelo.** El tiempo sigue en la app solo como información.
+  Cautelas: MERRA-2 tiene una rejilla de unos 50 km (un chaparrón local se
+  le escapa) y antes de 2019-20 no hay hora del partido. No repetir con esta
+  fuente; solo tendría sentido con datos de estación (lluvia real en el
+  estadio) y fijándose en casos extremos (temporal, > 15 m/s), que aquí son
+  muy pocos.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -572,7 +606,7 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
    Europa League o Copa entre semana. Para (a): en cuanto haya 8-10 jornadas
    de fotos, medir si `disponibilidad` y las bajas de estrellas explican el
    error del modelo y de las cuotas, y solo entonces ajustar probabilidades.
-   Para (b): bajar tiempo histórico por estadio y fecha (archivo de
+   Para (b), PROBADO el 30-12 con NASA POWER (no mejora; ver arriba). Era: bajar tiempo histórico por estadio y fecha (archivo de
    open-meteo, cuando no dé 429) y probar lluvia/viento sobre el empate y los
    goles. Para (c), PROBADO el 30-12 con Champions, Europa League y Conference (no mejora; falta Copa): conseguir el calendario histórico de competiciones
    europeas y Copa (football-data no lo trae) y crear "días desde el último
