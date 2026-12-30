@@ -312,6 +312,36 @@ Premier, Championship y Premiership escocesa; validación temporal):
   significación); solo tendría sentido si aparece una fuente de esa cuota para
   la jornada siguiente.
 
+- 2026-12-30 (9ª pasada) · **Viaje del visitante y derbis** (ideas creativas
+  «viaje» y «derbis»; `tools/viaje_experimento.py`). Distancia en línea recta
+  entre las ciudades de los dos equipos (coordenadas aproximadas escritas a
+  mano en el script, 177 equipos de las 5 ligas). Variables sin dirección (1
+  número mueve la ventaja del local, 2 además la X): `km_log` (logaritmo de
+  los km), `km_rel` (respecto a la media de su liga), `derbi` (< 30 km),
+  `lejos` (> 500 km) e `isla` (uno es de Canarias, Baleares o Ceuta y el otro
+  no). Corrección de 1 o 2 números sobre base fija, 5 ligas, 8 últimas
+  temporadas: 14.909 partidos (distancia mediana 239 km); derbis 929, lejos
+  2.649, isla 948. Base final 50,42 % / 1,0013; cuotas 50,47 % / 1,0012;
+  propio 49,10 % / 1,0151. Sobre el final, 1 número: km_log −0,00002 (IC95
+  −0,00007 a +0,00004), km_rel −0,00001, derbi −0,00005, lejos −0,00001, isla
+  −0,00016 (y baja el acierto a 50,29 %); con 2 números, de −0,00003 a
+  −0,00046. Sobre cuotas tal cual: km_log +0,00005 (IC95 −0,00013 a
+  +0,00022), lejos +0,00004 (IC95 −0,00020 a +0,00029, baja el acierto a
+  50,39 %), el resto negativo. Sobre el propio sin cuotas: km_rel +0,00005
+  (IC95 −0,00007 a +0,00017), el resto ≤ 0. Lectura directa frente a las
+  cuotas (resultado medio del local): derbi 0,545 frente a 0,551 (±0,027),
+  30-150 km 0,562 / 0,557, 150-500 km 0,571 / 0,564, más de 500 km 0,592 /
+  0,575 (±0,016), isla 0,601 / 0,578 (±0,026); con el equipo isleño en casa
+  0,576 / 0,557 y con el isleño de visitante 0,627 / 0,599 (±0,037 cada uno).
+  Empates: derbi 26,3 % frente a 24,7 % según cuotas (±2,8); el resto a menos
+  de medio punto. El peso de `lejos` e `isla` es positivo las 8 temporadas
+  (el local rinde 1,5-2,5 puntos por encima de las cuotas cuando el viaje es
+  largo), pero el efecto es tan pequeño que al aplicarlo fuera de muestra no
+  baja el log loss. **No mejora; no entra en el modelo.** No repetir con
+  distancia en línea recta. Si se retoma: solo el caso «equipo peninsular
+  visita Canarias o al revés» con más temporadas (football-data llega a 2005)
+  y juntándolo con el descanso (viaje largo con menos de 4 días).
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -373,8 +403,8 @@ Premier, Championship y Premiership escocesa; validación temporal):
   delantero centro; antes hay que rebajar los onces con posición, ver nota del 30-12); dependencia del goleador (porcentaje de goles del equipo
   que marca su máximo goleador y qué pasa cuando falta); árbitro (tarjetas,
   penaltis y sesgo local, football-data trae árbitro en Inglaterra); viaje
-  (kilómetros del visitante, Canarias); racha frente a rival directo (PROBADO el 30-12, no mejora);
+  (kilómetros del visitante, Canarias; PROBADO el 30-12, no mejora); racha frente a rival directo (PROBADO el 30-12, no mejora);
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
   cambio de entrenador (los primeros 3 partidos); horario (lunes noche, 14:00; PROBADO el 30-12, no mejora);
-  derbis; movimiento de la cuota entre la foto de una hora y la siguiente
+  derbis (PROBADO el 30-12 con el viaje, no mejora); movimiento de la cuota entre la foto de una hora y la siguiente
   como señal de noticia (guardar la cuota cada hora junto a la alineación).
