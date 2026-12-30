@@ -739,6 +739,39 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   (ninguna llega a 0,0001); no entra en el modelo.** No repetir: lo fuerte
   que es cada equipo en su campo ya está en `casa_fuera10` y en las cuotas.
 
+- 2026-12-30 (22ª pasada) · **Onces probables históricos (la previa) como
+  variable** (fútbol fantasy; `tools/previas.py` → tabla nueva
+  `quiniela_previas`; `tools/previas_experimento.py`). Hasta hoy todo lo de
+  «quién juega» se había medido con el once real, que es más de lo que se
+  sabe al cerrar la quiniela. De Segunda 2021-22, 2022-23 y unos 110 partidos
+  de 2023-24 futbolfantasy no guarda el once real sino la página de la previa
+  con los 22 titulares **previstos** (sin probabilidad por jugador): es el
+  único histórico de alineaciones probables que existe. Bajados 1.042
+  partidos (1.033 casan con football-data). Ojo: no se puede comprobar a qué
+  hora se actualizó por última vez cada previa. Repetida la corrección de 1 o
+  2 números sobre base fija usando el once real si lo hay y si no el
+  previsto: 4.453 partidos con variables, 3.697 de prueba (2022-23 a 2026-27;
+  antes 3.084), de ellos 548 con once previsto. Base final 5 ligas 51,28 % /
+  0,9948; cuotas tal cual 51,42 % / 0,9969. Con 1 número sobre el final:
+  imp_pts 51,39 % / 0,9945 (mejora +0,0003, IC95 −0,0004 a +0,0010; peso
+  negativo las 5 temporadas), estrellas +0,0002 (IC95 −0,0002 a +0,0006, baja
+  el acierto a 51,23 %), calidad +0,0001, imp_gol +0,0000, ausentes −0,0000,
+  continuidad −0,0003; con 2 números todas igual o peor (−0,0013 a +0,0000).
+  Sobre cuotas tal cual: imp_pts +0,0004 (IC95 −0,0004 a +0,0011, baja el
+  acierto), estrellas +0,0002, el resto ≈ 0 o negativo. Solo en los 548
+  partidos con once previsto (base 47,81 % / 1,0339): estrellas +0,0003
+  (IC95 −0,0004 a +0,0009), ausentes −0,0001, imp_pts −0,0006, imp_gol
+  −0,0013, continuidad −0,0016, calidad −0,0034; ninguna distinguible de
+  cero. Lectura directa en esos 548 (resultado medio del local, real frente a
+  cuotas): con el 20 % de más habituales ausentes en el local 0,581 / 0,581
+  (n=111, ±0,074) y con el 20 % de menos 0,583 / 0,560 (n=120, ±0,070): nada.
+  **No mejora (ninguna llega a 0,0005); no entra en el modelo.** Con el once
+  previsto sale lo mismo que con el real: las cuotas ya descuentan quién
+  juega. No repetir estas seis variables. Lo que queda de fútbol fantasy es
+  lo que estas previas no tienen: el **cambio de última hora** (la foto de la
+  mañana del sábado frente a la de días antes), que solo se podrá medir con
+  las fotos horarias de `quiniela_alineaciones` cuando haya 8-10 jornadas.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -760,7 +793,9 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
    (sin `prob`, con `once=titular`). Los enlaces salen del calendario de la
    liga en esa web; los ids sueltos sin el nombre dan 404. Plan:
    a) HECHO el 29-12: onces reales en `quiniela_onces` (`tools/onces.py`
-      añade los partidos nuevos; 2021-22 de Primera bajada el 30-12);
+      añade los partidos nuevos; 2021-22 de Primera bajada el 30-12); onces
+      previstos de Segunda 2021-22 a 2023-24 en `quiniela_previas`, PROBADOS
+      el 30-12, no mejora);
    b) y c) PROBADO el 29-12, no mejora (ver arriba). Era: impacto de cada jugador: diferencia de goles y de puntos del equipo
       con él y sin él de titular, corregida por rival (residuo frente al
       modelo) y encogida hacia cero cuando hay pocos partidos;
