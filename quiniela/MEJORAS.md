@@ -599,6 +599,40 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   estadio) y fijándose en casos extremos (temporal, > 15 m/s), que aquí son
   muy pocos.
 
+- 2026-12-30 (18ª pasada) · **¿Añade algo el % de apostantes (LAE) a lo que ya
+  usa la app?** (pendiente 5, vista desde el modelo; `tools/lae_experimento.py`).
+  Base = producción para la próxima jornada: final alimentado con APU^k en
+  Primera y Segunda y APU^k en el resto. Corrección log-lineal p ∝ base^(1−w)
+  · LAE^w (1 número) o base^a · LAE^b (2 números), aprendida solo con las
+  jornadas de 2025-26 (353 partidos) y medida en las de 2026-27 (403; las
+  páginas de 2024-25 no traen APU). Aprendido: w = 0,166; (a, b) = (0,874,
+  0,148). En 2026-27: 58,56 % / 0,89477 → 58,31 % / 0,89258 con 1 número
+  (mejora +0,00219, IC95 −0,00174 a +0,00617) y 58,31 % / 0,89217 con 2
+  (+0,00260, IC95 −0,00159 a +0,00671). Por partes: liga (n=229) +0,00398
+  (IC95 −0,00121 a +0,00922), acierto igual (55,46 %); resto (n=174)
+  −0,00016 y baja el acierto de 62,64 a 62,07 %. Con w fijo sin aprender:
+  0,05 → +0,00085, 0,10 → +0,00153 (acierto igual en los dos), 0,20 →
+  +0,00242. Al revés (aprende 2026-27, mide 2025-26; no es validación
+  temporal): +0,00042 (IC95 −0,00718 a +0,00799) y baja el acierto de 54,67
+  a 53,54 %. LAE solo es peor que el APU tal cual (0,984 / 0,907 frente a
+  0,966 / 0,902). Lectura directa, signo a signo: donde la gente carga 10+
+  puntos más que la base, base 50,0 %, gente 65,6 %, real 50,9 % (n=269,
+  ±6,0): la base tiene razón del todo; donde la gente lleva 10+ puntos
+  menos, base 33,4 %, gente 20,8 %, real 28,0 % (n=157, ±7,0); entre 4 y 10
+  menos, base 26,0 %, gente 19,3 %, real 24,4 % (n=590, ±3,5); entre 4 y 10
+  más, base 45,6 %, gente 52,2 %, real 50,5 % (n=301, ±5,6). **No entra en
+  el modelo**: baja el log loss más de 0,0005 pero el intervalo incluye el
+  cero de sobra, empeora el acierto (un partido) y al revés no se sostiene.
+  Además hay dos pegas de fondo: el % LAE de las páginas de resultados es el
+  definitivo, que al sellar todavía no se conoce (habría que medir con las
+  fotos horarias cuánto se mueve), y mezclar el LAE en la probabilidad
+  achica justo la diferencia modelo − apostantes de la que viven las
+  «columnas de valor». Queda una pista débil: los signos que la gente
+  desprecia salen algo menos de lo que dice la base (1,5 a 5 puntos, dentro
+  del ruido). Volver a medir con otra temporada de jornadas (unos 400
+  partidos más) y con el LAE de la víspera, no el definitivo. De paso:
+  `onces.py` sigue mirando 560 páginas sin once en cada pasada (8 minutos).
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -633,7 +667,7 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
 3. PROBADO el 30-12, no mejora el final (ver arriba). Era: llevar a producción las variables del experimento del 29-12 (ganan 0,002-0,004
    de log loss en el modelo propio, nada en el final).
 4. PROBADO el 30-12 para el 1X2, no mejora (ver arriba). Queda solo para el pleno al 15: modelo de goles (Poisson / Dixon-Coles).
-5. Calibrar el % de apostantes: ¿cuánto se equivoca la gente y en qué tipo
+5. PROBADO el 30-12 como variable del modelo: no entra (ver arriba). Queda la parte de columnas: calibrar el % de apostantes: ¿cuánto se equivoca la gente y en qué tipo
    de partido? (es de donde sale la ventaja de las columnas de valor).
 6. (Prioritario tras el contraste del 29-12) Valor esperado con todas las categorías (13, 12, 11, 10), no solo el 14,
    al elegir columnas; y boletos reducidos que se puedan sellar a mano.
