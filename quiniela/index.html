@@ -353,6 +353,15 @@ function renderModelo() {
   <tr><td>+ días de descanso contando Europa</td><td>50,8%</td><td>0,9986</td></tr>
   </tbody></table></div>
   <p class="sub">No mejora: ninguna baja el error (la mejor lo deja igual, y hacían falta 0,0005). Las cuotas ya lo descuentan, y si acaso se pasan: el local que viene de jugar en Europa gana el 62,0% de las veces frente al 60,3% que le dan las cuotas, y el visitante el 47,6% frente al 45,4%, diferencias dentro del margen de error (±4 a 5 puntos). Tampoco ayuda al modelo propio sin cuotas. Falta en estos datos: Copa del Rey, rondas previas y la Conference de 2021-22 a 2023-24. No entra en el modelo.</p></div>
+  <div class="card"><p class="sub"><b>¿Mejora afinar el Elo?</b> Prueba del 30-12-2026 (3ª pasada). Tres retoques a la nota Elo de cada equipo: que se mueva más despacio o más deprisa tras cada partido (K de 12 a 26, ahora 20), que al empezar temporada cada equipo se acerque a la media de su división (0, 15 o 30 %) y que la ventaja de jugar en casa se ajuste sola por liga. La combinación se eligió con las temporadas 2011-12 a 2018-19 (salió K 12 y 15 % de acercamiento, sin ventaja de campo adaptable) y se midió una sola vez en las 8 últimas.</p>
+  <div class="tablewrap"><table><thead><tr><th>Versión (5 ligas, 14.909 partidos de prueba)</th><th>Acierto</th><th>Error (log loss)</th></tr></thead><tbody>
+  <tr><td>Casas de apuestas tal cual</td><td>50,5%</td><td>1,0012</td></tr>
+  <tr><td>Modelo propio de ahora</td><td>49,1%</td><td>1,0152</td></tr>
+  <tr><td>Modelo propio con Elo afinado</td><td>49,1%</td><td>1,0148</td></tr>
+  <tr><td>Modelo final de ahora</td><td>50,4%</td><td>1,0013</td></tr>
+  <tr><td>Modelo final con Elo afinado</td><td>50,4%</td><td>1,0014</td></tr>
+  </tbody></table></div>
+  <p class="sub">No mejora. El modelo propio baja el error 0,0004 (margen de −0,0001 a +0,0010, puede ser cero), pero el modelo final, que es el que cuenta, queda 0,0001 peor: lo poco que gana el Elo ya lo traían las cuotas. No entra en el modelo.</p></div>
   <h2>Por temporada</h2>
   <div class="tablewrap"><table><thead><tr><th>Temporada</th><th>Partidos</th><th>Siempre 1</th><th>Propio</th><th>Casas</th><th>Final</th></tr></thead><tbody>
   ${v.map((r) => `<tr><td>${r.temporada}</td><td>${num(r.n)}</td><td>${pct(r.siempre1, 1)}</td><td>${pct(r.propio.acierto, 1)}</td><td>${pct(r.mercado.acierto, 1)}</td><td><b>${pct(r.mezcla.acierto, 1)}</b></td></tr>`).join("")}
