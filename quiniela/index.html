@@ -371,6 +371,20 @@ function renderModelo() {
   <tr><td>+ lo mismo, solo en este estadio</td><td>50,4%</td><td>1,0014</td></tr>
   </tbody></table></div>
   <p class="sub">No mejora: las tres empeoran un poco el error (entre 0,0001 y 0,0002). El local con el historial más favorable saca 0,569 de resultado medio frente a 0,550 que le dan las cuotas, y el que tiene el historial más en contra 0,595 frente a 0,581: los dos por encima, dentro del margen de error (±0,021), así que no hay señal. Tampoco ayuda al modelo propio sin cuotas. El historial entre dos equipos no dice nada que no digan ya su nivel y las cuotas. No entra en el modelo.</p></div>
+  <div class="card"><p class="sub"><b>¿Cuenta el estilo de juego?</b> Prueba del 30-12-2026 (5ª pasada). Cómo juega cada equipo en sus 10 últimos partidos según football-data: tiros, córners, faltas, tarjetas y puntería (tiros a puerta por tiro), a favor menos en contra, y si sus partidos son de muchos tiros o muchos goles (para el empate). 14.820 partidos de prueba en 5 ligas.</p>
+  <div class="tablewrap"><table><thead><tr><th>Versión (5 ligas, 14.820 partidos de prueba)</th><th>Acierto</th><th>Error (log loss)</th></tr></thead><tbody>
+  <tr><td>Casas de apuestas tal cual</td><td>50,5%</td><td>1,0012</td></tr>
+  <tr><td>Modelo final de ahora</td><td>50,4%</td><td>1,0016</td></tr>
+  <tr><td>+ tiros totales</td><td>50,4%</td><td>1,0016</td></tr>
+  <tr><td>+ córners</td><td>50,5%</td><td>1,0017</td></tr>
+  <tr><td>+ faltas</td><td>50,4%</td><td>1,0017</td></tr>
+  <tr><td>+ tarjetas</td><td>50,4%</td><td>1,0017</td></tr>
+  <tr><td>+ puntería</td><td>50,4%</td><td>1,0017</td></tr>
+  <tr><td>+ partidos de muchos tiros (solo empate)</td><td>50,4%</td><td>1,0017</td></tr>
+  <tr><td>+ partidos de muchos goles (solo empate)</td><td>50,4%</td><td>1,0016</td></tr>
+  <tr><td>Las siete a la vez dentro del modelo</td><td>50,3%</td><td>1,0022</td></tr>
+  </tbody></table></div>
+  <p class="sub">No mejora. Ninguna baja el error del modelo final (de 0,0000 a 0,0001 peor cada una; las siete juntas, 0,0006 peor). Tiros, córners y puntería sí ayudan al modelo propio sin cuotas (unos 0,0005, con margen que incluye el cero), pero las casas ya lo tienen en cuenta. Faltas y tarjetas no dicen nada. No entra en el modelo.</p></div>
   <h2>Por temporada</h2>
   <div class="tablewrap"><table><thead><tr><th>Temporada</th><th>Partidos</th><th>Siempre 1</th><th>Propio</th><th>Casas</th><th>Final</th></tr></thead><tbody>
   ${v.map((r) => `<tr><td>${r.temporada}</td><td>${num(r.n)}</td><td>${pct(r.siempre1, 1)}</td><td>${pct(r.propio.acierto, 1)}</td><td>${pct(r.mercado.acierto, 1)}</td><td><b>${pct(r.mezcla.acierto, 1)}</b></td></tr>`).join("")}

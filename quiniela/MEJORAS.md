@@ -195,6 +195,38 @@ Premier, Championship y Premiership escocesa; validación temporal):
   entra en el modelo.** No repetir: el historial entre dos equipos no añade
   nada al nivel de cada uno.
 
+- 2026-12-30 (5ª pasada) · **Estilo de juego del equipo** (pendiente 2d, la
+  parte de equipo; `tools/estilo_experimento.py`). Con las columnas de
+  football-data (HS/AS, HST/AST, HC/AC, HF/AF, HY/AY, HR/AR), media de los 10
+  últimos partidos de cada equipo, local − visitante: tiros totales a favor −
+  en contra (`tiros_tot`), córners (`corners`), faltas cometidas − recibidas
+  (`faltas`), tarjetas propias − del rival (`tarjetas`), tiros a puerta por
+  tiro propio − del rival (`punteria`); y dos sin dirección que solo mueven la
+  X: tiros totales por partido (`ritmo`) y goles totales (`goles_tot`).
+  Corrección de 1 o 2 números sobre base fija, 5 ligas, 8 últimas temporadas:
+  14.820 partidos de prueba (89 sin estos datos). Base final 50,43 % / 1,0016;
+  cuotas 50,48 % / 1,0012; propio 49,12 % / 1,0152. Sobre el final, 1 número:
+  tiros_tot −0,00003 (IC95 −0,00009 a +0,00004), corners −0,00010, faltas
+  −0,00013, tarjetas −0,00010, punteria −0,00011, ritmo −0,00008, goles_tot
+  −0,00007; con 2 números, de −0,00001 a −0,00027. Las siete a la vez dentro
+  de la logística: 50,34 % / 1,0022 (−0,00062, IC95 −0,00112 a −0,00014).
+  Sobre cuotas tal cual la mejor es tiros_tot: +0,00020 (IC95 −0,00015 a
+  +0,00054; con 2 números +0,00024) pero baja el acierto de 50,48 a 50,40 %;
+  corners +0,00007; el resto negativo. Sobre el propio sin cuotas: tiros_tot
+  +0,00048, punteria +0,00047, corners +0,00041 (los tres IC95 incluyen el
+  cero), faltas, tarjetas, ritmo y goles_tot ≈ 0. Pesos estables solo en
+  tiros_tot y corners (+) y punteria (− : la puntería alta vuelve a la media).
+  **No mejora; no entra en el modelo.** Lo que tienen de útil tiros y córners
+  ya está en `tiros10` y en las cuotas; faltas y tarjetas no dicen nada del
+  resultado. No repetir. De 2d solo queda «cómo cambia el estilo cuando falta
+  cada jugador», que necesita onces con posición.
+  Aviso para la idea «impacto por zona»: `quiniela_onces` guarda solo ids, sin
+  posición, y el orden de la lista no es fijo (el portero sale en cualquier
+  índice); las fotos de `quiniela_alineaciones` solo distinguen
+  portero/campo y solo de titulares. Para probar bajas por zona (o portero
+  suplente) habría que volver a bajar las ~3.200 páginas guardando la
+  posición (unos 55 min a 1 página/s): hacerlo en una pasada dedicada.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -222,7 +254,7 @@ Premier, Championship y Premiership escocesa; validación temporal):
       modelo) y encogida hacia cero cuando hay pocos partidos;
    c) variable por partido: suma del impacto de los titulares habituales
       que faltan, ponderada con la probabilidad de titularidad de la foto;
-   d) estilo de equipo con lo que da football-data (tiros, tiros a puerta,
+   d) PROBADO el 30-12 a nivel de equipo, no mejora (ver arriba). Era: estilo de equipo con lo que da football-data (tiros, tiros a puerta,
       córners, faltas, tarjetas por partido, a favor y en contra) y cómo
       cambia ese perfil cuando falta cada jugador;
    e) validar en el tiempo antes de tocar las probabilidades.
@@ -253,7 +285,7 @@ Premier, Championship y Premiership escocesa; validación temporal):
   como corrección (imp_pts): +0,0002 de log loss, dentro del ruido.
 - Otras ideas por probar, una por pasada: parejas de jugadores (el equipo con
   A y B juntos frente a separados); impacto por zona (portero, centrales,
-  delantero centro); dependencia del goleador (porcentaje de goles del equipo
+  delantero centro; antes hay que rebajar los onces con posición, ver nota del 30-12); dependencia del goleador (porcentaje de goles del equipo
   que marca su máximo goleador y qué pasa cuando falta); árbitro (tarjetas,
   penaltis y sesgo local, football-data trae árbitro en Inglaterra); viaje
   (kilómetros del visitante, Canarias); racha frente a rival directo (PROBADO el 30-12, no mejora);
