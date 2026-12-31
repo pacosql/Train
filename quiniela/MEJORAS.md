@@ -1383,6 +1383,52 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   diferencia local − visitante con un solo peso ya recoge lo que hay. No
   repetir pesos por lado con el historial.
 
+- 2026-12-31 (40ª pasada) · **Valor de mercado fantasy de los jugadores**
+  (fútbol fantasy; dato nuevo: `tools/mercado.py` → tabla nueva
+  `quiniela_mercado`; `tools/mercado_experimento.py`). Fuente nueva: la página
+  `futbolfantasy.com/analytics/laliga-fantasy/mercado/detalle/<id>` trae el
+  valor de mercado diario de cada jugador en LaLiga Fantasy (temporada en
+  curso y la anterior, desde el 1 de julio) y sus lesiones con fecha de inicio
+  y fin. El valor lo mueve la gente que ficha y vende en el juego: reacciona
+  en horas a lesiones, suplencias y rachas. Bajados los 973 jugadores que
+  salen en `quiniela_onces` de Primera en 2025-26 y 2026-27 (5 minutos); 642
+  tienen valores (el resto no está en el juego: canteranos y jugadores que se
+  fueron); cobertura del 80 % en los 11 más probables de cada equipo. Solo
+  Primera (LaLiga Fantasy no tiene Segunda). Siempre con el valor del día
+  anterior al partido. Variables local − visitante: `val_prev` (log del valor
+  esperado del once previsto = valor × probabilidad de titularidad aprendida),
+  `val_plant` (log del valor de los 11 candidatos más caros), `val_tend`
+  (subida o bajada del valor del once previsto en los 7 días previos, como
+  señal de noticia) y `val_once` (log del valor del once real, techo).
+  Corrección de 1 número en la dirección 1↔2. Como solo hay dos temporadas, la
+  validación es hacia delante por bloques de 40 partidos (peso aprendido solo
+  con partidos anteriores) tras los 150 primeros: 291 partidos de prueba de
+  Primera (119 de 2025-26 y 172 de 2026-27). Sobre el final (56,01 % /
+  0,93503): val_prev 56,01 % / 0,93473, **+0,00029** (IC95 −0,00083 a
+  +0,00144; por temporada −0,00054 y +0,00087; el peso cambia de signo, de
+  −0,028 a +0,029); val_plant +0,00024 (IC95 −0,00081 a +0,00122); val_once
+  +0,00039 (IC95 −0,00169 a +0,00231; baja el acierto a 55,67 %); val_tend
+  **−0,00249** (IC95 −0,00561 a +0,00074; negativa en las dos temporadas).
+  Sobre el final con el índice de producción (55,67 % / 0,93496): val_prev
+  −0,00022, val_plant −0,00020, val_once −0,00029, val_tend −0,00225; todo
+  resta. Sobre cuotas tal cual (0,93705): val_prev +0,00101 (IC95 −0,00092 a
+  +0,00284), val_once +0,00148 (IC95 −0,00179 a +0,00454), toda la ganancia
+  en 2026-27 (+0,0023 y +0,0030) y negativa en 2025-26. Sobre el propio sin
+  cuotas: −0,0008 a +0,0001. **No mejora; no entra en el modelo.** Lectura: el
+  valor de mercado es casi lo mismo que ya se sabe (correlación 0,83 con el
+  Elo y 0,75 con la nota prevista del once) y su movimiento de la última
+  semana no anticipa nada: la gente del juego reacciona a lo que ya pasó. Con
+  291 partidos los márgenes son anchos (±0,001 a ±0,003), así que tampoco se
+  puede descartar un efecto pequeño. Dato descriptivo (no validado): en esta
+  muestra de solo Primera el índice de producción no aporta (0,93503 →
+  0,93496), en línea con lo visto en la 38ª pasada (su ganancia viene de
+  Segunda). Qué queda: `quiniela_mercado` guarda también las lesiones con
+  fecha de dos temporadas (sin usar todavía: sirven para medir «titular que
+  vuelve de lesión» y «días de baja acumulados del once»); repetir el valor
+  de mercado al acabar 2026-27 con las dos temporadas enteras. `mercado.py`
+  no va en la rutina horaria (vuelve a bajar las 973 páginas): lanzarlo a
+  mano cuando haga falta.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -1444,7 +1490,7 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
 - Otras ideas por probar, una por pasada: parejas de jugadores (el equipo con
   A y B juntos frente a separados; PROBADO el 30-12, no mejora); impacto por zona (portero, centrales,
   delantero centro; PROBADO el 30-12 con `quiniela_posiciones`, no mejora; nota prevista por líneas PROBADA el 31-12, no mejora; probabilidad media de salir de titulares y estrellas y nota del banquillo PROBADAS el 31-12, no mejoran); dependencia del goleador (porcentaje de goles del equipo
-  que marca su máximo goleador y qué pasa cuando falta; PROBADO el 31-12 con `quiniela_eventos`, no mejora; sancionados PROBADOS el 31-12, no mejora; tarjetas, expulsiones, penaltis, errores y tiros al palo del once previsto PROBADOS el 31-12, no mejoran; nota del jugador corregida por rival, por resultado y relativa a sus compañeros PROBADA el 31-12, no mejora; racha de forma de los jugadores y memoria de la nota PROBADAS el 31-12, no mejoran; probabilidad de titularidad afinada con más variables y gradient boosting PROBADA el 31-12: predice mejor quién sale pero el índice no mejora; variables simétricas de «quién juega» sobre el empate PROBADAS el 31-12, no mejoran; peso del índice según liga, momento de la temporada, igualdad, incertidumbre del once y tamaño del índice PROBADO el 31-12, no mejora; peso distinto para el lado local y el visitante PROBADO el 31-12, no mejora); árbitro (tarjetas,
+  que marca su máximo goleador y qué pasa cuando falta; PROBADO el 31-12 con `quiniela_eventos`, no mejora; sancionados PROBADOS el 31-12, no mejora; tarjetas, expulsiones, penaltis, errores y tiros al palo del once previsto PROBADOS el 31-12, no mejoran; nota del jugador corregida por rival, por resultado y relativa a sus compañeros PROBADA el 31-12, no mejora; racha de forma de los jugadores y memoria de la nota PROBADAS el 31-12, no mejoran; probabilidad de titularidad afinada con más variables y gradient boosting PROBADA el 31-12: predice mejor quién sale pero el índice no mejora; variables simétricas de «quién juega» sobre el empate PROBADAS el 31-12, no mejoran; peso del índice según liga, momento de la temporada, igualdad, incertidumbre del once y tamaño del índice PROBADO el 31-12, no mejora; peso distinto para el lado local y el visitante PROBADO el 31-12, no mejora; valor de mercado de LaLiga Fantasy del once previsto y su tendencia de 7 días PROBADOS el 31-12, no mejoran; queda por probar el historial de lesiones con fecha de `quiniela_mercado`); árbitro (tarjetas,
   penaltis y sesgo local, football-data trae árbitro en Inglaterra; PROBADO el 30-12, no mejora); viaje
   (kilómetros del visitante, Canarias; PROBADO el 30-12, no mejora); racha frente a rival directo (PROBADO el 30-12, no mejora);
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
