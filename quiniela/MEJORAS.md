@@ -1505,6 +1505,23 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   y Copa). No repetir; como mucho, volver a mirar el «local que jugó entre
   semana» al acabar 2026-27.
 
+- 2026-12-31 (rutina id 45) · **Elo propio para los partidos europeos de la quiniela**
+  (pendiente 7; `tools/europaelo_experimento.py`). Elo solo con partidos de
+  Champions, Europa League y Conference (fixturedownload.com, 3.078 partidos
+  desde 2017-18, 224 equipos), siempre con los partidos anteriores. Cruce con
+  las jornadas reales por marcador y parecido del nombre: 128 partidos con % APU
+  (44 de 2025-26 para aprender el peso, 84 de 2026-27 para medir; 42 filas de
+  esas jornadas sin cruzar: selecciones, femenino, previas y nombres que no
+  casan). Base, APU^1,10 en 2026-27: acierto 59,52 %, log loss 0,91048.
+  Elo añadido con un peso (K=30): 0,91032, mejora +0,00016 (IC95 −0,0140 a
+  +0,0131), acierto igual; con K=20 +0,00010, K=40 −0,0004, con regresión entre
+  temporadas −0,0031, con más ventaja de campo −0,0010. Discrepancia Elo − cuota:
+  de −0,0052 a +0,0005. El Elo solo, sin cuotas: 55,95 % y 0,94418, claramente
+  peor que las casas; correlación del Elo con la cuota 0,87. **No mejora, no
+  entra.** Con 84 partidos de prueba el intervalo es enorme: solo se habría visto
+  un efecto muy grande, y no lo hay. No repetir hasta acabar 2026-27 (habrá el
+  doble de partidos); para selecciones no hay datos cruzados.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -1545,7 +1562,7 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
    de partido? (es de donde sale la ventaja de las columnas de valor).
 6. (Prioritario tras el contraste del 29-12) Valor esperado con todas las categorías (13, 12, 11, 10), no solo el 14,
    al elegir columnas; y boletos reducidos que se puedan sellar a mano.
-7. Elo propio para Champions, Europa League y selecciones (ahora se usan las
+7. PROBADO el 31-12 para Champions, Europa League y Conference: no mejora (ver arriba); selecciones sin probar. Era: Elo propio para Champions, Europa League y selecciones (ahora se usan las
    cuotas tal cual en esos partidos).
 8. PROBADO el 30-12, no mejora (ver arriba). Era: ajustar K y ventaja de campo del Elo por liga; regresión a la media entre temporadas.
 9. xG de football-data (HxG/AxG, solo desde 2026-27): media móvil de xG a favor y en contra como variable del modelo propio cuando haya al menos una temporada entera para validar.
