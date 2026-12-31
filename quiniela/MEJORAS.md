@@ -1236,6 +1236,34 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   mejor que sus compañeros (correlación 0,46 con la nota normal) no dice nada
   que no sepan ya las cuotas. No repetir ninguna de las tres.
 
+- 2026-12-31 (35ª pasada) · **Racha de forma de los jugadores del once
+  previsto** (fútbol fantasy; `tools/forma_experimento.py`). El índice de
+  «quién juega» usa la nota Sofascore con memoria larga (cada partido pesa
+  0,95 del anterior). Pregunta: ¿importa cómo viene el jugador en sus últimos
+  partidos (en racha o en bache) o solo su nivel de siempre? Con solo partidos
+  anteriores, cuatro notas: `rap` (memoria corta, peso 0,70: mandan los 3
+  últimos), `med` (0,85), `lar` (sin olvido) y `mom` (racha = nota corta menos
+  nota de producción). Por equipo, probabilidad de titularidad prevista ×
+  nota, local − visitante. Corrección de 1 número sobre base fija, España,
+  2.715 partidos de prueba (2023-24 a 2026-27). Base final 51,64 % / 0,98891;
+  índice de producción 51,86 % / 0,98779 (+0,00113). A) Índice con otra
+  memoria en vez de la de producción: rap 51,68 % / 0,98836 (frente al índice
+  −0,00058, IC95 −0,00095 a −0,00018; peor las 4 temporadas), med 51,90 % /
+  0,98801 (−0,00022, IC95 −0,00040 a −0,00002; peor las 4), lar 51,82 % /
+  0,98776 (+0,00002, IC95 −0,00023 a +0,00028; empate). B) Añadidas al índice:
+  rap −0,00035, med −0,00035, lar −0,00031, mom +0,00006 (IC95 −0,00049 a
+  +0,00061) y baja el acierto a 51,68 %. Sueltas sobre el final: rap +0,00001,
+  med +0,00035, lar +0,00063, mom +0,00080 (IC95 +0,00025 a +0,00132) con peso
+  negativo las 4 temporadas, pero la racha suelta es casi el nivel largo
+  cambiado de signo (correlación −0,82 con la nota de producción), no una
+  señal nueva. Sobre cuotas tal cual, lo mismo (A: −0,00066, −0,00024,
+  −0,00006; B: mom +0,00014, IC95 −0,00041 a +0,00073). Sobre el propio sin
+  cuotas todas restan (B: −0,00029 a −0,00115). **No mejora; no entra en el
+  modelo.** Lectura: cuanto más corta la memoria, peor; la racha de 3 partidos
+  de un jugador es ruido y lo que cuenta es su nivel de fondo. El olvido de
+  0,95 de producción ya está en el llano (da igual 0,95 que no olvidar), así
+  que tampoco hay nada que afinar ahí. No repetir.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -1297,7 +1325,7 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
 - Otras ideas por probar, una por pasada: parejas de jugadores (el equipo con
   A y B juntos frente a separados; PROBADO el 30-12, no mejora); impacto por zona (portero, centrales,
   delantero centro; PROBADO el 30-12 con `quiniela_posiciones`, no mejora; nota prevista por líneas PROBADA el 31-12, no mejora; probabilidad media de salir de titulares y estrellas y nota del banquillo PROBADAS el 31-12, no mejoran); dependencia del goleador (porcentaje de goles del equipo
-  que marca su máximo goleador y qué pasa cuando falta; PROBADO el 31-12 con `quiniela_eventos`, no mejora; sancionados PROBADOS el 31-12, no mejora; tarjetas, expulsiones, penaltis, errores y tiros al palo del once previsto PROBADOS el 31-12, no mejoran; nota del jugador corregida por rival, por resultado y relativa a sus compañeros PROBADA el 31-12, no mejora); árbitro (tarjetas,
+  que marca su máximo goleador y qué pasa cuando falta; PROBADO el 31-12 con `quiniela_eventos`, no mejora; sancionados PROBADOS el 31-12, no mejora; tarjetas, expulsiones, penaltis, errores y tiros al palo del once previsto PROBADOS el 31-12, no mejoran; nota del jugador corregida por rival, por resultado y relativa a sus compañeros PROBADA el 31-12, no mejora; racha de forma de los jugadores y memoria de la nota PROBADAS el 31-12, no mejoran); árbitro (tarjetas,
   penaltis y sesgo local, football-data trae árbitro en Inglaterra; PROBADO el 30-12, no mejora); viaje
   (kilómetros del visitante, Canarias; PROBADO el 30-12, no mejora); racha frente a rival directo (PROBADO el 30-12, no mejora);
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
