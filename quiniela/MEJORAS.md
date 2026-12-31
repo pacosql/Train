@@ -976,6 +976,46 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   llevar el ajuste a la simulación de la temporada (peso aprendido solo con
   temporadas anteriores).
 
+- 2026-12-31 (28ª pasada) · **Nota prevista por líneas del once previsto**
+  (fútbol fantasy; `tools/lineas_experimento.py`). El índice de «quién juega»
+  en producción mete a los 11 en una sola nota. ¿Importa en qué línea está la
+  calidad? Con la misma probabilidad de titularidad aprendida y la posición de
+  `quiniela_posiciones` (cubre el 93 % de los titulares previstos): nota
+  Sofascore prevista del portero (`n_por`), la defensa (`n_def`), el medio
+  (`n_med`) y la delantera (`n_del`), media ponderada por la probabilidad de
+  salir; `ata_def` (delantera propia frente a defensa rival, en los dos
+  sentidos) y `p_portero` (probabilidad de que salga el portero habitual);
+  todo local − visitante. Corrección de 1 número (o varios pesos a la vez)
+  sobre base fija, España, 2.691 partidos de prueba (2023-24 a 2026-27). Base
+  final 5 ligas 51,51 % / 0,99007; con el índice de producción 51,73 % /
+  0,98896 (+0,00111, IC95 +0,00030 a +0,00194: se reproduce lo de la 27ª).
+  (A) Cada línea sola sobre el final: n_med +0,00066 (IC95 +0,00000 a
+  +0,00129, peso positivo las 4 temporadas, acierto igual), n_del +0,00045
+  (IC95 −0,00020 a +0,00107), ata_def +0,00035, n_por −0,00003, n_def
+  −0,00005, p_portero −0,00124 (y cambia de signo). (B) Lo que cuenta, añadir
+  cada una AL ÍNDICE que ya está: n_por −0,00009, n_def −0,00022, n_med
+  −0,00009, n_del −0,00001, ata_def −0,00016, p_portero −0,00130; ninguna
+  suma y todas bajan o igualan el acierto. (C) Índice con un peso por línea
+  (4 líneas + impacto, 5 números) frente al de 1 número: 51,43 % / 0,98959,
+  o sea −0,00064 frente al índice (IC95 −0,00190 a +0,00061); solo jugadores
+  de campo + impacto −0,00051. Sobre cuotas tal cual, igual: n_med +0,00083
+  y n_del +0,00088 solas (las dos con IC95 que excluye el cero), pero junto
+  al índice +0,00023 como mucho (n_del, IC95 −0,00032 a +0,00079). Sobre el
+  propio sin cuotas, lo mismo (n_del junto al índice +0,00025, IC95 incluye
+  el cero). Lectura directa (resultado medio del local, real frente a
+  cuotas), 20 % con la línea mejor que el rival: defensa 0,686 / 0,648,
+  medio 0,705 / 0,672, delantera 0,725 / 0,681 (±0,033); portero 0,590 /
+  0,570 con el mejor y 0,601 / 0,581 con el peor, es decir, nada. Pesos
+  aprendidos en la última temporada: delantera +0,045, medio +0,030, defensa
+  −0,016, portero +0,006. **No mejora; no entra en el modelo.** La calidad
+  del medio y de la delantera es lo que lleva la señal del índice, y la nota
+  del portero y de la defensa no dice nada (la nota Sofascore de un defensa
+  o un portero depende mucho de cuánto le atacan), pero repartir el peso por
+  líneas no gana al índice de un solo número: con 2.700 partidos, 5 pesos se
+  aprenden peor que 1. No repetir líneas ni portero con estos datos. Si se
+  retoma al acabar la temporada: probar el índice solo con medios y
+  delanteros (un número, sin pesos nuevos).
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -1036,7 +1076,7 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   como corrección (imp_pts): +0,0002 de log loss, dentro del ruido.
 - Otras ideas por probar, una por pasada: parejas de jugadores (el equipo con
   A y B juntos frente a separados; PROBADO el 30-12, no mejora); impacto por zona (portero, centrales,
-  delantero centro; PROBADO el 30-12 con `quiniela_posiciones`, no mejora); dependencia del goleador (porcentaje de goles del equipo
+  delantero centro; PROBADO el 30-12 con `quiniela_posiciones`, no mejora; nota prevista por líneas PROBADA el 31-12, no mejora); dependencia del goleador (porcentaje de goles del equipo
   que marca su máximo goleador y qué pasa cuando falta); árbitro (tarjetas,
   penaltis y sesgo local, football-data trae árbitro en Inglaterra; PROBADO el 30-12, no mejora); viaje
   (kilómetros del visitante, Canarias; PROBADO el 30-12, no mejora); racha frente a rival directo (PROBADO el 30-12, no mejora);
