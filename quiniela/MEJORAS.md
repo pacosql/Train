@@ -891,6 +891,42 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   15-9-2022 es de un mes antes). Si Paco abre `web.archive.org` en la red del
   entorno se podría contar cuántas hay y si traen `data-probabilidad`.
 
+- 2026-12-31 (26ª pasada) · **Índice único de «quién juega»** (fútbol
+  fantasy; `tools/indice_experimento.py`). Las dos variables de once con signo
+  estable (`nota_once`, 24ª pasada, e `imp_pts`, 12ª) se quedaban cada una en
+  +0,0005 y casi no se parecen entre sí (correlación −0,01), así que se
+  prueban juntas en un solo número: `indice` = z(nota_once) − z(imp_pts), con
+  la desviación de las temporadas de entrenamiento. De paso, una nota de
+  «consenso» por jugador con las tres fuentes de `quiniela_puntos` (Sofascore,
+  picas de As y estrellas de Marca en la misma escala): `cons_once` (once de
+  hoy), `cons_hab` (once habitual) e `indice_c` = z(cons_once) − z(imp_pts).
+  Corrección de 1 o 2 números sobre base fija, España, 3.084 partidos de
+  prueba (2022-23 a 2026-27). Base final 5 ligas 51,98 % / 0,9875; cuotas tal
+  cual 52,24 % / 0,9894; propio 50,94 % / 1,0033. Sobre el final, 1 número:
+  **indice 51,98 % / 0,9863, mejora +0,00122 (IC95 −0,00064 a +0,00322)**;
+  por temporada −0,0003 −0,0013 +0,0017 +0,0027 +0,0031; peso positivo las 5
+  (+0,05 a +0,11). Sueltas: nota_once +0,00052, imp_pts +0,00046 (baja el
+  acierto a 51,85 %). indice_c +0,00085 (IC95 −0,00026 a +0,00194; positiva
+  las 5 temporadas pero baja el acierto a 51,82 %), cons_once −0,00013,
+  cons_hab −0,00043. Con 2 números todas algo peor (indice +0,00081). Sobre
+  cuotas tal cual: indice +0,00151 (IC95 −0,00061 a +0,00371) pero baja el
+  acierto de 52,24 a 51,88 %; indice_c +0,00137 (IC95 −0,00012 a +0,00284).
+  Sobre el propio sin cuotas: indice 51,17 % / 1,0014, +0,00187 (IC95
+  +0,00011 a +0,00371); indice_c +0,00185 (IC95 +0,00017 a +0,00351). Las
+  picas y las estrellas se parecen mucho entre sí (0,86) y casi nada a la nota
+  Sofascore (0,13); solas no dicen nada del resultado siguiente. **No entra en
+  el modelo**: el índice supera el listón (+0,0012 > 0,0005) y no toca el
+  acierto, pero el intervalo sobre el final incluye el cero, las dos primeras
+  temporadas de prueba salen negativas y, sobre todo, usa el once real, que
+  al cerrar la quiniela no se conoce. Es, con diferencia, lo mejor medido
+  hasta hoy de «quién juega»: sumar las dos señales dobla la ganancia de cada
+  una. Qué hacer: (1) no repetir tal cual hasta acabar la temporada (unos 500
+  partidos más); (2) es la variable que hay que calcular con las fotos de
+  `quiniela_alineaciones` (nota e impacto de cada jugador × probabilidad de
+  titularidad) en cuanto haya 8-10 jornadas de fotos; hoy hay 29 fotos de una
+  sola jornada (21 partidos), así que no se puede validar todavía; (3) no
+  repetir las picas de As ni las estrellas de Marca como nota.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
