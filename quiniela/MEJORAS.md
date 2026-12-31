@@ -1016,6 +1016,42 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   retoma al acabar la temporada: probar el índice solo con medios y
   delanteros (un número, sin pesos nuevos).
 
+- 2026-12-31 (29ª pasada) · **Probabilidad de que jueguen los titulares y las
+  estrellas, y fondo de banquillo** (fútbol fantasy, lo que Paco pidió con sus
+  palabras; `tools/banquillo_experimento.py`). Con la misma probabilidad de
+  titularidad aprendida del índice de producción, todo anterior al partido y
+  local − visitante: `p_tit` (probabilidad media de salir de los 11
+  habituales; media 0,70), `p_estr` (la de las 3 estrellas = los 3 habituales
+  con más nota Sofascore; media 0,74), `estr_riesgo` (nota de cada estrella
+  por encima de la media de los habituales × probabilidad de que no salga),
+  `banq` (nota prevista del banquillo: convocados del último partido
+  ponderados por la probabilidad de no salir) y `fondo` (banquillo − once
+  previsto). Corrección de 1 número sobre base fija, España, 2.715 partidos
+  de prueba (2023-24 a 2026-27). Base final 5 ligas 51,64 % / 0,98891; con el
+  índice de producción 51,86 % / 0,98779 (+0,00113, IC95 +0,00031 a +0,00195:
+  se reproduce otra vez). (A) Cada una sola sobre el final: p_tit 51,82 % /
+  0,98991 (−0,00100, IC95 −0,00235 a +0,00039), p_estr 51,42 % / 0,99010
+  (−0,00119), estr_riesgo −0,00036, fondo −0,00075, banq 51,45 % / 0,98854
+  (+0,00038, IC95 −0,00015 a +0,00091; positiva las 4 temporadas pero baja el
+  acierto). (B) Añadidas al índice: p_tit −0,00107, p_estr −0,00119,
+  estr_riesgo −0,00043, banq −0,00023, fondo −0,00089; ninguna suma. Sobre
+  cuotas tal cual y sobre el propio sin cuotas, lo mismo (banq sola +0,00048
+  y +0,00010; junto al índice −0,00023 y −0,00014). Los pesos de p_tit y
+  p_estr cambian de signo entre temporadas (−0,07/−0,09 las dos primeras,
+  +0,01 después); el de banq es estable (+0,04) porque se parece mucho a la
+  nota del once previsto (correlación 0,81): es calidad de plantilla, que ya
+  lleva el índice. Lectura directa (resultado medio del local, real frente a
+  cuotas), 20 % más alto / más bajo: p_tit 0,625 / 0,597 y 0,578 / 0,572
+  (±0,035); p_estr 0,608 / 0,585 y 0,588 / 0,577; banquillo mejor que el del
+  rival 0,706 / 0,656 y peor 0,496 / 0,497 (±0,033). **No mejora; no entra en
+  el modelo.** Que las estrellas o los habituales tengan más o menos
+  probabilidad de salir no dice nada si no se pesa por lo buenos que son, y
+  eso es justo lo que ya hace el índice (nota × probabilidad). No repetir
+  probabilidad media de titulares/estrellas ni banquillo con la probabilidad
+  aprendida; la versión que queda por medir es la misma con la probabilidad
+  de futbolfantasy de las fotos horarias (lesiones y sanciones que la
+  probabilidad aprendida no ve), cuando haya 8-10 jornadas.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -1076,7 +1112,7 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   como corrección (imp_pts): +0,0002 de log loss, dentro del ruido.
 - Otras ideas por probar, una por pasada: parejas de jugadores (el equipo con
   A y B juntos frente a separados; PROBADO el 30-12, no mejora); impacto por zona (portero, centrales,
-  delantero centro; PROBADO el 30-12 con `quiniela_posiciones`, no mejora; nota prevista por líneas PROBADA el 31-12, no mejora); dependencia del goleador (porcentaje de goles del equipo
+  delantero centro; PROBADO el 30-12 con `quiniela_posiciones`, no mejora; nota prevista por líneas PROBADA el 31-12, no mejora; probabilidad media de salir de titulares y estrellas y nota del banquillo PROBADAS el 31-12, no mejoran); dependencia del goleador (porcentaje de goles del equipo
   que marca su máximo goleador y qué pasa cuando falta); árbitro (tarjetas,
   penaltis y sesgo local, football-data trae árbitro en Inglaterra; PROBADO el 30-12, no mejora); viaje
   (kilómetros del visitante, Canarias; PROBADO el 30-12, no mejora); racha frente a rival directo (PROBADO el 30-12, no mejora);
