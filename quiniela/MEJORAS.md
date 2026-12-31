@@ -1522,6 +1522,29 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   un efecto muy grande, y no lo hay. No repetir hasta acabar 2026-27 (habrá el
   doble de partidos); para selecciones no hay datos cruzados.
 
+- 2026-12-31 (rutina id 46) · **¿Llega el once mejor o peor que su once habitual?**
+  (fútbol fantasy; `tools/habitual_experimento.py`). El índice de «quién juega»
+  usa el NIVEL de la nota prevista del once. Aquí se mide el DESVÍO: nota
+  prevista del once de hoy menos la media de la nota prevista del mismo equipo
+  en sus 6 partidos anteriores (d6), en los 12 anteriores (d12) o en lo que
+  lleva de temporada (dt); variable = desvío local − desvío visitante, siempre
+  con información anterior al partido. 2.674 partidos de Primera y Segunda con
+  todo, 2.373 de prueba (2023-24 a 2026-27). Base (modelo final): 52,38 % /
+  0,98145; con el índice de producción 52,80 % / 0,98011 (+0,00135, IC95
+  +0,0002 a +0,0026). Sumado al índice: d6 −0,00013 (IC95 −0,0010 a +0,0007),
+  d12 −0,00013, dt −0,00022; el peso sale negativo en las 4 temporadas pero
+  pequeño. Poniendo el desvío EN LUGAR del nivel dentro del índice: 0,98162 /
+  0,98159 / 0,98152, es decir, se pierde TODA la ganancia del índice (−0,0014 a
+  −0,0015 frente al índice, IC95 sin el cero). Sobre las cuotas tal cual y sobre
+  el modelo propio, lo mismo. **No mejora, no entra.** Lectura sin maquillar:
+  la correlación entre nivel y desvío es 0,05-0,08, y lo que aporta el índice
+  es el nivel (qué plantilla tiene mejores notas, algo que las cuotas recogen
+  un poco corto), no la noticia de que hoy el once sea mejor o peor que el de
+  costumbre. Con el once previsto a partir del historial, «faltan titulares hoy»
+  no mueve el pronóstico de forma medible; solo queda probarlo con la
+  probabilidad de la foto de futbolfantasy cuando haya 8-10 jornadas. No repetir
+  con el historial.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -1583,7 +1606,7 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
 - Otras ideas por probar, una por pasada: parejas de jugadores (el equipo con
   A y B juntos frente a separados; PROBADO el 30-12, no mejora); impacto por zona (portero, centrales,
   delantero centro; PROBADO el 30-12 con `quiniela_posiciones`, no mejora; nota prevista por líneas PROBADA el 31-12, no mejora; probabilidad media de salir de titulares y estrellas y nota del banquillo PROBADAS el 31-12, no mejoran); dependencia del goleador (porcentaje de goles del equipo
-  que marca su máximo goleador y qué pasa cuando falta; PROBADO el 31-12 con `quiniela_eventos`, no mejora; sancionados PROBADOS el 31-12, no mejora; tarjetas, expulsiones, penaltis, errores y tiros al palo del once previsto PROBADOS el 31-12, no mejoran; nota del jugador corregida por rival, por resultado y relativa a sus compañeros PROBADA el 31-12, no mejora; racha de forma de los jugadores y memoria de la nota PROBADAS el 31-12, no mejoran; probabilidad de titularidad afinada con más variables y gradient boosting PROBADA el 31-12: predice mejor quién sale pero el índice no mejora; variables simétricas de «quién juega» sobre el empate PROBADAS el 31-12, no mejoran; peso del índice según liga, momento de la temporada, igualdad, incertidumbre del once y tamaño del índice PROBADO el 31-12, no mejora; peso distinto para el lado local y el visitante PROBADO el 31-12, no mejora; valor de mercado de LaLiga Fantasy del once previsto y su tendencia de 7 días PROBADOS el 31-12, no mejoran; historial de lesiones con fecha de `quiniela_mercado` (lesionados el día antes, vueltas de baja larga, días de baja) PROBADO el 31-12, no mejora); árbitro (tarjetas,
+  que marca su máximo goleador y qué pasa cuando falta; PROBADO el 31-12 con `quiniela_eventos`, no mejora; sancionados PROBADOS el 31-12, no mejora; tarjetas, expulsiones, penaltis, errores y tiros al palo del once previsto PROBADOS el 31-12, no mejoran; nota del jugador corregida por rival, por resultado y relativa a sus compañeros PROBADA el 31-12, no mejora; racha de forma de los jugadores y memoria de la nota PROBADAS el 31-12, no mejoran; probabilidad de titularidad afinada con más variables y gradient boosting PROBADA el 31-12: predice mejor quién sale pero el índice no mejora; variables simétricas de «quién juega» sobre el empate PROBADAS el 31-12, no mejoran; peso del índice según liga, momento de la temporada, igualdad, incertidumbre del once y tamaño del índice PROBADO el 31-12, no mejora; peso distinto para el lado local y el visitante PROBADO el 31-12, no mejora; valor de mercado de LaLiga Fantasy del once previsto y su tendencia de 7 días PROBADOS el 31-12, no mejoran; historial de lesiones con fecha de `quiniela_mercado` (lesionados el día antes, vueltas de baja larga, días de baja) PROBADO el 31-12, no mejora; once de hoy frente al once habitual del equipo PROBADO el 31-12, no mejora); árbitro (tarjetas,
   penaltis y sesgo local, football-data trae árbitro en Inglaterra; PROBADO el 30-12, no mejora); viaje
   (kilómetros del visitante, Canarias; PROBADO el 30-12, no mejora); racha frente a rival directo (PROBADO el 30-12, no mejora);
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
