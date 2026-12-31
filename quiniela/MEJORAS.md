@@ -1468,6 +1468,43 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   repetir contra la cuota de cierre; solo tendría sentido contra el % APU de
   la quiniela (se fija antes) cuando haya más jornadas reales.
 
+- 2026-12-31 (42ª pasada apuntada, rutina 44) · **Copa del Rey entre semana**
+  (lo que faltaba del pendiente 1c; `tools/copa_experimento.py`). Las fuentes
+  de fútbol fantasy con historial están agotadas (ver 41ª), así que se cierra
+  el otro encargo de Paco que quedaba abierto. Dato nuevo: calendario de la
+  Copa de 2017-18 a 2026-27 sacado de las fichas de partido de Wikipedia en
+  inglés («<año>–<año> Copa del Rey», `action=raw`): 1.238 partidos con fecha
+  y equipos (futbolfantasy tiene calendario de Copa, pero sin fechas y solo
+  con enlaces de partido desde 2025-26). Variables local − visitante en los
+  partidos de Primera y Segunda: `copa_antes` (jugó Copa en los 4 días
+  anteriores), `copa_fuera` (y fue fuera), `copa_despues` (la juega en los 4
+  días siguientes), `semana_antes` (Copa o Europa en los 4 días anteriores) y
+  `descanso_c` (días desde el último partido de liga, Copa o Europa, tope 10).
+  Corrección de 1 o 2 números sobre base fija, temporada a temporada: 7.096
+  partidos españoles de prueba (2018-19 a 2026-27), 1.072 con algún equipo
+  con Copa a 4 días o menos. Base final 5 ligas 49,62 % / 1,00773; cuotas tal
+  cual 49,73 % / 1,00857; propio 48,53 % / 1,02135. Sobre el final, 1 número:
+  copa_antes −0,00016 (IC95 −0,00066 a +0,00031), copa_fuera −0,00043,
+  copa_despues +0,00003 (IC95 −0,00035 a +0,00042), semana_antes +0,00008
+  (IC95 −0,00062 a +0,00083; baja el acierto a 49,45 %), descanso_c +0,00003
+  (IC95 −0,00017 a +0,00024); con 2 números, de −0,00047 a +0,00008. Sobre
+  cuotas tal cual lo mejor es semana_antes +0,00019 (IC95 −0,00064 a
+  +0,00098) y descanso_c +0,00012; sobre el propio sin cuotas todas ≈ 0 o
+  negativas. **No mejora; no entra en el modelo.** Lectura directa (no
+  validada): el local que viene de jugar entre semana (Copa o Europa) y su
+  rival no, gana el 60,2 % frente al 53,0 % que le dan las cuotas (n=392,
+  ±4,8); solo con Copa, 56,3 % frente a 47,0 % (n=190, ±7,1). El visitante en
+  la misma situación rinde lo que dicen las cuotas (38,8 % frente a 38,1 %,
+  n=369). Es decir, al revés de lo esperado (no hay cansancio; si acaso las
+  casas castigan de más al local que jugó entre semana), pero al aprender el
+  peso con temporadas anteriores la ganancia se queda en +0,0001 a +0,0002 y
+  el intervalo incluye el cero de sobra: 392 partidos en 9 temporadas es poca
+  muestra y con 40 y pico pruebas hechas una diferencia así sale por azar.
+  Límites: no distingue si el equipo rotó en Copa ni si hubo prórroga; faltan
+  los filiales (no juegan Copa). Con esto el pendiente 1c queda cerrado (Europa
+  y Copa). No repetir; como mucho, volver a mirar el «local que jugó entre
+  semana» al acabar 2026-27.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -1477,7 +1514,7 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
    error del modelo y de las cuotas, y solo entonces ajustar probabilidades.
    Para (b), PROBADO el 30-12 con NASA POWER (no mejora; ver arriba). Era: bajar tiempo histórico por estadio y fecha (archivo de
    open-meteo, cuando no dé 429) y probar lluvia/viento sobre el empate y los
-   goles. Para (c), PROBADO el 30-12 con Champions, Europa League y Conference (no mejora; falta Copa): conseguir el calendario histórico de competiciones
+   goles. Para (c), PROBADO el 30-12 con Champions, Europa League y Conference y el 31-12 con la Copa del Rey (no mejora ninguna): conseguir el calendario histórico de competiciones
    europeas y Copa (football-data no lo trae) y crear "días desde el último
    partido de cualquier competición" y "jugó en Europa hace ≤4 días".
 2. **Estrellas, lesiones y estilo de juego (petición de Paco del 29-12).**
