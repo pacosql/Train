@@ -1052,6 +1052,60 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   de futbolfantasy de las fotos horarias (lesiones y sanciones que la
   probabilidad aprendida no ve), cuando haya 8-10 jornadas.
 
+- 2026-12-31 (30ª pasada) · **Dependencia del goleador** (fútbol fantasy, idea
+  creativa de Paco; dato nuevo: `tools/eventos.py` → tabla `quiniela_eventos`;
+  `tools/goleador_experimento.py`). Bajados de las 3.575 páginas de partido de
+  futbolfantasy los eventos de cada jugador (gol, gol de penalti, asistencia,
+  amarilla, quinta amarilla de su ciclo, doble amarilla, roja directa, penalti
+  cometido/forzado/fallado/parado, tiro al palo, gol en propia meta, error
+  garrafal) y los minutos jugados cuando la página los trae (solo el 12 % de
+  las filas): 150.471 filas, 31.457 con algún evento, unos 65 minutos de
+  descarga. Contraste: goles por jugador + propia meta = marcador real en
+  2.066 de 2.072 partidos de Primera; en Segunda 2023-24 y 2024-25 cuadra el
+  76 % y el 84 % (faltan goleadores en la web) y desde 2025-26 el 97-99 %. Con
+  solo partidos anteriores (olvido 0,97 por partido del equipo) y la misma
+  probabilidad de titularidad aprendida del índice de producción, local −
+  visitante: `gol_prev` (goles por partido que se esperan de los que van a
+  salir = probabilidad × goles por titularidad del jugador, encogido; media
+  0,66), `ga_prev` (con goles + asistencias), `gol_falta` (goles del once
+  habitual − gol_prev), `dep` (parte de los goles del equipo que marca su
+  máximo goleador; media 20 %), `max_riesgo` (dep × probabilidad de que el
+  máximo goleador NO salga; sale de inicio el 62 % de las veces) y `riesgo3`
+  (lo mismo sumado para los 3 máximos goleadores). Corrección de 1 número
+  sobre base fija, España, 2.715 partidos de prueba (2023-24 a 2026-27). Base
+  final 5 ligas 51,64 % / 0,98891; con el índice de producción 51,86 % /
+  0,98779 (+0,00113, IC95 +0,00031 a +0,00195: se reproduce). (A) Cada una
+  sola sobre el final: gol_prev 51,34 % / 0,98895 (−0,00003), ga_prev 51,34 %
+  / 0,98855 (+0,00036, IC95 −0,00081 a +0,00151, baja el acierto), gol_falta
+  −0,00098 (IC95 −0,00191 a −0,00006), dep −0,00034, max_riesgo 51,53 % /
+  0,99003 (−0,00112, IC95 −0,00293 a +0,00065), riesgo3 −0,00065. (B)
+  Añadidas al índice: gol_prev −0,00052, ga_prev −0,00016, gol_falta −0,00099,
+  dep −0,00035, max_riesgo −0,00112, riesgo3 −0,00070; ninguna suma. Sobre
+  cuotas tal cual, ga_prev sola +0,00096 (IC95 −0,00033 a +0,00225) pero baja
+  el acierto de 51,97 a 51,64 % y junto al índice se queda en +0,00029; sobre
+  el propio sin cuotas ga_prev +0,00057 sola y +0,00004 con el índice; las de
+  dependencia, negativas en las tres bases. El peso de max_riesgo y riesgo3
+  sale POSITIVO las 4 temporadas (si acaso, al equipo cuyo goleador está en
+  duda le va un pelín mejor de lo que dicen las cuotas: lo contrario de la
+  idea), y el de dep y gol_falta cambia de signo. Lectura directa (resultado
+  medio del local, real frente a cuotas), 20 % más alto / más bajo: gol_prev
+  0,752 / 0,710 y 0,424 / 0,441 (±0,033); ga_prev 0,761 / 0,714 y 0,405 /
+  0,436; max_riesgo 0,569 / 0,569 y 0,561 / 0,581; riesgo3 0,612 / 0,577 y
+  0,575 / 0,576. **No mejora; no entra en el modelo.** El gol que se espera
+  de los que salen va en el sentido esperado (las cuotas se quedan 3-4 puntos
+  cortas en los extremos) pero es la misma señal que la nota Sofascore del
+  once previsto (correlación 0,54-0,58) y al juntarlas no añade nada. Que el
+  máximo goleador esté en duda no explica nada del error de las cuotas. No
+  repetir dependencia del goleador ni goles previstos con la probabilidad
+  aprendida. Pista nueva que deja la tabla: `quiniela_eventos` dice quién está
+  SANCIONADO para el partido siguiente (quinta amarilla de su ciclo, doble
+  amarilla, roja directa: unas 2.400 sanciones), algo que se sabe seguro
+  antes de cerrar la quiniela y que la probabilidad de titularidad aprendida
+  hoy no ve. Siguiente prueba: meter «sancionado» en el modelo de titularidad
+  (probabilidad 0) y volver a medir el índice de producción. `eventos.py`
+  solo baja lo que falta (20 páginas por jornada); añadirlo al paso 2 de la
+  rutina.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -1113,7 +1167,7 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
 - Otras ideas por probar, una por pasada: parejas de jugadores (el equipo con
   A y B juntos frente a separados; PROBADO el 30-12, no mejora); impacto por zona (portero, centrales,
   delantero centro; PROBADO el 30-12 con `quiniela_posiciones`, no mejora; nota prevista por líneas PROBADA el 31-12, no mejora; probabilidad media de salir de titulares y estrellas y nota del banquillo PROBADAS el 31-12, no mejoran); dependencia del goleador (porcentaje de goles del equipo
-  que marca su máximo goleador y qué pasa cuando falta); árbitro (tarjetas,
+  que marca su máximo goleador y qué pasa cuando falta; PROBADO el 31-12 con `quiniela_eventos`, no mejora; queda la pista de los sancionados); árbitro (tarjetas,
   penaltis y sesgo local, football-data trae árbitro en Inglaterra; PROBADO el 30-12, no mejora); viaje
   (kilómetros del visitante, Canarias; PROBADO el 30-12, no mejora); racha frente a rival directo (PROBADO el 30-12, no mejora);
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
