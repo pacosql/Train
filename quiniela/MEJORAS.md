@@ -1545,6 +1545,36 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   probabilidad de la foto de futbolfantasy cuando haya 8-10 jornadas. No repetir
   con el historial.
 
+- 2026-12-31 (rutina id 47) · **Elegir columnas con el valor esperado de TODAS
+  las categorías** (pendiente 6; `tools/categorias_experimento.py`; no es
+  fútbol fantasy: de eso no queda nada por probar con el histórico hasta tener
+  8-10 jornadas de fotos). Las «columnas de valor» de la app se eligen solo con
+  el valor esperado del 14. Pregunta: ¿se cobra más eligiéndolas con lo que se
+  espera cobrar también de 13, 12, 11 y 10? Cálculo exacto para las 3^14
+  columnas: probabilidad de tener exactamente k aciertos (cuotas) × bolsa de la
+  categoría entre los acertantes esperados si sale ese resultado (% LAE).
+  Medido con premios reales en 95 jornadas con los 14 partidos cubiertos
+  (2024-25 a 2026-27). Euros cobrados por euro jugado con 16 / 64 / 256 / 1.024
+  columnas: más probables 0,31 / 0,29 / 0,47 / 0,45; valor del 14 (producción)
+  0,77 / 1,37 / 0,73 / 0,67; **valor de todas las categorías 0,26 / 0,24 / 0,31
+  / 0,35**; valor solo de 13 a 10: 0,11 / 0,19 / 0,14 / 0,21. Diferencia todas
+  − producción: −0,51 (IC95 −1,23 a −0,00), −1,13 (−2,72 a −0,18), −0,42
+  (−0,94 a −0,08), −0,32 (−0,50 a −0,16); pierde en 17-49 jornadas y gana en
+  1-5. Jornadas con premio: 6 / 13 / 20 / 31 frente a 18 / 27 / 34 / 54 de
+  producción. Sin la mejor jornada de cada una: 0,13 / 0,12 / 0,20 / 0,22
+  frente a 0,39 / 0,63 / 0,48 / 0,54. **No mejora; no entra en la app.**
+  Lectura sin maquillar: sobre el papel el valor total prometía más (2,3-2,8 €
+  por euro según el modelo frente a 1,75-2,2 del 14), y la realidad devuelve
+  0,24-0,35. Cuanto más se exprime la diferencia entre cuotas y apostantes,
+  más se eligen columnas donde las cuotas están equivocadas, no donde la gente
+  lo está (solo el 18 % del valor «esperado» de esas columnas venía del 14 y
+  las dos listas solo comparten el 20 % de las columnas). El propio valor del
+  14 también promete 1,75-2,2 y devuelve 0,67-1,37 con intervalos que incluyen
+  perder casi todo; ningún 14 en 95 jornadas con columnas de valor. El valor
+  esperado «según el modelo» de la app está inflado y no debe leerse como
+  retorno real. No repetir; queda de la pendiente 6 solo la parte de boletos
+  reducidos que se puedan sellar a mano.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -1583,7 +1613,7 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
 4. PROBADO el 30-12 para el 1X2, no mejora (ver arriba). Queda solo para el pleno al 15: modelo de goles (Poisson / Dixon-Coles).
 5. PROBADO el 30-12 como variable del modelo: no entra (ver arriba). Queda la parte de columnas: calibrar el % de apostantes: ¿cuánto se equivoca la gente y en qué tipo
    de partido? (es de donde sale la ventaja de las columnas de valor).
-6. (Prioritario tras el contraste del 29-12) Valor esperado con todas las categorías (13, 12, 11, 10), no solo el 14,
+6. PROBADO el 31-12 con premios reales en 95 jornadas: cobra menos que el valor del 14 (ver arriba); quedan solo los boletos reducidos. Era: (Prioritario tras el contraste del 29-12) Valor esperado con todas las categorías (13, 12, 11, 10), no solo el 14,
    al elegir columnas; y boletos reducidos que se puedan sellar a mano.
 7. PROBADO el 31-12 para Champions, Europa League y Conference: no mejora (ver arriba); selecciones sin probar. Era: Elo propio para Champions, Europa League y selecciones (ahora se usan las
    cuotas tal cual en esos partidos).
