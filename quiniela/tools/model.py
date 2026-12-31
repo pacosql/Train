@@ -1,7 +1,7 @@
 """Modelo 1X2: variables previas al partido (Elo, forma, tiros, mercado) y
 regresión logística multinomial. Todo se calcula partido a partido en orden
 cronológico, así que cada predicción solo usa información anterior."""
-import os, glob, urllib.request
+import os, glob, time, urllib.request
 from collections import defaultdict, deque
 import numpy as np
 import pandas as pd
@@ -18,14 +18,23 @@ MKT = ["merc_1_2", "merc_x"]
 
 def download():
     os.makedirs(FD, exist_ok=True)
+    faltan = []
     for s in SEASONS:
         for d in DIVS:
             p = os.path.join(FD, f"{d}_{s}.csv")
             if not os.path.exists(p) or s == SEASONS[-1]:
-                try:
-                    urllib.request.urlretrieve(f"https://www.football-data.co.uk/mmz4281/{s}/{d}.csv", p)
-                except Exception as e:  # sin red: se usa lo que haya en caché
-                    print("aviso: no se pudo bajar", d, s, e)
+                for intento in range(4):
+                    try:
+                        urllib.request.urlretrieve(f"https://www.football-data.co.uk/mmz4281/{s}/{d}.csv", p + ".tmp")
+                        os.replace(p + ".tmp", p)
+                        break
+                    except Exception as e:  # sin red: se usa lo que haya en caché
+                        print("aviso: no se pudo bajar", d, s, e)
+                        time.sleep(2 * (intento + 1))
+                if not os.path.exists(p):
+                    faltan.append(f"{d}_{s}")
+    if faltan:  # el 30-12-2026 se publicó un data.json con 15 ficheros de menos sin que nadie lo viera
+        raise SystemExit("faltan %d ficheros de football-data (%s): no se regenera data.json con datos a medias" % (len(faltan), ", ".join(faltan)))
 
 
 def load():

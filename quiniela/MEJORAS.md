@@ -849,6 +849,48 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   paso: `onces.py` ya recuerda (tabla `quiniela_onces_vistas`) las páginas
   sin once y solo las vuelve a mirar una vez al día.
 
+- 2026-12-31 (25ª pasada) · **Aprender la calibración del % APU con las
+  jornadas de la temporada anterior** (lo que quedó apuntado en la 13ª pasada;
+  `tools/apuk_experimento.py`). En producción el exponente k (1,10) sale de las
+  cuotas de cierre de football-data; aquí se aprende con el propio APU de las
+  jornadas de 2025-26 (409 partidos: 210 de liga, 199 del resto) y se mide en
+  las de 2026-27 (403: 229 y 174). Base = producción (final alimentado con
+  APU^1,10 en liga, APU^1,10 en el resto): 58,56 % / 0,89477. (a) Un k único:
+  aprendido 1,26 → 58,56 % / 0,89198, mejora +0,00279 (IC95 −0,00445 a
+  +0,00973); liga +0,00256, resto +0,00309; acierto igual en todo. (b) Un k
+  por grupo (liga 1,12, resto 1,38): +0,00114 (IC95 −0,00657 a +0,00894).
+  (c) k + desplazamiento de la X y del 2 (1,32, +0,04, −0,02): +0,00258 (IC95
+  −0,00651 a +0,01138). Al revés (aprende 2026-27, k = 1,27; mide 2025-26; no
+  es validación temporal): +0,00215 (IC95 −0,00476 a +0,00883). La curva es
+  casi idéntica en las dos temporadas, con el máximo en 1,25-1,27. Pasos
+  pequeños frente a 1,10, las dos temporadas juntas (812): k=1,15 +0,00130
+  (IC95 −0,00017 a +0,00271), 1,18 +0,00185 (IC95 −0,00054 a +0,00407), 1,20
+  +0,00212 (IC95 −0,00075 a +0,00488); ninguno cambia el acierto. Favoritos de
+  75 %+ en 2026-27: con 1,10 previsto 83,6 % y real 88,2 % (n=68); con 1,26
+  previsto 85,9 % y real 84,1 % (n=82). **No entra en el modelo**: supera el
+  listón de 0,0005 y no toca el acierto, pero ningún intervalo excluye el
+  cero, ni siquiera el del paso más pequeño; con una sola temporada para
+  aprender y otra para medir no se puede decir que mejore de verdad. Es la
+  pista más firme que hay ahora mismo (mismo sentido y mismo óptimo en las dos
+  temporadas, y el APU más sesgado que la cuota de cierre ya se vio en la 13ª
+  pasada). Qué hacer: repetir al acabar 2026-27 (unos 400 partidos más) con
+  k aprendido en las dos temporadas anteriores; no repetir antes. Los
+  desplazamientos por signo y el k por grupo no aportan: no repetir. Para
+  repetirlo hay que bajar antes las jornadas de 2025-26 a `.cache/q15_2025`
+  (`resultados-quiniela/N?season=2025`, N de 1 a 74; la caché no se guarda en
+  el repo). De paso: (1) el `data.json` publicado el 30-12 salió con 15
+  ficheros de football-data de menos (37.361 partidos en vez de 42.921) porque
+  fallaron descargas y `load()` se los saltaba sin avisar; las probabilidades
+  de la jornada cambiaban hasta 2 puntos. Corregido: `model.download()`
+  reintenta 4 veces y `build.py` se para si falta algún fichero. (2) Buscado
+  un histórico de alineaciones probables en la Wayback Machine: la API
+  `archive.org/wayback/available` responde y dice que hay capturas de
+  `futbolfantasy.com/laliga/posibles-alineaciones` (p. ej. 9-8-2022 y
+  1-3-2024), pero `web.archive.org` corta la conexión desde este entorno, así
+  que no se pueden bajar; y las capturas parecen escasas (la más cercana al
+  15-9-2022 es de un mes antes). Si Paco abre `web.archive.org` en la red del
+  entorno se podría contar cuántas hay y si traen `data-probabilidad`.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
