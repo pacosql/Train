@@ -1429,6 +1429,45 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   no va en la rutina horaria (vuelve a bajar las 973 páginas): lanzarlo a
   mano cuando haga falta.
 
+- 2026-12-31 (41ª pasada, rutina id 43) · **Historial de lesiones con fecha**
+  (la pista que quedaba de `quiniela_mercado`; `tools/lesiones_experimento.py`).
+  futbolfantasy guarda por jugador de Primera el inicio y el fin de cada
+  lesión de 2025-26 y 2026-27: 1.974 lesiones de 447 jugadores (las más
+  frecuentes, «trabajo al margen» 346 y «molestias sin determinar» 263). Para
+  cada partido se usa solo lo sabido el día anterior (lesión abierta; la fecha
+  de fin futura no se mira). El dato es bueno: de 28.640 candidatos-partido,
+  2.488 (8,7 %) estaban lesionados el día antes y solo salieron de titulares
+  el 16,6 %, cuando la probabilidad aprendida del historial les daba un
+  33,5 % (los sanos: 44,2 % real frente a 43,1 % previsto). Media de 2,25
+  lesionados por equipo y partido. Variables local − visitante: índice de
+  producción recalculado con probabilidad 0 para los lesionados; prob. ×
+  impacto de los lesionados; suma de prob. de los lesionados; número de
+  lesionados; titulares que vuelven de una baja de 21 días o más en los
+  últimos 14 días; días de baja acumulados en 60 días. Validación hacia
+  delante por bloques de 40 partidos tras los 150 primeros: 402 partidos de
+  prueba de Primera (230 de 2025-26 y 172 de 2026-27). Índice sin lesionados
+  frente al índice de hoy, mismo procedimiento: 0,95205 frente a 0,95194,
+  **−0,00011** (IC95 −0,00187 a +0,00169) y baja el acierto de 54,98 % a
+  54,23 %. Sobre el final con el índice de producción (54,48 % / 0,94882):
+  prob. × impacto −0,00279 (IC95 −0,00906 a +0,00297), suma de prob.
+  −0,00307, número de lesionados −0,00402, vueltas de baja larga −0,00068
+  (IC95 −0,00250 a +0,00099), días de baja −0,00238. Sobre el final sin
+  índice y sobre las cuotas tal cual, lo mismo: todas restan (−0,0003 a
+  −0,0041) y en las dos temporadas. **No mejora; no entra en el modelo.**
+  Lectura: igual que con los sancionados (31ª pasada), saber quién está
+  lesionado sí mejora la predicción de quién sale, pero la cuota de cierre ya
+  lo lleva dentro; además los equipos con más lesionados apuntados son los
+  grandes (correlación 0,45 con el Elo: se informa más de ellos), así que la
+  variable mete ruido. Dato descriptivo (no validado, y en contra del modelo
+  actual): en esta muestra de solo Primera, con el peso aprendido por
+  bloques, el índice de producción resta (0,94843 → 0,95194, IC95 −0,0065 a
+  −0,0008); coincide con lo visto en las pasadas 38ª y 40ª (su ganancia viene
+  de Segunda) y refuerza que hay que revisar Primera frente a Segunda al
+  acabar 2026-27. Límites: solo dos temporadas y solo Primera; las lesiones
+  de 2025-26 solo están para jugadores que siguen en el juego en 2026-27. No
+  repetir contra la cuota de cierre; solo tendría sentido contra el % APU de
+  la quiniela (se fija antes) cuando haya más jornadas reales.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -1490,7 +1529,7 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
 - Otras ideas por probar, una por pasada: parejas de jugadores (el equipo con
   A y B juntos frente a separados; PROBADO el 30-12, no mejora); impacto por zona (portero, centrales,
   delantero centro; PROBADO el 30-12 con `quiniela_posiciones`, no mejora; nota prevista por líneas PROBADA el 31-12, no mejora; probabilidad media de salir de titulares y estrellas y nota del banquillo PROBADAS el 31-12, no mejoran); dependencia del goleador (porcentaje de goles del equipo
-  que marca su máximo goleador y qué pasa cuando falta; PROBADO el 31-12 con `quiniela_eventos`, no mejora; sancionados PROBADOS el 31-12, no mejora; tarjetas, expulsiones, penaltis, errores y tiros al palo del once previsto PROBADOS el 31-12, no mejoran; nota del jugador corregida por rival, por resultado y relativa a sus compañeros PROBADA el 31-12, no mejora; racha de forma de los jugadores y memoria de la nota PROBADAS el 31-12, no mejoran; probabilidad de titularidad afinada con más variables y gradient boosting PROBADA el 31-12: predice mejor quién sale pero el índice no mejora; variables simétricas de «quién juega» sobre el empate PROBADAS el 31-12, no mejoran; peso del índice según liga, momento de la temporada, igualdad, incertidumbre del once y tamaño del índice PROBADO el 31-12, no mejora; peso distinto para el lado local y el visitante PROBADO el 31-12, no mejora; valor de mercado de LaLiga Fantasy del once previsto y su tendencia de 7 días PROBADOS el 31-12, no mejoran; queda por probar el historial de lesiones con fecha de `quiniela_mercado`); árbitro (tarjetas,
+  que marca su máximo goleador y qué pasa cuando falta; PROBADO el 31-12 con `quiniela_eventos`, no mejora; sancionados PROBADOS el 31-12, no mejora; tarjetas, expulsiones, penaltis, errores y tiros al palo del once previsto PROBADOS el 31-12, no mejoran; nota del jugador corregida por rival, por resultado y relativa a sus compañeros PROBADA el 31-12, no mejora; racha de forma de los jugadores y memoria de la nota PROBADAS el 31-12, no mejoran; probabilidad de titularidad afinada con más variables y gradient boosting PROBADA el 31-12: predice mejor quién sale pero el índice no mejora; variables simétricas de «quién juega» sobre el empate PROBADAS el 31-12, no mejoran; peso del índice según liga, momento de la temporada, igualdad, incertidumbre del once y tamaño del índice PROBADO el 31-12, no mejora; peso distinto para el lado local y el visitante PROBADO el 31-12, no mejora; valor de mercado de LaLiga Fantasy del once previsto y su tendencia de 7 días PROBADOS el 31-12, no mejoran; historial de lesiones con fecha de `quiniela_mercado` (lesionados el día antes, vueltas de baja larga, días de baja) PROBADO el 31-12, no mejora); árbitro (tarjetas,
   penaltis y sesgo local, football-data trae árbitro en Inglaterra; PROBADO el 30-12, no mejora); viaje
   (kilómetros del visitante, Canarias; PROBADO el 30-12, no mejora); racha frente a rival directo (PROBADO el 30-12, no mejora);
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
