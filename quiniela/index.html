@@ -189,6 +189,7 @@ function renderJornada() {
       if (d <= -0.12) tags.push(`<span class="tag o">${S[k]} muy jugado (${Math.round(d * 100)} pts)</span>`);
     });
     if (m.elo) tags.push(`<span class="tag">Elo ${m.elo[0]} – ${m.elo[1]}</span>`);
+    if (m.quien_juega) { const q = m.quien_juega, dd = Math.round((m.p[0] - q.p_antes[0]) * 1000) / 10; if (Math.abs(dd) >= 0.5) tags.push(`<span class="tag ${Math.abs(dd) >= 2 ? "v" : ""}">👥 once previsto: ${dd > 0 ? "+" : "−"}${String(Math.abs(dd)).replace(".", ",")} pts al 1</span>`); }
     if (m.fuente !== "modelo") tags.push(`<span class="tag">fuente: ${esc(m.fuente)}</span>`);
     if (m.tiempo) { const t = m.tiempo, malo = (t.lluvia || 0) >= t.lluvia_horas || t.viento >= 35; tags.push(`<span class="tag ${malo ? "o" : ""}">${(t.lluvia || 0) > 0.2 ? "🌧" : "⛅"} ${t.temp}° · lluvia ${String(t.lluvia ?? 0).replace(".", ",")} mm/${t.lluvia_horas} h · viento ${t.viento} km/h</span>`); }
     extra = m.fantasy ? fantasyLine(m) : "";
@@ -304,6 +305,14 @@ function renderModelo() {
   </tbody></table></div>
   <p class="sub">La realidad da la razón a las cuotas casi por completo: la gente carga de más al favorito y lleva de menos empates y sorpresas razonables. De ahí sale la ventaja de las columnas de valor. Con premios reales en 86 jornadas devolvieron entre 0,63 y 1,45 € por euro, frente a 0,26–0,49 € de las columnas más probables.</p></div>
   <h2>Intentos de mejora</h2>
+  <div class="card"><p class="sub"><b>Quién juega: el once previsto de cada equipo.</b> Prueba del 31-12-2026. <b>Entra en el modelo</b> (segunda mejora que pasa el listón, y la primera de fútbol fantasy). Para cada equipo de Primera y Segunda se calcula, solo con partidos anteriores, la probabilidad de que cada jugador sea titular (según si lo fue en los dos últimos partidos, cuántas veces en los ocho últimos y si entró en la convocatoria), y con ella dos cosas: la nota media esperada del once (nota Sofascore reciente de cada jugador) y cuánto «impacto» se queda fuera (lo que rinde el equipo con cada habitual frente a sin él). La diferencia entre local y visitante inclina un poco el 1 frente al 2.</p>
+  <div class="tablewrap"><table><thead><tr><th>2.715 partidos de Primera y Segunda (2023-24 a 2026-27)</th><th>Acierto</th><th>Error (log loss)</th></tr></thead><tbody>
+  <tr><td>Modelo final como estaba</td><td>51,6%</td><td>0,9889</td></tr>
+  <tr><td><b>Con el once previsto</b></td><td>51,9%</td><td><b>0,9878</b></td></tr>
+  <tr><td>Con el once del partido anterior tal cual</td><td>51,6%</td><td>0,9884</td></tr>
+  <tr><td>Con el once real (no se conoce al cerrar la quiniela)</td><td>51,7%</td><td>0,9875</td></tr>
+  </tbody></table></div>
+  <p class="sub">El error baja 0,0011 (margen de 0,0004 a 0,0019) y el acierto sube dos décimas. Lo importante: con el once previsto se consigue casi todo lo que daría conocer el once real (0,0014), así que no hace falta esperar a la alineación oficial. Con cautela: es un efecto pequeño (mueve el 1 entre 0 y 4 puntos por partido), casi toda la ganancia viene de las dos últimas temporadas (0,0000, +0,0005, +0,0014 y +0,0039), solo vale para Primera y Segunda, y es la prueba número 27: con tantos intentos alguno puede salir bien por suerte. Se volverá a medir al acabar la temporada, y cuando haya 8-10 jornadas de fotos de futbolfantasy se cambiará la probabilidad de titularidad aprendida por la de las fotos. En el pronóstico, cada partido muestra cuánto mueve el 1 («👥 once previsto»). La simulación de las jornadas ya jugadas no lo lleva todavía.</p></div>
   <div class="card"><p class="sub"><b>Calibrar la cuota: los favoritos ganan más de lo que dice el % de las casas.</b> Prueba del 30-12-2026. <b>Entra en el modelo</b> (es la primera mejora que pasa el listón). El % de casas (APU) que usa la app para la próxima jornada se queda corto con los favoritos y largo con las sorpresas: los signos a los que da menos del 15 % salen el 3,4 % de las veces (les da un 9,5 % de media) y los de más del 65 % salen el 81 % (les da un 76 %). Corrección: elevar cada probabilidad a 1,10 y renormalizar. El 1,10 se aprende solo con cuotas de temporadas anteriores (football-data), no con estos partidos.</p>
   <div class="tablewrap"><table><thead><tr><th>812 partidos de jornadas reales (2025-26 y 2026-27)</th><th>Acierto</th><th>Error (log loss)</th></tr></thead><tbody>
   <tr><td>Como estaba (439 de liga con el modelo, 373 de otras competiciones con el % de casas)</td><td>57,5%</td><td>0,9240</td></tr>

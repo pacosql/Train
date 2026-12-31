@@ -453,6 +453,27 @@ def main():
             d["pick"] = SIGN[int(np.argmax(p))]
         prox.append(d)
 
+    # ---------- «quién juega»: once previsto (nota e impacto × probabilidad de titularidad) ----------
+    # Validado el 31-12-2026 (tools/previsto_experimento.py). Inclina el 1 frente al 2 en los
+    # partidos de Primera y Segunda que van con el modelo; si faltan datos, no toca nada.
+    qj_info = None
+    try:
+        import quienjuega
+        pares = [(Q2FD.get(d["local"]), Q2FD.get(d["visitante"])) for d in prox if d.get("fuente") == "modelo"]
+        qj, qj_info = quienjuega.calcula(F, pares, "--offline" in sys.argv)
+        for d in prox:
+            q = qj.get((Q2FD.get(d["local"]), Q2FD.get(d["visitante"])))
+            if q is None or d.get("fuente") != "modelo":
+                continue
+            p0 = np.array(d["p"]); p = quienjuega.ajustar(p0, q)
+            d["quien_juega"] = {"indice": round(q["z"], 2), "p_antes": d["p"], "nota": q["nota"], "falta": q["falta"], "ultimo": q["ultimo"]}
+            d["p"] = [round(float(x), 3) for x in p]
+            d["pick"] = SIGN[int(np.argmax(p))]
+        print("quién juega: %d partidos ajustados; peso %.3f aprendido con %d partidos (log loss %.4f -> %.4f dentro de muestra)"
+              % (sum(1 for d in prox if "quien_juega" in d), qj_info["peso"], qj_info["n"], qj_info["ll_antes"], qj_info["ll_despues"]))
+    except Exception as e:
+        print("aviso: sin ajuste de quién juega:", repr(e))
+
     # ---------- fútbol fantasy: once probable de cada equipo (informativo, aún sin validar) ----------
     lineups = load_lineups("--offline" in sys.argv)
     n_ff = 0
@@ -535,6 +556,7 @@ def main():
         {"grupo": "La Quiniela", "nombre": "% de apostantes (LAE)", "desc": "Qué porcentaje de las apuestas selladas lleva cada signo. Sirve para saber qué columnas están muy jugadas.", "fuente": Q15 + ", que lo toma de Loterías y Apuestas del Estado", "campos": "LAE 1/X/2", "cobertura": 1.0, "estado": "limpia"},
         {"grupo": "La Quiniela", "nombre": "Premios y acertantes", "desc": "Acertantes y premio por categoría (10 a 14 y pleno al 15) de cada jornada.", "fuente": Q15 + " (escrutinio oficial de Loterías)", "campos": "premios", "cobertura": round(sum(1 for x in jornadas if x["premios"]) / max(len(jornadas), 1), 3), "estado": "limpia"},
         {"grupo": "Fútbol fantasy", "nombre": "Probabilidad de titularidad de cada jugador", "desc": "Once probable de cada equipo de Primera y Segunda, con la probabilidad de que juegue cada jugador, sus puntos fantasy por partido y si está lesionado. Se guarda una foto cada hora para construir un histórico propio.", "fuente": "futbolfantasy.com (posibles alineaciones), guardado en la tabla quiniela_alineaciones", "campos": "prob, pts_comunio, lesion", "cobertura": 0.0, "estado": "parcial: histórico desde el 29-12-2026; todavía no entra en el modelo porque no hay jornadas suficientes para validarla"},
+        {"grupo": "Fútbol fantasy", "nombre": "Quién juega: once previsto (nota e impacto × probabilidad de titularidad)", "desc": "Por equipo de Primera y Segunda, solo con partidos anteriores: probabilidad de titularidad de cada jugador (titular en los dos últimos partidos, veces en los ocho últimos, convocado), nota Sofascore reciente e impacto de cada jugador. Índice = nota esperada del once menos impacto que se queda fuera, local menos visitante. Inclina el 1 frente al 2 en la próxima jornada. Validado el 31-12-2026: baja el error 0,0011 en 2.715 partidos.", "fuente": "futbolfantasy.com (onces reales y notas de cada partido), tablas quiniela_onces y quiniela_puntos", "campos": "titulares, suplentes, sofa", "cobertura": 0.0, "estado": "limpia; en el modelo desde el 31-12-2026 (solo Primera y Segunda)"},
         {"grupo": "Fútbol fantasy", "nombre": "Onces reales de cada partido jugado", "desc": "Quién fue titular en cada partido de Primera (desde 2022-23) y de Segunda (desde 2023-24): 3.195 partidos. Sirve para medir cuánto pesa que falten los titulares habituales. Probado el 29-12-2026 como variable (continuidad del once, habituales ausentes, calidad del once): no mejora al modelo ni a las cuotas, así que no entra.", "fuente": "futbolfantasy.com (página de cada partido), guardado en la tabla quiniela_onces", "campos": "titulares_local, titulares_visitante", "cobertura": 0.0, "estado": "limpia; fuera del modelo porque no mejora la validación"},
         {"grupo": "Última hora", "nombre": "Tiempo a la hora del partido", "desc": "Temperatura, lluvia y viento previstos en el estadio del equipo local a la hora del partido. Se actualiza cada hora.", "fuente": "api.met.no (servicio meteorológico de Noruega, previsión mundial gratuita)", "campos": "temp, lluvia, viento", "cobertura": 0.0, "estado": "parcial: solo previsión de la próxima jornada; todavía no entra en el modelo porque falta el histórico de tiempo para validarla"},
     ]

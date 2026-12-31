@@ -10,6 +10,10 @@ Premier, Championship y Premiership escocesa; validación temporal):
 | Casas de apuestas (cuota media sin margen) | 50,5 % | 1,0012 |
 | Modelo final en producción (propio + cuotas) | 50,4 % | ≈1,001 |
 
+Desde el 31-12-2026 las probabilidades de los partidos de Primera y Segunda de
+la próxima jornada se corrigen con el índice de «quién juega» del once previsto
+(`tools/quienjuega.py`): +0,0011 de log loss en 2.715 partidos.
+
 Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
 (1,10) antes de usarlo: +0,0042 de log loss en 812 partidos de jornadas reales.
 
@@ -926,6 +930,51 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   titularidad) en cuanto haya 8-10 jornadas de fotos; hoy hay 29 fotos de una
   sola jornada (21 partidos), así que no se puede validar todavía; (3) no
   repetir las picas de As ni las estrellas de Marca como nota.
+
+- 2026-12-31 (27ª pasada) · **Índice de «quién juega» con el once PREVISTO**
+  (fútbol fantasy; `tools/previsto_experimento.py`; producción en
+  `tools/quienjuega.py`). El índice de la 26ª pasada usaba el once real, que
+  al cerrar la quiniela no se conoce. Aquí todo sale de partidos anteriores:
+  (1) probabilidad de titularidad de cada jugador, logística aprendida con
+  temporadas anteriores (titular en el último y penúltimo partido, fracción
+  de titularidades en los 8 últimos, convocado en el último y penúltimo);
+  AUC 0,84-0,86, y los 11 más probables aciertan el 73-75 % de los titulares
+  (lo mismo que repetir el once anterior); (2) `nota_prev` = nota Sofascore
+  reciente × probabilidad (escalada a 11) e `imp_prev` = impacto del once
+  habitual menos impacto × probabilidad; `indice_prev` = z(nota_prev) −
+  z(imp_prev), local − visitante. También con el once del partido anterior
+  tal cual (`_ant`) y con el once real (techo). Corrección de 1 o 2 números
+  sobre base fija, España, 2.715 partidos de prueba (2023-24 a 2026-27; una
+  temporada menos que la 26ª porque la primera se gasta en aprender la
+  titularidad). Base final 5 ligas 51,64 % / 0,9889; cuotas tal cual 51,97 %
+  / 0,9905; propio 50,28 % / 1,0057. Sobre el final, 1 número: **indice_prev
+  51,86 % / 0,9878, mejora +0,00113 (IC95 +0,00036 a +0,00193)**; por
+  temporada −0,0000 +0,0005 +0,0014 +0,0039; peso −0,00 +0,02 +0,04 +0,06.
+  Sueltas: nota_prev +0,00065 (IC95 +0,00001 a +0,00131, baja el acierto a
+  51,53 %), imp_prev +0,00014. Once anterior: indice_ant +0,00054 (IC95
+  −0,00017 a +0,00127). Once real: indice +0,00139 (IC95 +0,00007 a
+  +0,00267), nota_once +0,00072, imp_pts +0,00006. Con 2 números todas peor
+  (indice_prev +0,00030). Sobre cuotas tal cual: indice_prev 52,12 % /
+  0,9891, +0,00135 (IC95 +0,00041 a +0,00225). Sobre el propio sin cuotas:
+  50,57 % / 1,0046, +0,00113 (IC95 +0,00028 a +0,00192). **MEJORA: pasa el
+  listón (+0,0011 > 0,0005), sube el acierto y el intervalo no incluye el
+  cero en ninguna de las tres bases. En producción** para la próxima jornada
+  (`build.py` llama a `quienjuega.calcula`: peso 0,068 aprendido con 3.084
+  partidos; mueve el 1 entre 0 y 4 puntos; `data.json` guarda por partido
+  `quien_juega` con el índice y la probabilidad de antes). Hallazgo: el once
+  previsto recoge el 80 % de lo que da el once real (las probabilidades
+  suavizan el ruido de la alineación de un día), así que la señal está en las
+  bajas largas y en la calidad de la plantilla disponible, no en la sorpresa
+  de última hora. Cautelas, sin maquillar: efecto pequeño; casi toda la
+  ganancia viene de 2025-26 y 2026-27 y la primera temporada de prueba da
+  cero; solo Primera y Segunda; es la prueba nº 27 con muchas variantes, así
+  que hay riesgo de acierto por azar (el margen inferior, +0,0004, no llega
+  al listón). La simulación de jornadas ya jugadas de la app NO lleva el
+  ajuste. Qué hacer: (1) volver a medir al acabar la temporada y quitarlo si
+  2026-27 completa no aguanta; (2) con 8-10 jornadas de fotos, cambiar la
+  probabilidad aprendida por la de futbolfantasy y comparar las dos; (3)
+  llevar el ajuste a la simulación de la temporada (peso aprendido solo con
+  temporadas anteriores).
 
 ## Pendiente (por orden)
 
