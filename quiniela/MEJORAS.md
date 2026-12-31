@@ -1207,6 +1207,35 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   a mirarlo al acabar 2026-27 y, mejor, con xG por jugador si aparece una
   fuente. No repetir tarjetas, rojas, penaltis ni errores.
 
+- 2026-12-31 (34ª pasada) · **Nota de cada jugador corregida por rival, por
+  resultado y relativa a sus compañeros** (fútbol fantasy;
+  `tools/rival_experimento.py`). Idea: la nota Sofascore que alimenta el
+  índice de «quién juega» depende de contra quién se jugó y de cómo quedó el
+  equipo (la nota media de un equipo sube 0,71 por punto de resultado esperado
+  y 0,43 por punto de resultado real), así que podría medir mal al jugador.
+  Tres notas «limpias», con solo partidos anteriores y las pendientes
+  calculadas sobre la marcha: `riv` (se resta la facilidad del rival según el
+  Elo), `res` (se resta el marcador) y `rel` (nota menos la media de su equipo
+  en ese partido). Por equipo, probabilidad de titularidad prevista × nota
+  limpia, local − visitante. Corrección de 1 número sobre base fija, España,
+  2.715 partidos de prueba (2023-24 a 2026-27). Base final 51,64 % / 0,98891;
+  índice de producción 51,86 % / 0,98779 (+0,00113). A) Índice con la nota
+  limpia en vez de la normal: riv 51,64 % / 0,98842 (frente al índice
+  −0,00064, IC95 −0,00108 a −0,00020), res 51,71 % / 0,98818 (−0,00039, IC95
+  −0,00078 a −0,00003), rel 51,60 % / 0,98833 (−0,00054, IC95 −0,00113 a
+  +0,00003); las tres peor que el índice en las 4 temporadas. B) Nota limpia
+  añadida al índice: riv −0,00012, res −0,00000, rel −0,00006 (y bajan el
+  acierto a 51,8 %). Sueltas sobre el final: riv +0,00007, res +0,00048 (IC95
+  +0,00019 a +0,00077), rel +0,00013. Sobre cuotas tal cual, lo mismo (A:
+  −0,00090, −0,00046, −0,00059; B: ≈ 0). Solo sobre el propio sin cuotas la
+  nota relativa a los compañeros suma: índice + rel 1,00350 frente a 1,00462
+  (+0,00112, IC95 +0,00042 a +0,00187), pero esa ganancia desaparece en cuanto
+  entran las cuotas. **No mejora; no entra en el modelo.** Lectura: «limpiar»
+  la nota le quita información en vez de ruido; lo que el rival y el marcador
+  meten en la nota es nivel de equipo que al índice le viene bien, y quién es
+  mejor que sus compañeros (correlación 0,46 con la nota normal) no dice nada
+  que no sepan ya las cuotas. No repetir ninguna de las tres.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -1268,7 +1297,7 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
 - Otras ideas por probar, una por pasada: parejas de jugadores (el equipo con
   A y B juntos frente a separados; PROBADO el 30-12, no mejora); impacto por zona (portero, centrales,
   delantero centro; PROBADO el 30-12 con `quiniela_posiciones`, no mejora; nota prevista por líneas PROBADA el 31-12, no mejora; probabilidad media de salir de titulares y estrellas y nota del banquillo PROBADAS el 31-12, no mejoran); dependencia del goleador (porcentaje de goles del equipo
-  que marca su máximo goleador y qué pasa cuando falta; PROBADO el 31-12 con `quiniela_eventos`, no mejora; sancionados PROBADOS el 31-12, no mejora; tarjetas, expulsiones, penaltis, errores y tiros al palo del once previsto PROBADOS el 31-12, no mejoran); árbitro (tarjetas,
+  que marca su máximo goleador y qué pasa cuando falta; PROBADO el 31-12 con `quiniela_eventos`, no mejora; sancionados PROBADOS el 31-12, no mejora; tarjetas, expulsiones, penaltis, errores y tiros al palo del once previsto PROBADOS el 31-12, no mejoran; nota del jugador corregida por rival, por resultado y relativa a sus compañeros PROBADA el 31-12, no mejora); árbitro (tarjetas,
   penaltis y sesgo local, football-data trae árbitro en Inglaterra; PROBADO el 30-12, no mejora); viaje
   (kilómetros del visitante, Canarias; PROBADO el 30-12, no mejora); racha frente a rival directo (PROBADO el 30-12, no mejora);
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
