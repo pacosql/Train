@@ -1106,6 +1106,41 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   solo baja lo que falta (20 páginas por jornada); añadirlo al paso 2 de la
   rutina.
 
+- **31-12-2026 (31ª pasada), sancionados en el índice de «quién juega»**
+  (`tools/sancionados_experimento.py`). Con `quiniela_eventos`: quien vio la
+  quinta amarilla de su ciclo, una doble amarilla o una roja directa en el
+  partido de liga anterior de su equipo se da por sancionado para el
+  siguiente. Comprobación del dato: 2.062 sancionados entre los candidatos a
+  titular (1.268 por quinta amarilla, 512 por roja directa, 282 por doble
+  amarilla); salieron de titulares el 0,8 % de los de roja, el 2,5 % de los
+  de doble amarilla y el 10,6 % de los de quinta amarilla (el 16,7 % en
+  2023-24: el rótulo de la web no siempre acierta con el ciclo), frente al
+  75,7 % de los no sancionados que venían de ser titulares. La probabilidad
+  aprendida les daba de media un 62-72 %, así que el dato es bueno y el
+  índice de producción no lo veía. Medido en 2.712 partidos de Primera y
+  Segunda (2023-24 a 2026-27; 1.208 con distinta sanción en un equipo que en
+  el otro), validación temporal por temporada. Modelo final: base 51,59 % /
+  0,98935; con el índice de producción 51,81 % / 0,98822; con el índice
+  poniendo a 0 la probabilidad de los sancionados 51,70 % / 0,98825:
+  **−0,00002 frente al de producción** (IC95 −0,00023 a +0,00018; por
+  temporada −0,0002, −0,0001, +0,0001, +0,0002; solo en los 1.208 partidos
+  afectados +0,00004). Sobre las cuotas tal cual +0,00001 y sobre el propio
+  sin cuotas −0,00006. Variables sueltas local − visitante (número de
+  sancionados, titularidad que se pierde, nota e impacto que se pierden):
+  solas de −0,00066 a +0,00016 sobre el final y, añadidas al índice, de
+  −0,00068 a +0,00008, todas con el cero dentro del margen o peores. El signo
+  sí es el esperado (peso negativo 3 de 4 temporadas: al equipo con más
+  sancionados le va algo peor de lo que dicen las cuotas) y la lectura
+  directa apunta lo mismo sin distinguirse del azar: cuando el visitante
+  pierde por sanción 0,7 titulares más que el local, el local saca 0,643
+  frente a 0,597 de las cuotas (n=366, ±0,042); al revés, 0,553 frente a
+  0,565 (n=358, ±0,043). **No mejora; no entra en el modelo.** Las cuotas de
+  cierre ya llevan dentro las sanciones (se conocen días antes) y un
+  sancionado mueve el índice demasiado poco. No repetir con cuotas de
+  cierre. Lo único que queda de esta pista: comprobarlo frente al % APU de
+  la quiniela (que se fija antes) cuando haya más jornadas reales, y dar las
+  sanciones como dato visible en la app.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -1167,7 +1202,7 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
 - Otras ideas por probar, una por pasada: parejas de jugadores (el equipo con
   A y B juntos frente a separados; PROBADO el 30-12, no mejora); impacto por zona (portero, centrales,
   delantero centro; PROBADO el 30-12 con `quiniela_posiciones`, no mejora; nota prevista por líneas PROBADA el 31-12, no mejora; probabilidad media de salir de titulares y estrellas y nota del banquillo PROBADAS el 31-12, no mejoran); dependencia del goleador (porcentaje de goles del equipo
-  que marca su máximo goleador y qué pasa cuando falta; PROBADO el 31-12 con `quiniela_eventos`, no mejora; queda la pista de los sancionados); árbitro (tarjetas,
+  que marca su máximo goleador y qué pasa cuando falta; PROBADO el 31-12 con `quiniela_eventos`, no mejora; sancionados PROBADOS el 31-12, no mejora); árbitro (tarjetas,
   penaltis y sesgo local, football-data trae árbitro en Inglaterra; PROBADO el 30-12, no mejora); viaje
   (kilómetros del visitante, Canarias; PROBADO el 30-12, no mejora); racha frente a rival directo (PROBADO el 30-12, no mejora);
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
