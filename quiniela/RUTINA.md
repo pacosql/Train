@@ -44,7 +44,9 @@ cambia y el script deja de leer jugadores, arréglalo.
 
 Después, `cd quiniela/tools && python3 onces.py` añade a `quiniela_onces`
 los onces reales de los partidos jugados que aún no estén (solo baja los
-nuevos; un partido por segundo como mucho).
+nuevos; un partido por segundo como mucho). Y `python3 puntos.py` añade a
+`quiniela_puntos` la nota Sofascore y los puntos fantasy de cada jugador en
+esos partidos nuevos.
 
 ## 3. Datos y app al día (siempre)
 

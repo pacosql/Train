@@ -71,8 +71,12 @@ def main():
         cals = {y: {int(i): s for i, s in re.findall(r"/partidos/(\d+)-([a-z0-9-]+)", get("https://www.futbolfantasy.com/%s/calendario%s" % (liga, "/" + y if y else "")))} for y in years}
         for y, c in cals.items():
             links.update(c)
-    todo = sorted(i for i in links if i not in hechos)
-    print("enlaces", len(links), "por bajar", len(todo))
+    # páginas ya vistas sin once (partido sin jugar o sin datos): se vuelven a mirar una vez al día, no cada hora
+    sql("create table if not exists public.quiniela_onces_vistas (partido_id int primary key, visto_at timestamptz not null default now()); "
+        "alter table public.quiniela_onces_vistas enable row level security;")
+    recientes = {r["partido_id"] for r in sql("select partido_id from quiniela_onces_vistas where visto_at > now() - interval '20 hours'")}
+    todo = sorted(i for i in links if i not in hechos and i not in recientes)
+    print("enlaces", len(links), "por bajar", len(todo), "(vistas hoy sin once: %d)" % len(recientes))
 
     def one(i):
         try:
@@ -84,7 +88,12 @@ def main():
     n = 0
     with ThreadPoolExecutor(4) as ex:
         for k in range(0, len(todo), 80):
-            rows = [r for r in ex.map(one, todo[k:k + 80]) if r]
+            res = list(ex.map(one, todo[k:k + 80]))
+            rows = [r for r in res if r]
+            vacias = [i for i, r in zip(todo[k:k + 80], res) if not r]
+            if vacias:
+                sql("insert into quiniela_onces_vistas (partido_id) values %s on conflict (partido_id) do update set visto_at = now()"
+                    % ",".join("(%d)" % i for i in vacias))
             if rows:
                 guardar(rows)
                 n += len(rows)

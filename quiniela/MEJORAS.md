@@ -803,6 +803,52 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   de Wikipedia se leen con `pandas.read_html` y traen también entrenador,
   estadio y aforo por equipo.
 
+- 2026-12-31 (24ª pasada) · **Notas y puntos fantasy históricos de cada jugador**
+  (fútbol fantasy; `tools/puntos.py` → tabla nueva `quiniela_puntos`;
+  `tools/notas_experimento.py`). Dato nuevo: las páginas de partido de
+  futbolfantasy traen, por jugador y partido, la nota Sofascore, los puntos
+  fantasy (sistema de futbolfantasy, Comunio, LaLiga Fantasy), las picas de As
+  y las estrellas de Marca. Bajadas las 3.575 páginas con once real (unos 95
+  minutos a menos de 1 página/s): 150.471 filas; tienen nota Sofascore el 65 %
+  y puntos fantasy el 40 % (Segunda antigua no los trae). Con solo partidos
+  anteriores, nota de un jugador = media reciente (peso 0,95 por partido) de
+  su nota menos 6,8, encogida con n/(n+5). Variables local − visitante:
+  `nota_once` (nota media de los 11 que salen), `nota_hab` (la del once
+  habitual, que se conoce sin saber la alineación), `nota_falta` (habitual −
+  once de hoy), `estr_nota` (cuántas de las 3 estrellas por nota no salen),
+  `nota_forma` (nota media del once en los 5 últimos partidos) y `pts_once` /
+  `pts_falta` (lo mismo con puntos fantasy). Corrección de 1 o 2 números sobre
+  base fija, España, 2.360 partidos de prueba (4 temporadas; 1.108 para los
+  puntos). Base final 5 ligas 52,80 % / 0,9811; cuotas tal cual 53,05 % /
+  0,9836; propio 51,78 % / 0,9989. Sobre el final, 1 número: nota_once
+  53,05 % / 0,9806 (mejora +0,00049, IC95 −0,00105 a +0,00193; peso positivo
+  las 4 temporadas, +0,04 a +0,10), nota_hab +0,00022 (IC95 −0,00016 a
+  +0,00059), estr_nota +0,00014 (baja el acierto a 52,42 %), nota_forma
+  +0,00007, nota_falta −0,00146, pts_once −0,00440, pts_falta −0,00180; con 2
+  números todas empeoran (−0,0007 a −0,0066). Sobre cuotas tal cual:
+  nota_once +0,00056 (IC95 −0,00117 a +0,00224) pero baja el acierto de 53,05
+  a 52,67 %; nota_hab +0,00034 (IC95 +0,00001 a +0,00069, baja el acierto a
+  52,92 %); el resto ≈ 0 o negativo. Sobre el propio sin cuotas: nota_once
+  +0,00048, estr_nota +0,00126 (IC95 −0,00221 a +0,00471, baja el acierto).
+  Lectura directa (resultado medio del local, real frente a cuotas): con el
+  10 % de onces mejor puntuados frente al rival 0,739 / 0,702 (n=270, ±0,046)
+  y con el 10 % peor 0,393 / 0,419 (±0,051); visitante sin más estrellas que
+  el local 0,611 / 0,584 (n=837, ±0,028); local sin más estrellas 0,572 /
+  0,572. **No llega al listón (+0,00049 frente a 0,0005 y el intervalo incluye
+  el cero de sobra); no entra en el modelo.** Pero `nota_once` es la mejor
+  variable de «quién juega» medida hasta hoy: signo esperado y estable (las
+  cuotas se quedan algo cortas con el once de más nota) y no baja el acierto
+  sobre el final. Los puntos fantasy puros empeoran (premian goles y minutos,
+  más ruido que la nota). Cautelas: usa el once real, que al cerrar la
+  quiniela no se sabe; con el once habitual (`nota_hab`) la ganancia se queda
+  en +0,0002. Qué hacer: no repetir tal cual; volver a medir al acabar la
+  temporada (unos 500 partidos más) y, sobre todo, usar estas notas para
+  ponderar las fotos horarias de `quiniela_alineaciones` (nota × probabilidad
+  de titularidad) cuando haya 8-10 jornadas. `puntos.py` solo baja lo que
+  falta, así que mantener la tabla al día cuesta 20 páginas por jornada. De
+  paso: `onces.py` ya recuerda (tabla `quiniela_onces_vistas`) las páginas
+  sin once y solo las vuelve a mirar una vez al día.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
