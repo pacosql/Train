@@ -1168,6 +1168,45 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   jornadas guardadas si el APU de la última foto acierta más que el de la
   primera y cuánto se mueve.
 
+- 2026-12-31 (33ª pasada) · **Disciplina y penaltis del once previsto**
+  (fútbol fantasy, con `quiniela_eventos`; `tools/disciplina_experimento.py`).
+  Idea: lo que hace cada jugador además de marcar (tarjetas, expulsiones,
+  penaltis, errores, tiros al palo) y que cambia según quién salga. Con solo
+  partidos anteriores (olvido 0,985 por partido del equipo, encogido hacia la
+  media de la liga con 15 partidos) y la misma probabilidad de titularidad
+  aprendida del índice de producción, por equipo = suma de probabilidad ×
+  frecuencia del jugador por titularidad; variables local − visitante:
+  `ama_prev` (amarillas esperadas; media 1,85 por equipo y partido),
+  `roja_prev` (doble amarilla + roja directa; 0,10), `pen_prev` (penaltis
+  forzados − cometidos), `err_prev` (errores garrafales en gol en contra;
+  0,09), `palo_prev` (tiros al palo; 0,21) y `roja_falta` (expulsiones del
+  once habitual − las del previsto). Corrección de 1 número sobre base fija,
+  España, 2.715 partidos de prueba (2023-24 a 2026-27). Base final 51,64 % /
+  0,98891; con el índice de producción 51,86 % / 0,98779. Cada variable sola
+  sobre el final: ama_prev −0,00023, roja_prev −0,00040, pen_prev −0,00017,
+  err_prev −0,00002, roja_falta +0,00017 (IC95 −0,00026 a +0,00061),
+  palo_prev +0,00055 (IC95 −0,00144 a +0,00239; por temporada −0,0007,
+  +0,0019, −0,0003, +0,0018). Añadidas al índice de producción (que es lo que
+  cuenta): ama_prev −0,00024, roja_prev −0,00027 (y baja el acierto a
+  51,45 %), pen_prev −0,00031, err_prev −0,00010, roja_falta +0,00014,
+  palo_prev +0,00015 (IC95 −0,00167 a +0,00197; acierto 51,82 %, algo por
+  debajo del 51,86 % del índice). Sobre cuotas tal cual y sobre el propio sin
+  cuotas, lo mismo: solo palo_prev sale positivo (+0,00090 y +0,00159) y
+  siempre con el cero muy dentro del margen. Los pesos de tarjetas, rojas y
+  penaltis cambian de signo entre temporadas; el de los tiros al palo es
+  positivo las 4 (+0,03 a +0,08) pero se parece a la nota del once
+  (correlación 0,37) y dos de las cuatro temporadas resta. Lectura directa
+  (resultado medio del local, real frente a cuotas), 20 % más alto / más
+  bajo: palo_prev 0,680 / 0,653 y 0,478 / 0,503 (±0,035); pen_prev 0,663 /
+  0,646 y 0,492 / 0,510; roja_prev 0,592 / 0,564 y 0,636 / 0,603 (sin
+  dirección); ama_prev 0,524 / 0,535 y 0,617 / 0,627. **No mejora; no entra
+  en el modelo.** Que un once sea más o menos tarjetero, más expulsable o más
+  de penaltis no dice nada que no esté ya en las cuotas. Único resto: los
+  tiros al palo del once previsto (ocasiones claras que el marcador no
+  recoge) apuntan en la dirección esperada sin distinguirse del azar; volver
+  a mirarlo al acabar 2026-27 y, mejor, con xG por jugador si aparece una
+  fuente. No repetir tarjetas, rojas, penaltis ni errores.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -1229,7 +1268,7 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
 - Otras ideas por probar, una por pasada: parejas de jugadores (el equipo con
   A y B juntos frente a separados; PROBADO el 30-12, no mejora); impacto por zona (portero, centrales,
   delantero centro; PROBADO el 30-12 con `quiniela_posiciones`, no mejora; nota prevista por líneas PROBADA el 31-12, no mejora; probabilidad media de salir de titulares y estrellas y nota del banquillo PROBADAS el 31-12, no mejoran); dependencia del goleador (porcentaje de goles del equipo
-  que marca su máximo goleador y qué pasa cuando falta; PROBADO el 31-12 con `quiniela_eventos`, no mejora; sancionados PROBADOS el 31-12, no mejora); árbitro (tarjetas,
+  que marca su máximo goleador y qué pasa cuando falta; PROBADO el 31-12 con `quiniela_eventos`, no mejora; sancionados PROBADOS el 31-12, no mejora; tarjetas, expulsiones, penaltis, errores y tiros al palo del once previsto PROBADOS el 31-12, no mejoran); árbitro (tarjetas,
   penaltis y sesgo local, football-data trae árbitro en Inglaterra; PROBADO el 30-12, no mejora); viaje
   (kilómetros del visitante, Canarias; PROBADO el 30-12, no mejora); racha frente a rival directo (PROBADO el 30-12, no mejora);
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
