@@ -1300,6 +1300,35 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   lleva información que el historial no tiene (lesiones, sanciones, ruedas de
   prensa), cuando haya 8-10 jornadas guardadas. No repetir con historial.
 
+- 2026-12-31 (37ª pasada) · **¿«Quién juega» mueve el empate?** (fútbol
+  fantasy; `tools/equilibrio_experimento.py`). El índice de producción solo
+  inclina el partido hacia el 1 o hacia el 2. Pregunta: ¿cómo llegan los dos
+  equipos a la vez dice algo de la X? Variables simétricas con el once
+  previsto y solo partidos anteriores: `gap` (valor absoluto del índice:
+  cuánto de desigual llegan), `baj_tot` (impacto previsto ausente del local
+  más el del visitante), `baj_min` (la menor de las dos bajas: los dos
+  mermados a la vez), `nota_tot` (nota prevista de los dos onces sumada) e
+  `inc_tot` (incertidumbre de los dos onces: 11 menos la suma de las 11
+  probabilidades de titularidad más altas). Corrección sobre base fija:
+  primero el índice (1↔2) y después 1 número sobre la X por variable.
+  España, 2.715 partidos de prueba (2023-24 a 2026-27). Base final 51,64 % /
+  0,98891; índice de producción 51,86 % / 0,98779 (+0,00113). Frente al
+  índice: gap 51,97 % / 0,98760, **+0,00019** (IC95 −0,00082 a +0,00115; por
+  temporada −0,0005 +0,0003 +0,0014 −0,0014); baj_tot −0,00018 (IC95 −0,00217
+  a +0,00179); baj_min −0,00051; inc_tot −0,00364 (peor 3 de 4 temporadas);
+  nota_tot −0,02830, pero ese número no vale: la nota acumulada crece el
+  primer año de datos y la primera temporada de prueba se hunde (−0,112) por
+  ese arranque; en las otras tres da −0,0005 +0,0001 +0,0003, o sea nada. Las
+  cinco juntas −0,02044. Sobre cuotas tal cual y sobre el propio sin cuotas,
+  lo mismo (gap +0,00014 y +0,00017, el resto negativo). Por tercios, los
+  empates reales se parecen a la X del final en todas (diferencias de 1-2
+  puntos con ±3 de margen); lo más llamativo, partidos de más nivel sumado
+  25,7 % previsto frente a 23,2 % real, no se sostiene al validarlo. **No
+  mejora; no entra en el modelo.** Lectura: que los dos equipos lleguen con
+  bajas o con el once en duda no hace más probable el empate de lo que ya
+  dicen las cuotas; «quién juega» solo sirve para inclinar hacia un lado. No
+  repetir variables simétricas sobre la X con el historial.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -1361,7 +1390,7 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
 - Otras ideas por probar, una por pasada: parejas de jugadores (el equipo con
   A y B juntos frente a separados; PROBADO el 30-12, no mejora); impacto por zona (portero, centrales,
   delantero centro; PROBADO el 30-12 con `quiniela_posiciones`, no mejora; nota prevista por líneas PROBADA el 31-12, no mejora; probabilidad media de salir de titulares y estrellas y nota del banquillo PROBADAS el 31-12, no mejoran); dependencia del goleador (porcentaje de goles del equipo
-  que marca su máximo goleador y qué pasa cuando falta; PROBADO el 31-12 con `quiniela_eventos`, no mejora; sancionados PROBADOS el 31-12, no mejora; tarjetas, expulsiones, penaltis, errores y tiros al palo del once previsto PROBADOS el 31-12, no mejoran; nota del jugador corregida por rival, por resultado y relativa a sus compañeros PROBADA el 31-12, no mejora; racha de forma de los jugadores y memoria de la nota PROBADAS el 31-12, no mejoran; probabilidad de titularidad afinada con más variables y gradient boosting PROBADA el 31-12: predice mejor quién sale pero el índice no mejora); árbitro (tarjetas,
+  que marca su máximo goleador y qué pasa cuando falta; PROBADO el 31-12 con `quiniela_eventos`, no mejora; sancionados PROBADOS el 31-12, no mejora; tarjetas, expulsiones, penaltis, errores y tiros al palo del once previsto PROBADOS el 31-12, no mejoran; nota del jugador corregida por rival, por resultado y relativa a sus compañeros PROBADA el 31-12, no mejora; racha de forma de los jugadores y memoria de la nota PROBADAS el 31-12, no mejoran; probabilidad de titularidad afinada con más variables y gradient boosting PROBADA el 31-12: predice mejor quién sale pero el índice no mejora; variables simétricas de «quién juega» sobre el empate PROBADAS el 31-12, no mejoran); árbitro (tarjetas,
   penaltis y sesgo local, football-data trae árbitro en Inglaterra; PROBADO el 30-12, no mejora); viaje
   (kilómetros del visitante, Canarias; PROBADO el 30-12, no mejora); racha frente a rival directo (PROBADO el 30-12, no mejora);
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
