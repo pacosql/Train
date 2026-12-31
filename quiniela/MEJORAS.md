@@ -1264,6 +1264,42 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   0,95 de producción ya está en el llano (da igual 0,95 que no olvidar), así
   que tampoco hay nada que afinar ahí. No repetir.
 
+- 2026-12-31 (36ª pasada) · **Afinar la probabilidad de titularidad de cada
+  jugador** (fútbol fantasy; `tools/titularidad_experimento.py`). El índice de
+  «quién juega» multiplica la nota de cada jugador por su probabilidad de
+  salir de titular, y esa probabilidad sale de una logística con solo 5
+  variables. Pregunta: si se predice mejor quién sale, ¿mejora el índice?
+  Variables nuevas por jugador, todas de partidos anteriores: fracción de
+  titularidades en los 3 últimos, titular hace tres partidos, fracción con
+  memoria larga (0,9 por partido), fracción de los 8 últimos convocado,
+  titularidades seguidas, partidos seguidos fuera de la convocatoria, nota
+  Sofascore, equipo con 4 días o menos de descanso (y cruzado con titular en
+  el último: rotación) y portero (y cruzado con titular en el último). Tres
+  modelos: «base» (producción), «amp» (logística con todas) y «gb» (gradient
+  boosting con todas). (1) Predicción de titularidad, 159.209 jugador-partido
+  de prueba (2022-23 a 2026-27): base AUC 0,8508 / log loss 0,4759 / los 11
+  más probables aciertan el 74,1 % de los titulares; amp 0,8621 / 0,4578 /
+  75,1 %; gb 0,8652 / 0,4526 / 75,2 %. Mejora en las 5 temporadas. Lo que más
+  pesa: memoria larga (+2,5), llevar partidos fuera de la convocatoria (−2,8),
+  portero titular (+2,0 si salió en el último) y la rotación con poco
+  descanso (−1,1 para el que jugó el último). (2) Índice de «quién juega» con
+  cada probabilidad, corrección de 1 número sobre base fija, España, 2.715
+  partidos (2023-24 a 2026-27). Base final 51,64 % / 0,98891; índice de
+  producción 51,86 % / 0,98779 (+0,00113). Con amp 51,97 % / 0,98774: frente
+  al índice **+0,00004** (IC95 −0,00011 a +0,00020; por temporada −0,0000
+  −0,0000 −0,0000 +0,0004). Con gb 52,01 % / 0,98776: **+0,00003** (IC95
+  −0,00021 a +0,00026). Sobre cuotas tal cual: amp +0,00007 (IC95 −0,00011 a
+  +0,00024), gb +0,00003. Sobre el propio sin cuotas: amp +0,00005, gb
+  +0,00004. **No mejora (muy lejos del listón de 0,0005); no entra en el
+  modelo.** Lectura: se predice bastante mejor quién sale (un punto más de
+  titulares acertados), pero el índice por partido casi no cambia
+  (correlación 0,995-0,998 con el de producción): lo que mueve el índice es
+  la calidad de la plantilla disponible, no afinar quién de los dudosos sale.
+  Coincide con la 27ª pasada (el once real solo añadía un 20 % al previsto).
+  Queda como única vía la probabilidad de futbolfantasy de las fotos, que
+  lleva información que el historial no tiene (lesiones, sanciones, ruedas de
+  prensa), cuando haya 8-10 jornadas guardadas. No repetir con historial.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -1325,7 +1361,7 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
 - Otras ideas por probar, una por pasada: parejas de jugadores (el equipo con
   A y B juntos frente a separados; PROBADO el 30-12, no mejora); impacto por zona (portero, centrales,
   delantero centro; PROBADO el 30-12 con `quiniela_posiciones`, no mejora; nota prevista por líneas PROBADA el 31-12, no mejora; probabilidad media de salir de titulares y estrellas y nota del banquillo PROBADAS el 31-12, no mejoran); dependencia del goleador (porcentaje de goles del equipo
-  que marca su máximo goleador y qué pasa cuando falta; PROBADO el 31-12 con `quiniela_eventos`, no mejora; sancionados PROBADOS el 31-12, no mejora; tarjetas, expulsiones, penaltis, errores y tiros al palo del once previsto PROBADOS el 31-12, no mejoran; nota del jugador corregida por rival, por resultado y relativa a sus compañeros PROBADA el 31-12, no mejora; racha de forma de los jugadores y memoria de la nota PROBADAS el 31-12, no mejoran); árbitro (tarjetas,
+  que marca su máximo goleador y qué pasa cuando falta; PROBADO el 31-12 con `quiniela_eventos`, no mejora; sancionados PROBADOS el 31-12, no mejora; tarjetas, expulsiones, penaltis, errores y tiros al palo del once previsto PROBADOS el 31-12, no mejoran; nota del jugador corregida por rival, por resultado y relativa a sus compañeros PROBADA el 31-12, no mejora; racha de forma de los jugadores y memoria de la nota PROBADAS el 31-12, no mejoran; probabilidad de titularidad afinada con más variables y gradient boosting PROBADA el 31-12: predice mejor quién sale pero el índice no mejora); árbitro (tarjetas,
   penaltis y sesgo local, football-data trae árbitro en Inglaterra; PROBADO el 30-12, no mejora); viaje
   (kilómetros del visitante, Canarias; PROBADO el 30-12, no mejora); racha frente a rival directo (PROBADO el 30-12, no mejora);
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
