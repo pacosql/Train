@@ -910,20 +910,21 @@ if ("mediaSession" in navigator) {
 
 /* ---------- hamlet (in Spanish, for the two of us before the show) ---------- */
 let HAMLET = null;
-const hamletQueue = () => HAMLET.parts.map((p) => ({ k: p.k, type: "x", id: p.k, title: "Hamlet · " + p.title, sub: "En español · Hamlet Hail to the Thief", img: "", emoji: "💀", src: p.audio, dur: p.dur }));
+const hamletQueue = () => HAMLET.parts.map((p) => ({ k: p.k, type: "x", id: p.k, title: p.title, sub: "En español", img: "", emoji: "💀", src: p.audio, dur: p.dur }));
 const hamBtn = (p) => (cur()?.k === p.k ? (audio.paused ? "▶ Seguir escuchando" : "❚❚ Pausar") : `🎧 Escuchar · ${hm(p.dur)}`);
 function renderHamlet() {
   const el = $("#view-hamlet"), H = HAMLET;
   if (!H) { el.innerHTML = `<div class="sect"><h2>Hamlet</h2></div><p style="padding:0 18px">Needs a connection the first time.</p>`; return; }
   const rate = ls.get("rate", 1), h = heard[me] || {};
   const q = (t) => /^«[A-Z]/.test(t) ? ' class="q"' : "";
-  el.innerHTML = `<div class="hero ham"><div class="in"><div class="k">Barbican Theatre · antes de la función</div><h2>Hamlet <i>Hail to the Thief</i></h2>
-      <p>Shakespeare con la música de Radiohead. Dos partes, para leer o para escuchar: la historia, y un nivel avanzado por si hay más tiempo. En el audio hay preguntas para Margarita.</p>
-      <div class="btns">${H.parts.map((p, i) => `<button class="btn ${i ? "alt" : ""}" data-hgo="${i}">${i + 1} · ${esc(p.title.split(" · ")[1])}</button>`).join("")}<button class="btn alt sm" id="hRate">Velocidad ${rate}×</button></div></div></div>
+  el.innerHTML = `<div class="hero ham"><div class="in"><div class="k">Hamlet y Radiohead · para el avión</div><h2>Hamlet <i>Hail to the Thief</i></h2>
+      <p>Nuevo: tres audios sobre Radiohead para la cena y uno sobre cómo se hizo la obra. Debajo siguen los dos de antes de la función. Se guardan solos en el móvil al abrir la app con conexión.</p>
+      <p id="hSaved" style="font-weight:600">${hamSavedNote()}</p>
+      <div class="btns">${H.parts.map((p, i) => `<button class="btn ${i ? "alt" : ""}" data-hgo="${i}">${esc(p.title)}</button>`).join("")}<button class="btn alt sm" id="hRate">Velocidad ${rate}×</button></div></div></div>
     <div class="hfacts"><span>⏱ 1 h 40 min, sin descanso</span><span>📍 Barbican, Silk Street</span><span>🚶 25 min desde el hotel</span><span>🔊 Música fuerte y luces estrobo</span></div>
     <p style="padding:12px 18px 0;font-size:13px;color:var(--mute)">🎧 Un AirPod para cada uno: el audio es mono, así que por los dos se oye entero. Sigue sonando con la pantalla bloqueada.</p>
     ${H.parts.map((p, i) => `<div class="sect" id="hpart${i}"><h2>${esc(p.title)}</h2></div>
-      <p style="padding:0 18px;margin:2px 0 10px;color:var(--mute);font-size:14px">${esc(p.sub)} · leer ${p.read} min${h[p.k] ? " · ✓ escuchado" : ""}</p>
+      <p style="padding:0 18px;margin:2px 0 10px;color:var(--mute);font-size:14px">${esc(p.sub)} · leer ${p.read} min${h[p.k] ? " · ✓ escuchado" : ""}<span data-hsv="${p.k}">${hamSaved.has(p.k) ? " · ✓ guardado para el avión" : ""}</span></p>
       <div style="padding:0 18px"><button class="btn ${i ? "dk" : ""}" data-hplay="${i}">${hamBtn(p)}</button></div>
       ${p.sections.map((s) => `<div class="hm"><h3>${s.emoji} ${esc(s.h)}</h3>${s.p.map((t) => `<p${q(t)}>${esc(t)}</p>`).join("")}</div>`).join("")}`).join("")}
     <div class="build">London guide · build ${BUILD}</div>`;
@@ -939,6 +940,36 @@ function renderHamlet() {
   $("#hRate").onclick = () => { const r = { 1: 0.9, 0.9: 1.15, 1.15: 1 }[rate] || 1; ls.set("rate", r); audio.playbackRate = r; const y = el.scrollTop; renderHamlet(); el.scrollTop = y; };
   paintPlayer();
 }
+/* the Hamlet/Radiohead audio saves itself for offline as soon as the app opens with a connection */
+const hamSaved = new Set(); let hamSaving = false, hamFail = false;
+function hamSavedNote() {
+  if (!HAMLET) return "";
+  const n = HAMLET.parts.length, k = hamSaved.size;
+  return k === n ? `✈️ Los ${n} audios están guardados en este móvil: funcionan sin conexión.` : hamSaving ? `⬇️ Guardando audios para el avión… ${k} de ${n}. No cierres la app.` : hamFail ? `⚠️ Guardados ${k} de ${n}. Abre la app con wifi o datos para terminar.` : `Guardados ${k} de ${n}.`;
+}
+function paintHamSaved() {
+  const n = $("#hSaved"); if (n) n.textContent = hamSavedNote();
+  document.querySelectorAll("[data-hsv]").forEach((x) => (x.textContent = hamSaved.has(x.dataset.hsv) ? " · ✓ guardado para el avión" : ""));
+}
+async function saveHamlet() {
+  if (!HAMLET || hamSaving || !("caches" in window)) return;
+  hamSaving = true; hamFail = false;
+  try {
+    const c = await caches.open(AUDC);
+    if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+    for (const p of HAMLET.parts) {
+      const u = new URL(p.audio, location.href).href;
+      try {
+        if (!(await c.match(u))) { const r = await fetch(u, { mode: "cors", credentials: "omit" }); if (!r.ok) throw 0; await c.put(u, r); }
+        hamSaved.add(p.k);
+      } catch { hamFail = true; }
+      paintHamSaved();
+    }
+  } catch { hamFail = true; }
+  hamSaving = false; paintHamSaved();
+  if (!hamFail && !ls.get("hamSavedToast3", 0)) { ls.set("hamSavedToast3", 1); toast("Radiohead and Hamlet audio saved for the plane ✓"); }
+}
+window.addEventListener("online", saveHamlet);
 function renderHamletBtn() { if (HAMLET) document.querySelectorAll("[data-hplay]").forEach((b) => (b.textContent = hamBtn(HAMLET.parts[+b.dataset.hplay]))); }
 audio.addEventListener("play", renderHamletBtn); audio.addEventListener("pause", renderHamletBtn);
 
@@ -1093,6 +1124,7 @@ function closeSheet() { $("#sheet").classList.remove("on"); $("#sheet").innerHTM
   DATA = await (await fetch("content.json")).json();
   HOTEL = DATA.hotel;
   try { HAMLET = await (await fetch("hamlet.json")).json(); if (!HAMLET.parts) HAMLET = null; } catch { HAMLET = null; }
+  saveHamlet();
   DATA.cats.forEach((c) => (CAT[c.id] = c)); DATA.places.forEach((p) => (P[p.id] = p)); DATA.stories.forEach((s) => (STORY[s.id] = s));
   const d = Math.ceil((new Date("2026-12-27T00:00:00") - now) / 864e5);
   $("#countdown").textContent = d > 1 ? `27–31 December · ${d} days to go` : d === 1 ? "27–31 December · tomorrow!" : "27–31 December 2026";
