@@ -1141,6 +1141,33 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   la quiniela (que se fija antes) cuando haya más jornadas reales, y dar las
   sanciones como dato visible en la app.
 
+- 2026-12-31 (32ª pasada) · **Movimiento de la cuota como señal de noticia**
+  (idea pendiente; `tools/movimiento_experimento.py`). No tenemos aún fotos
+  horarias propias de la cuota, pero football-data trae dos fotos de cada
+  partido desde 2019-20: la cuota media de días antes y la de cierre. Pregunta:
+  ¿el movimiento entre las dos dice algo que no esté ya en la última cuota (el
+  mercado se queda corto o se pasa)? 14.909 partidos de las 5 ligas, medido en
+  10.954 (2021-22 a 2026-27), validación temporal por temporada. Cierre
+  recalibrado (referencia) 51,28 % / 0,99394; cierre + movimiento 51,11 % /
+  0,99411 (**−0,00017**, IC95 −0,00079 a +0,00044; por temporada +0,0008,
+  −0,0010, −0,0003, +0,0007, −0,0008, −0,0010); añadiendo además los
+  movimientos grandes 51,15 % / 0,99426 (−0,00032); cierre + desacuerdo entre
+  casas (mejor cuota frente a la media) 51,35 % / 0,99385 (+0,00009, IC95
+  −0,00042 a +0,00066). La cuota de días antes sola: 50,97 % / 0,99625, es
+  decir, el cierre vale +0,0023 (lo ya visto el 29-12). En los 3.413
+  movimientos grandes el cierre da un 42,8 % al signo hacia el que se movió y
+  sale el 43,7 % (antes le daban 38,9 %): el mercado ajusta bien, ni se pasa
+  ni se queda corto de forma aprovechable. El peso del movimiento 1-2 sale
+  casi cero y cambia de signo según la temporada. **No mejora; no entra en el
+  modelo.** Lectura: lo que vale es tener la cuota más reciente posible, no
+  la dirección en que se ha movido. No repetir con football-data. Para poder
+  medirlo con la quiniela de verdad (el % APU se fija antes y puede quedarse
+  viejo) se crea la tabla `quiniela_cuotas` y `tools/cuotas.py`: una foto por
+  pasada del % APU y del % LAE de la próxima jornada (primera foto el 31-12).
+  Limitación: quiniela15 da el APU en puntos enteros. Mirar cuando haya 8-10
+  jornadas guardadas si el APU de la última foto acierta más que el de la
+  primera y cuánto se mueve.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -1208,4 +1235,4 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
   cambio de entrenador (los primeros 3 partidos; PROBADO el 30-12 con Wikipedia, no mejora); horario (lunes noche, 14:00; PROBADO el 30-12, no mejora);
   derbis (PROBADO el 30-12 con el viaje, no mejora); movimiento de la cuota entre la foto de una hora y la siguiente
-  como señal de noticia (guardar la cuota cada hora junto a la alineación); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora). Carga de partidos, novatos, rotación y regresos en el once (PROBADO el 30-12, no mejora). Calibrar la cuota (sesgo favorito-tapado; PROBADO el 30-12: MEJORA con el % APU, en producción). Equipos y ligas empatadores (PROBADO el 30-12, no mejora). Rendimiento propio de cada campo («fortín») y recién ascendidos/descendidos (PROBADO el 30-12, no mejora).
+  como señal de noticia (PROBADO el 31-12 con las dos fotos de football-data, no mejora; desde el 31-12 se guarda la foto horaria del % APU y LAE en `quiniela_cuotas`); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora). Carga de partidos, novatos, rotación y regresos en el once (PROBADO el 30-12, no mejora). Calibrar la cuota (sesgo favorito-tapado; PROBADO el 30-12: MEJORA con el % APU, en producción). Equipos y ligas empatadores (PROBADO el 30-12, no mejora). Rendimiento propio de cada campo («fortín») y recién ascendidos/descendidos (PROBADO el 30-12, no mejora).

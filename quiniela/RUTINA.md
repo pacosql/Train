@@ -42,7 +42,11 @@ partidos de Primera y Segunda de la próxima jornada. No existe un histórico
 público de alineaciones probables: lo construimos foto a foto. Si la web
 cambia y el script deja de leer jugadores, arréglalo.
 
-Después, `cd quiniela/tools && python3 onces.py` añade a `quiniela_onces`
+Después, `cd quiniela/tools && python3 cuotas.py` guarda en `quiniela_cuotas`
+la foto del % de las casas (APU) y del % de apostantes (LAE) de la próxima
+quiniela (tampoco se borra nunca: es el histórico del movimiento de la cuota).
+
+Y `python3 onces.py` añade a `quiniela_onces`
 los onces reales de los partidos jugados que aún no estén (solo baja los
 nuevos; un partido por segundo como mucho). Y `python3 puntos.py` añade a
 `quiniela_puntos` la nota Sofascore y los puntos fantasy de cada jugador en
