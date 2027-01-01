@@ -1639,6 +1639,28 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   403 y el archivo de FiveThirtyEight ya no existe: sigue sin haber fuente de
   xG histórico desde aquí.
 
+- **01-01-2027 (rutina id 51), receta de entrenamiento del modelo final:
+  olvido de temporadas viejas, ventana y regularización** (idea nueva, técnica
+  en vez de variable; `tools/entreno_experimento.py`; no usa Supabase, que
+  sigue bloqueado con 402, así que tampoco se ha reconstruido `data.json`).
+  Hoy la logística aprende con todas las temporadas desde 2005-06, todas con
+  el mismo peso y l2 = 0,001. Probado: a) que cada temporada pese la mitad que
+  otra 2 / 4 / 8 temporadas más reciente; b) entrenar solo con las últimas
+  4 / 8 / 12; c) l2 = 0,0001 / 0,01 / 0,1. La receta se elige en 2011-12 a
+  2018-19 (15.995 partidos) y solo la elegida se examina en las 8 últimas
+  temporadas (14.937 partidos). **Final** (propio + cuotas): antes del examen
+  gana l2 = 0,0001 por +0,00001; en el examen 50,44 % / 1,00124 → 50,44 % /
+  1,00122 (+0,00002, IC95 −0,00003 a +0,00007). Las demás, informativas, todas
+  restan: olvido 2 −0,0008, olvido 4 −0,0002, olvido 8 −0,00002, ventana 4
+  −0,0015, ventana 8 −0,0003, ventana 12 −0,0001, l2 0,01 −0,0004, l2 0,1
+  −0,0051. **Propio** (sin cuotas): elegida l2 = 0,01, 49,12 % / 1,01512 →
+  49,21 % / 1,01474 (+0,0004, IC95 +0,0001 a +0,0007, por debajo del umbral);
+  olvido 4 +0,0006 y olvido 8 +0,0004 (7 de 8 temporadas), pero no eran las
+  elegidas y, como siempre, lo que gana el propio no llega al final. **No
+  mejora; no entra.** Lectura: el final es casi solo la cuota, y la relación
+  entre cuota y resultado no ha cambiado en 20 años, así que más historia
+  siempre ayuda y olvidar solo quita datos. No repetir.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -1706,4 +1728,4 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
   cambio de entrenador (los primeros 3 partidos; PROBADO el 30-12 con Wikipedia, no mejora); horario (lunes noche, 14:00; PROBADO el 30-12, no mejora);
   derbis (PROBADO el 30-12 con el viaje, no mejora); movimiento de la cuota entre la foto de una hora y la siguiente
-  como señal de noticia (PROBADO el 31-12 con las dos fotos de football-data, no mejora; desde el 31-12 se guarda la foto horaria del % APU y LAE en `quiniela_cuotas`); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora). Carga de partidos, novatos, rotación y regresos en el once (PROBADO el 30-12, no mejora). Calibrar la cuota (sesgo favorito-tapado; PROBADO el 30-12: MEJORA con el % APU, en producción). Equipos y ligas empatadores (PROBADO el 30-12, no mejora). Rendimiento propio de cada campo («fortín») y recién ascendidos/descendidos (PROBADO el 30-12, no mejora). Fuerza de cada equipo según las cuotas de sus partidos anteriores («Elo de mercado»; PROBADO el 01-01-2027, no mejora el final).
+  como señal de noticia (PROBADO el 31-12 con las dos fotos de football-data, no mejora; desde el 31-12 se guarda la foto horaria del % APU y LAE en `quiniela_cuotas`); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora). Carga de partidos, novatos, rotación y regresos en el once (PROBADO el 30-12, no mejora). Calibrar la cuota (sesgo favorito-tapado; PROBADO el 30-12: MEJORA con el % APU, en producción). Equipos y ligas empatadores (PROBADO el 30-12, no mejora). Rendimiento propio de cada campo («fortín») y recién ascendidos/descendidos (PROBADO el 30-12, no mejora). Fuerza de cada equipo según las cuotas de sus partidos anteriores («Elo de mercado»; PROBADO el 01-01-2027, no mejora el final). Receta de entrenamiento del final (olvido de temporadas viejas, ventana, regularización; PROBADO el 01-01-2027, no mejora).
