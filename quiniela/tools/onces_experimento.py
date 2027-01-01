@@ -24,7 +24,11 @@ NOMBRES = {"Alavés": "Alaves", "Almería": "Almeria", "Athletic": "Ath Bilbao",
            "Lugo": "Lugo", "Ponferradina": "Ponferradina", "Ibiza": "Ibiza", "Fuenlabrada": "Fuenlabrada", "Real Zaragoza": "Zaragoza"}
 
 
-def onces():
+def onces(filas=None):
+    if filas is not None:
+        o = pd.DataFrame(filas)
+        o["home"] = o.local.map(lambda x: NOMBRES.get(x, x)); o["away"] = o.visitante.map(lambda x: NOMBRES.get(x, x))
+        return o
     cfg = open(os.path.join(os.path.dirname(model.HERE), "config.js")).read()
     key = re.search(r'"(eyJ[^"]+)"', cfg).group(1)
     out, off = [], 0

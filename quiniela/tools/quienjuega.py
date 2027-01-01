@@ -81,7 +81,9 @@ def calcula(F, pares, offline=False):
     if offline:
         o, P = pickle.load(open(CACHE, "rb"))
     else:
-        o = onces().drop_duplicates(["temporada", "home", "away"]); P = puntos()
+        import sb   # copia compartida / API de gestión si la REST no responde
+        fo, fp = sb.onces_y_puntos(lambda: onces().drop(columns=["home", "away"]).to_dict("records"), lambda: puntos().to_dict("records"))
+        o = onces(fo).drop_duplicates(["temporada", "home", "away"]); P = pd.DataFrame(fp)
         pickle.dump((o, P), open(CACHE, "wb"))
     E = F[F["div"].isin(["SP1", "SP2"])].reset_index(drop=True)
     E = E.merge(o[["temporada", "home", "away", "titulares_local", "titulares_visitante", "suplentes_local", "suplentes_visitante", "partido_id"]]

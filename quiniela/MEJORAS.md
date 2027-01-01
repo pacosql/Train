@@ -1685,6 +1685,33 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   ganando habría entrado sin buscarla antes. No repetir; Betfair, si acaso,
   cuando acabe 2026-27.
 
+- **01-01-2027 (rutina id 53), primer partido tras un parón** (idea nueva, y
+  la próxima jornada es la primera tras Navidad; `tools/paron_experimento.py`;
+  no usa Supabase, 25 s). Pregunta: cuando los dos equipos llevan muchos días
+  sin jugar liga, ¿hay más empates de los que dicen las cuotas o el favorito
+  rinde distinto? Sobre el modelo final de producción se aprenden, solo con
+  temporadas anteriores, dos pesos (empate, y estirar o encoger al favorito).
+  8 últimas temporadas, 14.937 partidos, base 50,44 % / 1,00124. Ganancia de
+  log loss (positivo = mejora): a) los dos ≥ 12 días sin jugar (1.493
+  partidos): −0,00003 (IC95 −0,00019 a +0,00013; 3 de 8 temporadas); solo
+  Primera y Segunda +0,00006 (IC95 −0,00016 a +0,00027); b) los dos ≥ 9 días:
+  −0,00004; c) días sin jugar en continuo: −0,00007; d) estreno de temporada:
+  −0,00004. **No mejora ninguna; no entra.** Dato descriptivo, sin maquillar:
+  tras parón de 12 días hay algo más de empates de lo previsto (27,1 % reales
+  frente a 25,4 % previstos en las 5 ligas; 29,5 % frente a 26,4 % en Primera
+  y Segunda, 464 partidos) y el peso del empate sale positivo en las 8
+  temporadas, pero es tan pequeño que no baja el log loss: no da para tocar
+  las probabilidades de esta jornada. El favorito gana lo previsto (51,6 %
+  frente a 51,7 %). No repetir.
+  **En la misma pasada, arreglo de infraestructura (no es mejora del
+  modelo):** la REST de Supabase sigue en 402 (cuota de tráfico), pero
+  `build.py` ya no depende de ella: `tools/sb.py` lee por la API de gestión
+  cuando la REST falla y guarda onces y notas en la carpeta compartida del
+  proyecto (`/mnt/project-files/quiniela/cache/onces_puntos.json.gz`, 1,2 MB)
+  para bajarlos solo cuando hay partidos nuevos (antes se bajaban 12 MB en
+  cada pasada, que es tráfico). `data.json` vuelve a estar al día (no se
+  reconstruía desde el 31-12 a las 22:33 UTC).
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -1752,4 +1779,4 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
   cambio de entrenador (los primeros 3 partidos; PROBADO el 30-12 con Wikipedia, no mejora); horario (lunes noche, 14:00; PROBADO el 30-12, no mejora);
   derbis (PROBADO el 30-12 con el viaje, no mejora); movimiento de la cuota entre la foto de una hora y la siguiente
-  como señal de noticia (PROBADO el 31-12 con las dos fotos de football-data, no mejora; desde el 31-12 se guarda la foto horaria del % APU y LAE en `quiniela_cuotas`); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora). Carga de partidos, novatos, rotación y regresos en el once (PROBADO el 30-12, no mejora). Calibrar la cuota (sesgo favorito-tapado; PROBADO el 30-12: MEJORA con el % APU, en producción). Equipos y ligas empatadores (PROBADO el 30-12, no mejora). Rendimiento propio de cada campo («fortín») y recién ascendidos/descendidos (PROBADO el 30-12, no mejora). Fuerza de cada equipo según las cuotas de sus partidos anteriores («Elo de mercado»; PROBADO el 01-01-2027, no mejora el final). Receta de entrenamiento del final (olvido de temporadas viejas, ventana, regularización; PROBADO el 01-01-2027, no mejora).
+  como señal de noticia (PROBADO el 31-12 con las dos fotos de football-data, no mejora; desde el 31-12 se guarda la foto horaria del % APU y LAE en `quiniela_cuotas`); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora). Carga de partidos, novatos, rotación y regresos en el once (PROBADO el 30-12, no mejora). Calibrar la cuota (sesgo favorito-tapado; PROBADO el 30-12: MEJORA con el % APU, en producción). Equipos y ligas empatadores (PROBADO el 30-12, no mejora). Rendimiento propio de cada campo («fortín») y recién ascendidos/descendidos (PROBADO el 30-12, no mejora). Fuerza de cada equipo según las cuotas de sus partidos anteriores («Elo de mercado»; PROBADO el 01-01-2027, no mejora el final). Receta de entrenamiento del final (olvido de temporadas viejas, ventana, regularización; PROBADO el 01-01-2027, no mejora). Primer partido tras un parón (los dos equipos con 12 días o más sin jugar; PROBADO el 01-01-2027, no mejora).

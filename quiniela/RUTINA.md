@@ -53,6 +53,13 @@ nuevos; un partido por segundo como mucho). Y `python3 puntos.py` añade a
 esos partidos nuevos. Y `python3 eventos.py` añade a `quiniela_eventos`
 los goles, asistencias y tarjetas de cada jugador en esos partidos.
 
+Si la REST de Supabase responde 402 (cuota de tráfico agotada; pasa desde el
+31-12-2026), `alineaciones.py` y `cuotas.py` no pueden guardar: lánzalos desde
+`quiniela/tools` con `python3 /mnt/project-files/quiniela/foto_por_api_gestion.py <script>`,
+que guarda por la API de gestión. `build.py` ya lee solo por esa vía
+(`tools/sb.py`) y guarda onces y notas en `/mnt/project-files/quiniela/cache/`.
+No bajes tablas grandes enteras para experimentos si no hace falta: es tráfico.
+
 ## 3. Datos y app al día (siempre)
 
 `python3 quiniela/tools/build.py` baja resultados y cuotas nuevas

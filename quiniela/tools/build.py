@@ -205,7 +205,12 @@ def load_lineups(offline):
             req = urllib.request.Request(url, headers={"apikey": key, "Authorization": "Bearer " + key})
             open(cache, "wb").write(urllib.request.urlopen(req, timeout=40).read())
         except Exception as e:
-            print("aviso: no se pudieron leer las alineaciones:", e)
+            try:   # la REST no responde (402 por cuota): misma consulta por la API de gestión
+                import sb
+                rows = sb.sql("select partido, capturado_at, jugadores from quiniela_alineaciones order by capturado_at desc limit 60")
+                json.dump(rows, open(cache, "w"))
+            except Exception as e2:
+                print("aviso: no se pudieron leer las alineaciones:", e, "/", e2)
     if not os.path.exists(cache):
         return {}
     out = {}
