@@ -1712,6 +1712,26 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   cada pasada, que es tráfico). `data.json` vuelve a estar al día (no se
   reconstruía desde el 31-12 a las 22:33 UTC).
 
+- **01-01-2027 (rutina id 54), marcador al descanso de los partidos
+  anteriores** (idea nueva; `tools/descanso_experimento.py`; no usa Supabase,
+  1 min). football-data trae el resultado al descanso (42.927 de 42.949
+  partidos) y no se había usado. Pregunta: los equipos que rinden mejor en
+  las segundas partes que en las primeras (fondo físico, banquillo,
+  remontadas) o que llegan mucho empatados al descanso, ¿ganan o empatan más
+  de lo que dice el modelo final? Media móvil por equipo (solo partidos
+  anteriores), local − visitante, con el peso aprendido en temporadas
+  anteriores. 8 últimas temporadas, 14.937 partidos, base 50,44 % / 1,00124.
+  Ganancia de log loss (positivo = mejora): diferencia de goles de la 1.ª
+  parte −0,00003 (IC95 −0,00006 a 0,00000); de la 2.ª parte 0,00000 (IC95
+  −0,00005 a +0,00005; acierto 50,38 %); 2.ª − 1.ª parte −0,00002; puntos
+  ganados tras el descanso (remontadas) −0,00001; partidos empatados al
+  descanso sobre la X −0,00001. Solo Primera y Segunda (6.275): de −0,00007 a
+  −0,00001. **No mejora ninguna; no entra.** Los pesos salen prácticamente
+  cero: lo que pasa por mitades ya está en el resultado final, el Elo y las
+  cuotas. No repetir. En la misma pasada: fotos de alineaciones (21 partidos)
+  y de cuotas guardadas por la API de gestión (la REST sigue en 402);
+  `data.json` reconstruido, sin cambios salvo la hora.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -1779,4 +1799,4 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
   cambio de entrenador (los primeros 3 partidos; PROBADO el 30-12 con Wikipedia, no mejora); horario (lunes noche, 14:00; PROBADO el 30-12, no mejora);
   derbis (PROBADO el 30-12 con el viaje, no mejora); movimiento de la cuota entre la foto de una hora y la siguiente
-  como señal de noticia (PROBADO el 31-12 con las dos fotos de football-data, no mejora; desde el 31-12 se guarda la foto horaria del % APU y LAE en `quiniela_cuotas`); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora). Carga de partidos, novatos, rotación y regresos en el once (PROBADO el 30-12, no mejora). Calibrar la cuota (sesgo favorito-tapado; PROBADO el 30-12: MEJORA con el % APU, en producción). Equipos y ligas empatadores (PROBADO el 30-12, no mejora). Rendimiento propio de cada campo («fortín») y recién ascendidos/descendidos (PROBADO el 30-12, no mejora). Fuerza de cada equipo según las cuotas de sus partidos anteriores («Elo de mercado»; PROBADO el 01-01-2027, no mejora el final). Receta de entrenamiento del final (olvido de temporadas viejas, ventana, regularización; PROBADO el 01-01-2027, no mejora). Primer partido tras un parón (los dos equipos con 12 días o más sin jugar; PROBADO el 01-01-2027, no mejora).
+  como señal de noticia (PROBADO el 31-12 con las dos fotos de football-data, no mejora; desde el 31-12 se guarda la foto horaria del % APU y LAE en `quiniela_cuotas`); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora). Carga de partidos, novatos, rotación y regresos en el once (PROBADO el 30-12, no mejora). Calibrar la cuota (sesgo favorito-tapado; PROBADO el 30-12: MEJORA con el % APU, en producción). Equipos y ligas empatadores (PROBADO el 30-12, no mejora). Rendimiento propio de cada campo («fortín») y recién ascendidos/descendidos (PROBADO el 30-12, no mejora). Fuerza de cada equipo según las cuotas de sus partidos anteriores («Elo de mercado»; PROBADO el 01-01-2027, no mejora el final). Receta de entrenamiento del final (olvido de temporadas viejas, ventana, regularización; PROBADO el 01-01-2027, no mejora). Primer partido tras un parón (los dos equipos con 12 días o más sin jugar; PROBADO el 01-01-2027, no mejora). Marcador al descanso de los partidos anteriores (primeras y segundas partes, remontadas, empates al descanso; PROBADO el 01-01-2027, no mejora).
