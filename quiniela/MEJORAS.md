@@ -1661,6 +1661,30 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   entre cuota y resultado no ha cambiado en 20 años, así que más historia
   siempre ayuda y olvidar solo quita datos. No repetir.
 
+- **01-01-2027 (rutina id 52), otros mercados de apuestas: hándicap asiático,
+  Pinnacle, Betfair Exchange y más/menos de 2,5 goles** (idea nueva;
+  `tools/otrosmercados_experimento.py`; no usa Supabase, que sigue bloqueado
+  con 402, así que tampoco se ha reconstruido `data.json`). Pregunta: ¿dicen
+  algo esas cuotas que la cuota media del 1X2 no diga ya? Todas son de antes
+  del partido, como la cuota media. Sobre el modelo final de producción se
+  aprende, solo con temporadas anteriores, una corrección de uno o dos pesos
+  (1 frente a 2, y empate). Ganancia de log loss (positivo = mejora):
+  a) línea del hándicap asiático, lo que se aparta de la que toca por la
+  cuota 1X2: 2019-20 a 2026-27, 14.931 partidos, 50,44 % / 1,00122 → 50,42 % /
+  1,00123 (−0,00002, IC95 −0,00008 a +0,00004; 4 de 8 temporadas); con su
+  cuota, −0,00003; b) Pinnacle menos la media: 2017-18 a 2024-25, 15.908
+  partidos, 50,76 % / 0,99712 → 50,74 % / 0,99713 (−0,00001, IC95 −0,00020 a
+  +0,00017; 4 de 8); solo Primera y Segunda (6.695) +0,00023 (IC95 −0,00007 a
+  +0,00055), con el peso del mismo signo las 8 temporadas pero sin llegar al
+  umbral ni excluir el cero; c) Betfair Exchange menos la media: solo se puede
+  examinar 2026-27 (955 partidos), −0,00008 (IC95 −0,00049 a +0,00031);
+  d) más de 2,5 goles sobre el empate: 14.937 partidos, −0,00002 (IC95
+  −0,00019 a +0,00014; 3 de 8). **No mejora ninguna; no entra.** Lectura: la
+  cuota media del 1X2 ya resume los demás mercados. Además, para la próxima
+  jornada no hay fuente en vivo de estas cuotas (solo el % APU), así que ni
+  ganando habría entrado sin buscarla antes. No repetir; Betfair, si acaso,
+  cuando acabe 2026-27.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
