@@ -2108,6 +2108,23 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   segunda fuente junto a futbolfantasy (pendiente: `jp_onces.py` lee mal los
   puestos en duda de los partidos futuros, salen 9-10 jugadores).
 
+- 2027-01-01 (rutina id 70) · **Segunda fuente de «quién juega»: foto horaria de los onces
+  probables de jornadaperfecta.com** (fútbol fantasy; `tools/jp_foto.py`, tabla nueva
+  `quiniela_jp`). No es una prueba de modelo: es el pendiente de la pasada anterior. Como
+  esa web borra su previsión al jugarse el partido, solo se puede tener guardándola antes.
+  Arreglado el lector (los puestos en duda llevan otra clase y se perdían): ahora salen
+  los 11 de cada lado con su línea, su porcentaje (100 si no hay duda), las alternativas
+  con su porcentaje («Fornals 50 % / Deossa 50 %») y si fue titular en los tres últimos
+  partidos. Los ids de la jornada salen de `/onces-posibles/` y `/segunda/onces-posibles/`.
+  Primera foto: 21 partidos (10 de Primera, 11 de Segunda), 462 jugadores; 39 puestos con
+  duda en Primera y **ninguno en Segunda** (ahí la web da un once sin porcentajes, así que
+  aporta menos que futbolfantasy). **Sin cifra de modelo: no se puede validar hasta tener
+  8-10 jornadas guardadas**, igual que las fotos de futbolfantasy. Entra en el paso 2 de
+  la rutina (unos 40 s por pasada). En la misma pasada: fotos de alineaciones (21
+  partidos) y de cuotas guardadas por la API de gestión (la REST sigue en 402); sin
+  partidos nuevos; `data.json` publicado (el % APU se ha movido en dos partidos y mueve
+  su 1X2 alrededor de un punto).
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
