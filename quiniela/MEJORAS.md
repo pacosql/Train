@@ -2060,6 +2060,29 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   con el histórico.** Límite: la posición es una etiqueta por jugador, no el sistema real
   (un lateral y un central cuentan igual), y falta en el 7 % del once previsto.
 
+- 2027-01-01 · **Compenetración del once previsto: ¿han jugado juntos los que van a salir?**
+  (`tools/cohesion_experimento.py`, rutina id 68, copia compartida de onces y notas, 21 s).
+  Hasta ahora el once previsto se medía jugador a jugador; aquí, por parejas. Con la
+  probabilidad de titularidad aprendida y los últimos 20 onces reales del equipo se calcula
+  en qué fracción de esos partidos coincidieron de titulares cada pareja del once previsto
+  (media 0,31 ± 0,09; se parece un 0,79 a la del once que luego salió de verdad). Tres
+  variables declaradas antes de mirar, añadidas al final con el índice de producción
+  (52,16 % / 0,98553; 2.636 partidos de Primera y Segunda, 2023-24 a 2026-27):
+  compenetración local − visitante sobre 1 frente a 2 **−0,00035** (IC95 −0,00149 a
+  +0,00079; acierto 51,29 %, peor), con el peso cambiando de signo (−0,050, +0,003, +0,037,
+  +0,031); compenetración de los dos equipos sobre el empate −0,00082 (IC95 −0,00213 a
+  +0,00052); compenetración que no se explica por lo mucho que juega cada uno por separado
+  −0,00146 (IC95 −0,00465 a +0,00177). Solas, sin el índice, dan lo mismo (−0,0003 a
+  −0,0014). Descriptivo, en las temporadas medidas: cuando el local llega más compenetrado
+  gana el 50,2 % (previsto 48,0 %) y cuando llega el visitante, el visitante gana el 30,6 %
+  (previsto 28,2 %); va en el sentido esperado, pero el peso aprendido con las primeras
+  temporadas salía al revés y fuera de muestra no suma. **No mejora; no entra.** Único
+  resto: repetir la variable principal al acabar 2026-27, cuando el peso se aprenda con
+  más temporadas (las dos últimas suman +0,0000 y +0,0008).
+  En la misma pasada: fotos de alineaciones (21 partidos) y de cuotas guardadas por la API
+  de gestión (la REST sigue en 402); sin partidos nuevos; `data.json` publicado (el % APU
+  se ha movido en cuatro partidos y mueve el 1X2 alrededor de un punto en ellos).
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
