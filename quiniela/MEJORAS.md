@@ -1793,6 +1793,30 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   guardadas por la API de gestión (la REST sigue en 402); `data.json`
   reconstruido, sin cambios salvo la hora (no se publica).
 
+- **01-01-2027 (rutina id 57): jugadores «de casa» y «de fuera»
+  (`tools/casafuera_experimento.py`, lee la copia compartida, 25 s). No mejora, no entra.**
+  Fútbol fantasy, idea nueva. El índice usa la misma nota prevista de cada
+  jugador juegue en casa o fuera. Por jugador se llevan sus notas en casa y
+  fuera (centradas con la media general de casa / fuera, para quitar la
+  ventaja de campo común) y su preferencia por casa, encogida cuando hay
+  pocos partidos; `lev` = desviación esperada de la nota del once previsto
+  por jugar hoy en casa o fuera, local − visitante. La preferencia apenas se
+  repite: la nota real solo recoge el 10 % de lo que la preferencia anuncia
+  (pendiente 0,099 en 62.040 titulares; los locales «de casa» sacan +0,22
+  sobre su nota prevista frente a +0,19 los «de fuera»). En el 1X2, sobre el
+  modelo final con el índice de producción (51,86 % / 0,98779; 2.715
+  partidos): `lev` con peso aprendido 51,79 % / 0,98781, −0,00003 (IC95
+  −0,00036 a +0,00033); nota corregida con δ = 0,5 / 1 / 2 / 4: +0,00004 /
+  +0,00007 / +0,00007 / −0,00006 (todos los IC incluyen el cero); δ elegido
+  solo con temporadas anteriores 51,82 % / 0,98775, +0,00004 (IC95 −0,00022 a
+  +0,00029). Sobre las cuotas tal cual, entre −0,00043 y −0,00001; sobre el
+  modelo propio, +0,00009 como mucho. Lectura: rendir mejor en casa que fuera
+  es cosa del equipo (ya está en el Elo y en las cuotas), no un rasgo estable
+  de cada jugador. No repetir.
+  En la misma pasada: fotos de alineaciones (21 partidos) y de cuotas
+  guardadas por la API de gestión (la REST sigue en 402); `data.json`
+  reconstruido: solo cambian la hora y la previsión del tiempo.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -1854,7 +1878,7 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
 - Otras ideas por probar, una por pasada: parejas de jugadores (el equipo con
   A y B juntos frente a separados; PROBADO el 30-12, no mejora); impacto por zona (portero, centrales,
   delantero centro; PROBADO el 30-12 con `quiniela_posiciones`, no mejora; nota prevista por líneas PROBADA el 31-12, no mejora; probabilidad media de salir de titulares y estrellas y nota del banquillo PROBADAS el 31-12, no mejoran); dependencia del goleador (porcentaje de goles del equipo
-  que marca su máximo goleador y qué pasa cuando falta; PROBADO el 31-12 con `quiniela_eventos`, no mejora; sancionados PROBADOS el 31-12, no mejora; tarjetas, expulsiones, penaltis, errores y tiros al palo del once previsto PROBADOS el 31-12, no mejoran; nota del jugador corregida por rival, por resultado y relativa a sus compañeros PROBADA el 31-12, no mejora; racha de forma de los jugadores y memoria de la nota PROBADAS el 31-12, no mejoran; probabilidad de titularidad afinada con más variables y gradient boosting PROBADA el 31-12: predice mejor quién sale pero el índice no mejora; variables simétricas de «quién juega» sobre el empate PROBADAS el 31-12, no mejoran; peso del índice según liga, momento de la temporada, igualdad, incertidumbre del once y tamaño del índice PROBADO el 31-12, no mejora; peso distinto para el lado local y el visitante PROBADO el 31-12, no mejora; valor de mercado de LaLiga Fantasy del once previsto y su tendencia de 7 días PROBADOS el 31-12, no mejoran; historial de lesiones con fecha de `quiniela_mercado` (lesionados el día antes, vueltas de baja larga, días de baja) PROBADO el 31-12, no mejora; once de hoy frente al once habitual del equipo PROBADO el 31-12, no mejora; eslabón débil frente a estrellas del once previsto PROBADO el 01-01-2027: el eslabón débil no dice nada, las 2-3 estrellas rozan el listón sin pasarlo, repetir con partidos nuevos; escala de liga de la nota (recién ascendidos, descendidos y fichajes entre categorías) PROBADA el 01-01-2027, no mejora); árbitro (tarjetas,
+  que marca su máximo goleador y qué pasa cuando falta; PROBADO el 31-12 con `quiniela_eventos`, no mejora; sancionados PROBADOS el 31-12, no mejora; tarjetas, expulsiones, penaltis, errores y tiros al palo del once previsto PROBADOS el 31-12, no mejoran; nota del jugador corregida por rival, por resultado y relativa a sus compañeros PROBADA el 31-12, no mejora; racha de forma de los jugadores y memoria de la nota PROBADAS el 31-12, no mejoran; probabilidad de titularidad afinada con más variables y gradient boosting PROBADA el 31-12: predice mejor quién sale pero el índice no mejora; variables simétricas de «quién juega» sobre el empate PROBADAS el 31-12, no mejoran; peso del índice según liga, momento de la temporada, igualdad, incertidumbre del once y tamaño del índice PROBADO el 31-12, no mejora; peso distinto para el lado local y el visitante PROBADO el 31-12, no mejora; valor de mercado de LaLiga Fantasy del once previsto y su tendencia de 7 días PROBADOS el 31-12, no mejoran; historial de lesiones con fecha de `quiniela_mercado` (lesionados el día antes, vueltas de baja larga, días de baja) PROBADO el 31-12, no mejora; once de hoy frente al once habitual del equipo PROBADO el 31-12, no mejora; eslabón débil frente a estrellas del once previsto PROBADO el 01-01-2027: el eslabón débil no dice nada, las 2-3 estrellas rozan el listón sin pasarlo, repetir con partidos nuevos; escala de liga de la nota (recién ascendidos, descendidos y fichajes entre categorías) PROBADA el 01-01-2027, no mejora; jugadores «de casa» y «de fuera» (nota del jugador según juegue en casa o fuera) PROBADO el 01-01-2027, no mejora); árbitro (tarjetas,
   penaltis y sesgo local, football-data trae árbitro en Inglaterra; PROBADO el 30-12, no mejora); viaje
   (kilómetros del visitante, Canarias; PROBADO el 30-12, no mejora); racha frente a rival directo (PROBADO el 30-12, no mejora);
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
