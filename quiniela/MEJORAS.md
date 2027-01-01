@@ -1894,6 +1894,35 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   guardadas por la API de gestión (la REST sigue en 402); `data.json`
   reconstruido: solo cambia la hora (no se publica).
 
+- 2027-01-01 (61ª pasada) · **¿Cómo le ha ido al equipo con un once parecido al de hoy?**
+  (`tools/parecido_experimento.py`, copia compartida, 30 s). **No mejora, no entra.**
+  El impacto de producción suma jugador a jugador; aquí se mira el once entero:
+  cada uno de los últimos 38 partidos del equipo pesa según cuánto se parece su
+  once real al once previsto de hoy (probabilidad prevista de los 11 que
+  salieron aquel día, elevada a 2 o a 6) y se promedia su resultado frente a lo
+  esperado por Elo. Medido en 2.636 partidos (2023-24 a 2026-27; hacen falta 8
+  partidos de historial): final 51,90 % / 0,98698; con el índice de producción
+  52,16 % / 0,98553 (+0,00145, IC95 +0,00043 a +0,00254). Añadido al índice:
+  resultado con once parecido (exponente 2) −0,00108 (IC95 −0,00228 a
+  +0,00010), exponente 6 −0,00162 (IC95 excluye el cero, en contra); lo que
+  añade el once de hoy sobre la media del equipo −0,00067 y −0,00108. Casi
+  todo el daño viene de 2023-24 (peso aprendido con una sola temporada); en
+  las otras tres es cero. No repetir.
+  Único resto: la **estabilidad del once** (`sim`: parecido medio del once
+  previsto con los onces de los últimos 38 partidos, local − visitante; a favor
+  del equipo que repite once) da 52,24 % / 0,98479, **+0,00074** sobre el índice
+  (IC95 −0,00055 a +0,00203), peso positivo y mejora en las 4 temporadas
+  (+0,0004 +0,0010 +0,0010 +0,0003). Supera el 0,0005 de la rutina pero el
+  intervalo incluye el cero y es la prueba número 61, así que **no entra**
+  (mismo criterio que con las 2 estrellas). Queda PRERREGISTRADA junto a
+  `top2`: medir `sim` tal cual, sin retocar, solo con partidos nuevos (desde la
+  jornada del 2-4 de enero de 2027) cuando haya unos 300 o al acabar 2026-27;
+  entra si da ≥ +0,0005 con el IC95 sin el cero.
+  En la misma pasada: fotos de alineaciones (21 partidos) y de cuotas
+  guardadas por la API de gestión (la REST sigue en 402); `data.json`
+  reconstruido y publicado: el % APU del tercer partido se movió un punto y
+  con él su pronóstico y las columnas de valor.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -1955,7 +1984,7 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
 - Otras ideas por probar, una por pasada: parejas de jugadores (el equipo con
   A y B juntos frente a separados; PROBADO el 30-12, no mejora); impacto por zona (portero, centrales,
   delantero centro; PROBADO el 30-12 con `quiniela_posiciones`, no mejora; nota prevista por líneas PROBADA el 31-12, no mejora; probabilidad media de salir de titulares y estrellas y nota del banquillo PROBADAS el 31-12, no mejoran); dependencia del goleador (porcentaje de goles del equipo
-  que marca su máximo goleador y qué pasa cuando falta; PROBADO el 31-12 con `quiniela_eventos`, no mejora; sancionados PROBADOS el 31-12, no mejora; tarjetas, expulsiones, penaltis, errores y tiros al palo del once previsto PROBADOS el 31-12, no mejoran; nota del jugador corregida por rival, por resultado y relativa a sus compañeros PROBADA el 31-12, no mejora; racha de forma de los jugadores y memoria de la nota PROBADAS el 31-12, no mejoran; probabilidad de titularidad afinada con más variables y gradient boosting PROBADA el 31-12: predice mejor quién sale pero el índice no mejora; variables simétricas de «quién juega» sobre el empate PROBADAS el 31-12, no mejoran; peso del índice según liga, momento de la temporada, igualdad, incertidumbre del once y tamaño del índice PROBADO el 31-12, no mejora; peso distinto para el lado local y el visitante PROBADO el 31-12, no mejora; valor de mercado de LaLiga Fantasy del once previsto y su tendencia de 7 días PROBADOS el 31-12, no mejoran; historial de lesiones con fecha de `quiniela_mercado` (lesionados el día antes, vueltas de baja larga, días de baja) PROBADO el 31-12, no mejora; once de hoy frente al once habitual del equipo PROBADO el 31-12, no mejora; eslabón débil frente a estrellas del once previsto PROBADO el 01-01-2027: el eslabón débil no dice nada, las 2-3 estrellas rozan el listón sin pasarlo, repetir con partidos nuevos; escala de liga de la nota (recién ascendidos, descendidos y fichajes entre categorías) PROBADA el 01-01-2027, no mejora; jugadores «de casa» y «de fuera» (nota del jugador según juegue en casa o fuera) PROBADO el 01-01-2027, no mejora; nota que concede cada equipo (la que sacan los onces rivales contra él) PROBADA el 01-01-2027, no mejora; índice medido contra el % APU temprano en vez del cierre PROBADO el 01-01-2027: el de producción se sostiene en las jornadas reales, no vale más sobre el APU, y un peso mayor no pasa el listón; nota del jugador hecha solo con sus partidos de titular, o con las notas de suplente pesando menos, PROBADA el 01-01-2027, no mejora); árbitro (tarjetas,
+  que marca su máximo goleador y qué pasa cuando falta; PROBADO el 31-12 con `quiniela_eventos`, no mejora; sancionados PROBADOS el 31-12, no mejora; tarjetas, expulsiones, penaltis, errores y tiros al palo del once previsto PROBADOS el 31-12, no mejoran; nota del jugador corregida por rival, por resultado y relativa a sus compañeros PROBADA el 31-12, no mejora; racha de forma de los jugadores y memoria de la nota PROBADAS el 31-12, no mejoran; probabilidad de titularidad afinada con más variables y gradient boosting PROBADA el 31-12: predice mejor quién sale pero el índice no mejora; variables simétricas de «quién juega» sobre el empate PROBADAS el 31-12, no mejoran; peso del índice según liga, momento de la temporada, igualdad, incertidumbre del once y tamaño del índice PROBADO el 31-12, no mejora; peso distinto para el lado local y el visitante PROBADO el 31-12, no mejora; valor de mercado de LaLiga Fantasy del once previsto y su tendencia de 7 días PROBADOS el 31-12, no mejoran; historial de lesiones con fecha de `quiniela_mercado` (lesionados el día antes, vueltas de baja larga, días de baja) PROBADO el 31-12, no mejora; once de hoy frente al once habitual del equipo PROBADO el 31-12, no mejora; eslabón débil frente a estrellas del once previsto PROBADO el 01-01-2027: el eslabón débil no dice nada, las 2-3 estrellas rozan el listón sin pasarlo, repetir con partidos nuevos; escala de liga de la nota (recién ascendidos, descendidos y fichajes entre categorías) PROBADA el 01-01-2027, no mejora; jugadores «de casa» y «de fuera» (nota del jugador según juegue en casa o fuera) PROBADO el 01-01-2027, no mejora; nota que concede cada equipo (la que sacan los onces rivales contra él) PROBADA el 01-01-2027, no mejora; índice medido contra el % APU temprano en vez del cierre PROBADO el 01-01-2027: el de producción se sostiene en las jornadas reales, no vale más sobre el APU, y un peso mayor no pasa el listón; nota del jugador hecha solo con sus partidos de titular, o con las notas de suplente pesando menos, PROBADA el 01-01-2027, no mejora; resultado del equipo con un once parecido al de hoy PROBADO el 01-01-2027, no mejora; estabilidad del once (+0,0007, intervalo con el cero) prerregistrada para partidos nuevos); árbitro (tarjetas,
   penaltis y sesgo local, football-data trae árbitro en Inglaterra; PROBADO el 30-12, no mejora); viaje
   (kilómetros del visitante, Canarias; PROBADO el 30-12, no mejora); racha frente a rival directo (PROBADO el 30-12, no mejora);
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
