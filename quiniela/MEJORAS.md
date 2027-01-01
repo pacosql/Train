@@ -2083,6 +2083,31 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   de gestión (la REST sigue en 402); sin partidos nuevos; `data.json` publicado (el % APU
   se ha movido en cuatro partidos y mueve el 1X2 alrededor de un punto en ellos).
 
+- 2027-01-01 (rutina id 69) · **Onces probables HISTÓRICOS de jornadaperfecta.com**
+  (fútbol fantasy; fuente nueva; `tools/jp_onces.py`, `tools/jp_experimento.py`).
+  La idea: cambiar la titularidad aprendida del índice «quién juega» por el
+  once que un cronista daba como probable antes de cada partido. Hallazgo: el
+  widget `pintar_alineacion.php?id_partido=<id>&equipo=local|visitante` sigue
+  respondiendo para partidos jugados desde 2021 (ids por bloques de Primera,
+  Premier y Segunda; la fecha sale de `/partido/<id>/x`). Bajados 1.439
+  partidos (ids 8300 a ~9800, temporadas 2022-23 y 2023-24) y casados con
+  `quiniela_onces` por equipos y fecha (763 partidos) y por nombre de jugador
+  (96,5 % de los huecos; los nombres de futbolfantasy, 2.544 jugadores, quedan
+  en `/mnt/project-files/quiniela/cache/ff_nombres.json`). **Resultado: la
+  fuente está contaminada y no sirve para validar.** El 97,1 % de los
+  «previstos» salió de titular y el 79,7 % de los onces no tiene ni un fallo
+  (una previsión honrada acierta el 85-90 % de los jugadores, como dice la
+  propia web, y clava los 11 pocas veces): la web sobrescribe la previsión con
+  el once confirmado. Medir el índice con eso sería medir con el once real,
+  que es información posterior al sellado (ya se vio en la pasada 26: +0,0012
+  con fuga). Descarga parada a un tercio; no se da cifra de modelo (solo
+  quedaban 10 partidos de prueba limpios de calendario, y ninguno limpio de
+  fuga). **No mejora, no entra.** No repetir con el histórico de esa web.
+  Lo que sí queda: para la jornada que aún no se ha jugado el widget trae la
+  previsión de verdad (con dudas), así que se puede guardar foto horaria como
+  segunda fuente junto a futbolfantasy (pendiente: `jp_onces.py` lee mal los
+  puestos en duda de los partidos futuros, salen 9-10 jugadores).
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
