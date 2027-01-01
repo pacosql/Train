@@ -73,6 +73,13 @@ regenera `quiniela/data.json`, incluidas las variables fantasy por equipo
 de cada partido (api.met.no). Si `data.json` cambia en algo más que la
 fecha, publícalo (paso 5).
 
+Después del build, `cd quiniela/tools && python3 foto_previsto.py` (10 s): guarda en
+`quiniela_previsto` la probabilidad de titularidad APRENDIDA de cada jugador para los
+partidos sin jugar (se pierde si no se guarda antes del partido) y, en cuanto
+`quiniela_onces` tenga el once real, mide quién acierta mejor el once: la aprendida (la
+del índice en producción) o la foto de futbolfantasy. Apunta esa cifra en `MEJORAS.md`
+la primera vez que salga (jornada del 2-4 de enero de 2027) y cada 2-3 jornadas.
+
 ## 4. Una mejora del modelo por pasada
 
 Elige **una** idea de la lista de pendientes de `quiniela/MEJORAS.md` (o una

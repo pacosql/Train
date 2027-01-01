@@ -2144,6 +2144,30 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   guardadas por la API de gestión (la REST sigue en 402); sin partidos nuevos; `data.json`
   sin cambios salvo la fecha.
 
+- 2027-01-01 (rutina id 72) · **Probabilidad de titularidad aprendida frente a la de la foto
+  de fútbol fantasy: preparado el contraste con una sola jornada** (`tools/foto_previsto.py`,
+  tabla nueva `quiniela_previsto`). No es una prueba del 1X2 (no hay partidos nuevos): el
+  índice con las fotos no se puede validar hasta tener 8-10 jornadas, pero «quién sale de
+  titular» sí se puede medir ya con una (unos 900 jugadores). El script guarda antes de cada
+  partido la probabilidad aprendida del histórico (la de producción; después del partido ya
+  no se puede reconstruir) y, cuando llegue el once real, compara log loss, Brier y aciertos
+  del once de la aprendida, de la primera foto y de la última foto anterior al día del
+  partido. `quienjuega.calcula` deja ahora el detalle por jugador en
+  `.cache/quienjuega_prox.pkl` (no cambia ningún número de la app). Descriptivo de la jornada
+  del 2-4 de enero (14 partidos de la quiniela con modelo, sin resultados todavía): las dos
+  probabilidades coinciden solo a medias: correlación por jugador 0,76, 8,7 jugadores comunes
+  de 11 entre los dos onces más probables, diferencia media de 0,15 por jugador. El índice
+  hecho con la foto se correlaciona 0,74 con el de producción y movería el 1 una media de
+  1,3 puntos (máximo 3,8 en Valladolid-Burgos, 3,2 en Granada-Almería). **Sin cifra de
+  acierto: no se sabe aún cuál de las dos es mejor**; la primera medida sale cuando se
+  jueguen esos partidos. Prerregistrado: si la última foto baja el log loss de titularidad
+  frente a la aprendida con el intervalo fuera del cero en al menos 3 jornadas, se prueba el
+  índice con la foto (y ese sí necesita las 8-10 jornadas para el 1X2). Limitación: el corte
+  es la medianoche anterior al partido, no la última hora (no se guarda la hora exacta).
+  En la misma pasada: fotos de alineaciones (21 partidos), de cuotas y de jornadaperfecta
+  guardadas por la API de gestión (la REST sigue en 402); sin partidos nuevos; `data.json`
+  sin cambios salvo la fecha.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;

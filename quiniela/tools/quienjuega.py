@@ -20,6 +20,7 @@ from indice_experimento import puntos
 K = 10.0
 XC = ["s1", "s2", "r8", "c1", "c2"]
 CACHE = os.path.join(model.HERE, ".cache", "quienjuega.pkl")
+PROX = os.path.join(model.HERE, ".cache", "quienjuega_prox.pkl")   # detalle de la próxima jornada
 
 
 def pasada(F, pm):
@@ -124,14 +125,22 @@ def calcula(F, pares, offline=False):
     for h, a in pares:
         dl, dv = futuro(h), futuro(a)
         if dl is None or dv is None: continue
-        v = []
+        v = []; det = []
         for d in (dl, dv):
             c = np.array([r[1:8] for r in d["cand"]], float)
-            n_, i_ = _esperado(c[:, 5:7], mtit.predict_proba(pd.DataFrame(c[:, :5], columns=XC))[:, 1])
+            pr = mtit.predict_proba(pd.DataFrame(c[:, :5], columns=XC))[:, 1]
+            n_, i_ = _esperado(c[:, 5:7], pr)
             v.append((n_, d["hab_imp"] - i_))
+            # detalle por jugador (id, probabilidad aprendida, nota, impacto): lo usa foto_previsto.py
+            det.append({"hab_imp": float(d["hab_imp"]), "jug": [(int(r[0]), float(q), float(r[6]), float(r[7])) for r, q in zip(d["cand"], pr)]})
         z = ((v[0][0] - v[1][0]) / sn - (v[0][1] - v[1][1]) / si) / sd
         res[(h, a)] = {"z": float(z), "peso": float(wt[0]), "nota": [round(v[0][0], 3), round(v[1][0], 3)],
-                       "falta": [round(v[0][1], 3), round(v[1][1], 3)], "ultimo": [dl["ultimo"], dv["ultimo"]]}
+                       "falta": [round(v[0][1], 3), round(v[1][1], 3)], "ultimo": [dl["ultimo"], dv["ultimo"]], "det": det}
+    info.update(sn=float(sn), si=float(si), sd=float(sd))
+    try:
+        pickle.dump((res, info), open(PROX, "wb"))
+    except Exception as e:
+        print("aviso: no se pudo guardar el detalle de quién juega:", e)
     return res, info
 
 
