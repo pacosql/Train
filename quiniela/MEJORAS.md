@@ -1607,6 +1607,38 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   0,63 por euro. Con 94 jornadas no se distingue una forma de sellar de otra.
   No repetir hasta tener otra temporada entera.
 
+- **01-01-2027 (rutina id 50), «Elo de mercado»: fuerza de cada equipo según
+  las cuotas de sus partidos anteriores** (idea nueva;
+  `tools/mercadoelo_experimento.py`; no usa Supabase, que sigue bloqueado con
+  402, así que tampoco se ha reconstruido `data.json`). En vez de medir la
+  fuerza con los resultados (Elo), se mide con lo que las casas opinaron del
+  equipo en sus partidos ANTERIORES (cuota de cierre de football-data):
+  previsto = campo de la liga + R local − R visitante, y cada cuota nueva
+  corrige R con ritmo 0,3 (elegido con 2011-12 a 2018-19). Predice la cuota
+  siguiente con correlación 0,966 (el Elo propio, 0,914). A) 5 ligas, 8
+  últimas temporadas, 14.937 partidos: modelo propio 49,12 % / 1,01512 →
+  50,03 % / 1,00724 (mejora +0,0079, IC95 +0,0060 a +0,0097: es la variable
+  propia más fuerte vista hasta ahora); pero el **final** (propio + cuotas)
+  50,44 % / 1,00124 → 50,44 % / 1,00126 (−0,00002, IC95 −0,00003 a +0,00000);
+  cuotas solas 1,00116. Con la cuota del propio partido delante, la de los
+  partidos pasados no añade nada. B) ¿Corrige al % APU de quiniela15, que es lo
+  que hay de verdad para la jornada siguiente? Partidos de liga de jornadas
+  reales: peso aprendido en 2025-26 (210 partidos) −0,47, medido en 2026-27
+  (229): 0,92745 → 0,92872 (−0,0013, IC95 −0,0072 a +0,0043), acierto 55,46 %
+  → 55,90 %; al revés el peso sale −0,02 (cero). **No mejora; no entra.**
+  Lectura sin maquillar: la ganancia grande del modelo propio no sirve porque
+  el final ya tiene la cuota. Dato descriptivo: el desvío entre la fuerza de
+  mercado y el APU sí anticipa hacia dónde se mueve la cuota del APU al cierre
+  (correlación 0,57, pendiente 0,23), pero en estas 439 filas la cuota de
+  cierre no acierta más que el final con APU (1,0061 frente a 1,0056 en
+  2025-26; 0,9347 frente a 0,9275 en 2026-27), así que anticipar ese
+  movimiento no da nada medible. No repetir contra la cuota de cierre; solo
+  tendría sentido como sustituto del Elo en partidos sin cuota ni APU, que hoy
+  no existen en la quiniela. De paso: understat.com (xG histórico) devuelve
+  una página de «volveremos pronto», fbref, fotmob, sofascore y footystats dan
+  403 y el archivo de FiveThirtyEight ya no existe: sigue sin haber fuente de
+  xG histórico desde aquí.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -1674,4 +1706,4 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
   cambio de entrenador (los primeros 3 partidos; PROBADO el 30-12 con Wikipedia, no mejora); horario (lunes noche, 14:00; PROBADO el 30-12, no mejora);
   derbis (PROBADO el 30-12 con el viaje, no mejora); movimiento de la cuota entre la foto de una hora y la siguiente
-  como señal de noticia (PROBADO el 31-12 con las dos fotos de football-data, no mejora; desde el 31-12 se guarda la foto horaria del % APU y LAE en `quiniela_cuotas`); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora). Carga de partidos, novatos, rotación y regresos en el once (PROBADO el 30-12, no mejora). Calibrar la cuota (sesgo favorito-tapado; PROBADO el 30-12: MEJORA con el % APU, en producción). Equipos y ligas empatadores (PROBADO el 30-12, no mejora). Rendimiento propio de cada campo («fortín») y recién ascendidos/descendidos (PROBADO el 30-12, no mejora).
+  como señal de noticia (PROBADO el 31-12 con las dos fotos de football-data, no mejora; desde el 31-12 se guarda la foto horaria del % APU y LAE en `quiniela_cuotas`); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora). Carga de partidos, novatos, rotación y regresos en el once (PROBADO el 30-12, no mejora). Calibrar la cuota (sesgo favorito-tapado; PROBADO el 30-12: MEJORA con el % APU, en producción). Equipos y ligas empatadores (PROBADO el 30-12, no mejora). Rendimiento propio de cada campo («fortín») y recién ascendidos/descendidos (PROBADO el 30-12, no mejora). Fuerza de cada equipo según las cuotas de sus partidos anteriores («Elo de mercado»; PROBADO el 01-01-2027, no mejora el final).
