@@ -1989,6 +1989,32 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   `data.json` publicado (cambian una duda y tres probabilidades medias de
   titularidad de la foto; las probabilidades 1X2 no).
 
+- 2027-01-01 (65ª pasada) · **Forma del índice «quién juega»: ¿recta, saturada o solo en los extremos?**
+  (fútbol fantasy; `tools/formaindice_experimento.py`, copia compartida, 20 s).
+  **No mejora, no entra.** El índice de producción entra en línea recta (el
+  doble de diferencia entre los dos onces previstos mueve el doble el 1 frente
+  al 2). Se probó el mismo índice con otra forma en lugar de la recta, con un
+  solo peso aprendido con temporadas anteriores. Medido en 2.715 partidos
+  (2023-24 a 2026-27): final 51,64 % / 0,98891; con el índice de producción
+  51,86 % / 0,98779. Frente a producción: cortado en ±1,5 desviaciones (la
+  candidata declarada antes de mirar) 51,90 % / 0,98779, **0,00000** (IC95
+  −0,00020 a +0,00018); cortado en ±1 0,00000; cortado en ±2 +0,00003; tanh
+  +0,00004; posición en el ranking +0,00003; cuadrado (pesan más las
+  diferencias grandes) −0,00038; solo lo que pasa de ±1 desviación −0,00059
+  (IC95 −0,00115 a −0,00001, peor); solo el signo −0,00036. Recta más un
+  segundo peso para el cuadrado +0,00006 (IC95 −0,00039 a +0,00048). Ninguna
+  llega ni de lejos a 0,0005. Lectura: la recta está bien; el efecto no se
+  concentra en los partidos de diferencia grande (solo el 4,2 % pasa de 2
+  desviaciones) ni se gana nada protegiéndose de ellos. Por tramos, el
+  resultado real se aparta de lo previsto sin índice en el sentido del índice
+  de forma bastante gradual (índice muy en contra del local, 59 partidos: 1
+  previsto 32,5 %, real 18,6 %; muy a favor, 55 partidos: 2 previsto 19,3 %,
+  real 9,1 %; muestras pequeñas). No repetir.
+  En la misma pasada: fotos de alineaciones (21 partidos) y de cuotas
+  guardadas por la API de gestión (la REST sigue en 402); sin partidos nuevos;
+  `data.json` publicado (el % de las casas de un partido se movió un punto y
+  con él sus probabilidades y el orden de las columnas de valor).
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
