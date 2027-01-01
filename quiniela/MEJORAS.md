@@ -1575,6 +1575,38 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   retorno real. No repetir; queda de la pendiente 6 solo la parte de boletos
   reducidos que se puedan sellar a mano.
 
+- 2027-01-01 (rutina id 49) · **Boletos que se sellan a mano: múltiples y
+  reducidas frente a las columnas sueltas de valor** (lo que quedaba de la
+  pendiente 6; `tools/reducidos_experimento.py`; no usa Supabase, que sigue
+  bloqueado por tráfico (402), así que no se podía probar nada de fútbol
+  fantasy ni reconstruir `data.json`). Pregunta: con el mismo dinero, ¿se cobra
+  lo mismo o más con un solo boleto (dobles/triples) que con n columnas sueltas
+  selladas una a una? Probado: múltiple con d dobles elegido para que la suma
+  del valor del 14 de sus columnas sea máxima («de valor»), el múltiple de toda
+  la vida (dobles donde más sube la probabilidad del 14, «clásico») y las
+  reducidas al 13 de 4 triples (9 columnas) y 7 dobles (16 columnas; códigos de
+  Hamming, equivalentes a la tabla oficial salvo el orden, sin cotejar casilla
+  a casilla). Premios reales, 94 jornadas con los 14 partidos cubiertos
+  (2024-25 a 2026-27). Euros cobrados por euro jugado, sueltas de valor (app) /
+  múltiple de valor / múltiple clásico: 16 columnas 0,78 / 0,45 / 0,40; 64
+  columnas 1,38 / 1,39 / 0,36; 256 columnas 0,73 / 1,02 / 0,51; 1.024 columnas
+  0,67 / 0,54 / 0,82. Diferencia múltiple de valor − sueltas: −0,33 (IC95
+  −1,17 a +0,27), +0,01 (−0,34 a +0,37), +0,29 (−0,68 a +1,61), −0,13 (−0,57 a
+  +0,33). Reducida de 4 triples (9 columnas): sueltas 1,03, reducida de valor
+  0,47, clásica 0,35, múltiple de valor con 2 triples 1,29 (+0,26, IC −0,10 a
+  +0,76). Reducida de 7 dobles (16 columnas): de valor 0,61, clásica 0,26.
+  **Ninguna diferencia es significativa (todos los intervalos incluyen el
+  cero); no entra nada en la app.** Lectura sin maquillar: (1) el boleto
+  múltiple «de valor» ni gana ni pierde de forma medible frente a las sueltas,
+  así que quien prefiera sellar un solo boleto no renuncia a nada demostrable,
+  pero tampoco gana; (2) las reducidas no aportan: cobran menos en la muestra
+  (0,26-0,61 por euro); (3) el múltiple clásico tiene premio muchas más
+  jornadas (26-62 frente a 18-53) y es el único que llegó al 14 (con 256 y
+  1.024 columnas), pero cobra poco cada vez: 0,36-0,82 por euro; (4) todo sigue
+  dependiendo de una o dos jornadas: sin la mejor, ninguna estrategia pasa de
+  0,63 por euro. Con 94 jornadas no se distingue una forma de sellar de otra.
+  No repetir hasta tener otra temporada entera.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -1613,7 +1645,7 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
 4. PROBADO el 30-12 para el 1X2, no mejora (ver arriba). Queda solo para el pleno al 15: modelo de goles (Poisson / Dixon-Coles).
 5. PROBADO el 30-12 como variable del modelo: no entra (ver arriba). Queda la parte de columnas: calibrar el % de apostantes: ¿cuánto se equivoca la gente y en qué tipo
    de partido? (es de donde sale la ventaja de las columnas de valor).
-6. PROBADO el 31-12 con premios reales en 95 jornadas: cobra menos que el valor del 14 (ver arriba); quedan solo los boletos reducidos. Era: (Prioritario tras el contraste del 29-12) Valor esperado con todas las categorías (13, 12, 11, 10), no solo el 14,
+6. PROBADO el 31-12 con premios reales en 95 jornadas: cobra menos que el valor del 14 (ver arriba); los boletos múltiples y reducidos PROBADOS el 01-01-2027: sin diferencia medible (ver arriba). Era: (Prioritario tras el contraste del 29-12) Valor esperado con todas las categorías (13, 12, 11, 10), no solo el 14,
    al elegir columnas; y boletos reducidos que se puedan sellar a mano.
 7. PROBADO el 31-12 para Champions, Europa League y Conference: no mejora (ver arriba); selecciones sin probar. Era: Elo propio para Champions, Europa League y selecciones (ahora se usan las
    cuotas tal cual en esos partidos).
