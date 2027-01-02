@@ -184,6 +184,7 @@ function renderJornada() {
   ms.forEach((m, i) => {
     const tags = [];
     m.p.forEach((p, k) => {
+      if (!m.lae) return;
       const d = p - m.lae[k] / 100;
       if (d >= 0.1) tags.push(`<span class="tag v">${S[k]} poco jugado (+${Math.round(d * 100)} pts)</span>`);
       if (d <= -0.12) tags.push(`<span class="tag o">${S[k]} muy jugado (${Math.round(d * 100)} pts)</span>`);
@@ -194,7 +195,7 @@ function renderJornada() {
     if (m.tiempo) { const t = m.tiempo, malo = (t.lluvia || 0) >= t.lluvia_horas || t.viento >= 35; tags.push(`<span class="tag ${malo ? "o" : ""}">${(t.lluvia || 0) > 0.2 ? "🌧" : "⛅"} ${t.temp}° · lluvia ${String(t.lluvia ?? 0).replace(".", ",")} mm/${t.lluvia_horas} h · viento ${t.viento} km/h</span>`); }
     extra = m.fantasy ? fantasyLine(m) : "";
     h += `<div class="match"><div class="top"><div class="teams">${m.n}. ${esc(m.local)} – ${esc(m.visitante)}</div><div class="when">${esc(m.cuando)}</div></div>
-    <div class="signs">${m.p.map((p, k) => `<button class="sign ${sel[i].includes(k) ? "sel" : ""}" data-m="${i}" data-k="${k}"><b>${S[k]}</b> <em>${pct(p)}</em><small>apostantes ${m.lae[k]}%</small><span class="bar" style="width:${p * 100}%"></span></button>`).join("")}</div>
+    <div class="signs">${m.p.map((p, k) => `<button class="sign ${sel[i].includes(k) ? "sel" : ""}" data-m="${i}" data-k="${k}"><b>${S[k]}</b> <em>${pct(p)}</em><small>${m.lae ? `apostantes ${m.lae[k]}%` : "apostantes: sin dato"}</small><span class="bar" style="width:${p * 100}%"></span></button>`).join("")}</div>
     <div class="tags">${tags.join("")}</div>${extra}</div>`;
   });
   if (p15) h += `<div class="match"><div class="top"><div class="teams">Pleno al 15: ${esc(p15.local)} – ${esc(p15.visitante)}</div><div class="when">${esc(p15.cuando)}</div></div><div class="sub">El modelo todavía no pronostica el marcador del pleno al 15.</div></div>`;

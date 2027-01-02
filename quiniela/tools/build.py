@@ -452,8 +452,11 @@ def main():
                     p = po; d["fuente"] = "modelo (sin mercado)"
             elif apu is not None:
                 p = apu; d["fuente"] = "casas"
-            else:
+            elif r["lae"]:
                 p = norm(r["lae"], LAE_POW); d["fuente"] = "apostantes"
+            else:
+                # la web aún no da ni % de casas ni de apostantes (p. ej. Copa recién abierta): sin información
+                p = np.ones(3) / 3; d["fuente"] = "sin datos todavía (a partes iguales)"
             d["p"] = [round(float(x), 3) for x in p]
             d["pick"] = SIGN[int(np.argmax(p))]
         prox.append(d)
@@ -510,7 +513,7 @@ def main():
     liga = [x["recaudacion"] for x in jornadas if x["recaudacion"] and x["comp"].startswith("La Liga")]
     rec_next = float(np.median(liga)) if liga else 1.5e6
     Pn = [np.array(d["p"]) for d in prox if d["n"] <= 14]
-    Ln = [norm(d["lae"]) for d in prox if d["n"] <= 14]
+    Ln = [norm(d["lae"]) if d["lae"] else np.array(d["p"]) for d in prox if d["n"] <= 14]  # sin % de apostantes: sin ventaja ni desventaja
     plan = []
     for n in (2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096):
         sets, cols = greedy_multiple(Pn, n)
