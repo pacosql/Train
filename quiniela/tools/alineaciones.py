@@ -45,6 +45,25 @@ def parse_match(html):
     return out
 
 
+def pendientes(liga):
+    """Páginas de partido con foto en los últimos 6 días (la jornada en curso). Las ya jugadas
+    se descartan luego porque su página deja de traer probabilidades. Lee por la API de gestión."""
+    import os
+    tok = os.environ.get("SUPABASE_ACCESS_TOKEN")
+    if not tok:
+        return []
+    q = ("select distinct url from quiniela_alineaciones where liga = '%s' and capturado_at > now() - interval '6 days' "
+         "and split_part(partido, '-', 1)::int not in (select partido_id from quiniela_onces) order by 1" % liga)
+    try:
+        req = urllib.request.Request("https://api.supabase.com/v1/projects/dzlhsdpgyxnjwudmrnul/database/query",
+                                     data=json.dumps({"query": q}).encode(), method="POST",
+                                     headers={"Authorization": "Bearer " + tok, "Content-Type": "application/json", "User-Agent": "curl/8"})
+        return [r["url"] for r in json.loads(urllib.request.urlopen(req, timeout=60).read())]
+    except Exception as e:
+        print("no se pudieron leer los partidos pendientes:", e)
+        return []
+
+
 def main():
     key = anon_key()
     n = 0
@@ -57,13 +76,21 @@ def main():
         first = int(found[0][1])
         links = sorted({(l, int(i)) for l, i in found if abs(int(i) - first) < 60}, key=lambda x: x[1])
         per_round = 10 if liga == "laliga" else 11
-        for link, _ in links[-per_round:]:
+        actuales = [link for link, _ in links[-per_round:]]
+        # futbolfantasy pasa la página a la jornada siguiente en cuanto empieza la actual: los
+        # partidos aún sin jugar de la jornada en curso se siguen fotografiando por su página
+        for link in pendientes(liga):
+            if link not in actuales:
+                actuales.append(link)
+        for link in actuales:
             try:
                 players = parse_match(get(link))
             except Exception as e:
                 print("fallo", link, e); continue
             if not players:
                 print("sin jugadores", link); continue
+            if not any(p["prob"] is not None for p in players):
+                print("ya empezado o jugado, sin foto", link.rsplit("/", 1)[1]); continue
             body = json.dumps({"liga": liga, "partido": link.rsplit("/", 1)[1], "url": link, "jugadores": players}).encode()
             req = urllib.request.Request(SB, data=body, method="POST", headers={"apikey": key, "Authorization": "Bearer " + key, "Content-Type": "application/json"})
             urllib.request.urlopen(req, timeout=40)

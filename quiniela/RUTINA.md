@@ -40,7 +40,9 @@ Lee `quiniela/MEJORAS.md` entero: es la memoria de lo ya probado.
 la probabilidad de titularidad de cada jugador (futbolfantasy.com) de los
 partidos de Primera y Segunda de la próxima jornada. No existe un histórico
 público de alineaciones probables: lo construimos foto a foto. Si la web
-cambia y el script deja de leer jugadores, arréglalo.
+cambia y el script deja de leer jugadores, arréglalo. Cuando la jornada ya ha empezado,
+futbolfantasy enlaza la siguiente: el script sigue fotografiando por su página los partidos
+con foto reciente que aún no han empezado (necesita `$SUPABASE_ACCESS_TOKEN` para saber cuáles).
 
 Después, `cd quiniela/tools && python3 cuotas.py` guarda en `quiniela_cuotas`
 la foto del % de las casas (APU) y del % de apostantes (LAE) de la próxima

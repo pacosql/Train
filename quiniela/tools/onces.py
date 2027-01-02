@@ -75,6 +75,11 @@ def main():
     sql("create table if not exists public.quiniela_onces_vistas (partido_id int primary key, visto_at timestamptz not null default now()); "
         "alter table public.quiniela_onces_vistas enable row level security;")
     recientes = {r["partido_id"] for r in sql("select partido_id from quiniela_onces_vistas where visto_at > now() - interval '20 hours'")}
+    # los de la jornada en curso (con foto de alineaciones estos días) se miran en cada pasada: su once real
+    # hace falta cuanto antes para medir las fotos
+    encurso = {r["partido_id"] for r in sql("select distinct split_part(partido, '-', 1)::int as partido_id from quiniela_alineaciones "
+                                            "where capturado_at > now() - interval '6 days'")}
+    recientes -= encurso
     todo = sorted(i for i in links if i not in hechos and i not in recientes)
     print("enlaces", len(links), "por bajar", len(todo), "(vistas hoy sin once: %d)" % len(recientes))
 

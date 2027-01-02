@@ -2569,6 +2569,35 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   jornadaperfecta (21) guardadas por la API de gestión (la REST sigue en 402); ningún
   once real nuevo todavía a las 17:30 UTC; `data.json` solo cambia la hora, no se publica.
 
+- 2027-01-02 (rutina id 91) · **Primera medida de la foto de futbolfantasy frente a la
+  titularidad aprendida, y dos fallos de captura arreglados** (sin prueba de 1X2 en esta pasada).
+  Fallos: (1) `onces.py` solo volvía a mirar una vez cada 20 horas las páginas sin once, así
+  que los partidos jugados el 2 de enero no entraban hasta el día siguiente: ahora los de la
+  jornada en curso (los que tienen foto estos días) se miran en cada pasada. (2) futbolfantasy
+  pasa su página de «posibles alineaciones» a la jornada siguiente en cuanto empieza la actual,
+  y `alineaciones.py` dejó de fotografiar desde las 13:28 UTC los 8 partidos de Primera del 2
+  al 4 de enero que aún no se habían jugado (se perdieron 5 fotos horarias de cada uno; Rayo -
+  Atlético y Levante - Valencia se jugaron en ese hueco, con su última foto a las 13:28): ahora
+  sigue fotografiando por su página cada partido con foto reciente hasta que empieza, y ya no
+  guarda fotos de partidos empezados (sin probabilidades).
+  Primera cifra de `foto_previsto.py`, con los 3 primeros partidos jugados que tenían previsión
+  guardada (Rayo - Atlético, Levante - Valencia, Girona - Sabadell; 6 equipos-partido, unos 150
+  jugadores): ¿quién acierta mejor el once?
+
+  | Probabilidad de titularidad | Log loss | Brier | Aciertos del once (de 11) |
+  |---|---|---|---|
+  | Aprendida del histórico (la del índice en producción) | 0,4364 | 0,1352 | 8,17 |
+  | Primera foto de futbolfantasy | 0,3375 | 0,0998 | 9,00 |
+  | Última foto (hasta la medianoche anterior al partido) | 0,3141 | 0,0910 | 9,17 |
+  | Mezcla 50/50 | 0,3421 | 0,1018 | 9,00 |
+
+  Ganancia de la última foto sobre la aprendida: +0,122 de log loss (IC 95 % +0,072 a +0,172),
+  un titular más acertado por equipo. **Es solo el principio de la primera jornada (3 de 14
+  partidos)**; la regla prerregistrada pide que la foto gane con el intervalo fuera del cero en
+  3 jornadas o más antes de probar el índice hecho con la foto. No cambia nada en producción.
+  Acertar mejor el once no garantiza mejorar el 1X2: con el histórico, una titularidad mejor
+  aprendida (pasada 36) no movió el índice.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
