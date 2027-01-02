@@ -2414,6 +2414,29 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   modelo pasa de 55,5 % a 56,0 %), cambian dudas de la foto en varios partidos y las
   columnas con valor esperado positivo pasan de 7.558 a 8.272.
 
+- 2027-01-02 (rutina id 84) · **Desacuerdo entre casas de apuestas** (idea nueva;
+  `tools/desacuerdo_experimento.py`, 20 s; no usa Supabase). football-data trae la cuota
+  máxima entre todas las casas además de la media que usa el modelo; cuando la máxima de un
+  signo se aleja de la media, alguna casa ve ese signo menos probable que las demás.
+  Variable: log(cuota máxima / cuota media) de cada signo (42.909 partidos la tienen; el
+  desacuerdo total baja de 0,26 en 2005-06 a 0,14 en 2026-27). Declarado antes de mirar:
+  principal, la diferencia entre el 1 y el 2 empuja el 1 frente al 2 y la del empate empuja
+  la X; secundarias, el desacuerdo total sobre el empate y el desacuerdo total estirando o
+  encogiendo al favorito. Pesos aprendidos solo con temporadas anteriores, encima del
+  modelo final de producción; examen en las 8 últimas temporadas, 14.937 partidos, base
+  50,44 % / 1,00124. Principal: 50,44 % / 1,00127, **−0,00003** (IC95 −0,00007 a +0,00000),
+  mejora 1 temporada de 8; Primera y Segunda (6.275) −0,00002. Total sobre el empate:
+  −0,00003 (IC95 −0,00007 a +0,00002), 2 de 8. Favorito: −0,00002 (IC95 −0,00007 a
+  +0,00004), 3 de 8; en Primera y Segunda +0,00006 (IC95 −0,00000 a +0,00013), diez veces
+  menos que el listón. Los pesos cambian de signo de una temporada a otra. **No mejora, no
+  entra, no repetir.** Lectura: la cuota media ya recoge lo que sabe la casa que discrepa;
+  y para la próxima jornada tampoco hay fuente en vivo de la cuota máxima. En la misma
+  pasada: fotos de alineaciones (21 partidos), de cuotas (jornada 33, 14 partidos) y de
+  jornadaperfecta (20 partidos) guardadas por la API de gestión (la REST sigue en 402);
+  sin partidos nuevos (0 equipos-partido con previsión guardada y once real); `data.json`
+  publicado: cambian dudas y probabilidades de la foto fantasy en tres partidos, el 1X2 no
+  se mueve.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -2481,4 +2504,4 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
   cambio de entrenador (los primeros 3 partidos; PROBADO el 30-12 con Wikipedia, no mejora); horario (lunes noche, 14:00; PROBADO el 30-12, no mejora);
   derbis (PROBADO el 30-12 con el viaje, no mejora); movimiento de la cuota entre la foto de una hora y la siguiente
-  como señal de noticia (PROBADO el 31-12 con las dos fotos de football-data, no mejora; desde el 31-12 se guarda la foto horaria del % APU y LAE en `quiniela_cuotas`); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora). Carga de partidos, novatos, rotación y regresos en el once (PROBADO el 30-12, no mejora). Calibrar la cuota (sesgo favorito-tapado; PROBADO el 30-12: MEJORA con el % APU, en producción). Equipos y ligas empatadores (PROBADO el 30-12, no mejora). Rendimiento propio de cada campo («fortín») y recién ascendidos/descendidos (PROBADO el 30-12, no mejora). Fuerza de cada equipo según las cuotas de sus partidos anteriores («Elo de mercado»; PROBADO el 01-01-2027, no mejora el final). Receta de entrenamiento del final (olvido de temporadas viejas, ventana, regularización; PROBADO el 01-01-2027, no mejora). Primer partido tras un parón (los dos equipos con 12 días o más sin jugar; PROBADO el 01-01-2027, no mejora). Marcador al descanso de los partidos anteriores (primeras y segundas partes, remontadas, empates al descanso; PROBADO el 01-01-2027, no mejora). Resaca del último partido (goleada a favor o en contra) y rachas largas sin perder o sin ganar (PROBADO el 02-01-2027, no mejora).
+  como señal de noticia (PROBADO el 31-12 con las dos fotos de football-data, no mejora; desde el 31-12 se guarda la foto horaria del % APU y LAE en `quiniela_cuotas`); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora). Carga de partidos, novatos, rotación y regresos en el once (PROBADO el 30-12, no mejora). Calibrar la cuota (sesgo favorito-tapado; PROBADO el 30-12: MEJORA con el % APU, en producción). Equipos y ligas empatadores (PROBADO el 30-12, no mejora). Rendimiento propio de cada campo («fortín») y recién ascendidos/descendidos (PROBADO el 30-12, no mejora). Fuerza de cada equipo según las cuotas de sus partidos anteriores («Elo de mercado»; PROBADO el 01-01-2027, no mejora el final). Receta de entrenamiento del final (olvido de temporadas viejas, ventana, regularización; PROBADO el 01-01-2027, no mejora). Primer partido tras un parón (los dos equipos con 12 días o más sin jugar; PROBADO el 01-01-2027, no mejora). Marcador al descanso de los partidos anteriores (primeras y segundas partes, remontadas, empates al descanso; PROBADO el 01-01-2027, no mejora). Resaca del último partido (goleada a favor o en contra) y rachas largas sin perder o sin ganar (PROBADO el 02-01-2027, no mejora). Desacuerdo entre casas (cuota máxima frente a cuota media; PROBADO el 02-01-2027, no mejora).
