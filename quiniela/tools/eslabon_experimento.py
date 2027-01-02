@@ -191,3 +191,10 @@ if __name__ == "__main__":
         for lg in ("SP1", "SP2"):
             m = (F["div"] == lg).to_numpy()[te_all]
             print("    %s n=%d: producción %.5f, k elegido %.5f (%+.5f)" % (lg, m.sum(), li[m].mean(), l[m].mean(), (li[m] - l[m]).mean()))
+
+    # Contraste prerregistrado (ver prerregistro.py): top2 en vez de la media, solo partidos nuevos
+    from prerregistro import nuevos
+    Pb = F[["bH", "bD", "bA"]].to_numpy(float)
+    Qi, _ = corre(Pb, []); Q2, _ = corre(Pb, [], "top2")
+    nuevos("top2 (2 mejores del once en vez de los 11)", F.date, te_all, ll_each(Qi[te_all], Y), ll_each(Q2[te_all], Y),
+           Qi[te_all].argmax(1) == Y, Q2[te_all].argmax(1) == Y)

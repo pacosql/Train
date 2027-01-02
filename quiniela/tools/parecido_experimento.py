@@ -177,3 +177,9 @@ if __name__ == "__main__":
     print("\nsola sobre el final SIN índice:")
     for k in EX:
         Q, ws, por = corre(lambda tr, k=k: V[k].to_numpy(float), Pb); informe(k, Q, lb, ws, por)
+
+    # Contraste prerregistrado (ver prerregistro.py): sim añadida al índice, solo partidos nuevos
+    from prerregistro import nuevos
+    Qs, _, _ = corre(lambda tr: V["sim"].to_numpy(float), Qp)
+    nuevos("sim (estabilidad del once añadida al índice)", F.date, te_all, lp, ll_each(Qs[te_all], Y),
+           Qp[te_all].argmax(1) == Y, Qs[te_all].argmax(1) == Y)

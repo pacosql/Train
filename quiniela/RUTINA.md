@@ -80,6 +80,11 @@ partidos sin jugar (se pierde si no se guarda antes del partido) y, en cuanto
 del índice en producción) o la foto de futbolfantasy. Apunta esa cifra en `MEJORAS.md`
 la primera vez que salga (jornada del 2-4 de enero de 2027) y cada 2-3 jornadas.
 
+Cada 2-3 jornadas (no cada hora), `python3 prerregistro.py` (70 s, después del build, nunca
+a la vez): mide las tres variantes prerregistradas del índice «quién juega» (`top2`, `sim`,
+`rap100`) SOLO en los partidos jugados desde el 2-1-2027. No cambies la fecha, k, alpha ni
+el listón que está escrito en ese archivo; apunta la cifra en `MEJORAS.md`.
+
 ## 4. Una mejora del modelo por pasada
 
 Elige **una** idea de la lista de pendientes de `quiniela/MEJORAS.md` (o una

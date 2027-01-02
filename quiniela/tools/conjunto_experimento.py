@@ -202,3 +202,10 @@ if __name__ == "__main__":
     print("\nC) sola sobre el final SIN índice (positivo = mejora sobre el final sin índice):")
     for k in RN + [k + "_falta" for k in RN] + ["imp"]:
         Q, ws, por = corre(lambda tr, k=k: V[k].to_numpy(float), Pb); informe(k, Q, lb, ws, por)
+
+    # Contraste prerregistrado (ver prerregistro.py): variante A con alpha 100, solo partidos nuevos
+    from prerregistro import nuevos
+    c_ = V["rap100_falta"].to_numpy(float)
+    Qr, _, _ = corre(lambda tr: z(a_, tr) - z(c_, tr), Pb)
+    nuevos("rap100 (impacto conjunto alpha 100 en vez del suelto)", F.date, te_all, lp, ll_each(Qr[te_all], Y),
+           Qp[te_all].argmax(1) == Y, Qr[te_all].argmax(1) == Y)
