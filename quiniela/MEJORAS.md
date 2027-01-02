@@ -2481,6 +2481,28 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   todavía», y la app enseña «apostantes: sin dato». Fotos de alineaciones (21 partidos),
   cuotas (jornada 34, 7 partidos con porcentajes) y jornadaperfecta (21) guardadas por la
   API de gestión (la REST sigue en 402); sin onces reales nuevos todavía.
+- 2027-01-02 (rutina id 87) · **Pesos propios por liga en el modelo final** (idea nueva;
+  `tools/porliga_experimento.py`, 60 s; no usa Supabase). Hoy el final es una sola logística
+  para las cinco ligas: cada liga tiene su constante, pero el peso de la cuota, del Elo o de
+  la forma es el mismo en Primera que en la Championship. Se deja que cada liga corrija esos
+  pesos, encogiendo la corrección hacia cero. Declarada principal antes de mirar: `mercado`
+  (cada liga corrige el peso de las dos variables de cuota, l2 = 0,01); secundarias: `todo`
+  (corrige las nueve variables), `mercado` con l2 0,1 y 0,001, `separado` (un modelo por
+  liga) y `espana` (un modelo solo con Primera y Segunda). Examen de siempre (8 últimas
+  temporadas, 14.937 partidos, 6.275 españoles). Cinco ligas, base 50,44 % / 1,00124:
+  `mercado` 50,36 % / 1,00133, **−0,00009** (IC95 −0,00045 a +0,00025) y baja el acierto;
+  `todo` −0,00070 (IC95 −0,00130 a −0,00007, empeora de verdad); `separado` −0,00087 (IC95
+  −0,00161 a −0,00012, peor las 8 temporadas); l2 0,1 −0,00002; l2 0,001 −0,00010. Solo
+  España, base 49,78 % / 1,00577: `mercado` +0,00018 (IC95 −0,00038 a +0,00072), l2 0,001
+  +0,00028, `espana` −0,00014, `separado` −0,00063, `todo` −0,00058. Primera: `mercado`
+  −0,00010; Segunda: `mercado` +0,00041 (IC95 −0,00045 a +0,00127), l2 0,001 +0,00071 (IC95
+  −0,00042 a +0,00188). **No mejora, no entra, no repetir.** Lectura: juntar las cinco ligas
+  en un solo modelo es mejor que separarlas (con menos partidos por liga se aprende peor), y
+  la cuota pesa prácticamente igual en todas; lo único que asoma es Segunda, por debajo del
+  listón y con el cero dentro del intervalo, la misma zona donde ya vive la ganancia del
+  índice «quién juega». En la misma pasada: fotos de alineaciones (19 partidos), cuotas y
+  jornadaperfecta (20) guardadas; todavía ningún once real nuevo del 2 de enero en
+  `quiniela_onces`; `data.json` solo cambia la hora, no se publica.
 
 ## Pendiente (por orden)
 
@@ -2549,4 +2571,4 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
   cambio de entrenador (los primeros 3 partidos; PROBADO el 30-12 con Wikipedia, no mejora); horario (lunes noche, 14:00; PROBADO el 30-12, no mejora);
   derbis (PROBADO el 30-12 con el viaje, no mejora); movimiento de la cuota entre la foto de una hora y la siguiente
-  como señal de noticia (PROBADO el 31-12 con las dos fotos de football-data, no mejora; desde el 31-12 se guarda la foto horaria del % APU y LAE en `quiniela_cuotas`); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora). Carga de partidos, novatos, rotación y regresos en el once (PROBADO el 30-12, no mejora). Calibrar la cuota (sesgo favorito-tapado; PROBADO el 30-12: MEJORA con el % APU, en producción). Equipos y ligas empatadores (PROBADO el 30-12, no mejora). Rendimiento propio de cada campo («fortín») y recién ascendidos/descendidos (PROBADO el 30-12, no mejora). Fuerza de cada equipo según las cuotas de sus partidos anteriores («Elo de mercado»; PROBADO el 01-01-2027, no mejora el final). Receta de entrenamiento del final (olvido de temporadas viejas, ventana, regularización; PROBADO el 01-01-2027, no mejora). Primer partido tras un parón (los dos equipos con 12 días o más sin jugar; PROBADO el 01-01-2027, no mejora). Marcador al descanso de los partidos anteriores (primeras y segundas partes, remontadas, empates al descanso; PROBADO el 01-01-2027, no mejora). Resaca del último partido (goleada a favor o en contra) y rachas largas sin perder o sin ganar (PROBADO el 02-01-2027, no mejora). Desacuerdo entre casas (cuota máxima frente a cuota media; PROBADO el 02-01-2027, no mejora). Modelo ordenado (logit ordinal) en vez de la logística multinomial para el final (PROBADO el 02-01-2027: ayuda al propio, +0,0006, pero empeora el final, no entra). Momento de la temporada como interacción con el Elo y la cuota (PROBADO el 02-01-2027, no mejora).
+  como señal de noticia (PROBADO el 31-12 con las dos fotos de football-data, no mejora; desde el 31-12 se guarda la foto horaria del % APU y LAE en `quiniela_cuotas`); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora). Carga de partidos, novatos, rotación y regresos en el once (PROBADO el 30-12, no mejora). Calibrar la cuota (sesgo favorito-tapado; PROBADO el 30-12: MEJORA con el % APU, en producción). Equipos y ligas empatadores (PROBADO el 30-12, no mejora). Rendimiento propio de cada campo («fortín») y recién ascendidos/descendidos (PROBADO el 30-12, no mejora). Fuerza de cada equipo según las cuotas de sus partidos anteriores («Elo de mercado»; PROBADO el 01-01-2027, no mejora el final). Receta de entrenamiento del final (olvido de temporadas viejas, ventana, regularización; PROBADO el 01-01-2027, no mejora). Primer partido tras un parón (los dos equipos con 12 días o más sin jugar; PROBADO el 01-01-2027, no mejora). Marcador al descanso de los partidos anteriores (primeras y segundas partes, remontadas, empates al descanso; PROBADO el 01-01-2027, no mejora). Resaca del último partido (goleada a favor o en contra) y rachas largas sin perder o sin ganar (PROBADO el 02-01-2027, no mejora). Desacuerdo entre casas (cuota máxima frente a cuota media; PROBADO el 02-01-2027, no mejora). Modelo ordenado (logit ordinal) en vez de la logística multinomial para el final (PROBADO el 02-01-2027: ayuda al propio, +0,0006, pero empeora el final, no entra). Momento de la temporada como interacción con el Elo y la cuota (PROBADO el 02-01-2027, no mejora). Pesos propios por liga en el modelo final (corrección encogida del peso de la cuota o de todas las variables, un modelo por liga, un modelo solo de España; PROBADO el 02-01-2027, no mejora).
