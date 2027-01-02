@@ -2504,6 +2504,35 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   jornadaperfecta (20) guardadas; todavía ningún once real nuevo del 2 de enero en
   `quiniela_onces`; `data.json` solo cambia la hora, no se publica.
 
+- 2027-01-02 (rutina id 88) · **«Partido trampa» y resaca de partido grande** (idea nueva, otra
+  cara de «quién juega»: las rotaciones antes de un partido gordo; `tools/trampa_experimento.py`,
+  45 s; no usa Supabase). Con el calendario de liga de football-data (5 ligas): fuerza del
+  SIGUIENTE rival de liga de cada equipo (su Elo menos la media de su división) si ese partido
+  es en los 8 días siguientes (`sig`, principal, declarada antes de mirar), lo mismo solo a 4
+  días (`sig4`), fuerza del rival ANTERIOR si fue en los 8 días previos (`ant`) y «el siguiente
+  es de los más fuertes» (Elo ≥ media + 150, `sig_top`). Local − visitante, un peso sobre 1
+  frente a 2 aprendido con temporadas anteriores. La hipótesis pedía peso NEGATIVO (rival gordo
+  a la vista = peor hoy). Examen de siempre (8 últimas temporadas, 14.937 partidos, 6.275
+  españoles). FINAL, base 50,44 % / 1,00124: `sig` 50,38 % / 1,00110, **+0,00014** (IC95
+  +0,00001 a +0,00027), mejora 8 temporadas de 8 pero con el peso POSITIVO (+0,005 a +0,014:
+  al revés de la hipótesis) y baja el acierto; `sig4` +0,00009 (IC95 0,00000 a +0,00019);
+  `ant` −0,00002 (IC95 −0,00014 a +0,00011); `sig_top` 50,39 % / 1,00105, +0,00019 (IC95
+  −0,00009 a +0,00049, 5 de 8). Solo España: `sig` +0,00036 (IC95 +0,00018 a +0,00052),
+  `sig_top` +0,00043 (IC95 +0,00004 a +0,00083). PROPIO (sin cuotas), base 49,12 % / 1,01512:
+  `sig` +0,00014, `sig_top` +0,00018, `ant` −0,00002. Lectura directa: local con rival mucho
+  más fuerte a la vista que el visitante, resultado real − cuota +0,018 (±0,019, n=1.540); al
+  revés −0,018 (±0,020, n=1.503). **No llega al listón (0,0005) y baja el acierto: no entra.**
+  Lectura: el «partido trampa» no existe en los datos; si acaso asoma lo contrario (el equipo
+  con un rival fuerte la semana siguiente rinde un pelo MEJOR hoy de lo que dice la cuota, sobre
+  todo en España), pequeño, un tercio del listón, y sin explicación clara (puede ser un efecto
+  del orden del calendario más que de los jugadores). Venir de jugar contra un grande no dice
+  nada. No repetir tal cual; lo único que queda es volver a medir `sig` solo en España al
+  acabar 2026-27 (para usarlo habría que leer el calendario de la jornada siguiente). En la
+  misma pasada: fotos de alineaciones (19 partidos), cuotas (jornada 34, 7 con porcentajes) y
+  jornadaperfecta (21) guardadas por la API de gestión (la REST sigue en 402); ningún once
+  real nuevo todavía (la comparación de titularidad aprendida frente a futbolfantasy sigue
+  sin partidos jugados); `data.json` solo cambia la hora, no se publica.
+
 ## Pendiente (por orden)
 
 1. Paco pide modelar: (a) fútbol fantasy, que cambia hasta última hora;
@@ -2571,4 +2600,4 @@ Desde el 30-12-2026 el % APU de la próxima jornada se calibra con un exponente
   motivación de final de temporada (PROBADO el 30-12: señal pequeña, +0,0002, no llega al umbral; repetir afinada antes de abril);
   cambio de entrenador (los primeros 3 partidos; PROBADO el 30-12 con Wikipedia, no mejora); horario (lunes noche, 14:00; PROBADO el 30-12, no mejora);
   derbis (PROBADO el 30-12 con el viaje, no mejora); movimiento de la cuota entre la foto de una hora y la siguiente
-  como señal de noticia (PROBADO el 31-12 con las dos fotos de football-data, no mejora; desde el 31-12 se guarda la foto horaria del % APU y LAE en `quiniela_cuotas`); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora). Carga de partidos, novatos, rotación y regresos en el once (PROBADO el 30-12, no mejora). Calibrar la cuota (sesgo favorito-tapado; PROBADO el 30-12: MEJORA con el % APU, en producción). Equipos y ligas empatadores (PROBADO el 30-12, no mejora). Rendimiento propio de cada campo («fortín») y recién ascendidos/descendidos (PROBADO el 30-12, no mejora). Fuerza de cada equipo según las cuotas de sus partidos anteriores («Elo de mercado»; PROBADO el 01-01-2027, no mejora el final). Receta de entrenamiento del final (olvido de temporadas viejas, ventana, regularización; PROBADO el 01-01-2027, no mejora). Primer partido tras un parón (los dos equipos con 12 días o más sin jugar; PROBADO el 01-01-2027, no mejora). Marcador al descanso de los partidos anteriores (primeras y segundas partes, remontadas, empates al descanso; PROBADO el 01-01-2027, no mejora). Resaca del último partido (goleada a favor o en contra) y rachas largas sin perder o sin ganar (PROBADO el 02-01-2027, no mejora). Desacuerdo entre casas (cuota máxima frente a cuota media; PROBADO el 02-01-2027, no mejora). Modelo ordenado (logit ordinal) en vez de la logística multinomial para el final (PROBADO el 02-01-2027: ayuda al propio, +0,0006, pero empeora el final, no entra). Momento de la temporada como interacción con el Elo y la cuota (PROBADO el 02-01-2027, no mejora). Pesos propios por liga en el modelo final (corrección encogida del peso de la cuota o de todas las variables, un modelo por liga, un modelo solo de España; PROBADO el 02-01-2027, no mejora).
+  como señal de noticia (PROBADO el 31-12 con las dos fotos de football-data, no mejora; desde el 31-12 se guarda la foto horaria del % APU y LAE en `quiniela_cuotas`); racha reciente frente a las cuotas (PROBADO el 30-12, no mejora). Carga de partidos, novatos, rotación y regresos en el once (PROBADO el 30-12, no mejora). Calibrar la cuota (sesgo favorito-tapado; PROBADO el 30-12: MEJORA con el % APU, en producción). Equipos y ligas empatadores (PROBADO el 30-12, no mejora). Rendimiento propio de cada campo («fortín») y recién ascendidos/descendidos (PROBADO el 30-12, no mejora). Fuerza de cada equipo según las cuotas de sus partidos anteriores («Elo de mercado»; PROBADO el 01-01-2027, no mejora el final). Receta de entrenamiento del final (olvido de temporadas viejas, ventana, regularización; PROBADO el 01-01-2027, no mejora). Primer partido tras un parón (los dos equipos con 12 días o más sin jugar; PROBADO el 01-01-2027, no mejora). Marcador al descanso de los partidos anteriores (primeras y segundas partes, remontadas, empates al descanso; PROBADO el 01-01-2027, no mejora). Resaca del último partido (goleada a favor o en contra) y rachas largas sin perder o sin ganar (PROBADO el 02-01-2027, no mejora). Desacuerdo entre casas (cuota máxima frente a cuota media; PROBADO el 02-01-2027, no mejora). Modelo ordenado (logit ordinal) en vez de la logística multinomial para el final (PROBADO el 02-01-2027: ayuda al propio, +0,0006, pero empeora el final, no entra). Momento de la temporada como interacción con el Elo y la cuota (PROBADO el 02-01-2027, no mejora). Pesos propios por liga en el modelo final (corrección encogida del peso de la cuota o de todas las variables, un modelo por liga, un modelo solo de España; PROBADO el 02-01-2027, no mejora). «Partido trampa» (fuerza del siguiente rival de liga a 8 y 4 días vista) y resaca de partido grande (fuerza del rival anterior) (PROBADO el 02-01-2027: el efecto sale al revés y pequeño, +0,00014, no entra).
