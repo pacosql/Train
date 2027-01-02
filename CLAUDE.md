@@ -129,6 +129,7 @@ Al crear una app nueva `<app>/`:
 | 🇬🇧 London (guía del viaje a Londres de Paco y Marga, 27–31 dic 2026, todo en inglés) | `london/` (contenido: `london/tools/content/*.txt`, `stories.txt`, `plan.json` → `python3 london/tools/build.py`) | `london_` |
 | 🧊 Forward Cube (documentos privados de la sociedad de Paco) | `forwardcube/` (cuando diga «procesa»: [`forwardcube/RUTINA.md`](./forwardcube/RUTINA.md); login, RLS solo para el dueño, bucket privado `forwardcube-docs`) | `forwardcube_` |
 | ⚽ Quiniela 1X2 (modelo de predicción de La Quiniela) | `quiniela/` (rutina horaria de mejora del modelo: [`quiniela/RUTINA.md`](./quiniela/RUTINA.md); lo ya probado: `quiniela/MEJORAS.md`; `python3 quiniela/tools/build.py` regenera `data.json`) | `quiniela_` |
+| 🍑 Atlanta (viaje de verano 2027 de Paco con las niñas) | `atlanta/` (cuando diga «procesa las notas»: [`atlanta/RUTINA.md`](./atlanta/RUTINA.md)) | `atlanta_` |
 (Actualiza esta tabla al añadir una app nueva.)
 
 ## Publicar

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Atlanta · verano 2027</title>
+<meta name="theme-color" content="#1f4d43">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Atlanta">
+<style>
+@font-face { font-family: Fraunces; src: url(fonts/fraunces-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Inter; src: url(fonts/inter-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --bg: #faf4ea; --card: #fffdf8; --ink: #1c2b26; --soft: #5d6b64; --line: #e6dccb; --green: #1f4d43; --peach: #e8743b; --peach-soft: #fde6d6; --ok: #2f7d5b; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+header { background: var(--green); color: #faf4ea; padding: calc(18px + env(safe-area-inset-top, 0px)) 20px 20px; }
+header h1 { font: 600 34px/1.1 Fraunces, Georgia, serif; margin: 0; letter-spacing: -.01em; }
+header p { margin: 6px 0 0; opacity: .85; font-size: 15px; }
+main { max-width: 640px; margin: 0 auto; padding: 16px 16px 24px; }
+h2 { font: 600 24px/1.2 Fraunces, Georgia, serif; margin: 8px 0 4px; }
+h3 { font: 600 13px/1.2 Inter, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--soft); margin: 22px 0 8px; }
+.sub { color: var(--soft); margin: 0 0 14px; font-size: 15px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 0 0 10px; }
+.big { display: flex; gap: 16px; align-items: center; background: var(--peach-soft); border-color: #f6cfb4; }
+.big b { font: 600 44px/1 Fraunces, Georgia, serif; color: var(--peach); }
+.big span { font-size: 15px; }
+.etapa { position: relative; padding-left: 30px; margin: 0; }
+.etapa::before { content: ""; position: absolute; left: 8px; top: 6px; bottom: -16px; width: 2px; background: var(--line); }
+.etapa:last-child::before { display: none; }
+.etapa::after { content: ""; position: absolute; left: 2px; top: 6px; width: 14px; height: 14px; border-radius: 50%; background: var(--peach); border: 3px solid var(--bg); }
+.etapa .llegar { font-size: 13px; color: var(--soft); margin: 0 0 6px; }
+.etapa .card b.c { font: 600 20px/1.2 Fraunces, Georgia, serif; display: block; }
+.etapa .f { color: var(--peach); font-weight: 600; font-size: 14px; }
+.etapa p { margin: 6px 0 0; font-size: 15px; }
+.mini { font-size: 13px; color: var(--soft); margin-top: 8px; }
+.res { display: flex; gap: 12px; align-items: flex-start; }
+.res input { width: 24px; height: 24px; margin: 2px 0 0; flex: none; accent-color: var(--ok); }
+.res .t { font-weight: 600; }
+.res .q { font-size: 13px; color: var(--peach); font-weight: 600; margin-top: 2px; }
+.res .d { font-size: 14px; color: var(--soft); margin-top: 6px; }
+.res a { font-size: 14px; color: var(--green); font-weight: 600; display: inline-block; margin-top: 6px; }
+.res.hecho .t { text-decoration: line-through; color: var(--soft); }
+.res.hecho .d, .res.hecho .q, .res.hecho a { display: none; }
+.chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: #eef0ea; color: var(--soft); margin-left: 6px; vertical-align: 2px; }
+.chip.escrito { background: #fff1c9; color: #8a6400; }
+.chip.confirmado, .chip.hecha { background: #d9f0e3; color: #1e6a49; }
+.chip.nueva { background: var(--peach-soft); color: #b2501f; }
+label { display: block; font-size: 13px; font-weight: 600; color: var(--soft); margin: 10px 0 4px; }
+input[type=text], textarea, select { width: 100%; font: inherit; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+textarea { min-height: 84px; resize: vertical; }
+button { font: inherit; font-weight: 600; cursor: pointer; border-radius: 10px; border: 1px solid var(--green); background: var(--green); color: #fff; padding: 11px 16px; }
+button.sec { background: transparent; color: var(--green); }
+button.peq { padding: 6px 10px; font-size: 13px; }
+button:disabled { opacity: .45; cursor: default; }
+.fila { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.fila button { flex: 1; }
+.rec { width: 100%; padding: 18px; font-size: 18px; background: var(--peach); border-color: var(--peach); }
+.rec.on { background: #b3261e; border-color: #b3261e; }
+audio { width: 100%; margin-top: 10px; }
+.am-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.am-top b { font-size: 17px; }
+.am p { margin: 4px 0 0; font-size: 14px; color: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+.nota p { margin: 6px 0 0; font-size: 15px; white-space: pre-wrap; }
+.nota .resp { background: #eef5f0; border-radius: 10px; padding: 8px 10px; font-size: 14px; }
+.vacio { text-align: center; color: var(--soft); padding: 26px 12px; font-size: 15px; }
+nav { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); display: flex; padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 5; }
+nav button { flex: 1; background: none; border: 0; border-radius: 0; color: var(--soft); font-size: 12px; font-weight: 600; padding: 9px 2px 8px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+nav button svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+nav button.on { color: var(--peach); }
+#aviso { position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; max-width: 90vw; text-align: center; z-index: 9; display: none; }
+footer { text-align: center; font-size: 11px; color: #a39b8c; padding: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Atlanta</h1>
+  <p id="cab">Verano 2027 · Atlanta y la costa este con las niñas</p>
+</header>
+<main id="main"></main>
+<footer>versión __BUILD_ID__</footer>
+<div id="aviso"></div>
+<nav id="nav">
+  <button data-t="ruta"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H14a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h5.500"/></svg>Ruta</button>
+  <button data-t="reservar"><svg viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2.500"/></svg>Reservar</button>
+  <button data-t="amigos"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0"/><circle cx="17.500" cy="9" r="2.500"/><path d="M17.500 14.500A5 5 0 0 1 21.500 20"/></svg>Amigos</button>
+  <button data-t="consejos"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.500 10.900c.600.500 1 1.200 1 2.100h5c0-.900.400-1.600 1-2.100A6 6 0 0 0 12 3z"/></svg>Consejos</button>
+  <button data-t="notas"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/></svg>Notas</button>
+</nav>
+<script src="config.js"></script>
+<script>
+"use strict";
+const C = window.ATLANTA_CONFIG;
+const $main = document.getElementById("main");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const CIUDADES = ["Atlanta", "Charlotte", "Washington DC", "Filadelfia", "Nueva York"];
+const MAX_SEG = 300;
+
+// ---------- Supabase (REST directo, sin librerías) ----------
+async function api(tabla, query = "", opts = {}) {
+  const r = await fetch(`${C.url}/rest/v1/${C.tablePrefix}${tabla}${query}`, {
+    ...opts,
+    headers: { apikey: C.anonKey, Authorization: "Bearer " + C.anonKey, "Content-Type": "application/json", Prefer: opts.prefer || "return=representation", ...(opts.headers || {}) },
+  });
+  if (!r.ok) { const e = new Error((await r.text()).slice(0, 200) || r.status); e.status = r.status; throw e; }
+  return r.status === 204 || opts.prefer === "return=minimal" ? null : r.json();
+}
+const ls = {
+  get(k, d) { try { const v = localStorage.getItem("atl." + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("atl." + k, JSON.stringify(v)); } catch {} },
+};
+let D = ls.get("datos", { etapas: [], reservas: [], amigos: [], consejos: [], notas: [] });
+let sinRed = false;
+
+// ---------- cola de cambios ----------
+// Todo lo que se apunta se guarda primero en este móvil (IndexedDB, porque el
+// audio no cabe en localStorage) y se sube en orden. Si el servidor no
+// responde, se queda en la cola y se reintenta solo.
+const idb = {
+  abre() { return (this.p ||= new Promise((ok, ko) => { const r = indexedDB.open("atlanta", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); })); },
+  async get(k) { const db = await this.abre(); return new Promise((ok, ko) => { const r = db.transaction("kv").objectStore("kv").get(k); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }); },
+  async set(k, v) { const db = await this.abre(); return new Promise((ok, ko) => { const t = db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = ok; t.onerror = () => ko(t.error); }); },
+};
+let cola = [], subiendo = null;
+const guardaCola = () => idb.set("cola", cola).catch(() => {});
+function encolar(op) {
+  if (op.k) cola = cola.filter((o) => o.k !== op.k);
+  cola.push(op); ls.set("datos", D);
+  return guardaCola().then(() => cargar());
+}
+function subir() {
+  return (subiendo ||= (async () => {
+    try {
+      while (cola.length) {
+        const o = cola[0];
+        try { await api(o.tabla, o.query || "", { method: o.method, prefer: "return=minimal", body: JSON.stringify(o.body) }); }
+        catch (e) { if (!(e.status >= 400 && e.status < 500) || [401, 402, 403, 408, 429].includes(e.status)) return false; } // un 400 no se arregla reintentando: se descarta
+        cola = cola.filter((x) => x !== o); await guardaCola();
+      }
+      return true;
+    } finally { subiendo = null; }
+  })());
+}
+let listo = false;
+async function cargar() {
+  if (!listo) { try { cola = (await idb.get("cola")) || []; } catch (e) {} listo = true; }
+  try {
+    if (!(await subir())) throw 0;
+    const [etapas, reservas, amigos, consejos, notas] = await Promise.all([
+      api("etapas", "?select=*&order=orden"),
+      api("reservas", "?select=*&order=orden"),
+      api("amigos", "?select=*&borrado=eq.false&order=id"),
+      api("consejos", "?select=*&order=id.desc"),
+      api("notas", "?select=id,created_at,texto,audio_seg,transcripcion,estado,respuesta&order=id.desc&limit=100"),
+    ]);
+    if (cola.length) return cargar(); // se apuntó algo mientras se leía
+    D = { etapas, reservas, amigos, consejos, notas }; ls.set("datos", D); sinRed = false;
+  } catch (e) {
+    sinRed = true;
+    if (!D.etapas.length) try { // primera vez sin servidor: la copia que viaja con la app
+      const f = await (await fetch("datos.json")).json();
+      D = { ...D, etapas: f.etapas, reservas: f.reservas, consejos: f.consejos }; ls.set("datos", D);
+    } catch (e2) {}
+  }
+  if (!editando && !(grab.mr && grab.mr.state === "recording") && !/^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName || "") || !$main.innerHTML) pintar();
+}
+function aviso(t) {
+  const a = document.getElementById("aviso"); a.textContent = t; a.style.display = "block";
+  clearTimeout(aviso.t); aviso.t = setTimeout(() => (a.style.display = "none"), 3500);
+}
+
+// ---------- utilidades de fechas ----------
+const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const fecha = (s) => { const [, m, d] = s.split("-").map(Number); return `${d} ${MES[m - 1]}`; };
+const dia = (s) => Date.UTC(...s.split("-").map((x, i) => (i === 1 ? x - 1 : +x)));
+const noches = (e) => (e.desde && e.hasta ? Math.round((dia(e.hasta) - dia(e.desde)) / 864e5) : null);
+const cuando = (iso) => new Date(iso).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+// ---------- pestañas ----------
+let tab = (location.hash || "").slice(1);
+if (!["ruta", "reservar", "amigos", "consejos", "notas"].includes(tab)) tab = "ruta";
+document.getElementById("nav").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (grab.mr && grab.mr.state === "recording") return aviso("Para la grabación antes de cambiar de pestaña.");
+  tab = b.dataset.t; history.replaceState(null, "", "#" + tab); pintar(); scrollTo(0, 0);
+};
+function pintar() {
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.t === tab));
+  ({ ruta: pRuta, reservar: pReservar, amigos: pAmigos, consejos: pConsejos, notas: pNotas })[tab]();
+  if (sinRed) $main.insertAdjacentHTML("afterbegin", `<div class="card" style="background:#fff1c9;border-color:#ecd58a;font-size:14px">No hay conexión con el servidor. Lo que apuntes se guarda en este móvil y se sube solo en cuanto vuelva${cola.length ? ` (${cola.length} pendiente${cola.length > 1 ? "s" : ""})` : ""}.</div>`);
+}
+
+function pRuta() {
+  const e0 = D.etapas[0], e9 = D.etapas[D.etapas.length - 1];
+  let cuenta = "";
+  if (e0 && e0.desde) {
+    const hoy = new Date(), n = Math.ceil((dia(e0.desde) - Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())) / 864e5);
+    cuenta = n > 0 ? `<div class="card big"><b>${n}</b><span>días para salir hacia ${esc(e0.ciudad)}<br>${fecha(e0.desde)} – ${e9.hasta ? fecha(e9.hasta) : ""} · ${Math.round((dia(e9.hasta) - dia(e0.desde)) / 864e5)} noches</span></div>` : "";
+  }
+  const pend = D.reservas.filter((r) => !r.hecho).slice(0, 3);
+  $main.innerHTML = `
+    <h2>La ruta</h2>
+    <p class="sub">De Atlanta hacia el norte. Es una propuesta con las fechas que dijiste: cámbiala contándolo en una nota de voz.</p>
+    ${cuenta}
+    ${D.etapas.length ? "" : `<div class="vacio">Cargando la ruta…</div>`}
+    ${D.etapas.map((e) => {
+      const n = noches(e), am = D.amigos.filter((a) => a.ciudad === e.ciudad).length, co = D.consejos.filter((c) => c.ciudad === e.ciudad).length;
+      return `<div class="etapa">
+        ${e.como_llegar ? `<p class="llegar">${esc(e.como_llegar)}</p>` : ""}
+        <div class="card"><b class="c">${esc(e.ciudad)}</b>
+          <span class="f">${e.desde ? fecha(e.desde) + " – " + fecha(e.hasta) : "fechas por decidir"}${n ? ` · ${n} noche${n > 1 ? "s" : ""}` : ""}</span>
+          ${e.resumen ? `<p>${esc(e.resumen)}</p>` : ""}
+          ${am || co ? `<div class="mini">${[am ? `${am} amigo${am > 1 ? "s" : ""}` : "", co ? `${co} consejo${co > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ")}</div>` : ""}
+        </div></div>`;
+    }).join("")}
+    ${pend.length ? `<h3>Lo siguiente que toca</h3>${pend.map((r) => `<div class="card"><b>${esc(r.titulo)}</b><div class="mini" style="margin-top:2px">${esc(r.cuando || "")}</div></div>`).join("")}<button class="sec" style="width:100%" id="irres">Ver todo lo que hay que reservar</button>` : ""}`;
+  const b = document.getElementById("irres"); if (b) b.onclick = () => document.querySelector('nav [data-t="reservar"]').click();
+}
+
+function pReservar() {
+  const G = [["ya", "Ya, este mes"], ["pronto", "Pronto, antes de primavera"], ["luego", "Más adelante, con fecha cerrada"]];
+  const hechos = D.reservas.filter((r) => r.hecho).length;
+  $main.innerHTML = `
+    <h2>Qué reservar</h2>
+    <p class="sub">${hechos} de ${D.reservas.length} hecho. Marca cada cosa cuando la tengas.</p>
+    ${G.map(([k, t]) => {
+      const rs = D.reservas.filter((r) => r.prioridad === k); if (!rs.length) return "";
+      return `<h3>${t}</h3>` + rs.map((r) => `<div class="card res ${r.hecho ? "hecho" : ""}">
+        <input type="checkbox" data-id="${r.id}" ${r.hecho ? "checked" : ""} aria-label="Hecho: ${esc(r.titulo)}">
+        <div><div class="t">${esc(r.titulo)}${r.ciudad ? `<span class="chip">${esc(r.ciudad)}</span>` : ""}</div>
+          ${r.cuando ? `<div class="q">${esc(r.cuando)}</div>` : ""}
+          ${r.detalle ? `<div class="d">${esc(r.detalle)}</div>` : ""}
+          ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Abrir la web</a>` : ""}</div></div>`).join("");
+    }).join("")}`;
+  $main.querySelectorAll("input[type=checkbox]").forEach((c) => (c.onchange = async () => {
+    const r = D.reservas.find((x) => x.id == c.dataset.id); r.hecho = c.checked; pintar();
+    encolar({ k: "r" + r.id, tabla: "reservas", query: "?id=eq." + r.id, method: "PATCH", body: { hecho: r.hecho, hecho_at: r.hecho ? new Date().toISOString() : null } });
+  }));
+}
+
+let editando = null; // id del amigo en edición, "nuevo" o null
+function pAmigos() {
+  const EST = { pendiente: "por escribir", escrito: "escrito", confirmado: "confirmado" };
+  const a0 = editando && editando !== "nuevo" ? D.amigos.find((a) => a.id === editando) : null;
+  const ciudades = [...new Set([...CIUDADES, ...D.amigos.map((a) => a.ciudad).filter(Boolean)])];
+  const form = editando ? `<div class="card">
+      <label for="an">Nombre</label><input type="text" id="an" value="${esc(a0?.nombre)}" autocomplete="off">
+      <label for="ac">Ciudad</label><input type="text" id="ac" list="ciu" value="${esc(a0?.ciudad)}" placeholder="Atlanta, Washington DC…" autocomplete="off">
+      <datalist id="ciu">${ciudades.map((c) => `<option value="${esc(c)}">`).join("")}</datalist>
+      <label for="at">Contacto (opcional)</label><input type="text" id="at" value="${esc(a0?.contacto)}" placeholder="Cómo le escribes: WhatsApp, email…" autocomplete="off">
+      <label for="ao">Notas</label><textarea id="ao" placeholder="De qué le conoces, qué plan podríais hacer, cuándo está…">${esc(a0?.notas)}</textarea>
+      <div class="fila"><button id="ag">Guardar</button><button class="sec" id="ax">Cancelar</button>${a0 ? `<button class="sec" id="ab" style="color:#b3261e;border-color:#b3261e">Quitar</button>` : ""}</div>
+    </div>` : `<button id="nuevo" style="width:100%">Añadir amigo</button>`;
+  const grupos = ciudades.map((c) => [c, D.amigos.filter((a) => a.ciudad === c)]).concat([["Sin ciudad", D.amigos.filter((a) => !a.ciudad)]]).filter((g) => g[1].length);
+  $main.innerHTML = `
+    <h2>Amigos</h2>
+    <p class="sub">Gente con la que podríais quedar por el camino. Toca el estado para cambiarlo.</p>
+    ${form}
+    ${grupos.length || editando ? "" : `<div class="vacio">Todavía no hay nadie. Añade al primero.</div>`}
+    ${grupos.map(([c, as]) => `<h3>${esc(c)}</h3>` + as.map((a) => `<div class="card am">
+      <div class="am-top"><b>${esc(a.nombre)}</b><button class="peq sec" data-ed="${a.id}">Editar</button></div>
+      <button class="chip ${a.estado}" data-es="${a.id}" style="margin:4px 0 0;border:0">${EST[a.estado] || esc(a.estado)}</button>
+      ${a.contacto ? `<p>${esc(a.contacto)}</p>` : ""}${a.notas ? `<p>${esc(a.notas)}</p>` : ""}</div>`).join("")).join("")}`;
+  const q = (s) => document.getElementById(s);
+  if (q("nuevo")) q("nuevo").onclick = () => { editando = "nuevo"; pintar(); q("an").focus(); };
+  $main.querySelectorAll("[data-ed]").forEach((b) => (b.onclick = () => { editando = +b.dataset.ed; pintar(); scrollTo(0, 0); }));
+  $main.querySelectorAll("[data-es]").forEach((b) => (b.onclick = async () => {
+    const a = D.amigos.find((x) => x.id == b.dataset.es), orden = ["pendiente", "escrito", "confirmado"];
+    a.estado = orden[(orden.indexOf(a.estado) + 1) % 3]; pintar(); guardaAmigo(a, { estado: a.estado });
+  }));
+  if (!editando) return;
+  q("ax").onclick = () => { editando = null; pintar(); };
+  q("ag").onclick = async () => {
+    const f = { nombre: q("an").value.trim(), ciudad: q("ac").value.trim() || null, contacto: q("at").value.trim() || null, notas: q("ao").value.trim() || null };
+    if (!f.nombre) return aviso("Pon al menos el nombre.");
+    let a = a0;
+    if (a) Object.assign(a, f); else D.amigos.push((a = { id: -Date.now(), estado: "pendiente", ...f }));
+    editando = null; pintar(); aviso("Guardado."); guardaAmigo(a, f);
+  };
+  if (q("ab")) q("ab").onclick = () => {
+    if (!confirm(`¿Quitar a ${a0.nombre} de la lista?`)) return;
+    D.amigos = D.amigos.filter((x) => x !== a0); editando = null; pintar();
+    if (a0.id < 0) { cola = cola.filter((o) => o.k !== "a" + a0.id); ls.set("datos", D); guardaCola(); }
+    else encolar({ tabla: "amigos", query: "?id=eq." + a0.id, method: "PATCH", body: { borrado: true } });
+  };
+}
+
+// Un amigo aún sin subir (id negativo) se sube entero; uno ya subido, solo lo cambiado.
+function guardaAmigo(a, cambios) {
+  if (a.id < 0) { const { id, ...todo } = a; encolar({ k: "a" + a.id, tabla: "amigos", method: "POST", body: todo }); }
+  else encolar({ tabla: "amigos", query: "?id=eq." + a.id, method: "PATCH", body: cambios });
+}
+
+function pConsejos() {
+  const cs = [...new Set([...CIUDADES, ...D.consejos.map((c) => c.ciudad).filter(Boolean)])];
+  const grupos = [["General", D.consejos.filter((c) => !c.ciudad)]].concat(cs.map((c) => [c, D.consejos.filter((x) => x.ciudad === c)])).filter((g) => g[1].length);
+  $main.innerHTML = `
+    <h2>Consejos</h2>
+    <p class="sub">Lo que sale de tus notas, ordenado por ciudad.</p>
+    ${grupos.length ? "" : `<div class="vacio">Aún no hay consejos. Graba una nota con lo que te cuenten o se te ocurra y aparecerá aquí ordenado.</div>`}
+    ${grupos.map(([c, xs]) => `<h3>${esc(c)}</h3>` + xs.map((x) => `<div class="card"><b>${esc(x.titulo)}</b>${x.tipo ? `<span class="chip">${esc(x.tipo)}</span>` : ""}
+      ${x.texto ? `<p style="margin:6px 0 0;font-size:15px">${esc(x.texto)}</p>` : ""}
+      ${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener" style="color:var(--green);font-weight:600;font-size:14px">Abrir enlace</a>` : ""}</div>`).join("")).join("")}`;
+}
+
+// ---------- notas de voz ----------
+const grab = { mr: null, stream: null, trozos: [], t0: 0, tic: null, audio: null, seg: 0, borrador: "" };
+const mmss = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+function pNotas() {
+  const puede = !!(navigator.mediaDevices && window.MediaRecorder);
+  $main.innerHTML = `
+    <h2>Notas</h2>
+    <p class="sub">Graba o escribe consejos, ideas, cambios de ruta o lo que te cuenten los amigos. Se pasan a texto y se reparten por la app.</p>
+    <div class="card">
+      ${puede ? `<button class="rec" id="rec">Grabar nota de voz</button>` : `<p style="margin:0 0 8px">Este navegador no deja grabar: escribe la nota.</p>`}
+      <div id="prev"></div>
+      <label for="nt">O escríbela</label><textarea id="nt" placeholder="Por ejemplo: en Washington nos recomiendan ir al zoo a primera hora…">${esc(grab.borrador)}</textarea>
+      <div class="fila"><button id="env">Enviar nota</button><button class="sec" id="desc" style="display:none">Descartar grabación</button></div>
+    </div>
+    <h3>Tus notas</h3>
+    ${cola.filter((o) => o.tabla === "notas").map((o) => `<div class="card nota"><span class="mini">${cuando(o.body.created_at)}${o.body.audio_seg ? ` · voz ${mmss(o.body.audio_seg)}` : ""}</span><span class="chip escrito">guardada en este móvil</span>
+      ${o.body.texto ? `<p>${esc(o.body.texto)}</p>` : ""}<p class="mini">Se subirá sola cuando haya conexión con el servidor.</p></div>`).reverse().join("")}
+    ${D.notas.length || cola.some((o) => o.tabla === "notas") ? "" : `<div class="vacio">Aquí verás las notas enviadas y qué se ha hecho con cada una.</div>`}
+    ${D.notas.map((n) => `<div class="card nota"><span class="mini">${cuando(n.created_at)}${n.audio_seg ? ` · voz ${mmss(n.audio_seg)}` : ""}</span><span class="chip ${n.estado}">${n.estado === "hecha" ? "procesada" : "pendiente"}</span>
+      ${n.transcripcion ? `<p>${esc(n.transcripcion)}</p>` : n.audio_seg && !n.texto ? `<p style="color:var(--soft)">Grabación pendiente de pasar a texto.</p>` : ""}
+      ${n.texto ? `<p>${esc(n.texto)}</p>` : ""}
+      ${n.respuesta ? `<p class="resp">${esc(n.respuesta)}</p>` : ""}</div>`).join("")}`;
+  const q = (s) => document.getElementById(s), nt = q("nt");
+  nt.oninput = () => (grab.borrador = nt.value);
+  const prev = () => {
+    q("prev").innerHTML = grab.audio ? `<audio controls src="${grab.audio}"></audio><div class="mini">Grabación de ${mmss(grab.seg)} lista para enviar.</div>` : "";
+    q("desc").style.display = grab.audio ? "" : "none";
+  };
+  prev();
+  q("desc").onclick = () => { grab.audio = null; grab.seg = 0; prev(); };
+  const rec = q("rec");
+  if (rec) rec.onclick = async () => {
+    if (grab.mr && grab.mr.state === "recording") return grab.mr.stop();
+    try { grab.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch (e) { return aviso("No hay permiso para usar el micrófono."); }
+    const tipo = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((m) => MediaRecorder.isTypeSupported(m));
+    const mr = (grab.mr = new MediaRecorder(grab.stream, tipo ? { mimeType: tipo, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 }));
+    grab.trozos = []; grab.t0 = Date.now();
+    mr.ondataavailable = (e) => e.data.size && grab.trozos.push(e.data);
+    mr.onstop = () => {
+      clearInterval(grab.tic); grab.stream.getTracks().forEach((t) => t.stop());
+      grab.seg = Math.max(1, Math.round((Date.now() - grab.t0) / 1000));
+      const fr = new FileReader();
+      fr.onload = () => { grab.audio = fr.result; if (tab === "notas") pintar(); };
+      fr.readAsDataURL(new Blob(grab.trozos, { type: mr.mimeType || "audio/webm" }));
+    };
+    mr.start();
+    rec.classList.add("on");
+    const pinta = () => { const s = Math.round((Date.now() - grab.t0) / 1000); rec.textContent = `Grabando ${mmss(s)} · toca para parar`; if (s >= MAX_SEG) mr.stop(); };
+    pinta(); grab.tic = setInterval(pinta, 500);
+  };
+  q("env").onclick = async () => {
+    if (grab.mr && grab.mr.state === "recording") return aviso("Para la grabación antes de enviar.");
+    const texto = nt.value.trim();
+    if (!texto && !grab.audio) return aviso("Graba o escribe algo primero.");
+    const body = { created_at: new Date().toISOString(), texto: texto || null, audio: grab.audio, audio_seg: grab.audio ? grab.seg : null };
+    grab.audio = null; grab.seg = 0; grab.borrador = ""; aviso("Nota guardada."); pintar();
+    encolar({ tabla: "notas", method: "POST", body });
+  };
+}
+
+pintar(); cargar();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) cargar(); });
+addEventListener("online", cargar);
+setInterval(() => { if (sinRed || cola.length) cargar(); }, 120000);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
